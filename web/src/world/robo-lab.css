@@ -108,3 +108,26 @@
 .robo-lab-workbench--simple .robot-action-grid button.active{border-color:#67e8f9;background:linear-gradient(135deg,rgba(8,145,178,.72),rgba(37,99,235,.72));box-shadow:0 0 0 2px rgba(103,232,249,.16)}
 .robo-lab-test-button{width:calc(100% - 24px);margin:0 12px 14px}
 @media(max-width:620px){.robo-lab-workbench--simple .robot-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.robo-lab-stage .hangar .boltbot-motion { animation: none; }
+.boltbot-motion canvas { display: block; width: 100%; height: 100%; }
+
+/* Keep the feet and landing visible above the nameplate on narrow screens. */
+.robo-lab-stage .hangar {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  align-items: center;
+  min-height: 0;
+  padding: 0;
+}
+.robo-lab-stage .hangar .boltbot-motion { width: min(84%, 340px); grid-row: 1; }
+.robo-lab-stage .hangar .robot-readout {
+  position: relative;
+  inset: auto;
+  grid-row: 2;
+  justify-self: stretch;
+  margin: 0 10px 10px;
+  min-width: 0;
+}
+.robo-lab-stage .hangar::after { bottom: 23%; }

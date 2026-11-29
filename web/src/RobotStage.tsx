@@ -1,3 +1,4 @@
+import { BoltBotMotion } from "./boltbot/BoltBotMotion";
 import { PremiumBoltBotSprite } from "./boltbot/PremiumBoltBotSprite";
 import type { Robot } from "./types";
 
@@ -7,6 +8,7 @@ type Props = {
   statusLabel?: string;
   levelLabel?: string;
   ariaLabel?: string;
+  motionSequence?: number;
 };
 
 export function RobotStage({
@@ -15,6 +17,7 @@ export function RobotStage({
   statusLabel = "READY",
   levelLabel = "LV",
   ariaLabel,
+  motionSequence,
 }: Props) {
   return (
     <section
@@ -23,12 +26,14 @@ export function RobotStage({
       data-robot-stage="premium-2d"
     >
       <div className="hangar__light" />
-      <PremiumBoltBotSprite
+      {motionSequence !== undefined ? (
+        <BoltBotMotion action={pose} sequence={motionSequence} name={robot.name} />
+      ) : <PremiumBoltBotSprite
         robot={robot}
         action={pose}
         className={`mecha mecha--${pose}`}
         alt={`${robot.name} robot`}
-      />
+      />}
       <div className="robot-readout">
         <span className="robot-readout__status">{statusLabel}</span>
         <strong>{robot.name}</strong>

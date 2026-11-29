@@ -30,6 +30,7 @@ export function RoboLab({
 }) {
   const language = profile.language;
   const [pose, setPose] = useState<RobotPose>("idle");
+  const [motionSequence, setMotionSequence] = useState(0);
   const motionTimer = useRef<number | null>(null);
   const robot = profile.robot;
   const selectedJob = robot.job || ROBOT_JOBS[0];
@@ -41,11 +42,12 @@ export function RoboLab({
 
   const play = (next: RobotPose) => {
     if (motionTimer.current !== null) window.clearTimeout(motionTimer.current);
+    setMotionSequence((value) => value + 1);
     setPose(next);
     motionTimer.current = window.setTimeout(() => {
       setPose("idle");
       motionTimer.current = null;
-    }, 1800);
+    }, next === "launch" ? 2500 : 2000);
   };
 
   const configureForAdventure = () => {
@@ -89,6 +91,7 @@ export function RoboLab({
           <RobotStage
             robot={robot}
             pose={pose}
+            motionSequence={motionSequence}
             statusLabel={optionLabel(selectedJob, language)}
             levelLabel={tr(ui.levelShort, language)}
           />
