@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { PremiumBoltBotSprite } from '../boltbot/PremiumBoltBotSprite';
 import { NicoCostumeFigure } from '../nico/NicoCostumeFigure';
-import { distance, homePath, moveHome } from '../game/starTag';
+import { distance, homeWalkRoute, moveHome } from '../game/starTag';
 import type { Point } from '../game/starTag';
 import type { LocalProfile } from '../types';
 import type { Announce, UpdateProfile } from './common';
@@ -30,6 +30,9 @@ const STATIONS: { id: Activity; icon: string; target: Point; en: string; es: str
   { id: 'snack', icon: '🍎', target: { x: 80, z: 68 }, en: 'Snack time', es: 'Comer' },
   { id: 'dance', icon: '♫', target: { x: 48, z: 76 }, en: 'Dance party', es: 'Bailar' },
 ];
+const stationSpots: Record<Activity, [number, number]> = {
+  charge: [11, 58], rest: [18, 43], repair: [51, 41], snack: [81, 46], dance: [50, 73],
+};
 const initial = (): HomeState => {
   const resident = (x: number, z: number): Resident => ({ x, z, moving: false, action: null, timer: 0, facing: 1 });
   return { selected: 'nico', residents: { nico: resident(44, 80), robot: resident(24, 72), pet: resident(68, 84) }, path: [], pending: null, completed: 0 };
@@ -85,7 +88,8 @@ export function LivingHome({ profile, update, announce }: { profile: LocalProfil
   const walk = (target: Point, activity: Activity | null = null) => {
     const s = state.current, resident = s.residents[s.selected];
     resident.action = null; resident.timer = 0;
-    s.path = homePath(resident, target); s.pending = activity;
+    s.path = homeWalkRoute(resident, target); s.pending = activity;
+    setView(copyHome(s));
     room.current?.focus({ preventScroll: true });
   };
   const choose = (actor: Actor) => {
@@ -110,14 +114,15 @@ export function LivingHome({ profile, update, announce }: { profile: LocalProfil
         const actor = s.residents[s.selected], keys = controls.current;
         let x = Number(keys.has('ArrowRight') || keys.has('KeyD')) - Number(keys.has('ArrowLeft') || keys.has('KeyA')) + touch.current.x;
         let z = Number(keys.has('ArrowDown') || keys.has('KeyS')) - Number(keys.has('ArrowUp') || keys.has('KeyW')) + touch.current.z;
+        let travel = 27 * dt;
         if (x || z) { s.path = []; s.pending = null; actor.action = null; }
         else if (s.path.length) {
           const next = s.path[0], d = distance(next, actor);
-          if (d < .6) { s.path.shift(); dirty = true; }
-          else { x = (next.x - actor.x) / d; z = (next.z - actor.z) / d; }
+          if (d < .05) { s.path.shift(); dirty = true; }
+          else { travel = Math.min(travel, d); x = (next.x - actor.x) / d; z = (next.z - actor.z) / d; }
         }
         if (x || z) {
-          const scale = 23 * dt / Math.max(1, Math.hypot(x, z));
+          const scale = travel / Math.max(1, Math.hypot(x, z));
           const next = moveHome(actor, x * scale, z * scale);
           actor.moving = distance(actor, next) > .001;
           if (Math.abs(x) > .05) actor.facing = x < 0 ? -1 : 1;
@@ -140,7 +145,7 @@ export function LivingHome({ profile, update, announce }: { profile: LocalProfil
           dirty = true;
         }
       }
-      if (dirty && now - paint > 33) { paint = now; dirty = false; setView(copyHome(s)); }
+      if (dirty && now - paint >= 1000 / 60 - 1) { paint = now; dirty = false; setView(copyHome(s)); }
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
@@ -180,14 +185,15 @@ export function LivingHome({ profile, update, announce }: { profile: LocalProfil
         const rect = e.currentTarget.getBoundingClientRect();
         walk({ x: (e.clientX - rect.left) / rect.width * 100, z: (e.clientY - rect.top) / rect.height * 100 });
       }}>
-      <div className="living-home__wall" aria-hidden="true" /><div className="living-home__floor" aria-hidden="true" />
-      <div className="living-home__window" aria-hidden="true"><i>☾</i><span>✧　·　✦</span><b /></div>
-      <div className={`living-home__lamp${profile.completedMissions.includes("home:gadget:lamp") ? " is-repaired" : ""}`} aria-hidden="true" />
-      <div className="living-home__bed" aria-hidden="true"><i/><b>☁</b></div>
-      <div className="living-home__workbench" aria-hidden="true"><span>⚙　🔧</span></div>
-      <div className="living-home__snacks" aria-hidden="true"><span>🍎</span><i/></div>
-      <div className="living-home__dock" aria-hidden="true">ϟ</div>
-      <div className="living-home__rug" aria-hidden="true">✦</div>
+      <div className="hideaway-scenery" aria-hidden="true" />
+      <div className={`living-home__lamp hideaway-lantern${profile.completedMissions.includes("home:gadget:lamp") ? " is-repaired" : ""}`} aria-hidden="true" />
+      {STATIONS.map(station => {
+        const [left, top] = stationSpots[station.id];
+        return <button type="button" key={station.id} className="hideaway-station"
+          data-room-station={station.id} aria-label={es ? station.es : station.en}
+          title={es ? station.es : station.en} style={{ left: `${left}%`, top: `${top}%` }}
+          onClick={() => walk(station.target, station.id)}><span aria-hidden="true">{station.icon}</span></button>;
+      })}
       <div className="living-home__art" title={artwork?.title}>{<ArtworkPreview artwork={artwork ?? welcomeArt} profile={profile} />}</div>
       <div className="home-objects" aria-label={es ? 'Decoraciones activas' : 'Active decorations'}>{profile.decorations.map((item, index) => {
         const slot = profile.homeLayout?.[item] ?? index % 9;
@@ -201,11 +207,14 @@ export function LivingHome({ profile, update, announce }: { profile: LocalProfil
       {actors.map(actor => {
         const resident = view.residents[actor];
         const petAction: PetAction | undefined = resident.action === 'rest' ? 'Sit' : resident.action === 'repair' ? 'Fetch Tool' : resident.action === 'dance' ? 'Dance' : resident.action ? 'High Five' : undefined;
+        const figure = actor === 'nico' ? <NicoCostumeFigure profession={profile.nico.profession} wardrobe={profile.nico.wardrobe} accentColor={profile.nico.accentColor} alt="" /> : actor === 'robot' ? <PremiumBoltBotSprite robot={profile.robot} action={resident.moving ? 'drive' : resident.action === 'charge' ? 'lights' : resident.action ?? 'idle'} /> : pet ? <PetArt pet={pet} language={profile.language} action={petAction} decorative /> : null;
         return <button type="button" key={actor} className={`living-home__actor living-home__actor--${actor}${resident.moving ? ' is-walking' : ''}${resident.action ? ` is-${resident.action}` : ''}${view.selected === actor ? ' is-selected' : ''}`}
-          style={{ left: `${resident.x}%`, top: `${resident.z}%`, zIndex: Math.round(resident.z), '--home-facing': resident.facing } as CSSProperties}
+          style={{ left: `${resident.x}%`, top: `${resident.z}%`, zIndex: Math.round(resident.z), '--home-facing': resident.facing, '--home-depth': .84 + (resident.z - 48) / 145 } as CSSProperties}
           onClick={() => choose(actor)} aria-label={`${es ? 'Mover a' : 'Move'} ${names[actor]}`} aria-pressed={view.selected === actor}>
           <span className="living-home__actor-art">
-            {actor === 'nico' ? <NicoCostumeFigure profession={profile.nico.profession} wardrobe={profile.nico.wardrobe} accentColor={profile.nico.accentColor} alt="" /> : actor === 'robot' ? <PremiumBoltBotSprite robot={profile.robot} action={resident.moving ? 'drive' : resident.action ?? 'idle'} /> : pet ? <PetArt pet={pet} language={profile.language} action={petAction} decorative /> : null}
+            {resident.moving && actor !== 'pet' ? <span className="hideaway-stride" aria-hidden="true">
+              <span className="stride-body">{figure}</span><span className="stride-left">{figure}</span><span className="stride-right">{figure}</span>
+            </span> : figure}
           </span>
           {resident.action && <span className="living-home__action-bubble" aria-hidden="true">{STATIONS.find(station => station.id === resident.action)?.icon}</span>}
           <small>{names[actor]}</small>
@@ -238,7 +247,7 @@ export function LivingHome({ profile, update, announce }: { profile: LocalProfil
           onPointerUp={() => { touch.current = { x: 0, z: 0 }; }} onPointerCancel={() => { touch.current = { x: 0, z: 0 }; }} onLostPointerCapture={() => { touch.current = { x: 0, z: 0 }; }}
           onClick={e => { if (e.detail === 0) { const actor = state.current.residents[state.current.selected]; Object.assign(actor, moveHome(actor, direction.x * 4, direction.z * 4)); setView(copyHome(state.current)); } }}>{direction.icon}</button>)}
       </div>
-      <p role="status">{message || (es ? 'Elige a un amigo. Toca el suelo para caminar.' : 'Choose a friend. Tap the floor to walk.')}</p>
+      <p role="status">{message || (es ? 'Toca el suelo para caminar o un ícono del cuarto para jugar.' : 'Tap the floor to walk, or tap a room icon to play.')}</p>
       <button type="button" onClick={interact}>{es ? 'Interactuar' : 'Interact'} <kbd>E</kbd></button>
     </div>
     <div className="living-home__activities" role="group" aria-label={es ? 'Actividades de la casa' : 'Home activities'}>{STATIONS.map(station => <button type="button" key={station.id} data-home-activity={station.id} onClick={() => walk(station.target, station.id)}><span aria-hidden="true">{station.icon}</span>{es ? station.es : station.en}{profile.completedMissions.includes(`room:play:${station.id}`) && <small>✓</small>}</button>)}</div>

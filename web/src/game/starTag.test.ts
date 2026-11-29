@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createTagState, emptyArenaInput, stepTag, blocked, homePath, homeFree, moveHome, distance } from './starTag';
+import { createTagState, emptyArenaInput, stepTag, blocked, homePath, homeWalkRoute, homeFree, moveHome, distance } from './starTag';
 
 describe('Star Tag real-time simulation', () => {
   it('waits for explicit start and pauses without advancing time or projectiles', () => {
@@ -66,6 +66,22 @@ describe('living home navigation', () => {
     const p = moveHome({ x: 92, z: 90 }, 20, 20); expect(p).toEqual({ x: 92, z: 90 });
     expect(homeFree({ x: 23, z: 51 })).toBe(false);
     const near = moveHome({ x: 23, z: 58 }, 0, -2); expect(near.z).toBe(58);
+  });
+  it('walks directly to exact floor taps and routes safely around furniture', () => {
+    const start = { x: 44, z: 80 };
+    const tap = { x: 73.2, z: 72.7 };
+    expect(homeWalkRoute(start, tap)).toEqual([tap]);
+    let previous = { x: 9, z: 49 };
+    const target = { x: 38, z: 49 };
+    const route = homeWalkRoute(previous, target);
+    expect(route.length).toBeGreaterThan(1);
+    for (const point of route) {
+      for (let i = 1; i <= 100; i++) {
+        expect(homeFree({ x: previous.x + (point.x - previous.x) * i / 100, z: previous.z + (point.z - previous.z) * i / 100 })).toBe(true);
+      }
+      previous = point;
+    }
+    expect(previous).toEqual(target);
   });
   it('finds reachable paths to all five activities from all initial characters', () => {
     for (const start of [{ x: 44, z: 80 }, { x: 24, z: 72 }, { x: 68, z: 84 }]) {

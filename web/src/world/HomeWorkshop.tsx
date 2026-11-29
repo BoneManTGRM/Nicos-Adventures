@@ -6,7 +6,7 @@ export function HomeWorkshop({ activity, language, finish, close }: {
   const es = language === 'es-MX';
   const [step, setStep] = useState(0), [wrong, setWrong] = useState(false);
   const first = useRef<HTMLButtonElement>(null);
-  useEffect(() => { first.current?.focus({ preventScroll: true }); }, []);
+  useEffect(() => { first.current?.focus({ preventScroll: true }); first.current?.closest('section')?.scrollIntoView({ block: 'nearest' }); }, []);
   const rhythm = ['★', '●', '★', '▲'];
   const done = step >= (activity === 'dance' ? 4 : 3);
   const choose = (correct: boolean) => {
