@@ -19,7 +19,7 @@ const SPARKY_POSES: Record<"idle" | "sit" | "high-five" | "fetch-tool", string> 
 
 // Every customizable pet uses the same illustrated collection. The original
 // Sparky performance sprites remain available for his familiar signature look.
-const PET_SPRITES: Record<string, string> = {
+export const PET_SPRITES: Record<string, string> = {
   "Robot Dog": new URL("../assets/pets/crew-robot-dog-v3.webp", import.meta.url).href,
   "Robot Cat": new URL("../assets/pets/crew-robot-cat-v3.webp", import.meta.url).href,
   "Mini Dinosaur": new URL("../assets/pets/crew-mini-dinosaur-v3.webp", import.meta.url).href,

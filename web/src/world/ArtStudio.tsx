@@ -1,8 +1,7 @@
 import "./art-jumps.css";
 import { useMemo, useRef, useState } from "react";
 import type { ArtworkRecord, LocalProfile } from "../types";
-import { localizeAnimalCompat } from "../i18n/animalsCompat";
-import { mergeAnimalLibrary } from "../FeatureArt";
+import { posterSubjects } from "./posterSubjects";
 import type { Announce, UpdateProfile } from "./common";
 import { EmptyState, makeId } from "./common";
 import { completeCreativeMilestones } from "./creativeProgression";
@@ -15,6 +14,7 @@ function newArtwork(profile: LocalProfile): ArtworkRecord {
     title: profile.language === "es-MX" ? "Mi póster de aventura" : "My Adventure Poster",
     background: "Starry Space",
     subject: profile.robot.name,
+    subjectKey: "robot:" + profile.robot.id,
     frame: "Gold Frame",
     caption: profile.language === "es-MX" ? "Explora. Construye. Imagina." : "Explore. Build. Imagine.",
   };
@@ -29,19 +29,12 @@ export function ArtStudio({ profile, update, announce, initialArtworkId, openHom
   const setDraft: typeof setArtworkDraft = value => {setOfferHome(false);setArtworkDraft(value);};
   const [editingId, setEditingId] = useState<string | null>(initialArtwork?.id ?? null);
 
-  const subjects = useMemo(() => {
-    const discovered = mergeAnimalLibrary(profile.animals)
-      .filter((animal) => animal.discovered)
-      .map((animal) => localizeAnimalCompat(animal, language).name);
-    return [...new Set([
-      "Nico", "Becca", "Lua",
-      profile.robot.name,
-      ...profile.monsters.map((monster) => monster.name),
-      ...profile.pets.map((pet) => pet.name),
-      ...discovered,
-    ])];
-  }, [language, profile.animals, profile.monsters, profile.pets, profile.robot.name]);
-
+  const subjects = useMemo(() => posterSubjects(profile), [profile]);
+  const selected = subjects.find(item => item.key === draft.subjectKey) ??
+    subjects.find(item => item.name === draft.subject || item.aliases?.includes(draft.subject));
+  const [query,setQuery] = useState("");
+  const matches = subjects.filter(item => (item.name + " " + item.group).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
+  const groups = [...new Set(matches.map(item => item.group))];
   const background = BACKGROUNDS.find((item) => item.id === draft.background) ?? BACKGROUNDS[0];
 
   const startNew = () => {
@@ -53,12 +46,13 @@ export function ArtStudio({ profile, update, announce, initialArtworkId, openHom
   const inspire = () => {
     const backgroundChoice = BACKGROUNDS[Math.floor(Math.random() * BACKGROUNDS.length)];
     const frameChoice = FRAMES[Math.floor(Math.random() * FRAMES.length)];
-    const subjectChoice = subjects[Math.floor(Math.random() * subjects.length)] || profile.robot.name;
+    const subjectChoice = subjects[Math.floor(Math.random() * subjects.length)];
     setDraft((current) => ({
       ...current,
       background: backgroundChoice.id,
       frame: frameChoice.id,
-      subject: subjectChoice,
+      subject: subjectChoice.name,
+      subjectKey: subjectChoice.key,
       caption: language === "es-MX" ? "¡Una nueva aventura comienza aquí!" : "A new adventure begins here!",
     }));
     announce(language === "es-MX" ? "Inspiración sorpresa aplicada." : "Surprise inspiration applied.");
@@ -132,12 +126,23 @@ export function ArtStudio({ profile, update, announce, initialArtworkId, openHom
 
       <section id="art-tools" tabIndex={-1} className="fw-panel creative-controls" aria-label={language === "es-MX" ? "Controles del estudio de arte" : "Art Studio controls"}>
         <label>{language === "es-MX" ? "Título" : "Title"}<input value={draft.title} maxLength={60} onChange={(event) => setDraft({ ...draft, title: event.target.value })} /></label>
+        <label>{language === "es-MX" ? "Buscar personajes" : "Find a character"}
+          <input type="search" value={query} onChange={event => setQuery(event.target.value)} />
+        </label>
         <label>
           {language === "es-MX" ? "Protagonista" : "Subject"}
-          <select aria-label={language === "es-MX" ? "Protagonista" : "Subject"} value={draft.subject} onChange={(event) => setDraft({ ...draft, subject: event.target.value })}>
-            {subjects.map((subject) => <option key={subject}>{subject}</option>)}
+          <select aria-label={language === "es-MX" ? "Protagonista" : "Subject"} value={selected?.key ?? ""} onChange={(event) => {
+            const next = subjects.find(item => item.key === event.target.value);
+            if (next) { setDraft({ ...draft, subject: next.name, subjectKey: next.key }); setQuery(""); }
+          }}>
+            {!selected && <option value="">{draft.subject}</option>}
+            {selected && !matches.includes(selected) && <option value={selected.key}>{selected.name}</option>}
+            {groups.map(group => <optgroup label={group} key={group}>
+              {matches.filter(item => item.group === group).map(item => <option key={item.key} value={item.key}>{item.name}</option>)}
+            </optgroup>)}
           </select>
         </label>
+        {query && matches.length === 0 && <p role="status">{language === "es-MX" ? "Sin coincidencias." : "No matching characters."}</p>}
         <fieldset className="art-composition">
           <legend>{language === "es-MX" ? "Composición" : "Composition"}</legend>
           <label>{language === "es-MX" ? "Tamaño del personaje" : "Character size"}<input type="range" min="0.65" max="1.2" step="0.05" value={draft.scale ?? 1} onChange={event => setDraft({...draft, scale:Number(event.target.value)})}/></label>

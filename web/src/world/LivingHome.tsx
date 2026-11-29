@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { PremiumBoltBotSprite } from '../boltbot/PremiumBoltBotSprite';
+import { BoltBotMotion } from '../boltbot/BoltBotMotion';
 import { NicoCostumeFigure } from '../nico/NicoCostumeFigure';
 import { distance, homeWalkRoute, moveHome } from '../game/starTag';
 import type { Point } from '../game/starTag';
@@ -21,7 +21,7 @@ import './home-illustrated.css';
 
 type Actor = 'nico' | 'robot' | 'pet';
 type Activity = 'charge' | 'rest' | 'repair' | 'snack' | 'dance';
-type Resident = Point & { moving: boolean; action: Activity | null; timer: number; facing: number };
+type Resident = Point & { moving: boolean; stride: number; speed: number; action: Activity | null; timer: number; facing: number };
 type HomeState = { selected: Actor; residents: Record<Actor, Resident>; path: Point[]; pending: Activity | null; completed: number };
 const STATIONS: { id: Activity; icon: string; target: Point; en: string; es: string }[] = [
   { id: 'charge', icon: '⚡', target: { x: 12, z: 68 }, en: 'Charge up', es: 'Recargar' },
@@ -34,7 +34,7 @@ const stationSpots: Record<Activity, [number, number]> = {
   charge: [11, 58], rest: [18, 43], repair: [51, 41], snack: [81, 46], dance: [50, 73],
 };
 const initial = (): HomeState => {
-  const resident = (x: number, z: number): Resident => ({ x, z, moving: false, action: null, timer: 0, facing: 1 });
+  const resident = (x: number, z: number): Resident => ({ x, z, moving: false, stride: 0, speed: 0, action: null, timer: 0, facing: 1 });
   return { selected: 'nico', residents: { nico: resident(44, 80), robot: resident(24, 72), pet: resident(68, 84) }, path: [], pending: null, completed: 0 };
 };
 const copyHome = (state: HomeState): HomeState => ({ ...state, residents: { nico: { ...state.residents.nico }, robot: { ...state.residents.robot }, pet: { ...state.residents.pet } } });
@@ -93,6 +93,7 @@ export function LivingHome({ profile, update, announce }: { profile: LocalProfil
     room.current?.focus({ preventScroll: true });
   };
   const choose = (actor: Actor) => {
+    state.current.residents[state.current.selected].speed = 0;
     state.current.selected = actor; state.current.path = []; state.current.pending = null;
     controls.current.clear(); touch.current = { x: 0, z: 0 };
     setView(copyHome(state.current)); room.current?.focus({ preventScroll: true });
@@ -114,20 +115,24 @@ export function LivingHome({ profile, update, announce }: { profile: LocalProfil
         const actor = s.residents[s.selected], keys = controls.current;
         let x = Number(keys.has('ArrowRight') || keys.has('KeyD')) - Number(keys.has('ArrowLeft') || keys.has('KeyA')) + touch.current.x;
         let z = Number(keys.has('ArrowDown') || keys.has('KeyS')) - Number(keys.has('ArrowUp') || keys.has('KeyW')) + touch.current.z;
-        let travel = 27 * dt;
+        let remaining = Infinity;
         if (x || z) { s.path = []; s.pending = null; actor.action = null; }
         else if (s.path.length) {
           const next = s.path[0], d = distance(next, actor);
           if (d < .05) { s.path.shift(); dirty = true; }
-          else { travel = Math.min(travel, d); x = (next.x - actor.x) / d; z = (next.z - actor.z) / d; }
+          else { remaining = d; x = (next.x - actor.x) / d; z = (next.z - actor.z) / d; }
         }
         if (x || z) {
-          const scale = travel / Math.max(1, Math.hypot(x, z));
+          const desired = Math.min(27, Math.sqrt(230 * remaining));
+          actor.speed += Math.sign(desired - actor.speed) * Math.min(Math.abs(desired - actor.speed), 130 * dt);
+          const scale = Math.min(remaining, actor.speed * dt) / Math.max(1, Math.hypot(x, z));
           const next = moveHome(actor, x * scale, z * scale);
-          actor.moving = distance(actor, next) > .001;
+          const step = distance(actor, next);
+          actor.moving = step > .001;
+          actor.stride = (actor.stride + step / (s.selected === "robot" ? 18 : 15)) % 1;
           if (Math.abs(x) > .05) actor.facing = x < 0 ? -1 : 1;
           actor.x = next.x; actor.z = next.z; dirty = true;
-        }
+        } else if (!s.path.length) actor.speed = 0;
         if (followRef.current && s.selected !== 'pet' && latest.current.profile.pets.length) {
           const companion = s.residents.pet;
           const d = distance(companion, actor);
@@ -207,14 +212,25 @@ export function LivingHome({ profile, update, announce }: { profile: LocalProfil
       {actors.map(actor => {
         const resident = view.residents[actor];
         const petAction: PetAction | undefined = resident.action === 'rest' ? 'Sit' : resident.action === 'repair' ? 'Fetch Tool' : resident.action === 'dance' ? 'Dance' : resident.action ? 'High Five' : undefined;
-        const figure = actor === 'nico' ? <NicoCostumeFigure profession={profile.nico.profession} wardrobe={profile.nico.wardrobe} accentColor={profile.nico.accentColor} alt="" /> : actor === 'robot' ? <PremiumBoltBotSprite robot={profile.robot} action={resident.moving ? 'drive' : resident.action === 'charge' ? 'lights' : resident.action ?? 'idle'} /> : pet ? <PetArt pet={pet} language={profile.language} action={petAction} decorative /> : null;
+        const figure = actor === 'nico' ? <NicoCostumeFigure profession={profile.nico.profession} wardrobe={profile.nico.wardrobe} accentColor={profile.nico.accentColor} alt="" /> : actor === 'robot' ? <BoltBotMotion name={profile.robot.name} sequence={0} action={resident.action ?? 'idle'} /> : pet ? <PetArt pet={pet} language={profile.language} action={petAction} decorative /> : null;
         return <button type="button" key={actor} className={`living-home__actor living-home__actor--${actor}${resident.moving ? ' is-walking' : ''}${resident.action ? ` is-${resident.action}` : ''}${view.selected === actor ? ' is-selected' : ''}`}
           style={{ left: `${resident.x}%`, top: `${resident.z}%`, zIndex: Math.round(resident.z), '--home-facing': resident.facing, '--home-depth': .84 + (resident.z - 48) / 145 } as CSSProperties}
           onClick={() => choose(actor)} aria-label={`${es ? 'Mover a' : 'Move'} ${names[actor]}`} aria-pressed={view.selected === actor}>
           <span className="living-home__actor-art">
-            {resident.moving && actor !== 'pet' ? <span className="hideaway-stride" aria-hidden="true">
-              <span className="stride-body">{figure}</span><span className="stride-left">{figure}</span><span className="stride-right">{figure}</span>
-            </span> : figure}
+            {actor !== 'pet' && <>
+              <span className={`home-standing${resident.moving ? ' hidden-in-stride' : ''}`}>{figure}</span>
+              {actor === 'robot' || profile.nico.profession === 'explorer' ? <span aria-hidden="true"
+                className={`home-gait home-gait--${actor}${resident.moving ? ' in-motion' : ''}`}
+                style={{ backgroundPosition: `${(Math.floor(resident.stride * 24) % 8) * 100 / 7}% ${Math.floor(resident.stride * 3) * 50}%` }} />
+                : resident.moving && <span className="hideaway-stride costume-gait" aria-hidden="true" style={{
+                  '--swing': Math.sin(resident.stride * Math.PI * 2),
+                  '--lift-left': Math.max(0, Math.sin(resident.stride * Math.PI * 2)),
+                  '--lift-right': Math.max(0, -Math.sin(resident.stride * Math.PI * 2)),
+                } as CSSProperties}>
+                  <span className="stride-body">{figure}</span><span className="stride-left">{figure}</span><span className="stride-right">{figure}</span>
+                </span>}
+            </>}
+            {actor === 'pet' && figure}
           </span>
           {resident.action && <span className="living-home__action-bubble" aria-hidden="true">{STATIONS.find(station => station.id === resident.action)?.icon}</span>}
           <small>{names[actor]}</small>

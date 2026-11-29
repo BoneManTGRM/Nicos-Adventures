@@ -1,0 +1,647 @@
+[
+ [
+  "sunny",
+  "Sunbeam Bluegill",
+  "Mojarra del Sol"
+ ],
+ [
+  "brook",
+  "Ribbon Trout",
+  "Trucha Listón"
+ ],
+ [
+  "moss",
+  "Mossback Bass",
+  "Lobina de Musgo"
+ ],
+ [
+  "crown",
+  "Crown Koi",
+  "Koi Corona"
+ ],
+ [
+  "emberfin",
+  "Ember Tetra",
+  "Tetra Brasa"
+ ],
+ [
+  "copper",
+  "Copper Catfish",
+  "Bagre de Cobre"
+ ],
+ [
+  "flare",
+  "Flarefin Perch",
+  "Perca Llamarada"
+ ],
+ [
+  "phoenix",
+  "Phoenix Carp",
+  "Carpa Fénix"
+ ],
+ [
+  "lantern",
+  "Lantern Minnow",
+  "Pececillo Farol"
+ ],
+ [
+  "glass",
+  "Glass Eel",
+  "Anguila de Cristal"
+ ],
+ [
+  "lunar",
+  "Lunar Ray",
+  "Raya Lunar"
+ ],
+ [
+  "star",
+  "Starlight Sturgeon",
+  "Esturión Estelar"
+ ],
+ [
+  "clown",
+  "Tangerine Clownfish",
+  "Pez Payaso Mandarina"
+ ],
+ [
+  "parrot",
+  "Jade Parrotfish",
+  "Pez Loro de Jade"
+ ],
+ [
+  "sail",
+  "Blue Sailfish",
+  "Pez Vela Azul"
+ ],
+ [
+  "dragon",
+  "Tide Dragon",
+  "Dragón de Marea"
+ ],
+ [
+  "dart",
+  "Orchid Danio",
+  "Danio Orquídea"
+ ],
+ [
+  "shield",
+  "Shield Catfish",
+  "Bagre Escudo"
+ ],
+ [
+  "blade",
+  "Moonblade Knifefish",
+  "Pez Cuchillo Lunar"
+ ],
+ [
+  "axolotl",
+  "Sunstone Frillfin",
+  "Pez Gola de Sol"
+ ],
+ [
+  "frost",
+  "Frost Char",
+  "Salvelino de Escarcha"
+ ],
+ [
+  "wolffish",
+  "Icefang Wolffish",
+  "Pez Lobo de Hielo"
+ ],
+ [
+  "halibut",
+  "Snowcap Halibut",
+  "Fletán Nevado"
+ ],
+ [
+  "narwhal",
+  "Aurora Lancefish",
+  "Pez Lanza Boreal"
+ ],
+ [
+  "reedpike",
+  "Reedshadow Pike",
+  "Lucio de los Juncos"
+ ],
+ [
+  "pumpkinseed",
+  "Paintbox Sunfish",
+  "Pez Sol Acuarela"
+ ],
+ [
+  "obsidian",
+  "Obsidian Scorpionfish",
+  "Pez Escorpión de Obsidiana"
+ ],
+ [
+  "goldbarb",
+  "Honeygold Barb",
+  "Barbo de Miel"
+ ],
+ [
+  "velvet",
+  "Velvet Veiltail",
+  "Betta de Terciopelo"
+ ],
+ [
+  "comet",
+  "Comet Lanternfish",
+  "Pez Linterna Cometa"
+ ],
+ [
+  "butterfly",
+  "Sunstripe Butterflyfish",
+  "Pez Mariposa Rayado"
+ ],
+ [
+  "spottedbox",
+  "Polka-dot Boxfish",
+  "Pez Cofre de Lunares"
+ ],
+ [
+  "emeraldgar",
+  "Emerald Needle Gar",
+  "Pejelagarto Esmeralda"
+ ],
+ [
+  "peacock",
+  "Peacock Bass",
+  "Pavón Turquesa"
+ ],
+ [
+  "puffin",
+  "Puffin Lumpfish",
+  "Pez Grumo Frailecillo"
+ ],
+ [
+  "ribbon",
+  "Polar Ribbon Oarfish",
+  "Pez Remo Polar"
+ ],
+ [
+  "sierra",
+  "Pacific Sierra",
+  "Sierra del Pacífico"
+ ],
+ [
+  "snapper",
+  "Red Snapper",
+  "Huachinango"
+ ],
+ [
+  "rooster",
+  "Roosterfish",
+  "Pez Gallo"
+ ],
+ [
+  "goldrooster",
+  "Golden Roosterfish",
+  "Pez Gallo Dorado"
+ ],
+ [
+  "needle",
+  "Pacific Needlefish",
+  "Pez Aguja del Pacífico"
+ ],
+ [
+  "pompano",
+  "Silver Pompano",
+  "Pámpano Plateado"
+ ],
+ [
+  "skipjack",
+  "Skipjack Tuna",
+  "Barrilete"
+ ],
+ [
+  "dorado",
+  "Dorado",
+  "Dorado"
+ ],
+ [
+  "wahoo",
+  "Wahoo",
+  "Peto"
+ ],
+ [
+  "marlin",
+  "Pacific Blue Marlin",
+  "Marlín Azul del Pacífico"
+ ],
+ [
+  "flyer",
+  "Flying Fish",
+  "Pez Volador"
+ ],
+ [
+  "moonopah",
+  "Moonfish Opah",
+  "Pez Luna Real"
+ ],
+ [
+  "sergeant",
+  "Sergeant Major",
+  "Sargento Mayor"
+ ],
+ [
+  "hawk",
+  "Longnose Hawkfish",
+  "Pez Halcón Narigón"
+ ],
+ [
+  "coronet",
+  "Golden Trumpetfish",
+  "Pez Trompeta Dorado"
+ ],
+ [
+  "mantastar",
+  "Starlit Manta",
+  "Mantarraya Estelar"
+ ],
+ [
+  "goat",
+  "Yellow Goatfish",
+  "Salmonete Amarillo"
+ ],
+ [
+  "balloon",
+  "Spotted Porcupinefish",
+  "Pez Erizo Moteado"
+ ],
+ [
+  "lanternjaw",
+  "Blue Lanternfish",
+  "Pez Linterna Azul"
+ ],
+ [
+  "hatchet",
+  "Silver Hatchetfish",
+  "Pez Hacha Plateado"
+ ],
+ [
+  "lancet",
+  "Midnight Lancetfish",
+  "Pez Lanceta Nocturno"
+ ],
+ [
+  "veil",
+  "Violet Veil Oarfish",
+  "Pez Remo de Velo Violeta"
+ ],
+ [
+  "saury",
+  "Pacific Saury",
+  "Paparda del Pacífico"
+ ],
+ [
+  "fang",
+  "Dusky Fangtooth",
+  "Pez Colmillo Sombrío"
+ ],
+ [
+  "yellowperch",
+  "Yellow Perch",
+  "Perca amarilla"
+ ],
+ [
+  "grasspickerel",
+  "Grass Pickerel",
+  "Lucio de los juncos"
+ ],
+ [
+  "mahseer",
+  "Golden Mahseer",
+  "Mahseer dorado"
+ ],
+ [
+  "gudgeon",
+  "Peacock Gudgeon",
+  "Gobio pavo real"
+ ],
+ [
+  "cavetetra",
+  "Blind Cave Tetra",
+  "Sardina ciega de cueva"
+ ],
+ [
+  "glasscat",
+  "Glass Catfish",
+  "Bagre de cristal"
+ ],
+ [
+  "gramma",
+  "Royal Gramma",
+  "Grama real"
+ ],
+ [
+  "emperorangel",
+  "Emperor Angelfish",
+  "Pez ángel emperador"
+ ],
+ [
+  "cardinaltetra",
+  "Cardinal Tetra",
+  "Tetra cardenal"
+ ],
+ [
+  "zebrapleco",
+  "Zebra Pleco",
+  "Pleco cebra"
+ ],
+ [
+  "arcticchar",
+  "Arctic Char",
+  "Salvelino ártico"
+ ],
+ [
+  "atlanticcod",
+  "Atlantic Cod",
+  "Bacalao del Atlántico"
+ ],
+ [
+  "lookdown",
+  "Mexican Lookdown",
+  "Jorobado mexicano"
+ ],
+ [
+  "eagleray",
+  "Spotted Eagle Ray",
+  "Raya águila moteada"
+ ],
+ [
+  "yellowfin",
+  "Yellowfin Tuna",
+  "Atún aleta amarilla"
+ ],
+ [
+  "oceansunfish",
+  "Ocean Sunfish",
+  "Pez luna"
+ ],
+ [
+  "moorishidol",
+  "Moorish Idol",
+  "Ídolo moro"
+ ],
+ [
+  "cortezwrasse",
+  "Cortez Rainbow Wrasse",
+  "Señorita arcoíris de Cortés"
+ ],
+ [
+  "viperfish",
+  "Pacific Viperfish",
+  "Pez víbora del Pacífico"
+ ],
+ [
+  "footballfish",
+  "Pacific Footballfish",
+  "Pez balón del Pacífico"
+ ],
+ [
+  "blacktipreef",
+  "Blacktip Reef Shark",
+  "Tiburón de arrecife de puntas negras"
+ ],
+ [
+  "greenlandshark",
+  "Greenland Shark",
+  "Tiburón de Groenlandia"
+ ],
+ [
+  "hammerhead",
+  "Scalloped Hammerhead",
+  "Tiburón martillo común"
+ ],
+ [
+  "shortfinmako",
+  "Shortfin Mako",
+  "Marrajo dientuso"
+ ],
+ [
+  "greatwhite",
+  "Great White Shark",
+  "Gran tiburón blanco"
+ ],
+ [
+  "ninjashark",
+  "Ninja Lanternshark",
+  "Tiburón linterna ninja"
+ ],
+ [
+  "moonpaddle",
+  "Moonmirror Paddlefish",
+  "Pez espátula Espejo de Luna"
+ ],
+ [
+  "obsidiangiant",
+  "Obsidian Arapaima",
+  "Arapaima de Obsidiana"
+ ],
+ [
+  "prismeel",
+  "Prism Ghost Eel",
+  "Anguila Fantasma de Prisma"
+ ],
+ [
+  "sunlion",
+  "Sundial Lionfish",
+  "Pez León Reloj de Sol"
+ ],
+ [
+  "jadesaw",
+  "Jade Sawfish",
+  "Pez Sierra de Jade"
+ ],
+ [
+  "auroraskate",
+  "Northern Lights Skate",
+  "Raya Aurora Boreal"
+ ],
+ [
+  "beaconsail",
+  "Lighthouse Sailfish",
+  "Pez Vela del Faro"
+ ],
+ [
+  "thunderblue",
+  "Thunderfin Bluefin",
+  "Atún Aleta de Trueno"
+ ],
+ [
+  "eclipseangler",
+  "Eclipse Anglerfish",
+  "Rape del Eclipse"
+ ],
+ [
+  "longnosegar",
+  "Longnose Gar",
+  "Pejelagarto de hocico largo"
+ ],
+ [
+  "cherrybarb",
+  "Cherry Barb",
+  "Barbo cereza"
+ ],
+ [
+  "elephantnose",
+  "Elephantnose Fish",
+  "Pez nariz de elefante"
+ ],
+ [
+  "regalblue",
+  "Regal Blue Tang",
+  "Pez cirujano azul"
+ ],
+ [
+  "archerfish",
+  "Banded Archerfish",
+  "Pez arquero rayado"
+ ],
+ [
+  "lumpsucker",
+  "Atlantic Lumpsucker",
+  "Lumpo del Atlántico"
+ ],
+ [
+  "snook",
+  "Pacific Snook",
+  "Róbalo del Pacífico"
+ ],
+ [
+  "rainbowrunner",
+  "Rainbow Runner",
+  "Salmón arcoíris del mar"
+ ],
+ [
+  "porcupinefish",
+  "Longspine Porcupinefish",
+  "Pez erizo de espinas largas"
+ ],
+ [
+  "tripodfish",
+  "Tripod Fish",
+  "Pez trípode"
+ ],
+ [
+  "goldenshiner",
+  "Golden Shiner",
+  "Carpita dorada"
+ ],
+ [
+  "blackcrappie",
+  "Black Crappie",
+  "Mojarra negra"
+ ],
+ [
+  "bowfin",
+  "Bowfin",
+  "Amia"
+ ],
+ [
+  "swordtail",
+  "Green Swordtail",
+  "Pez espada verde"
+ ],
+ [
+  "clownloach",
+  "Clown Loach",
+  "Locha payaso"
+ ],
+ [
+  "pearlgourami",
+  "Pearl Gourami",
+  "Gurami perla"
+ ],
+ [
+  "kuhli",
+  "Kuhli Loach",
+  "Locha kuhli"
+ ],
+ [
+  "banjocat",
+  "Banjo Catfish",
+  "Pez gato banjo"
+ ],
+ [
+  "ghostknife",
+  "Black Ghost Knifefish",
+  "Pez cuchillo fantasma negro"
+ ],
+ [
+  "mandarinfish",
+  "Mandarinfish",
+  "Pez mandarín"
+ ],
+ [
+  "copperband",
+  "Copperband Butterflyfish",
+  "Pez mariposa de bandas cobrizas"
+ ],
+ [
+  "discus",
+  "Red Discus",
+  "Pez disco rojo"
+ ],
+ [
+  "redtailcat",
+  "Redtail Catfish",
+  "Bagre de cola roja"
+ ],
+ [
+  "silverarowana",
+  "Silver Arowana",
+  "Arawana plateada"
+ ],
+ [
+  "haddock",
+  "Haddock",
+  "Eglefino"
+ ],
+ [
+  "oceanpout",
+  "Ocean Pout",
+  "Zoarces americano"
+ ],
+ [
+  "spottedrose",
+  "Spotted Rose Snapper",
+  "Pargo lunarejo"
+ ],
+ [
+  "mexicanhogfish",
+  "Mexican Hogfish",
+  "Vieja mexicana"
+ ],
+ [
+  "stripedbonito",
+  "Pacific Bonito",
+  "Bonito del Pacífico"
+ ],
+ [
+  "swordfish",
+  "Broadbill Swordfish",
+  "Pez espada"
+ ],
+ [
+  "kingangel",
+  "King Angelfish",
+  "Ángel real"
+ ],
+ [
+  "guineafowlpuffer",
+  "Guineafowl Puffer",
+  "Botete de puntos blancos"
+ ],
+ [
+  "barreleye",
+  "Barreleye",
+  "Pez de ojos de barril"
+ ],
+ [
+  "gulper",
+  "Pelican Eel",
+  "Anguila pelícano"
+ ]
+]

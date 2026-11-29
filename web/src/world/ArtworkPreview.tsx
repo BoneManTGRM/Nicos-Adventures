@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { RefObject } from "react";
 import type { LocalProfile } from "../types";
-import type { RenderableMovieCharacter } from "../showtime/movieRenderer";
+import { posterSubjects } from "./posterSubjects";
 import { loadDirectorArt, disposeDirectorArt, type DirectorArt } from "../showtime/directorArt";
-import { mergeAnimalLibrary } from "../FeatureArt";
-import { localizeAnimalCompat } from "../i18n/animalsCompat";
 import "./illustrated-art.css";
 import type { ArtworkRecord } from "../types";
 export const BACKGROUNDS = [
@@ -31,17 +29,9 @@ export function ArtworkPreview({ artwork, profile, canvasRef }: { artwork: Artwo
   const [loadedArt, setLoadedArt] = useState<{ requestKey: string; art: DirectorArt } | null>(null);
   const [error, setError] = useState(false);
   const [retry, setRetry] = useState(0);
-  const subject = useMemo<RenderableMovieCharacter | undefined>(() => {
-    const characters: RenderableMovieCharacter[] = [
-      {key:"nico",kind:"nico",id:"nico",name:"Nico"},
-      ...["Becca","Lua"].map(name => ({key:name,kind:"friend" as const,id:name.toLowerCase(),name})),
-      {key:profile.robot.id,kind:"robot",id:profile.robot.id,name:profile.robot.name,robot:profile.robot},
-      ...profile.monsters.map(monster=>({key:monster.id,kind:"monster" as const,id:monster.id,name:monster.name,monster})),
-      ...profile.pets.map(pet=>({key:pet.id,kind:"pet" as const,id:pet.id,name:pet.name,pet})),
-      ...mergeAnimalLibrary(profile.animals).map(animal=>({key:animal.id,kind:"animal" as const,id:animal.id,name:localizeAnimalCompat(animal,profile.language).name,animal})),
-    ];
-    return characters.find(item => item.name === artwork.subject);
-  }, [artwork.subject, profile.robot, profile.monsters, profile.pets, profile.animals, profile.language]);
+  const subjects = useMemo(() => posterSubjects(profile), [profile]);
+  const subject = subjects.find(item => item.key === artwork.subjectKey) ??
+    subjects.find(item => item.name === artwork.subject || item.aliases?.includes(artwork.subject));
   const scene = ({"Starry Space":"space","Jungle Discovery":"jungle","Ocean Lab":"ocean","Dinosaur Valley":"dinosaur-valley","Robot Home":"robot-home","Sunset Stage":"star-stage"} as Record<string,string>)[artwork.background] ?? "space";
   const requestKey = JSON.stringify([scene, subject?.key ?? null, profile.nico.profession]);
   const art = loadedArt?.requestKey === requestKey ? loadedArt.art : null;

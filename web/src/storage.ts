@@ -286,6 +286,7 @@ function normalizeArtwork(candidate: unknown): ArtworkRecord | null {
     title: clampText(value.title, 60, "Untitled Artwork"),
     background: clampText(value.background, 60, "Starry Space"),
     subject: clampText(value.subject, 80, "Nico"),
+    subjectKey: clampText(value.subjectKey, 160) || undefined,
     frame: clampText(value.frame, 60, "Gold Frame"),
     caption: clampText(value.caption, 140),
     scale: typeof value.scale === "number" && Number.isFinite(value.scale) ? Math.max(.65, Math.min(1.2, value.scale)) : 1,

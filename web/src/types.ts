@@ -85,7 +85,7 @@ export type MonsterRecord = {
 };
 
 export type PetRecord = { id: string; name: string; species: string; color: string; accessory: string; personality: string; bond: number; tricks: string[]; evolutionTier?: number; };
-export type ArtworkRecord = { id: string; title: string; background: string; subject: string; frame: string; caption: string; scale?: number; offset?: number; };
+export type ArtworkRecord = { id: string; title: string; background: string; subject: string; subjectKey?: string; frame: string; caption: string; scale?: number; offset?: number; };
 export type StoryRecord = {
   id: string;
   title: string;

@@ -14,6 +14,8 @@ export type RenderableMovieCharacter = {
   kind: MovieCharacterKind;
   id: string;
   name: string;
+  portrait?: { source: string; rect?: [number, number, number, number] };
+  profession?: import("../types").NicoProfessionId;
   robot?: Robot;
   monster?: MonsterRecord;
   pet?: PetRecord;
