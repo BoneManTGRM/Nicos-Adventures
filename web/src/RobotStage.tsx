@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { PremiumBoltBotSprite } from "./boltbot/PremiumBoltBotSprite";
 import type { Robot } from "./types";
 
@@ -7,6 +8,8 @@ type Props = {
   statusLabel?: string;
   levelLabel?: string;
   ariaLabel?: string;
+  children?: ReactNode;
+  motionId?: number;
 };
 
 export function RobotStage({
@@ -15,6 +18,8 @@ export function RobotStage({
   statusLabel = "READY",
   levelLabel = "LV",
   ariaLabel,
+  children,
+  motionId,
 }: Props) {
   return (
     <section
@@ -23,7 +28,9 @@ export function RobotStage({
       data-robot-stage="premium-2d"
     >
       <div className="hangar__light" />
+      {children}
       <PremiumBoltBotSprite
+        key={motionId}
         robot={robot}
         action={pose}
         className={`mecha mecha--${pose}`}

@@ -17,6 +17,14 @@ const BoltBotTestChamber = lazy(() => import("./BoltBotTestChamber").then((modul
 const RELIABLE_MOVEMENT_POSES = new Set<RobotPose>(["wave", "launch", "scan", "repair", "lights", "celebrate"]);
 export const ROBOT_MOVEMENTS = ROBOT_ACTIONS.filter((action) => RELIABLE_MOVEMENT_POSES.has(action.pose));
 
+const rescueMoves = ["scan", "repair", "launch"] as const;
+const rescuePrompts = [
+  { en: "Scan the hangar for the lost drone.", "es-MX": "Escanea el hangar para encontrar el dron." },
+  { en: "Found it! Repair its broken rotor.", "es-MX": "¡Ahí está! Repara el rotor averiado." },
+  { en: "Rotor ready. Fly alongside the drone!", "es-MX": "Rotor listo. ¡Vuela junto al dron!" },
+  { en: "Your drone is flying again!", "es-MX": "¡Tu dron volvió a volar!" },
+];
+
 export function RoboLab({
   profile,
   update,
@@ -30,6 +38,8 @@ export function RoboLab({
 }) {
   const language = profile.language;
   const [pose, setPose] = useState<RobotPose>("idle");
+  const [motionId, setMotionId] = useState(0);
+  const [rescueStep, setRescueStep] = useState(0);
   const motionTimer = useRef<number | null>(null);
   const robot = profile.robot;
   const selectedJob = robot.job || ROBOT_JOBS[0];
@@ -42,6 +52,7 @@ export function RoboLab({
   const play = (next: RobotPose) => {
     if (motionTimer.current !== null) window.clearTimeout(motionTimer.current);
     setPose(next);
+    setMotionId((id) => id + 1);
     motionTimer.current = window.setTimeout(() => {
       setPose("idle");
       motionTimer.current = null;
@@ -91,7 +102,24 @@ export function RoboLab({
             pose={pose}
             statusLabel={optionLabel(selectedJob, language)}
             levelLabel={tr(ui.levelShort, language)}
-          />
+            motionId={motionId}
+          >
+            <span className="rescue-effects" data-action={pose} key={motionId} aria-hidden="true" />
+            <span className="rescue-drone" data-step={rescueStep} aria-hidden="true">
+              <i /><b /><i />
+            </span>
+          </RobotStage>
+          <div className="rescue-brief">
+            <div role="status">
+              <strong>{language === "es-MX" ? "Rescate del dron" : "Drone rescue"}</strong>
+              <span>{tr(rescuePrompts[rescueStep], language)}</span>
+            </div>
+            {rescueStep === rescueMoves.length ? (
+              <button type="button" onClick={() => setRescueStep(0)}>
+                {language === "es-MX" ? "Repetir" : "Replay"}
+              </button>
+            ) : <b>{rescueStep} / {rescueMoves.length}</b>}
+          </div>
           <details className="robo-lab-disclosure robo-lab-motion" open>
             <summary>{language === "es-MX" ? "Movimientos de BoltBot" : "BoltBot movements"}</summary>
             <div className="robot-action-grid" role="group" aria-label={language === "es-MX" ? "Movimientos del robot" : "Robot movements"}>
@@ -101,7 +129,11 @@ export function RoboLab({
                   key={action.pose}
                   aria-pressed={pose === action.pose}
                   className={pose === action.pose ? "active" : ""}
-                  onClick={() => play(action.pose)}
+                  data-guided={rescueMoves[rescueStep] === action.pose}
+                  onClick={() => {
+                    play(action.pose);
+                    setRescueStep((step) => rescueMoves[step] === action.pose ? step + 1 : step);
+                  }}
                 >
                   <span aria-hidden="true">{action.icon}</span> {language === "es-MX" ? action.es : action.en}
                 </button>
