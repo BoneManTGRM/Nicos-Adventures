@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101c20"><meta name="description" content="Guide Nico’s three-eyed dragon through the moonlit orchard and bring a harvest home to Apple Hollow.">
+<title>Apple Hollow · Moonwing Flight</title>
+<link rel="preload" as="image" href="assets/home.webp"><link rel="stylesheet" href="style.css?v=wildwood"><link rel="stylesheet" href="treehouse.css?v=wildwood"><link rel="stylesheet" href="village.css?v=wildwood">
+<script defer src="world.js?v=wildwood"></script><script defer src="dragon.js?v=wildwood"></script><script defer src="flight-art.js?v=wildwood"></script><script defer src="game.js?v=wildwood"></script><script defer src="sound.js?v=wildwood"></script><script defer src="treehouse.js?v=wildwood"></script><script defer src="village.js?v=wildwood"></script><script defer src="wildwood.js?v=steering2"></script><script defer src="quest.js"></script><script defer src="guardian.js"></script><script defer src="race.js"></script><script defer src="ui.js?v=wildwood"></script>
+</head>
+<body>
+<main id="app" data-view="home">
+<div class="cover" aria-hidden="true"></div><div class="cover-tint" aria-hidden="true"></div>
+<canvas id="field" role="img" aria-label="Moonlit orchard flight. Drag to fly, or use the arrow keys. Swing your sword with the sword button or Space. Use Moonburst or E to protect the dragon and pull in apples." hidden></canvas>
+<header id="top"><button class="brand" id="meet-dragon" aria-label="Meet Nico’s dragon"><canvas data-icon="dragoncrest" aria-hidden="true"></canvas><span>Nico’s Dragon</span></button>
+<div class="tools"><button id="house-open" class="house-open" title="Visit your treehouse"><canvas data-icon="home"></canvas><span>Treehouse</span><small id="home-pantry" hidden></small></button><button class="round" id="sound" title="Turn sound on" aria-label="Turn sound on" aria-pressed="false"><canvas data-icon="mute"></canvas></button><button class="round" id="help" aria-label="How to play" title="How to play"><span class="help-mark">?</span></button></div></header>
+<div id="motes" aria-hidden="true"></div>
+<section id="home" aria-labelledby="title">
+<div class="home-copy"><div class="ornament" aria-hidden="true"><i></i><canvas data-icon="moon"></canvas><i></i></div>
+<h1 id="title">Apple Hollow</h1><div class="subname"><span></span>Moonwing Flight<span></span></div>
+<p class="blurb">Grab a giant apple, wreck the twig fort, and hunt for the secret behind the falls.</p>
+<div class="modes" role="group" aria-label="Flight difficulty"><button data-mode="easy" aria-pressed="true"><canvas data-icon="leaf"></canvas>Easy</button><button data-mode="adventure" aria-pressed="false"><canvas data-icon="sword"></canvas>Adventure</button></div>
+<p id="mode-note">A peaceful flight with no damage.</p>
+<div class="home-actions"><button id="wildwood" class="gold"><canvas data-icon="play"></canvas>Play Wildwood</button><button id="quest" class="ghost"><canvas data-icon="play"></canvas>Play Lantern Trail</button><button id="guardian" class="ghost"><canvas data-icon="sword"></canvas>Rescue Flicker</button><button id="play" class="ghost"><canvas data-icon="play"></canvas><span>Race Wisp</span></button><button id="map" class="ghost"><canvas data-icon="map"></canvas>Flight map</button><button id="village-open" class="village-entry"><canvas data-icon="village"></canvas>Visit village</button></div></div>
+</section>
+<section id="village" aria-label="Dragon village" hidden></section>
+<section id="house" aria-label="Treehouse" hidden></section>
+<section id="flight" aria-label="Flight controls" hidden>
+<div class="hud"><div class="flight-name"><span id="route-label">Lantern Orchard</span><div class="track" role="progressbar" aria-label="Flight distance" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div><div class="count"><canvas data-icon="apple"></canvas><b id="apple-count">0 / 8</b></div><div class="count feat-count"><canvas id="feat-icon" data-icon="lantern"></canvas><b id="feat-count">0 / 3</b></div><div id="health" class="health" aria-label="Hearts"></div><button class="round" id="pause" aria-label="Pause flight"><canvas data-icon="pause"></canvas></button></div>
+<div class="run-hud"><span id="run-tag" hidden></span><span id="flight-score">0 points</span><span id="flight-combo" hidden></span></div><div class="flight-bottom"><span id="steer" class="steer"></span><div class="abilities"><button id="burst" class="power" aria-label="Moonburst"><canvas data-icon="eye"></canvas><span>Moonburst</span><small id="burst-state">Ready</small></button><button id="swing" class="swing" aria-label="Swing sword"><canvas data-icon="sword"></canvas><span>Swing</span></button></div></div>
+<p id="hint" class="hint" role="status" hidden></p>
+</section>
+<section id="dialog-wrap" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title" tabindex="-1"><div id="dlg-body"></div></div></section>
+</main>
+</body></html>

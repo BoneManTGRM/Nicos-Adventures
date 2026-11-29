@@ -10,6 +10,7 @@ import type { LocalProfile, SectionId } from "../types";
 import { tr, ui } from "../i18n/core";
 import { NicoVideoCard } from "./NicoVideoCard";
 import { nextAdventure } from "./journey";
+import { AppleHollowEntry } from "./AppleHollowEntry";
 import { MoonpawEntry } from "./MoonpawEntry";
 import { MascarasEntry } from "./MascarasEntry";
 import { SkullwingEntry } from "./SkullwingEntry";
@@ -78,6 +79,7 @@ export function WorldMap({
         </div>
         <div className="atlas-shortcuts"><a href="/games/moonpaw/">{language === "es-MX" ? "Jugar Moonpaw" : "Play Moonpaw"}</a><a href="#star-bridge">{language === "es-MX" ? "Puente Estelar" : "Star Bridge"}</a><a href="#destinations">{language === "es-MX" ? "Guía de destinos" : "Destination guide"}</a></div>
       </section>
+      <AppleHollowEntry es={language === "es-MX"} />
       <MoonpawEntry es={language === "es-MX"} />
       <MascarasEntry es={language === "es-MX"} />
       <SkullwingEntry es={language === "es-MX"} />
