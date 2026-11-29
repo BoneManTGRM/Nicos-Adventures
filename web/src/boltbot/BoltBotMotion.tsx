@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import atlas from "../assets/boltbot/boltbot-premium-poses-atlas.webp";
-import { premiumBoltBotPose, premiumBoltBotSpriteStyle, PREMIUM_BOLTBOT_POSES } from "./canonicalBoltBotArt";
+import { premiumBoltBotPose, premiumBoltBotSpriteStyle } from "./canonicalBoltBotArt";
 import { makeMotionRenderer } from "./motionRenderer";
 
 export function BoltBotMotion({ action, sequence, name }: { action: string; sequence: number; name: string }) {
@@ -13,49 +13,35 @@ export function BoltBotMotion({ action, sequence, name }: { action: string; sequ
     const surface = canvas.current;
     if (!surface) return;
     const preference = matchMedia("(prefers-reduced-motion: reduce)");
-    let dispose: (() => void) | undefined;
+
     let frame = 0;
     let mounted = true;
     const picture = new Image();
     function stop() {
       cancelAnimationFrame(frame);
-      dispose?.();
-      dispose = undefined;
+
       if (mounted) setReady(false);
     }
     function start() {
       stop();
-      if (!mounted || preference.matches || !surface || !picture.naturalWidth) return;
+      if (!mounted || document.hidden || preference.matches || !surface || !picture.naturalWidth) return;
       const renderer = makeMotionRenderer(surface, picture);
       if (!renderer) return;
-      dispose = renderer.dispose;
       let current = command.current;
-      let previous = current;
-      let started = performance.now(), previousStart = started;
+      let started = performance.now();
       const draw = (now: number) => {
         if (current !== command.current) {
-          previous = current;
-          previousStart = started;
+          renderer.begin();
           current = command.current;
           started = now;
         }
-        const elapsed = (now - started) / 1000;
-        const mix = Math.min(1, elapsed / 0.12);
-        const renderPose = (pose: string, time: number, opacity: number) => {
-          const cell = PREMIUM_BOLTBOT_POSES.indexOf(premiumBoltBotPose(pose));
-          renderer.draw(cell, time, opacity);
-        };
-        renderer.clear();
-        if (mix < 1) renderPose(previous.action, (now - previousStart) / 1000, 1 - mix);
-        renderPose(current.action, elapsed, mix);
+        renderer.draw(current.action, (now - started) / 1000);
         frame = requestAnimationFrame(draw);
       };
       draw(started);
       setReady(true);
     }
-    const lost = (event: Event) => { event.preventDefault(); stop(); };
-    surface.addEventListener("webglcontextlost", lost);
-    surface.addEventListener("webglcontextrestored", start);
+    document.addEventListener("visibilitychange", start);
     preference.addEventListener("change", start);
     picture.onload = start;
     picture.src = atlas;
@@ -64,8 +50,7 @@ export function BoltBotMotion({ action, sequence, name }: { action: string; sequ
       picture.onload = null;
       stop();
       preference.removeEventListener("change", start);
-      surface.removeEventListener("webglcontextlost", lost);
-      surface.removeEventListener("webglcontextrestored", start);
+      document.removeEventListener("visibilitychange", start);
     };
   }, []);
 

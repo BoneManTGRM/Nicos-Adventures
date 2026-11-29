@@ -47,7 +47,7 @@ export function RoboLab({
     motionTimer.current = window.setTimeout(() => {
       setPose("idle");
       motionTimer.current = null;
-    }, 1800);
+    }, next === "launch" ? 2500 : 2000);
   };
 
   const configureForAdventure = () => {

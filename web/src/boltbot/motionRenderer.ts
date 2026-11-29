@@ -1,123 +1,125 @@
-// Bend a textured grid around the joints in each authored pose. Coordinates are
-// relative to one atlas cell, with the origin at the upper left.
-const vertex = `
-attribute vec2 point;
-uniform float cell, time;
-varying vec2 uv;
-varying float glow;
-float joint(vec2 pivot, vec2 radius) {
-  vec2 distance = (point - pivot) / radius;
-  return exp(-dot(distance, distance));
+// Joint pivots and plate outlines are in the original 384 × 512 idle atlas cell.
+type Polygon = number[][];
+const outlines = {
+  head: [[139,79],[244,79],[244,194],[216,202],[184,205],[151,190],[139,173]],
+  body: [[145,198],[164,197],[183,205],[207,205],[223,197],[241,201],[245,235],[235,286],[220,302],[235,308],[228,323],[155,323],[148,307],[161,298],[150,284],[143,234]],
+  upperArm: [[102,157],[122,157],[149,203],[146,246],[136,259],[111,260],[102,248]],
+  forearm: [[101,247],[118,254],[136,255],[138,266],[125,302],[115,310],[86,304],[85,284],[93,257]],
+  hand: [[87,301],[104,299],[124,305],[132,327],[117,353],[86,348],[81,328]],
+  thigh: [[149,300],[178,299],[186,312],[181,342],[142,345],[141,330]],
+  shin: [[143,328],[180,328],[189,379],[183,397],[138,395],[129,381]],
+  boot: [[133,379],[182,385],[187,403],[181,420],[109,421],[112,400]],
+} satisfies Record<string, Polygon>;
+type Plate = { image: HTMLCanvasElement; x: number; y: number };
+type Pose = ReturnType<typeof resting>;
+function resting() {
+  return { y: 0, lean: 0, head: 0, shoulderL: 0, shoulderR: 0, elbowL: 0, elbowR: 0,
+    wristL: 0, wristR: 0, hipL: 0, hipR: 0, kneeL: 0, kneeR: 0, liftL: 0, liftR: 0, jet: 0, scan: 0, spark: 0, core: 0 };
 }
-vec2 turn(vec2 pivot, float angle) {
-  vec2 r = (point - pivot) * vec2(.75, 1.);
-  float c = cos(angle), s = sin(angle);
-  return (vec2(c*r.x-s*r.y, s*r.x+c*r.y) - r) / vec2(.75,1.);
-}
-void main() {
-  vec2 p = point;
-  float beat = sin(time*7.);
-  float feet = 1.-smoothstep(.55,.79,point.y);
-  glow = 0.;
-  if (cell < .5) {
-    p.y -= .007 * feet * sin(time*2.5);
-  } else if (cell < 1.5) {
-    // Wrist and forearm swing around the raised elbow; boots stay planted.
-    p += joint(vec2(.245,.34),vec2(.12,.16))*turn(vec2(.29,.435),.59*sin(time*13.));
-    p += joint(vec2(.50,.31),vec2(.15,.14))*turn(vec2(.5,.41),.055*beat);
-  } else if (cell < 2.5) {
-    float lift = smoothstep(.12,.56,time)*(1.-smoothstep(1.35,1.78,time));
-    float crouch = .034*(exp(-pow(abs(time-.13)/.09,2.))+exp(-pow(abs(time-1.62)/.10,2.)));
-    p.y += crouch*feet - lift*(.115+.011*sin(time*11.));
-    p.x += lift*.027;
-    p += lift*joint(vec2(.29,.70),vec2(.15,.15))*turn(vec2(.41,.60),.35);
-    p += lift*joint(vec2(.60,.76),vec2(.14,.15))*turn(vec2(.52,.62),-.22);
-  } else if (cell < 3.5) {
-    float sweep = sin(time*4.8);
-    p += joint(vec2(.43,.32),vec2(.18,.14))*vec2(.027*sweep,0.);
-    p += smoothstep(.53,.76,point.x)*turn(vec2(.53,.46),.30*sweep);
-    glow = .25*max(0.,sweep)*smoothstep(.61,.80,point.x);
-  } else if (cell < 4.5) {
-    // Tip the diagnostic display toward the viewer as the chest core pulses.
-    p += joint(vec2(.68,.42),vec2(.15,.17))*turn(vec2(.60,.51),.19*beat);
-    glow = (.35+.32*beat)*(joint(vec2(.50,.46),vec2(.08,.07))+joint(vec2(.69,.41),vec2(.13,.11)));
-  } else if (cell < 5.5) {
-    float stroke = sin(time*13.);
-    p += joint(vec2(.62,.47),vec2(.22,.12))*turn(vec2(.39,.52),.28*stroke);
-    p += joint(vec2(.52,.32),vec2(.17,.15))*vec2(.005,.013)*stroke;
-  } else {
-    float jump = max(0.,sin(time*8.));
-    p.y -= .082*jump;
-    p.y += .033*feet*(1.-jump);
-    p += joint(vec2(.23,.27),vec2(.14,.18))*turn(vec2(.39,.42),-.27*beat);
-    p += joint(vec2(.74,.27),vec2(.15,.18))*turn(vec2(.59,.42),.27*beat);
-    p += joint(vec2(.57,.72),vec2(.13,.13))*turn(vec2(.55,.56),-.16*jump);
-  }
-  uv = (clamp(point,vec2(.001),vec2(.999))+vec2(mod(cell,4.),floor(cell/4.)))/vec2(4.,2.);
-  gl_Position = vec4(p.x*2.-1.,1.-p.y*2.,0.,1.);
-}`;
-const fragment = `
-precision mediump float;
-uniform sampler2D art;
-uniform float opacity;
-varying vec2 uv;
-varying float glow;
-void main() {
-  vec4 pixel = texture2D(art,uv);
-  gl_FragColor = vec4(pixel.rgb*(1.+glow),pixel.a)*opacity;
-}`;
+const smooth = (t: number) => { const v = Math.max(0, Math.min(1,t)); return v*v*(3-2*v); };
+const radians = (degrees: number) => degrees*Math.PI/180;
 
+function choreography(action: string, t: number): Pose {
+  const p = resting(), wave = Math.sin(t*11), slow = Math.sin(t*3);
+  p.head = 2*slow; p.shoulderL = 2*slow; p.shoulderR = -2*slow;
+  if (action === "wave") {
+    p.shoulderL = 76; p.elbowL = 78 + 21*wave; p.wristL = 12*wave; p.head = -8; p.lean = 3;
+  } else if (action === "launch") {
+    const rise = smooth((t-.25)/.46)*(1-smooth((t-1.64)/.53));
+    const crouch = 10*Math.exp(-((t-.19)**2)/.009) + 9*Math.exp(-((t-2.17)**2)/.009);
+    p.y = crouch-rise*(56+4*slow); p.lean = -5*rise;
+    p.hipL = 18*rise-crouch; p.hipR = -14*rise+crouch; p.kneeL = -12*rise; p.kneeR = 9*rise;
+    p.shoulderL = 22*rise; p.shoulderR = -22*rise; p.jet = rise;
+  } else if (action === "scan") {
+    p.head = -10+12*slow; p.shoulderR = -42; p.elbowR = -49+13*slow; p.wristR = 5*slow; p.scan = 1; p.lean = -3;
+  } else if (action === "repair") {
+    const stroke = .5+.5*Math.cos(t*11);
+    p.head = 14; p.lean = 7; p.shoulderR = -42; p.elbowR = -45+32*stroke;
+    p.wristR = 15*stroke; p.shoulderL = -13; p.elbowL = -35; p.spark = stroke**5;
+  } else if (action === "lights" || action === "charge") {
+    p.shoulderL = 27; p.shoulderR = -27; p.head = 5*slow; p.core = .45+.55*(.5+.5*Math.sin(t*5));
+  } else if (action === "celebrate" || action === "dance") {
+    const hop = Math.max(0,Math.sin(t*7));
+    p.y = -26*hop; p.lean = 6*Math.sin(t*3.5); p.head = -p.lean;
+    p.shoulderL = 105+22*hop; p.shoulderR = -105-22*hop; p.elbowL = 25; p.elbowR = -25;
+    p.hipL = 14*hop; p.hipR = -14*hop; p.kneeL = -9*hop; p.kneeR = 9*hop;
+  } else if (action === "drive") {
+    p.shoulderL = 13*wave; p.shoulderR = -13*wave; p.hipL = 7*wave; p.hipR = -7*wave;
+    p.liftL = -11*Math.max(0,wave); p.liftR = -11*Math.max(0,-wave); p.y = -2*Math.abs(wave);
+  } else if (action === "rest") {
+    p.y = 7; p.head = 10; p.hipL = -9; p.hipR = 9;
+  } else if (action === "snack") {
+    p.shoulderR = 14; p.elbowR = 105+8*slow; p.head = 7*slow;
+  }
+  return p;
+}
+function plate(picture: HTMLImageElement, polygon: Polygon, mirror = false): Plate {
+  const vertices = polygon.map(([x,y]) => [mirror ? 386-x : x,y]);
+  const x = Math.min(...vertices.map(v=>v[0])), y = Math.min(...vertices.map(v=>v[1]));
+  const image = document.createElement("canvas");
+  image.width = Math.max(...vertices.map(v=>v[0]))-x+1; image.height = Math.max(...vertices.map(v=>v[1]))-y+1;
+  const pen = image.getContext("2d")!;
+  pen.translate(-x,-y); pen.beginPath(); vertices.forEach(([px,py],i)=> i ? pen.lineTo(px,py) : pen.moveTo(px,py));
+  pen.closePath(); pen.clip(); pen.drawImage(picture,0,0);
+  return { image,x,y };
+}
 export function makeMotionRenderer(surface: HTMLCanvasElement, picture: HTMLImageElement) {
-  const gl = surface.getContext("webgl", { alpha: true, antialias: false, depth: false });
-  if (!gl) return;
-  const program = gl.createProgram();
-  if (!program) return;
-  for (const [kind, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
-    const shader = gl.createShader(kind)!;
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    gl.attachShader(program, shader);
-    gl.deleteShader(shader);
-  }
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { gl.deleteProgram(program); return; }
-  gl.useProgram(program);
-  const coords: number[] = [];
-  const triangles: number[] = [];
-  const cols = 40, rows = 52;
-  for (let y = 0; y <= rows; y++) {
-    for (let x = 0; x <= cols; x++) {
-      coords.push(x/cols,y/rows);
-      const a = y*(cols+1)+x;
-      if (x < cols && y < rows) triangles.push(a,a+1,a+cols+1,a+1,a+cols+2,a+cols+1);
-    }
-  }
-  const points = gl.createBuffer(), indices = gl.createBuffer(), texture = gl.createTexture();
-  gl.bindBuffer(gl.ARRAY_BUFFER,points);
-  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(coords),gl.STATIC_DRAW);
-  const attribute = gl.getAttribLocation(program,"point");
-  gl.enableVertexAttribArray(attribute);
-  gl.vertexAttribPointer(attribute,2,gl.FLOAT,false,0,0);
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,indices);
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(triangles),gl.STATIC_DRAW);
-  gl.bindTexture(gl.TEXTURE_2D,texture);
-  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,picture);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-  gl.enable(gl.BLEND);
-  gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-  const cell = gl.getUniformLocation(program,"cell"), time = gl.getUniformLocation(program,"time"), opacity = gl.getUniformLocation(program,"opacity");
+  const pen = surface.getContext("2d");
+  if (!pen) return;
+  const head = plate(picture,outlines.head), body = plate(picture,outlines.body);
+  const limbs = [false,true].map(mirror=>({
+    upperArm: plate(picture,outlines.upperArm,mirror), forearm: plate(picture,outlines.forearm,mirror), hand: plate(picture,outlines.hand,mirror),
+    thigh: plate(picture,outlines.thigh,mirror), shin: plate(picture,outlines.shin,mirror), boot: plate(picture,outlines.boot,mirror),
+  }));
+  const draw = (part: Plate) => pen.drawImage(part.image,part.x,part.y);
+  const pivot = (x: number,y: number,a: number) => { pen.translate(x,y); pen.rotate(radians(a)); pen.translate(-x,-y); };
+  const bearing = (x:number,y:number,r:number) => {
+    pen.fillStyle="#201e35"; pen.beginPath(); pen.arc(x,y,r,0,Math.PI*2); pen.fill();
+    pen.fillStyle="#454057"; pen.beginPath(); pen.arc(x-1,y-1,r*.64,0,Math.PI*2); pen.fill();
+  };
+  let current = resting(), from = resting();
   return {
-    clear() { gl.clear(gl.COLOR_BUFFER_BIT); },
-    draw(index: number, seconds: number, alpha: number) {
-      gl.uniform1f(cell,index);
-      gl.uniform1f(time,seconds);
-      gl.uniform1f(opacity,alpha);
-      gl.drawElements(gl.TRIANGLES,triangles.length,gl.UNSIGNED_SHORT,0);
+    begin() { from = { ...current }; },
+    draw(action: string, t: number) {
+      const target = choreography(action,t), mix = smooth(t/.19);
+      for (const key of Object.keys(target) as (keyof Pose)[]) current[key] = from[key]+(target[key]-from[key])*mix;
+      const p = current;
+      pen.clearRect(0,0,surface.width,surface.height);
+      pen.save(); pen.translate(193,410); pen.scale(.88,.88); pen.translate(-193,-410+p.y);
+      for (const side of [0,1]) {
+        const right = !!side, x = (n:number)=>right ? 386-n : n, parts = limbs[side];
+        pen.save(); pen.translate(0,right?p.liftR:p.liftL);
+        pivot(x(165),312,right?p.hipR:p.hipL); bearing(x(165),313,11); draw(parts.thigh);
+        pivot(x(163),336,right?p.kneeR:p.kneeL); bearing(x(163),336,11); draw(parts.shin);
+        if (p.jet>.01) {
+          const gradient=pen.createLinearGradient(0,402,0,452);
+          gradient.addColorStop(0,"#f9fffe"); gradient.addColorStop(.36,"#74eaff"); gradient.addColorStop(1,"#1278ff00");
+          pen.fillStyle=gradient; pen.beginPath(); pen.moveTo(x(134),404); pen.lineTo(x(151),404+p.jet*(45+5*Math.sin(t*27))); pen.lineTo(x(170),404); pen.fill();
+        }
+        draw(parts.boot); pen.restore();
+      }
+      pivot(193,294,p.lean);
+      for (const side of [0,1]) {
+        const right = !!side, x = (n:number)=>right ? 386-n : n, parts=limbs[side];
+        pen.save(); bearing(x(139),222,12); pivot(x(139),222,right?p.shoulderR:p.shoulderL); draw(parts.upperArm);
+        pivot(x(122),256,right?p.elbowR:p.elbowL); bearing(x(122),256,9); draw(parts.forearm);
+        pivot(x(107),305,right?p.wristR:p.wristL); bearing(x(107),305,8); draw(parts.hand);
+        if (right && p.scan>.01) {
+          pen.fillStyle="rgba(77,226,255,"+(.25*p.scan)+")"; pen.beginPath(); pen.moveTo(x(107),338); pen.lineTo(x(82),396);pen.lineTo(x(132),396);pen.closePath();pen.fill();
+        }
+        if (right && action==="repair") {
+          pen.strokeStyle="#bcc8d2";pen.lineWidth=5;pen.beginPath();pen.moveTo(x(107),332);pen.lineTo(x(107),349);pen.stroke();
+          pen.strokeStyle="rgba(255,202,105,"+p.spark+")";pen.lineWidth=2;
+          for(let ray=0;ray<5;ray++){const angle=ray*Math.PI/4;pen.beginPath();pen.moveTo(x(107)+4*Math.cos(angle),353+4*Math.sin(angle));pen.lineTo(x(107)+13*Math.cos(angle),353+13*Math.sin(angle));pen.stroke();}
+        }
+        pen.restore();
+      }
+      draw(body);
+      if (p.core>.01) {
+        const light=pen.createRadialGradient(193,256,3,193,256,39);
+        light.addColorStop(0,"rgba(230,255,255,"+p.core+")"); light.addColorStop(1,"#44eaff00");pen.fillStyle=light;pen.fillRect(153,216,80,80);
+      }
+      pivot(193,198,p.head);draw(head);pen.restore();
     },
-    dispose() { gl.deleteBuffer(points); gl.deleteBuffer(indices); gl.deleteTexture(texture); gl.deleteProgram(program); },
   };
 }

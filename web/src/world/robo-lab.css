@@ -111,3 +111,23 @@
 
 .robo-lab-stage .hangar .boltbot-motion { animation: none; }
 .boltbot-motion canvas { display: block; width: 100%; height: 100%; }
+
+/* Keep the feet and landing visible above the nameplate on narrow screens. */
+.robo-lab-stage .hangar {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  align-items: center;
+  min-height: 0;
+  padding: 0;
+}
+.robo-lab-stage .hangar .boltbot-motion { width: min(84%, 340px); grid-row: 1; }
+.robo-lab-stage .hangar .robot-readout {
+  position: relative;
+  inset: auto;
+  grid-row: 2;
+  justify-self: stretch;
+  margin: 0 10px 10px;
+  min-width: 0;
+}
+.robo-lab-stage .hangar::after { bottom: 23%; }
