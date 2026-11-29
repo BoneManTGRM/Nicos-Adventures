@@ -3,7 +3,7 @@
 
   const TAU = 2 * Math.PI;
   const routes = [
-    {slug:'orchard', focus:[.31,.77], y:.53, dust:'255,213,130', sky:['#213d63','#cb9c89','#243e41']},
+    {slug:'orchard', focus:[.13,.64], y:.53, dust:'255,213,130', sky:['#213d63','#cb9c89','#243e41']},
     {slug:'brook', focus:[.42,.79], y:.5, dust:'155,229,236', sky:['#234a79','#68a8c7','#234658']},
     {slug:'canopy', focus:[.34,.70], y:.13, dust:'232,220,250', sky:['#10193d','#535c9b','#242f50']}
   ];
@@ -29,7 +29,7 @@
         }
       };
       image.onerror=()=>{if(slot==='main')world.pending.clear();};
-      const path='assets/'+file+'.webp';
+      const path='assets/'+file+'.webp'+(slot==='main'?'?grove=1':'');
       image.src=scriptRoot ? new URL(path,scriptRoot).href : path;
     }
   }
@@ -49,13 +49,17 @@
 
   // Cover is computed in the source image's coordinate system. This leaves the
   // mountain and waterfall naturally proportioned when an iPhone rotates.
-  function camera(img,w,h,pan,stage) {
+  function camera(img,w,h,pan,stage,trail) {
     const iw=img.naturalWidth||img.width, ih=img.naturalHeight||img.height;
     const portrait=w/h<.95;
     const scale=Math.max(w/iw,h/ih)*(portrait?1.015:1.12);
     const sizeX=iw*scale, sizeY=ih*scale;
     const journey=1-Math.exp(-Math.max(0,pan)/4350);
     const route=routes[stage];
+    if(Number.isFinite(trail)){
+      const fraction=.055+.915*clamp(trail,0,1);
+      return {x:-(sizeX-w)*fraction,y:-(sizeY-h)*.55,w:sizeX,h:sizeY};
+    }
     const horizontal=route.focus[0]+(route.focus[1]-route.focus[0])*journey;
     const vertical=route.y + .017*Math.sin(journey*Math.PI);
     return {x:-(sizeX-w)*horizontal,y:-(sizeY-h)*vertical,w:sizeX,h:sizeY};
@@ -77,7 +81,7 @@
   }
 
   function orchardLights(c,box,t){
-    const lamps=[[.246,.201,.020],[.617,.422,.012],[.691,.466,.016],[.960,.36,.012]];
+    const lamps=[[.085,.41,.013],[.198,.61,.014],[.954,.382,.012],[.938,.67,.016]];
     for(let i=0;i<lamps.length;i++){
       const [u,v,r]=lamps[i];
       const x=box.x+u*box.w,y=box.y+v*box.h;
@@ -90,7 +94,7 @@
     for(let i=0;i<24;i++) {
       const phase=t*(.58+(i%4)*.09)+i*2.53;
       const x=.30+(i*.0617% .49)+Math.sin(phase*.56)*.003;
-      const y=.71+(i*.03483 % .104)+Math.sin(phase*.77)*.0007;
+      const y=.852+(i*.03483 % .074)+Math.sin(phase*.77)*.0007;
       const amount=Math.max(0,Math.sin(phase));
       const len=(.0015+.0014*(i%5))*amount;
       if(amount<.09)continue;
@@ -99,7 +103,7 @@
     }
     for(let i=0;i<8;i++){
       const q=(t*(.57+.047*(i%3))+i*.286)%1;
-      const x=.650+i*.0023-.0028*q, y=.373+q*.17;
+      const x=.813+i*.004-.028*q, y=.21+q*.30;
       c.strokeStyle='rgba(213,248,255,'+(.16*Math.sin(Math.PI*q))+')'; c.lineWidth=.00065;
       c.beginPath();c.moveTo(x,y);c.lineTo(x-.0006,y+.012);c.stroke();
     }
@@ -167,7 +171,7 @@
     }
   }
 
-  function paint(c,w,h,progress,time,index) {
+  function paint(c,w,h,progress,time,index,trail) {
     if(!(w>0&&h>0))return;
     const stage=clamp(Math.floor(index)||0,0,2), world=worlds[stage];
     const pan=Number.isFinite(progress)?progress:0, t=Number.isFinite(time)?time:0;
@@ -175,7 +179,7 @@
     if(!world.loading)loadStage(stage);
     c.save();c.imageSmoothingEnabled=true;
     if(world.main) {
-      const box=camera(world.main,w,h,pan,stage);
+      const box=camera(world.main,w,h,pan,stage,trail);
       c.drawImage(world.main,box.x,box.y,box.w,box.h);
       if(stage===0)orchardLights(c,box,t);
       else if(stage===1)brookWater(c,box,t);
@@ -183,10 +187,10 @@
       // A translucent dusk glaze separates collectible silhouettes from the art.
       c.fillStyle=['rgba(13,24,50,.22)','rgba(12,27,62,.24)','rgba(12,15,43,.16)'][stage];
       c.fillRect(0,0,w,h);
-      if(w>240 && h>130) drawFoliage(c,w,h,pan,t,stage,world.foliage);
+      if(!Number.isFinite(trail) && w>240 && h>130) drawFoliage(c,w,h,pan,t,stage,world.foliage);
     } else {
       fallback(c,w,h,stage);
-      if(world.loading)world.pending.set(c,[w,h,progress,time,index]);
+      if(world.loading)world.pending.set(c,[w,h,progress,time,index,trail]);
     }
     particles(c,w,h,pan,t,stage);
     c.restore();

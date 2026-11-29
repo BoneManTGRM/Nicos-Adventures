@@ -5,7 +5,7 @@ function open({mode,exit,sound,reward,visitVillage}){
  const root=document.createElement('section');root.className='race wildwood';
  root.innerHTML='<canvas class="race-sky" aria-label="Drag anywhere to steer, or tap a spot to fly there, or use arrow keys"></canvas><header><div><b class="ww-place"></b><small class="ww-status"></small></div><button class="ww-pause" aria-label="Pause Wildwood">Ⅱ</button></header><button class="ww-mission">✦ Lantern Rescue</button><p class="ww-tip" role="status"></p><footer><button data-a="grab">Grab</button><button data-a="sword">⚔ Slash</button><button data-a="eye">Third eye</button></footer><div class="race-sheet" hidden></div>';document.querySelector('#app').append(root);
  const el=s=>root.querySelector(s),c=el('canvas'),g=c.getContext('2d'),sheet=el('.race-sheet'),grab=el('[data-a=grab]'),status=el('.ww-status'),place=el('.ww-place'),tip=el('.ww-tip');
- const imgs={};for(const [k,f] of Object.entries({apple:'pickup-apple',home:'pickup-home',spider:'berry-spinner',friend:'villager-wisp',hatch0:'villager-bram',hatch1:'villager-pippa',hatch2:'villager-wisp'})){imgs[k]=new Image();imgs[k].src='assets/'+f+'.webp';}
+ const imgs={};for(const [k,f] of Object.entries({branch:'moss-branch',crate:'twig-crate',cart:'orchard-cart',stump:'wisp-stump',apple:'pickup-apple',home:'pickup-home',spider:'berry-spinner',friend:'villager-wisp',hatch0:'villager-bram',hatch1:'villager-pippa',hatch2:'villager-wisp'})){imgs[k]=new Image();imgs[k].src='assets/'+f+'.webp';}
  let rescue=null,dash=0,dashCool=0;
  let x,y,vx,vy,face,target,holding,cart,blocks,anchors,spider,apples,shots,parts,cam,scale,off,vw,t,act,eye,eyeCool,immune,webKick,hearts,paused=false,raf,prev,tipUntil,secret,awarded,broken,dirty=true;const keys=new Set();const floor=352,end=1850;
  function say(s,sec=2.6){tip.textContent=s;tipUntil=t+sec;}
@@ -116,23 +116,26 @@ function open({mode,exit,sound,reward,visitVillage}){
   if(!rescue&&!awarded&&secret&&broken&&spider.caught){awarded=true;reward();sound('home');panel('Wildwood untangled!','You flattened the fort, found Wisp, and caught the spider in its own silk. You earned 18 pantry apples. Keep flying or rebuild everything for another round.',[['resume','Keep exploring'],['reset','Rebuild'],['home','Home']]);}
  }
  function paint(w,h){
-  g.setTransform(c.width/w,0,0,c.height/h,0,0);window.drawHollowWorld(g,w,h,x*.8,t,x>720?1:0);
+  g.setTransform(c.width/w,0,0,c.height/h,0,0);window.drawHollowWorld(g,w,h,cam,t,0,cam/Math.max(1,end+40-vw));
   g.save();g.translate(-cam*scale,off);g.scale(scale,scale);
   const img=(k,xx,yy,ww,hh)=>{const im=imgs[k];if(im.complete&&im.naturalWidth)g.drawImage(im,xx,yy,ww,hh);};
   const line=(a,b,cc,dd,col,width)=>{g.beginPath();g.moveTo(a,b);g.lineTo(cc,dd);g.strokeStyle=col;g.lineWidth=width;g.stroke();};
   const dot=(xx,yy,r,col)=>{g.beginPath();g.arc(xx,yy,r,0,7);g.fillStyle=col;g.fill();};
-  const plank=g.createLinearGradient(0,floor,0,floor+55);plank.addColorStop(0,'#90a85d');plank.addColorStop(.12,'#755036');plank.addColorStop(1,'#292a30');g.fillStyle=plank;g.fillRect(0,floor,end+100,90);
-  img('home',-35,163,203,202);
+  const tile=498;
+  for(let n=Math.floor(cam/tile);n<=Math.ceil((cam+vw)/tile);n++){
+   g.save();g.translate((n+(n%2))*tile,floor-58);g.scale(n%2?-1:1,1);
+   img('branch',-.5,0,tile+1,164);g.restore();
+  }
   if(!rescue)for(const [sx,label] of [[220,'Twig fort  ›'],[703,'Whisper Falls  ›'],[1152,'Spider web  ›']]){
    line(sx,floor-62,sx,floor,'#66472f',5);g.font='600 13px Georgia';g.textAlign='center';
    const width=g.measureText(label).width+16;g.fillStyle='#4c3729';g.fillRect(sx-width/2,floor-76,width,23);
    g.fillStyle='#fff0be';g.fillText(label,sx,floor-60);
   }
-  for(const b of blocks){g.save();g.translate(b.x,b.y);g.rotate(b.r);g.fillStyle=b.row%2?'#ac7650':'#825034';g.strokeStyle='#483121';g.lineWidth=2;g.fillRect(-30,-14,60,28);g.strokeRect(-30,-14,60,28);line(-25,10,25,-10,'#d5ad79',5);line(-25,-9,23,9,'#d5ad79',3);g.restore();}
-  g.save();g.translate(cart.x,floor-22);g.fillStyle='#7a4929';g.fillRect(-31,-18,62,24);line(-35,-17,34,-17,'#e4b56e',4);for(const k of [-19,19]){dot(k,13,11,'#353033');dot(k,13,5,'#c7985b');}g.restore();
+  for(const b of blocks){g.save();g.translate(b.x,b.y);g.rotate(b.r);img('crate',-32,-17,64,34);g.restore();}
+  img('cart',cart.x-42,floor-48,84,51);
   for(const a of apples)img('apple',a.x-39,a.y-39,78,78);
-  g.fillStyle='#583829';g.fillRect(945,259,82,93);dot(986,293,27,'#1c2625');if(secret)img('friend',961,255+Math.sin(t*4)*3,52,73);
-  g.save();g.globalAlpha=secret?.25:.63;for(let j=0;j<12;j++){line(932+j*9,60,927+j*9,342,['#b8ebf3','#73c8d8','#acdce5'][j%3],7);dot(929+j*9,102+(t*135+j*27)%235,3,'#edffff');}g.restore();
+  img('stump',914,237,146,119);if(secret)img('friend',961,258+Math.sin(t*4)*3,52,73);
+  if(!secret && !rescue){for(let j=0;j<6;j++){const pulse=.5+.5*Math.sin(t*2+j);g.globalAlpha=.18+pulse*.58;dot(974+Math.sin(t+j*2)*19,279+Math.cos(t*.75+j)*18,1.8,'#cbffe4');}g.globalAlpha=1;}
   if(eye>0){g.strokeStyle='#b5ffbe';g.lineWidth=3;g.beginPath();g.arc(x,y,32+(2-eye)*74,0,7);g.stroke();dot(985,280,7,'#ffda72');}
   if(!rescue){for(const a of anchors)if(!a.cut){line(a.x,a.y,spider.x,spider.y,'#e0e4ef',2);dot(a.x,a.y,12,'#a57247');dot(a.x,a.y,7+Math.sin(t*4)*2,'#ffdf7b');}
   for(let j=0;j<3;j++){g.beginPath();g.moveTo(1260,283+j*6);g.quadraticCurveTo(1470,342+j*4,1710,280+j*6);g.strokeStyle='#d7dbed';g.lineWidth=2;g.stroke();}
@@ -141,7 +144,7 @@ function open({mode,exit,sound,reward,visitVillage}){
   }
   if(dash){for(let j=1;j<=4;j++)line(x-face*(12+j*7),y-10+j*4,x-face*(38+j*8),y-10+j*4,"#a9f8d6",2);}
   if(rescue)rescue.draw(g,{x,y},t,cam,vw,{dot,line,img});
-  g.globalAlpha=immune&&Math.sin(t*26)>0?.55:1;window.drawHollowDragon(g,x,y,58,t,vy/700,act?1-act/.32:0,face,{burst:eye/2});g.globalAlpha=1;
+  g.globalAlpha=immune&&Math.sin(t*26)>0?.55:1;window.drawHollowDragon(g,x,y,68,t,vy/700,act?1-act/.32:0,face,{burst:eye/2});g.globalAlpha=1;
   if(act){g.strokeStyle='#ffe4a0';g.lineWidth=4;g.beginPath();g.arc(x,y,45,face>0?-1.3:1.9,face>0?1.3:4.4);g.stroke();}
   for(const p of parts){g.globalAlpha=Math.min(1,p.life*2);g.fillStyle=p.c;g.fillRect(p.x,p.y,4,4);}g.restore();
  }
