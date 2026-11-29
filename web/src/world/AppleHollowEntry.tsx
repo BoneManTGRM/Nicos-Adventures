@@ -7,8 +7,8 @@ export function AppleHollowEntry({ es }: { es: boolean }) {
       <div className="starfall-entry__copy">
         <h2 id="apple-hollow-title">Apple Hollow</h2>
         <p>{es
-          ? "Vuela por el bosque con el dragón de Nico, visita su casa en el árbol y conoce a los dragones de la aldea."
-          : "Fly through Wildwood with Nico’s dragon, visit his treehouse, and meet the dragons of Apple Hollow."}</p>
+          ? "Rescata a tres dragoncitos con el tercer ojo de tu dragón. Guíalos hasta la aldea y gana una medalla para tu casa del árbol."
+          : "Find three lost hatchlings with your dragon’s third eye. Lead them back to the village and win a medal for your treehouse."}</p>
         <a href="/games/apple-hollow/?play=wildwood" data-testid="open-apple-hollow">{es ? "Jugar en el bosque" : "Play Wildwood"}</a>
       </div>
     </article>

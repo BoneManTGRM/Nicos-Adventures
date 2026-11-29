@@ -29,14 +29,15 @@
   const gifts = {pippa:'Lantern Pin', bram:'Apple Tart', wisp:'Star Compass'};
   const friends = Object.fromEntries(Object.keys(gifts).map(id=>[id,Math.min(3,number(saved.friends?.[id]))]));
   const keepsakes = new Set(Object.keys(gifts).filter(id=>friends[id]>0));
+  let rescueMedal=Math.min(3,number(saved.rescueMedal));
   let flicker = saved.flicker === true;
   let circuit = null;
   let journalFrame=0, journalActionAt=0, journalAction='';
   function persist() {
-    try { localStorage.setItem(storeKey, JSON.stringify({mode,stage,sound,records,bestScores,featBests,bestCircuits,pantry,flicker,decor:[...decor],friends,keepsakes:[...keepsakes]})); } catch {}
+    try { localStorage.setItem(storeKey, JSON.stringify({mode,stage,sound,records,bestScores,featBests,bestCircuits,pantry,flicker,rescueMedal,decor:[...decor],friends,keepsakes:[...keepsakes]})); } catch {}
   }
   function houseState() {
-    return {pantry, gifts:[...keepsakes].map(id=>gifts[id]).concat(flicker?['Flicker’s lantern']:[]), decor:[...decor], feats:routes.map((_,i)=>Math.max(number(featBests['easy:'+i]),number(featBests['adventure:'+i])))};
+    return {pantry, gifts:[...keepsakes].map(id=>gifts[id]).concat(flicker?['Flicker’s lantern']:[],rescueMedal?[['','Bronze','Silver','Gold'][rescueMedal]+' Lantern Rescue medal']:[]), decor:[...decor], feats:routes.map((_,i)=>Math.max(number(featBests['easy:'+i]),number(featBests['adventure:'+i])))};
   }
   function pantryBadge() {
     $('home-pantry').textContent=pretty(pantry);$('home-pantry').hidden=pantry===0;
@@ -280,7 +281,7 @@
   $('house-open').addEventListener('click',openHouse);
   $('wildwood').addEventListener('click',()=>{
     setScreen('wildwood');HollowAudio.unlock();HollowAudio.setScene('flight',1);
-    HollowWildwood.open({mode,exit:goHome,sound:n=>HollowAudio.play(n),reward:()=>{pantry+=18;persist();pantryBadge();}});
+    HollowWildwood.open({mode,exit:goHome,visitVillage:openVillage,sound:n=>HollowAudio.play(n),reward:(medal=0)=>{rescueMedal=Math.max(rescueMedal,medal);pantry+=18;persist();pantryBadge();}});
   });
   $('quest').addEventListener('click',()=>{
     setScreen('quest');HollowAudio.unlock();HollowAudio.setScene('flight',0);
@@ -321,5 +322,7 @@
   }
   pantryBadge();persist();paintIcons();syncSound();chooseMode(mode,false);HollowAudio.setScene('home',stage);
   HollowGame.init($('field'),{onHud,onEnd:result,onSound:name=>HollowAudio.play(name)});
-  if (new URLSearchParams(location.search).get('play') === 'wildwood') $('wildwood').click();
+  const launchMode=new URLSearchParams(location.search).get('play');
+  if (launchMode==='wildwood'||launchMode==='lantern-rescue') $('wildwood').click();
+  if (launchMode==='lantern-rescue') document.querySelector('.ww-mission').click();
 })();
