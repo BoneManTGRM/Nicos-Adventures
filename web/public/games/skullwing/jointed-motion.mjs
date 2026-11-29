@@ -1,4 +1,5 @@
 import {parts} from './motion/joints.mjs';
+import {BITE,RELEASE} from './pedestrians.mjs';
 import {drawHeld} from './held-art.mjs';
 import {carryAnchor,nachoCarBite} from './nacho-moves.mjs';
 
@@ -52,6 +53,7 @@ export function jointPose(a,monster,time,reduced=false){
   const rip=h?.phase==='tear'?weight(h.age/.12)*(1-weight((h.age-.18)/.30)):0;
   const recoil=a.grounded?(a.land||0)*(1-slam):0;
   const eating=h?.phase==='eat';
+  const jaw=eating ? weight(h.age/(BITE*.50))*(1-weight((h.age-BITE)/((RELEASE-BITE)*.57))) : 0;
   const chew=eating?Math.sin(Math.PI*clamp((h.age-.29)/.22,0,1)):0;
   const roar=ape?Math.sin(Math.PI*(a.roar||0)):0;
   const windup=h?.phase==='throw'?Math.sin(Math.PI*Math.min(1,h.age/.16)):0;
@@ -148,7 +150,7 @@ export function jointPose(a,monster,time,reduced=false){
     const belly=socket(ape?12:26,ape?-61:-78);
     root.y-=Math.max(0,...contacts,floor(belly,3))*Math.min(1,slam*4);
   }
-  return {body,limbs,root,wing,monster};
+  return {body,limbs,root,wing,monster,jaw};
 }
 function drawBone(c,image,tile,start,end,width){
   const [sx,sy,sw,sh]=tile.rect,[ox,oy]=tile.start;
@@ -158,6 +160,35 @@ function drawBone(c,image,tile,start,end,width){
   c.rotate(Math.atan2(end.y-start.y,end.x-start.x));
   c.scale(length,width);c.rotate(-Math.atan2(dy,dx));
   c.drawImage(image,sx,sy,sw,sh,-ox,-oy,sw,sh);c.restore();
+}
+// Atlas coordinates trace the lip line and the underside of each painted chin.
+const jaws={
+  skullwing:{hinge:[320,96],angle:.69,seam:[[320,94],[331,94],[336,96],[350,95],[358,97],[362,98]],
+    chin:[[363,109],[352,117],[336,113],[322,107]]},
+  nacho:{hinge:[93,49],angle:.78,seam:[[93,49],[100,47],[106,46],[112,47],[115,49],[121,50],[124,49]],
+    chin:[[126,65],[117,73],[105,75],[96,68],[91,57]]}
+};
+function drawBitingBody(c,image,monster,opening){
+  const tile=parts[monster].body.rect,[x,y,w,h]=build[monster].core;
+  const {hinge:[hx,hy],angle,seam,chin}=jaws[monster];
+  const rotate=opening*angle,cos=Math.cos(rotate),sin=Math.sin(rotate);
+  const jaw=new Path2D();
+  jaw.moveTo(...seam[0]);
+  for(const p of [...seam.slice(1),...chin])jaw.lineTo(...p);
+  jaw.closePath();
+  c.save();c.translate(x,y);c.scale(w/tile[2],h/tile[3]);
+  // Cut out the original chin so it never shows through the open mouth.
+  const fixed=new Path2D(jaw);fixed.rect(0,0,tile[2],tile[3]);
+  c.save();c.clip(fixed,'evenodd');c.drawImage(image,...tile,0,0,tile[2],tile[3]);c.restore();
+  c.beginPath();c.moveTo(...seam[0]);
+  for(const p of seam.slice(1))c.lineTo(...p);
+  for(let i=seam.length-1;i>=0;i--){
+    const dx=seam[i][0]-hx,dy=seam[i][1]-hy;
+    c.lineTo(hx+dx*cos-dy*sin,hy+dx*sin+dy*cos);
+  }
+  c.closePath();c.fillStyle='#321221';c.fill();
+  c.translate(hx,hy);c.rotate(rotate);c.translate(-hx,-hy);
+  c.clip(jaw);c.drawImage(image,...tile,0,0,tile[2],tile[3]);c.restore();
 }
 export function articulate(image,pose){
   const {monster,body,limbs,root,wing}=pose,rig=build[monster],tiles=parts[monster],ape=monster==='skullwing';
@@ -187,7 +218,9 @@ export function articulate(image,pose){
       }
       c.restore();
     }
-    c.drawImage(image,...tiles.body.rect,...rig.core);c.restore();
+    if(pose.jaw>0)drawBitingBody(c,image,monster,pose.jaw);
+    else c.drawImage(image,...tiles.body.rect,...rig.core);
+    c.restore();
     chain(1,true);c.restore();
   }};
 }
@@ -238,7 +271,7 @@ function settle(from,to,k){
   const body={...lerpPoint(from.body,to.body,k),tilt:blend(from.body.tilt,to.body.tilt,k)};
   const root={...lerpPoint(from.root,to.root,k),angle:blend(from.root.angle,to.root.angle,k)};
   const wing={angle:blend(from.wing.angle,to.wing.angle,k),fold:blend(from.wing.fold,to.wing.fold,k)};
-  return {monster:to.monster,body,root,wing,limbs};
+  return {monster:to.monster,body,root,wing,limbs,jaw:blend(from.jaw,to.jaw,k)};
 }
 function action(a){
   if(a.dive)return 'dive';
