@@ -19,3 +19,30 @@
 .home-placement-targets button:focus-visible,.home-placement-targets button:hover{background:#79633c;outline:3px solid #fff}
 .living-home .living-home__art{width:18%;height:auto;aspect-ratio:6/7;left:7%;top:5%}
 @media(max-width:600px){.living-home .living-home__art{width:24%}}
+
+.living-home.robot-home-stage { max-width: 750px; margin-inline: auto; }
+.living-home .living-home__room {
+  aspect-ratio: 4 / 5; max-height: none; min-height: 0; border-block: 2px solid #96774d;
+}
+.hideaway-scenery { position: absolute; inset: 0; background: #392e32 url('../assets/atlas/hideaway-observatory.webp') center / 100% 100%; }
+.hideaway-scenery::after { content: ''; position: absolute; inset: 0; transition: background .35s; }
+[data-theme=sunrise] .hideaway-scenery::after { background: linear-gradient(225deg,#ffc775b0,transparent 55%); mix-blend-mode: screen; }
+[data-theme=forest] .hideaway-scenery::after { background: linear-gradient(230deg,#7af6aa91,#276f5833 65%,transparent); mix-blend-mode: soft-light; }
+.living-home .living-home__art { width: 19%; left: 10%; top: 17%; }
+.living-home .hideaway-lantern { left: 48%; top: 13%; width: 5%; height: 3%; border: none; background: transparent; pointer-events: none; }
+.living-home .hideaway-lantern::after { inset: -100% -130%; height: auto; clip-path: none; border-radius: 50%; background: radial-gradient(#ffdb8855,transparent 70%); }
+.living-home .hideaway-lantern.is-repaired::after { background: radial-gradient(#fff7bdcc,#fff0a944 40%,transparent 72%); }
+.living-home .hideaway-station { position: absolute; z-index: 95; scroll-margin-block: 130px; display: grid; place-items: center; width: 44px; height: 44px; min-height: 44px; padding: 0; margin: -22px 0 0 -22px; transform: none; background: transparent; border: 0; }
+.hideaway-station span { display: grid; place-items: center; width: 26px; height: 26px; font-size: 15px; border-radius: 50%; color: #fff6ce; border: 1px solid #f6cf89; background: #241b24e8; box-shadow: 0 2px 7px #1b0e0b; }
+.hideaway-station:focus-visible span, .hideaway-station:hover span { outline: 2px solid #ffe5b4; }
+.living-home .living-home__actor { transform: translate(-50%,-100%) scale(var(--home-depth)); transform-origin: bottom center; }
+.living-home .living-home__actor-art { filter: drop-shadow(1px 3px 2px #27171155); }
+.hideaway-stride, .hideaway-stride > span { display: block; position: absolute; inset: 0; }
+.hideaway-stride .stride-body { clip-path: inset(0 0 36% 0); }
+.hideaway-stride .stride-left { clip-path: inset(63% 49.9% 0 0); transform-origin: 44% 64%; animation: hideaway-foot .42s ease-in-out infinite alternate; }
+.hideaway-stride .stride-right { clip-path: inset(63% 0 0 50%); transform-origin: 56% 64%; animation: hideaway-foot .42s ease-in-out infinite alternate-reverse; }
+.hideaway-stride .premium-boltbot-sprite { animation: none; }
+@keyframes hideaway-foot { from { transform: rotate(-5deg) scaleY(.97); } to { transform: rotate(5deg) scaleY(1.035); } }
+@media (min-width: 680px) { .living-home .living-home__room { aspect-ratio: 1.16; } }
+@media (prefers-reduced-motion: reduce) { .hideaway-stride > span { animation: none !important; } .hideaway-scenery::after { transition: none; } }
+.living-home__actor--robot .living-home__actor-art { position: relative; top: 13%; }

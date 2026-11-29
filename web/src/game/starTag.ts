@@ -177,3 +177,28 @@ export function homePath(start: Point, target: Point): Point[] {
   while (cursor) { path.unshift(cursor); cursor = previous.get(key(cursor)) ?? null; }
   return path;
 }
+
+// Shorten the grid route wherever both feet have a clear line across the floor.
+export function homeWalkRoute(start: Point, target: Point): Point[] {
+  const clear = (from: Point, to: Point) => {
+    const steps = Math.max(1, Math.ceil(distance(from, to) * 3));
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps;
+      if (!homeFree({ x: from.x + (to.x - from.x) * t, z: from.z + (to.z - from.z) * t })) return false;
+    }
+    return true;
+  };
+  if (clear(start, target)) return [target];
+  const grid = homePath(start, target);
+  if (homeFree(target)) grid.push(target);
+  const route: Point[] = [];
+  let from = start;
+  for (let i = 0; i < grid.length; i++) {
+    let end = i;
+    while (end + 1 < grid.length && clear(from, grid[end + 1])) end++;
+    from = grid[end];
+    route.push(from);
+    i = end;
+  }
+  return route;
+}
