@@ -32,7 +32,7 @@
 .living-home .hideaway-lantern { left: 48%; top: 13%; width: 5%; height: 3%; border: none; background: transparent; pointer-events: none; }
 .living-home .hideaway-lantern::after { inset: -100% -130%; height: auto; clip-path: none; border-radius: 50%; background: radial-gradient(#ffdb8855,transparent 70%); }
 .living-home .hideaway-lantern.is-repaired::after { background: radial-gradient(#fff7bdcc,#fff0a944 40%,transparent 72%); }
-.living-home .hideaway-station { position: absolute; z-index: 95; scroll-margin-block: 130px; display: grid; place-items: center; width: 44px; height: 44px; min-height: 44px; padding: 0; transform: translate(-50%,-50%); background: transparent; border: 0; }
+.living-home .hideaway-station { position: absolute; z-index: 95; scroll-margin-block: 130px; display: grid; place-items: center; width: 44px; height: 44px; min-height: 44px; padding: 0; margin: -22px 0 0 -22px; transform: none; background: transparent; border: 0; }
 .hideaway-station span { display: grid; place-items: center; width: 26px; height: 26px; font-size: 15px; border-radius: 50%; color: #fff6ce; border: 1px solid #f6cf89; background: #241b24e8; box-shadow: 0 2px 7px #1b0e0b; }
 .hideaway-station:focus-visible span, .hideaway-station:hover span { outline: 2px solid #ffe5b4; }
 .living-home .living-home__actor { transform: translate(-50%,-100%) scale(var(--home-depth)); transform-origin: bottom center; }
