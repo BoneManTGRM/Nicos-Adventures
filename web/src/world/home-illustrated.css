@@ -46,3 +46,21 @@
 @media (min-width: 680px) { .living-home .living-home__room { aspect-ratio: 1.16; } }
 @media (prefers-reduced-motion: reduce) { .hideaway-stride > span { animation: none !important; } .hideaway-scenery::after { transition: none; } }
 .living-home__actor--robot .living-home__actor-art { position: relative; top: 13%; }
+
+.living-home .living-home__actor-art { position: relative; }
+.living-home .living-home__actor.is-walking .living-home__actor-art { animation: none; }
+.home-standing { display: block; width: 100%; height: 100%; opacity: 1; transition: opacity 100ms linear; }
+.home-standing.hidden-in-stride { opacity: 0; }
+.home-standing .boltbot-motion canvas { display: block; width: 100%; height: 100%; }
+.home-gait { position:absolute; left:50%; bottom:0; height:100%; aspect-ratio:1; transform:translateX(-50%); opacity:0; transition:opacity 100ms linear; background-size:800% 300%; background-repeat:no-repeat; pointer-events:none; }
+.home-gait.in-motion { opacity:1; }
+.home-gait--nico { background-image:url('../assets/home-motion/nico-home-stride.webp'); height:94%; }
+.home-gait--robot { background-image:url('../assets/home-motion/boltbot-home-stride.webp'); height:76%; bottom:15%; }
+@media(prefers-reduced-motion: reduce) {
+  .home-gait, .living-home .hideaway-stride { display:none; }
+  .home-standing.hidden-in-stride { opacity:1; }
+  .home-standing { transition:none; }
+}
+.living-home .costume-gait .stride-body { transform: translateY(calc(-1.4% * var(--lift-left) - 1.4% * var(--lift-right))) rotate(calc(1.5deg * var(--swing))); transform-origin: 50% 64%; }
+.living-home .costume-gait .stride-left { animation:none; transform:translateY(calc(-3% * var(--lift-left))) rotate(calc(9deg * var(--swing))); }
+.living-home .costume-gait .stride-right { animation:none; transform:translateY(calc(-3% * var(--lift-right))) rotate(calc(-9deg * var(--swing))); }
