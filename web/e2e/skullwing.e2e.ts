@@ -42,12 +42,12 @@ async function expectSingleClimbingFigure(page: Page, monster: string) {
   expect(Math.max(...layersPerFrame)).toBe(1);
 }
 
-// Measure the actual torso texture or cookie eye at a fixed screen zoom. A
+// Measure the actual torso texture at a fixed screen zoom. A
 // bounding box around the whole character changes whenever elbows or wings fold.
 async function displayedBodySize(page: Page, monster: string) {
   return page.evaluate(async hero => {
     const proto = CanvasRenderingContext2D.prototype;
-    const drawImage = proto.drawImage, ellipse = proto.ellipse;
+    const drawImage = proto.drawImage;
     let size: number[] = [];
     function record(c: CanvasRenderingContext2D, width: number, height: number) {
       const m = c.getTransform(), css = c.canvas.getBoundingClientRect().width / c.canvas.width;
@@ -57,16 +57,8 @@ async function displayedBodySize(page: Page, monster: string) {
       apply(fn, c: CanvasRenderingContext2D, args) {
         const img = args[0];
         if (c.canvas.id === "world" && img instanceof HTMLImageElement &&
-            img.currentSrc.endsWith("/" + hero + "-joints.webp") && args[1] === 0 && args[2] === 0) {
+            img.currentSrc.endsWith("/" + hero + "-joints.webp") && (hero === "gingerbread" ? args[1] === 516 && args[2] === 4 : args[1] === 0 && args[2] === 0)) {
           record(c, args[7], args[8]);
-        }
-        return Reflect.apply(fn, c, args);
-      },
-    });
-    proto.ellipse = new Proxy(ellipse, {
-      apply(fn, c: CanvasRenderingContext2D, args) {
-        if (hero === "gingerbread" && c.canvas.id === "world" && args[0] === -6 && args[1] === -132) {
-          record(c, 2 * args[2], 2 * args[3]);
         }
         return Reflect.apply(fn, c, args);
       },
@@ -74,7 +66,7 @@ async function displayedBodySize(page: Page, monster: string) {
     try {
       for (let i = 0; i < 8 && !size.length; i++)
         await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
-    } finally { proto.drawImage = drawImage; proto.ellipse = ellipse; }
+    } finally { proto.drawImage = drawImage; }
     return size;
   }, monster);
 }
@@ -362,7 +354,7 @@ for (const monster of ["skullwing","nacho","gingerbread"]) {
       if (onWall) {
         await hold("up", "ArrowUp", 420);
         // Stopping between floors used to leave two entire figures superimposed.
-        if (monster !== "gingerbread") await expectSingleClimbingFigure(page, monster);
+        await expectSingleClimbingFigure(page, monster);
       }
       await hold("attack", "x", 1675);
       await expect(target).toHaveAttribute("data-target", "resident");

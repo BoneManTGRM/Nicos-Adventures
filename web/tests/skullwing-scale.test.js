@@ -4,6 +4,7 @@ import {newCity, press, step} from '../public/games/skullwing/simulation.mjs';
 import {parts} from '../public/games/skullwing/motion/joints.mjs';
 import {crowdFrames} from '../public/games/skullwing/monster-frames.mjs';
 import {drawMonster, jointPose} from '../public/games/skullwing/jointed-motion.mjs';
+import {drawGingerbread} from '../public/games/skullwing/gingerbread-art.mjs';
 import {drawRooms} from '../public/games/skullwing/window-art.mjs';
 import {drawHeld} from '../public/games/skullwing/held-art.mjs';
 import {drawPerson, drawStreetPeople} from '../public/games/skullwing/pedestrian-art.mjs';
@@ -51,7 +52,12 @@ it.each(['skullwing','nacho','gingerbread'])('%s keeps its body and limb proport
         sizes.push(Math.hypot(mid.x-start.x, mid.y-start.y), Math.hypot(end.x-mid.x, end.y-mid.y));
       }
     }
-    if (monster !== 'gingerbread') {
+    if (monster === 'gingerbread') {
+      const draws = traceImages(ctx => drawGingerbread(ctx, actor, city.time, actor.face, true));
+      const coat = draws.find(part => part.src.endsWith('/gingerbread-joints.webp') && part.crop[0] === 516 && part.crop[1] === 4);
+      expect(coat).toBeDefined();
+      sizes.push(coat.width, coat.height);
+    } else {
       const images = traceImages(ctx => drawMonster(ctx, actor, city.time, monster, true));
       for (const part of ['body','upper','fore','thigh','shin','foot']) {
         const rect = parts[monster][part].rect;
@@ -79,6 +85,25 @@ it.each(['skullwing','nacho','gingerbread'])('%s keeps its body and limb proport
   advance(city, .4, {up:true});
   expect(actor.support).toBe(tower);
   sameSize();
+});
+
+it('paints the cookie opening his hands on the wall, punching, and opening his mouth for a resident', () => {
+  const city = newCity(0,'easy','gingerbread'), actor = city.actor;
+  const tiles = () => traceImages(ctx => drawGingerbread(ctx,actor,city.time,actor.face,true))
+    .filter(part => part.src.endsWith('/gingerbread-joints.webp'))
+    .map(part => part.crop.slice(0,2).join(','));
+  expect(tiles()).toContain('4,4');       // frown
+  expect(tiles()).toContain('516,260');   // fist
+  press(city,'climb');
+  expect(tiles()).toContain('516,516');   // open hand
+  press(city,'attack'); advance(city,.12);
+  expect(tiles().some(tile => tile === '516,260' || tile === '516,772')).toBe(true);
+  press(city,'grab'); advance(city,.55);
+  expect(actor.haul?.kind).toBe('resident');
+  press(city,'grab'); advance(city,.23);
+  expect(tiles()).toContain('260,4');     // open mouth
+  advance(city,1);
+  expect(tiles()).toContain('4,4');
 });
 
 it.each([0,1,2,3])('preserves crowd outfit and world height from window to hand to street in district %i', district => {
