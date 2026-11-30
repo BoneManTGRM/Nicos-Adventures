@@ -1,6 +1,7 @@
 import {afterAll, expect, it, vi} from 'vitest';
 import {Matrix3} from 'three';
 import {newCity, press, step} from '../public/games/skullwing/simulation.mjs';
+import {climbWall} from '../public/games/skullwing/climb.mjs';
 import {parts} from '../public/games/skullwing/motion/joints.mjs';
 import {crowdFrames} from '../public/games/skullwing/monster-frames.mjs';
 import {drawMonster, jointPose} from '../public/games/skullwing/jointed-motion.mjs';
@@ -22,12 +23,12 @@ function traceImages(draw) {
   const ctx = {
     save() { stack.push(transform.clone()); },
     restore() { transform = stack.pop(); },
-    translate() {},
+    translate(x,y) { transform.multiply(new Matrix3().makeTranslation(x,y)); },
     scale(x, y) { transform.multiply(new Matrix3().makeScale(x, y)); },
     rotate(angle) { transform.multiply(new Matrix3().makeRotation(angle)); },
     drawImage(image, sx, sy, sw, sh, x, y, w, h) {
-      const [a,b,,c,d] = transform.elements;
-      images.push({src:image.src, crop:[sx,sy,sw,sh], width:Math.hypot(a,b)*w,
+      const [a,b,,c,d,,tx,ty] = transform.elements;
+      images.push({src:image.src, crop:[sx,sy,sw,sh], at:(u,v)=>({x:tx+a*(x+u*w)+c*(y+v*h),y:ty+b*(x+u*w)+d*(y+v*h)}),width:Math.hypot(a,b)*w,
         height:Math.hypot(c,d)*h, area:Math.abs(transform.determinant()*w*h)});
     },
     fill() {}, stroke() {}, beginPath() {}, ellipse() {}, moveTo() {}, lineTo() {},
@@ -104,6 +105,70 @@ it('paints the cookie opening his hands on the wall, punching, and opening his m
   expect(tiles()).toContain('260,4');     // open mouth
   advance(city,1);
   expect(tiles()).toContain('4,4');
+});
+
+it.each(['street-right','street-left','wall-right','wall-left'])('feeds the full-sized person into the painted opening on %s', scene => {
+  const city=newCity(0,'easy','gingerbread'),actor=city.actor,face=scene.endsWith('left')?-1:1;
+  const wall=scene.startsWith('wall');
+  actor.face=actor.yaw=face;
+  if(wall){
+    const tower=city.buildings[0];
+    actor.x=tower.x-face*(tower.w/2+12);
+    press(city,'climb'); press(city,'attack');
+  }else city.people[0].x=actor.x+face*22;
+  press(city,'grab'); advance(city,.55);
+  expect(actor.haul?.kind).toBe(wall?'resident':'person');
+  press(city,'grab');
+  // Exercise the same body lean and neck rotation as eating during a roar.
+  press(city,'roar');
+  const inspect=()=>{
+    const images=traceImages(ctx=>drawGingerbread(ctx,actor,city.time,actor.face));
+    const faceImage=images.find(p=>p.src.endsWith('/gingerbread-joints.webp')&&p.crop[0]===260&&p.crop[1]===4);
+    const person=images.find(p=>p.src.endsWith('/street-people.webp'));
+    expect(faceImage).toBeDefined();
+    expect(person).toBeDefined();
+    const mouth=faceImage.at(145/248,190/242),center=person.at(.5,.5);
+    return {distance:Math.hypot(center.x-mouth.x,center.y-mouth.y),height:person.height};
+  };
+  advance(city,.25);
+  // The person must be visibly delivered to the lips before getting smaller.
+  expect(inspect().height).toBeCloseTo(18,4);
+  expect(inspect().distance).toBeLessThan(3);
+  advance(city,.10);
+  const seated=inspect();
+  expect(seated.distance).toBeLessThan(1);
+  expect(seated.height).toBeGreaterThan(4);
+  expect(seated.height).toBeLessThan(12);
+  advance(city,.05);
+  expect(actor.haul.bit).toBe(true);
+  expect(traceImages(ctx=>drawGingerbread(ctx,actor,city.time,face)).some(p=>p.src.endsWith('/street-people.webp'))).toBe(false);
+});
+
+it('keeps both knees between hip and boot throughout wall travel and the roof transition', () => {
+  const city=newCity(1,'easy','gingerbread'),actor=city.actor;
+  press(city,'climb');
+  const tower=actor.cling.building, heights=[];
+  for(let y=1;y<tower.h;y+=2)heights.push(y);
+  const ranges=[[180,0],[180,0]];
+  for(const y of [...heights,...heights.reverse()]){
+    climbWall(city,y-actor.y);
+    const pose=jointPose(actor,'gingerbread',city.time,true);
+    pose.limbs.forEach(({leg:{start:hip,mid:knee,end:ankle}},i)=>{
+      const a=Math.hypot(knee.x-hip.x,knee.y-hip.y),b=Math.hypot(ankle.x-knee.x,ankle.y-knee.y);
+      const dot=(hip.x-knee.x)*(ankle.x-knee.x)+(hip.y-knee.y)*(ankle.y-knee.y);
+      const angle=Math.acos(dot/(a*b))*180/Math.PI;
+      ranges[i]=[Math.min(ranges[i][0],angle),Math.max(ranges[i][1],angle)];
+      expect(knee.y).toBeGreaterThan(hip.y);
+      expect(ankle.y).toBeGreaterThan(knee.y);
+      expect(a).toBeCloseTo(28,5);
+      expect(b).toBeCloseTo(33,5);
+    });
+  }
+  for(const [min,max] of ranges){
+    expect(min).toBeGreaterThan(94);
+    expect(max).toBeLessThan(166);
+    expect(max-min).toBeGreaterThan(25);
+  }
 });
 
 it.each([0,1,2,3])('preserves crowd outfit and world height from window to hand to street in district %i', district => {
