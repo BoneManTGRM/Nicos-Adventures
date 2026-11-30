@@ -1,17 +1,20 @@
+import {openRoom,punchRoomTarget} from './residents.mjs';
+
 // A torn piece retains its original facade coordinates and jagged outline.
 export function grabWall(s) {
   const a=s.actor;
   if(a.haul||a.dive)return;
   const reach=a.x+54*a.face;
-  const b=s.buildings.filter(b=>b.hp>0&&Math.abs(b.x-reach)<=b.w/2+17&&a.y<b.h+8)
+  const b=a.cling?.building??s.buildings.filter(b=>b.hp>0&&Math.abs(b.x-reach)<=b.w/2+17&&a.y<b.h+8)
     .sort((a,b)=>Math.abs(a.x-reach)-Math.abs(b.x-reach))[0];
   if(!b){s.events.push({kind:'wallMiss'});return;}
   const half=Math.min(16,b.w*.21),side=Math.sign(a.x-b.x)||-a.face;
   const sx=(b.w/2-half-1)*side;
-  const sy=Math.max(15,Math.min(b.h-15,a.y+50-((b.damageSites.length%2)*23)));
+  const room=a.cling?punchRoomTarget(s)?.room:null;
+  const sy=room?.y??Math.max(15,Math.min(b.h-15,a.y+50-((b.damageSites.length%2)*23)));
   const points=[[-half,-7],[-half*.42,-13],[2,-10],[half*.69,-12],[half,-4],[half-3,5],[half*.65,10],[1,8],[-half*.5,12],[-half,6]];
   const chunk={building:b,district:s.district,sx,sy,points,detached:false};
-  a.haul={kind:'wall',monster:s.monster,target:chunk,phase:'tear',age:0,startX:b.x+sx,startY:sy,queued:null};
+  a.haul={kind:'wall',monster:s.monster,target:chunk,phase:'tear',room,age:0,startX:b.x+sx,startY:sy,queued:null};
   s.events.push({kind:'wallGrab'});
 }
 
@@ -21,6 +24,7 @@ export function stepWallTear(s,h,hitBuilding) {
   if(!chunk.detached&&h.age>=.19){
     chunk.detached=true;
     hitBuilding(s,b,1,s.actor.face,h.startX,h.startY,'tear',chunk);
+    if(b.hp>0&&h.room&&openRoom(s,b,h.room))b.openingGraceUntil=s.time+2.5;
     s.events.push({kind:'wallRip',x:h.startX,y:h.startY});
   }
   if(h.age>=.49){h.phase=h.queued||'hold';h.age=0;}

@@ -118,6 +118,61 @@ describe('plane attacks', () => {
 });
 
 describe.each(scenarios)('%s on %s', (monster, difficulty) => {
+  it('tears the occupied floor, throws the chunk and pulls its resident without losing altitude', () => {
+    const city = newCity(0, difficulty, monster);
+    const tower = city.buildings[0];
+    press(city, 'up');
+    const y = city.actor.y;
+    press(city, 'tear');
+    const room = city.actor.haul.room;
+    expect(room.open).toBe(false);
+    press(city, 'attack');
+    advance(city, .85, {attack:true});
+    expect(room.open).toBe(true);
+    advance(city,2,{attack:true});
+    expect(city.events.some(e=>e.kind==='swing')).toBe(false);
+    expect(city.events.filter(e=>e.kind==='toss'&&e.target==='wall')).toHaveLength(1);
+    expect(city.actor.cling?.building).toBe(tower);
+    expect(city.actor.y).toBe(y);
+    const who = room.resident;
+    press(city, 'grab');
+    expect(city.actor.haul.target).toBe(who);
+    press(city, 'grab'); advance(city, 1.4);
+    expect(city.events.filter(e=>e.kind==='chomp'&&e.target==='resident')).toHaveLength(1);
+  });
+
+  it('jumps outward from either wall only when the player holds away and jumps', () => {
+    for (const side of [-1,1]) {
+      const city = newCity(0, difficulty, monster);
+      const tower = approachTower(city, side);
+      press(city, 'up');
+      const oldY = city.actor.y;
+      press(city, 'jump');
+      expect(city.actor.cling?.building).toBe(tower);
+      expect(city.actor.y).toBeGreaterThan(oldY);
+      const direction = side===1?'right':'left';
+      press(city, 'jump', {[direction]:true});
+      expect(city.actor.cling).toBeNull();
+      expect(city.actor.face).toBe(side);
+      expect(city.actor.vx*side).toBeGreaterThan(0);
+      expect(city.actor.vy).toBeGreaterThan(0);
+    }
+  });
+
+  it('executes one follow-up punch from a fast tap and cancels it if Grab intervenes', () => {
+    for(const grab of [false,true]){
+      const city=newCity(0,difficulty,monster), tower=city.buildings[0];
+      press(city,'up'); press(city,'attack');
+      const hp=tower.hp;
+      advance(city,.13);
+      press(city,'attack'); press(city,'attack');
+      if(grab)press(city,'grab');
+      advance(city,.55);
+      expect(tower.hp).toBe(hp-(grab?0:1));
+      if(grab)expect(city.actor.haul?.kind).toBe('resident');
+    }
+  });
+
   it('can hold Smash, step back from the broken window, grab its resident and eat', () => {
     const city = newCity(0, difficulty, monster), tower = city.buildings[0];
     // Walk just inside the painted facade, past the old narrow targeting band.
@@ -300,10 +355,9 @@ describe.each(scenarios)('%s on %s', (monster, difficulty) => {
     if (city.defense) expect(city.defense.hp).toBe(4);
   });
 
-  it('keeps a grip on a missed catch, lets go to catch a close plane, and throws it into a tower', () => {
+  it('keeps its wall grip through a missed catch, a successful catch, and a plane throw', () => {
     const city = newCity(0, difficulty, monster);
     const tower = approachTower(city, -1);
-    // Leave enough room for the released plane to cross the facade.
     city.buildings = [tower];
     city.cars = [];
     press(city, 'climb');
@@ -316,13 +370,13 @@ describe.each(scenarios)('%s on %s', (monster, difficulty) => {
     plane.x = city.actor.x + 30;
     plane.y = city.actor.y + 74;
     press(city, 'grab');
-    expect(city.actor.cling).toBeNull();
+    expect(city.actor.cling?.building).toBe(tower);
     expect(city.actor.haul?.target).toBe(plane);
-    city.actor.x = tower.x - tower.w / 2 - 125;
     advance(city, .6);
     press(city, 'plane');
     advance(city, 1.6);
     expect(city.actor.haul).toBeNull();
+    expect(city.actor.cling?.building).toBe(tower);
     expect(city.air.planes).not.toContain(plane);
     expect(city.events.filter(e => e.kind === 'planeCrash')).toHaveLength(1);
     expect(tower.hp).toBe(tower.maxHp - 2);
