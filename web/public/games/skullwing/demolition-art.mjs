@@ -1,4 +1,5 @@
 // Each moving panel carries a piece of the actual district facade and its impact scars.
+import {drawRooms} from './window-art.mjs';
 import {drawBuilding} from './city-art.mjs';
 
 import {expansionPalettes} from './city-palettes.mjs';
@@ -113,6 +114,8 @@ function facade(b,opts,scale) {
     const sites=b.damageSites?.length?b.damageSites:[{x:b.hitX??0,y:b.hitY??b.h*.4}];
     sites.forEach((site,i)=>exposeRoom(image.c,b,site,i,wear,p));
   }
+  // Empty frames and jagged sills break apart with the real facade.
+  if(b.fall||b.ruin)drawRooms(image.c,b,opts);
   return image;
 }
 

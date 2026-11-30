@@ -1,3 +1,4 @@
+import {drawWindowResident} from './window-art.mjs';
 import {crowdFrames} from './monster-frames.mjs';
 const atlas=typeof Image==='function'?new Image():null;
 if(atlas)atlas.src=new URL('./street-people.webp',import.meta.url).href;
@@ -12,6 +13,11 @@ const outfits = [
 
 // The origin is at the soles so the same figure can stand on the street or in a hand.
 export function drawPerson(c, p, stride, held = false) {
+  if(p.isResident){
+    c.save();c.translate(0,-10);
+    drawWindowResident(c,p,stride,false,held?'held':'street',held?1:p.dir);
+    c.restore();return;
+  }
   if(atlas?.complete&&atlas.naturalWidth){
     const phase=Math.sin(stride),row=held?2:phase>=0?0:1;
     const [x,y,w,h]=crowdFrames[row*4+p.style%4],height=held?23:p.panic?24:22;

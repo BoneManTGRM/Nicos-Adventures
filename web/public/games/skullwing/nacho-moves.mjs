@@ -1,6 +1,9 @@
 import {stepWallTear} from './wall-tear.mjs';
 import {BITE,RELEASE,BITE_POINTS,grabTarget} from './pedestrians.mjs';
 import {planeTarget} from './planes.mjs';
+import {residentTarget} from './residents.mjs';
+import {releaseWall} from './climb.mjs';
+import {climbMouth} from './climb-body.mjs';
 
 const REACH = .10;
 const HOIST = .32;
@@ -44,7 +47,9 @@ export function nachoCarBite(h) {
 export function carryAnchor(a,carBite=nachoCarBite(a.haul)) {
   const h=a.haul,ape=h.monster==='skullwing',car=h.kind==='car'||h.kind==='plane';
   const direction=Math.sin((a.yaw??a.face)*Math.PI/2);
-  const rest=ape?{x:91,y:101}:car?{x:1,y:146}:h.kind==='wall'?{x:23,y:81}:{x:51,y:101};
+  const roomMouth=h.kind==='resident'&&a.cling?climbMouth(a,h.monster):null;
+  const rest=roomMouth?{x:ape?31:13,y:roomMouth.y-16}:
+    ape?{x:91,y:101}:car?{x:1,y:146}:h.kind==='wall'?{x:23,y:81}:{x:51,y:101};
   if(carBite){
     const facing=Math.sign(a.yaw??a.face)||a.face;
     return {x:a.x+facing*carBite.x,y:a.y+carBite.y};
@@ -62,23 +67,42 @@ export function carryAnchor(a,carBite=nachoCarBite(a.haul)) {
     x-=10*wind;y+=5*wind;
   }else if(h.phase==='eat'){
     const k=ease(h.age/BITE);
-    x=mix(x,ape?68:10,k);y=mix(y,ape?96:116,k);
+    x=mix(x,roomMouth?.x??(ape?68:10),k);y=mix(y,roomMouth?.y??(ape?96:116),k);
   }
   return {x:a.x+direction*x,y:a.y+y};
 }
 
-export function liftOrThrow(s, kind) {
+export function liftOrThrow(s, kind, room=null) {
   const a = s.actor, h = a.haul;
   if(h){if(h.kind===kind)chooseHeld(s,'throw');return;}
-  const target = kind === 'plane' ? planeTarget(s) : kind === 'car' ? carTarget(s) : grabTarget(s);
+  if(kind==='resident')room??=residentTarget(s);
+  const target = kind==='resident'?room?.resident:kind==='plane'?planeTarget(s):
+    kind==='car'?carTarget(s):grabTarget(s);
   if (!target) { s.events.push({kind:'liftMiss', target:kind}); return; }
-  if (kind === 'person') target.onStreet = false;
+  if (kind === 'resident') room.resident = null;
+  else if (kind === 'person') target.onStreet = false;
   else target.state = 'held';
   a.haul = {kind, monster:s.monster,target, phase:'lift', age:0, startX:target.x, startY:kind==='person'?8:target.y, queued:null};
   if(kind==='plane'&&s.defense)
     s.defense.attacks=s.defense.attacks.filter(p=>p.source!==target||p.phase!=='warning');
   if(s.monster==='skullwing'&&kind==='person'){a.grip=a.haul;a.grip.person=target;}
   s.events.push({kind:'lift', target:kind});
+}
+
+// All fighters can use Grab for an opened window or a flyby. Street-specific
+// bindings are still handled by the caller when neither target is available.
+export function grabSpecial(s) {
+  const h=s.actor.haul;
+  if(h){
+    if(h.kind!=='resident'&&h.kind!=='plane')return false;
+    chooseHeld(s,'eat');return true;
+  }
+  const room=residentTarget(s);
+  if(room){liftOrThrow(s,'resident',room);return true;}
+  if(!planeTarget(s))return false;
+  liftOrThrow(s,'plane');
+  if(s.actor.cling)releaseWall(s);
+  return true;
 }
 
 export function chooseHeld(s,choice) {
@@ -106,6 +130,7 @@ export function releaseHaul(s, punched=false) {
       angle:0,spin:a.face*4.8,hp:0,chain:0,flightAge:0,fuse:2.6,thrown:true});
   } else {
     launchPerson(target,x,y-8,a.face*(punched?282:225)+a.vx*.25,punched?82:154);
+    if(h.kind==='resident')s.people.push(target);
     if (!target.throwScored) { s.score += 35; target.throwScored = true; }
   }
   a.releaseHand={x:(x-a.x)*(Math.sign(a.yaw)||a.face),y:a.y-y};
@@ -141,7 +166,8 @@ export function stepHauls(s, dt, hitBuilding) {
         if(plane){h.target.state='gone';s.air.planes=s.air.planes.filter(p=>p!==h.target);}
         const healed=!!s.defense&&s.defense.hp<s.defense.maxHp;
         if(healed)s.defense.hp++;
-        s.score+=points;s.events.push(plane?{kind:'chomp',target:'plane',points,healed}:{kind:'chomp',points,healed});
+        s.score+=points;s.events.push(plane||h.kind==='resident'?
+          {kind:'chomp',target:h.kind,points,healed}:{kind:'chomp',points,healed});
       }
       if(h.age>=RELEASE){a.haul=null;a.grip=null;}
     }
