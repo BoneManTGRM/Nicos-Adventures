@@ -1,5 +1,15 @@
-// Paint the same little air racer in the sky, in a monster's hands and during a throw.
-const ink='#273347', gold='#ffd878', paths=new Map();
+// Both the painted interceptor and its instant vector fallback face right.
+const paths=new Map();
+const ink='#212039';
+const cream='#fff0be';
+const gold='#ffc35c';
+const orange='#f56b38';
+const berry='#a4334f';
+const steel='#374564';
+const cyan='#78e8ef';
+const sprite=typeof Image==='function'?new Image():null;
+if(sprite)sprite.src=new URL('./arcade-interceptor.webp',import.meta.url).href;
+
 function paint(c,d,fill,stroke,width=1.2){
   let path=paths.get(d);
   if(!path){path=new Path2D(d);paths.set(d,path);}
@@ -7,44 +17,74 @@ function paint(c,d,fill,stroke,width=1.2){
   if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke(path);}
 }
 
+// Draw at double resolution so the broad paint panels stay clean in close-up.
+function interceptor(c){
+  c.save();c.scale(.5,.5);
+  // Far swept wing and stabilizer. Exposed ice-blue tips break up the silhouette.
+  paint(c,'M-15 -4 L-33 -27 Q-34 -30 -30 -30 L-24 -29 L10 -12 L20 -6 Z',steel,ink,2.5);
+  paint(c,'M-30 -28 L-24 -27 L6 -12 L-3 -12 L-22 -21Z','#6286a0');
+  paint(c,'M-32 -27 L-31 -29 L-24 -28 L-18 -25 L-22 -23Z',cyan);
+  paint(c,'M-36 -3 L-47 -17 Q-48 -19 -44 -19 L-38 -18 L-20 -7 Z',berry,ink,2.2);
+  paint(c,'M-46 -17 L-39 -17 L-33 -13 L-40 -13 Z',gold);
+  // Fuselage, stepped inlet, long pointed nose and a shadow under its belly.
+  paint(c,'M-42 -5 Q-38 -9 -28 -10 L-9 -12 L1 -15 Q11 -15 22 -10 L36 -7 L51 -3 Q53 -2 49 0 L25 7 Q11 11 -7 11 L-28 8 L-42 4Z',orange,ink,3);
+  paint(c,'M-39 -5 Q-32 -8 -22 -9 L-3 -11 L7 -12 L19 -9 L9 -6 L-23 -2 L-40 0Z',cream);
+  paint(c,'M-35 2 L-11 1 L0 -1 L16 2 L29 1 L46 -3 L48 -2 L25 5 Q10 10 -7 9 L-31 6Z',berry);
+  paint(c,'M20 -6 L34 -5 L49 -2 L34 2 L22 2 L28 -1Z','#fff0c8');
+  paint(c,'M33 -5 L50 -2 L40 -.3 L32 -.3Z',gold);
+  // Framed bubble canopy catches the sky in two large facets.
+  paint(c,'M-7 -9 Q-5 -18 4 -20 Q12 -21 20 -14 L24 -10 L17 -7 L3 -6Z','#31557e',ink,2);
+  paint(c,'M-4 -11 Q-1 -18 7 -18 L10 -17 L5 -9Z',cyan);
+  paint(c,'M9 -18 Q14 -18 19 -14 L20 -12 L10 -10 L6 -10Z','#4c98b4');
+  paint(c,'M0 -14 Q3 -17 6 -17 L8 -16 L3 -13Z','#f4ffdf');
+  paint(c,'M13 -16 L10 -10',null,'#b7ddcd',1.1);
+  // Twin nozzles have a dark rim and a bright hot center visible from behind.
+  for(const y of [-4.5,3.5]){
+    c.save();c.translate(-36,y);
+    paint(c,'M-7 -3 L3 -3.6 L9 -1.8 L7 2 L1 3.4 L-7 2.8Z','#4a5269',ink,1.5);
+    paint(c,'M-7 -2 Q-9 0 -7 2 L-4.5 1.8 L-4.5 -1.7Z','#ffb65a',ink,.7);
+    paint(c,'M-3 -2.2 L2 -2.7 L5 -1.5 L-2 -.9Z','#9cc1c6');
+    c.restore();
+  }
+  // Foreground wing root, raked tip and high-contrast sunset racing chevrons.
+  paint(c,'M11 -1 L24 1 Q17 7 5 13 L-23 29 Q-27 31 -36 30 L-36 26 L-13 7 L-18 4 L-15 2Z',orange,ink,2.8);
+  paint(c,'M12 2 L18 2 L-26 27 L-32 27 L-10 9Z',gold);
+  paint(c,'M-2 12 L-10 17 L-16 17 L-12 12 L-6 9Z','#fff1b7');
+  paint(c,'M-9 18 L-14 21 L-20 21 L-17 18 L-13 16Z','#fff1b7');
+  paint(c,'M-24 24 L-27 29 L-35 29 L-34 26 L-30 23Z','#4c7790');
+  paint(c,'M-29 25 L-31 28 L-34.5 28Z',cyan);
+  // Near stabilizer and inlet tie the dark engine housing into the wing root.
+  paint(c,'M-38 3 L-28 5 L-35 12 L-48 14 L-47 11Z','#586d8e',ink,1.8);
+  paint(c,'M-42 9 L-38 8 L-41 12 L-47 13Z',cyan);
+  paint(c,'M-28 -2 L-13 -4 L-9 -2 L-16 1 L-29 2Z',steel,ink,1.2);
+  paint(c,'M-26 -1 L-17 -2 M-24 1 L-18 .1',null,'#9dc4d0',.8);
+  c.restore();
+}
+
 export function drawAttackPlane(c,dir,time,reduced){
   c.save();c.scale(dir,1);c.lineJoin='round';c.lineCap='round';
-  // Far wing, vertical fin and horizontal stabilizer behind the fuselage.
-  paint(c,'M-5 0 L-12 -13 Q-13 -15 -9 -15 L-6 -15 L7 -3 Z','#40909c',ink);
-  paint(c,'M-12 -12 L-4 -12 L-6 -15 L-10 -15 Q-13 -15 -12 -12Z','#f2d08e',ink,.55);
-  paint(c,'M-18 1 L-23 -9 Q-24 -11 -20 -11 L-17 -11 L-8 0Z','#e14e44',ink);
-  paint(c,'M-21 -8 L-15 -7 L-13 -5 L-20 -6Z','#ffdc9d');
-  paint(c,'M-19 -1 L-24 4 Q-25 5 -22 5 L-12 4 L-8 0Z','#55afad',ink,.95);
-  // Cream cowling and two-tone belly with a bubble canopy and a dash of reflection.
-  paint(c,'M-22 -1 Q-18 -3 -7 -3 L-3 -5 Q8 -8 17 -4 Q21 -3 21 0 Q21 4 16 5 Q5 8 -6 5 L-20 2Z','#ffbb54',ink,1.55);
-  paint(c,'M-21 -1 Q-12 -2 -5 -2 Q6 -6 15 -4 L17 -2 Q7 -2 -1 0 L-18 1Z','#fff0c6');
-  paint(c,'M-16 1 L-6 2 Q1 2 10 0 L13 2 Q5 5 -5 4 L-15 2Z','#c64445');
-  paint(c,'M-5 -4 Q-2 -12 5 -11 Q9 -11 12 -5 Q7 -3 -5 -4Z','#63d1d6',ink,1.1);
-  paint(c,'M1 -9 Q4 -11 6 -9 L2 -5 L-1 -5Z','#d7ffef');
-  paint(c,'M6 -10 L8 -5',null,'#325968',.75);
-  // The foreshortened near wing reads as a wing even at phone scale.
-  paint(c,'M2 0 L9 2 L-6 14 Q-8 16 -13 14 L-15 13 Q-16 12 -13 10Z','#69c1bf',ink,1.35);
-  paint(c,'M4 2 L7 2 L-7 13 L-10 13Z','#b6e0cc');
-  paint(c,'M-13 10 L-5 12 L-8 14 Q-10 15 -14 13 L-15 12Z','#e95b47',ink,.6);
-  paint(c,'M14 -5 Q19 -5 21 -2 L21 2 Q20 5 15 5 Q17 1 14 -5Z','#e95643',ink,.9);
-  // The elliptical prop disc collapses as its paddle passes edge-on.
-  const blade=reduced?.8:.32+.68*Math.abs(Math.cos(time*25));
-  c.save();c.translate(22,0);c.rotate(-.16);c.scale(1,blade);
-  paint(c,'M-.8 -1 Q-3 -7 -.6 -11 Q1.2 -12 1.2 -8 L.7 -.7 Q3 5 1.4 10 Q.2 12 -.9 9Z','#f4e5bb',ink,.8);
-  c.restore();paint(c,'M20 -2 Q23 -3 24 0 Q23 2.5 20 2Z',gold,ink,.8);
+  if(sprite?.complete&&sprite.naturalWidth){
+    c.drawImage(sprite,-27,-13.75,54,27.5);
+  }else interceptor(c);
   c.restore();
+}
+
+function exhaust(c,time,reduced){
+  const t=reduced?0:Math.sin(time*17);
+  const painted=sprite?.complete&&sprite.naturalWidth;
+  for(const y of painted?[-.75,2.2]:[-2.2,1.8]){
+    c.save();c.translate(painted?-25.6:-20.5,y);c.scale(1+.16*t,1);
+    paint(c,'M0 -1.5 Q-5 -1.8 -7 -.8 L-19 .4 L-7 .7 Q-3 2 .4 1.35Z','#e6656688');
+    paint(c,'M0 -1.35 Q-3 -1.6 -5 -.55 L-12 .1 L-5 .8 Q-2 1.5 .4 1.1Z','#ffb459');
+    paint(c,'M0 -.65 L-6 .1 L0 .82Z','#fff6cd');
+    c.restore();
+  }
 }
 
 export function drawPlane(c,p,time,reduced){
   c.save();c.translate(p.x,-p.y);c.rotate(p.angle||0);
   if(p.state==='flying'){
-    c.save();c.scale(p.dir,1);
-    const length=reduced?26:27+Math.sin(time*12+p.x*.01)*4;
-    const wake=c.createLinearGradient(-length-10,0,-16,0);
-    wake.addColorStop(0,'rgba(186,237,234,0)');wake.addColorStop(1,'rgba(231,248,219,.62)');
-    c.strokeStyle=wake;c.lineWidth=1.6;c.lineCap='round';c.beginPath();
-    c.moveTo(-length-10,2.4);c.quadraticCurveTo(-26,4,-16,2.5);
-    c.moveTo(-length-5,0);c.lineTo(-17,.2);c.stroke();c.restore();
+    c.save();c.scale(p.dir,1);exhaust(c,time,reduced);c.restore();
   }
   drawAttackPlane(c,p.dir,time,reduced);
   c.restore();

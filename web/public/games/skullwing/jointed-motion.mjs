@@ -1,3 +1,4 @@
+import {climbBody,climbSocket} from './climb-body.mjs';
 import {parts} from './motion/joints.mjs';
 import {BITE,RELEASE} from './pedestrians.mjs';
 import {drawHeld} from './held-art.mjs';
@@ -51,37 +52,42 @@ function wallStep(turns) {
 function climbPose(a,monster) {
   const rig=build[monster],ape=monster==='skullwing';
   const {building,side}=a.cling,wall=(building.x+side*building.w/2-a.x)*a.face;
-  const heightLeft=Math.max(0,building.h-a.y),mantle=weight((86-heightLeft)/86);
-  const phase=a.climbStride/tau;
-  const body={
-    x:(ape?23:0)+mantle*(ape?29:20),
-    y:(ape?31:53)*mantle,
-    tilt:(ape?-.36:.06)+(ape?.67:.32)*mantle
-  };
-  function socket(x,y) {
-    const dy=y+66,cos=Math.cos(body.tilt),sin=Math.sin(body.tilt);
-    return point(body.x+x*cos-dy*sin,body.y-66+x*sin+dy*cos);
-  }
+  const heightLeft=Math.max(0,building.h-a.y),phase=a.climbStride/tau;
+  const body=climbBody(a,monster),mantle=body.mantle;
+  const haul=a.haul, pulling=haul?.kind==='resident', grip=pulling?carryAnchor(a):null;
+  const eating=pulling&&haul.phase==='eat';
+  const jaw=eating?weight(haul.age/(BITE*.50))*(1-weight((haul.age-BITE)/((RELEASE-BITE)*.57))):0;
   // Both hands can use the roof lip of a short building. As the waist clears
   // the cornice, lean over it and push from the feet to reach the rooftop.
   const roofY=-heightLeft;
   const limbs=[0,1].map(index=>{
     const near=index===1,offset=near?0:.5;
     const handStep=wallStep(phase+offset),footStep=wallStep(phase+offset+.5);
-    const shoulder=socket(rig.shoulder[0]+(near?0:ape?22:39),rig.shoulder[1]+(near?0:2));
-    const hip=socket(rig.hip[0]+(near?(ape?-6:-11):(ape?7:23)),rig.hip[1]);
+    const shoulder=climbSocket(body,rig.shoulder[0]+(near?0:ape?22:39),rig.shoulder[1]+(near?0:2));
+    const hip=climbSocket(body,rig.hip[0]+(near?(ape?-6:-11):(ape?7:23)),rig.hip[1]);
     const hand=point(wall+(near?0:5)-6*handStep.lift+mantle*6,
       Math.max(roofY+1,-114+handStep.y+(near?0:3)));
     const foot=point(wall-(ape?18:11)-7*footStep.lift+mantle*4,
       Math.max(roofY-1,-29+footStep.y+(near?0:3)));
-    if(a.swipe>0&&near===Boolean(a.hand)) {
+    if(near&&grip) {
+      const reach=haul.phase==='lift'?weight(haul.age/.095):eating?1-weight((haul.age-BITE)/(RELEASE-BITE)):1;
+      hand.x=blend(hand.x,(grip.x-a.x)*a.face,reach);hand.y=blend(hand.y,a.y-grip.y,reach);
+    } else if(a.swipe>0&&near===Boolean(a.hand)) {
       const progress=1-a.swipe,wind=Math.sin(Math.PI*Math.min(1,progress/.25));
       const strike=weight((progress-.16)/.21)*(1-weight((progress-.63)/.37));
-      hand.x+=strike*10-wind*26;hand.y=blend(hand.y-wind*7,Math.max(roofY+1,-54),strike);
+      // While the pane breaks, land the fist inside the occupied opening.
+      let impactX=wall+10,impactY=Math.max(roofY+1,-54),closest=26;
+      for(const room of building.rooms||[]){
+        const gap=Math.abs(room.y-a.y-54);
+        if(room.side===side&&room.open&&room.resident&&gap<closest){
+          impactX=(building.x+room.x-a.x)*a.face;impactY=a.y-room.y;closest=gap;
+        }
+      }
+      hand.x=blend(hand.x-wind*26,impactX,strike);hand.y=blend(hand.y-wind*7,impactY,strike);
     }
     return {arm:bend(shoulder,hand,...rig.arm,1),leg:bend(hip,foot,...rig.leg,1),roll:-.35+.21*mantle};
   });
-  return {body,limbs,root:{x:0,y:-66,angle:0},wing:{angle:.07,fold:.42},monster,jaw:0};
+  return {body,limbs,root:{x:0,y:-66,angle:0},wing:{angle:.07,fold:.42},monster,jaw};
 }
 export function jointPose(a,monster,time,reduced=false){
   if(a.cling)return climbPose(a,monster);

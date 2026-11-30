@@ -5,6 +5,7 @@ import {fighters,isFighter} from './fighters.mjs';
 import {newCity,step,press} from './simulation.mjs';
 import {Renderer} from './renderer.mjs';
 import {planeTarget} from './planes.mjs';
+import {reachableRoom} from './residents.mjs';
 import {drawDistrictThumb} from './city-art.mjs';
 
 const el=id=>document.getElementById(id);
@@ -81,7 +82,13 @@ function effect(e){
   if(e.kind==='wallGrab'){updateGrabButton();setHint();}
   if(e.kind==='wallMiss')hint(t('Face a nearby standing wall.','Mira hacia un edificio cercano que siga en pie.'),2);
   if(e.kind==='wallRip')callout(t('WALL RIPPED!','¡MURO ARRANCADO!'),.85);
-  if(e.kind==='lift'){tone(116,252,.19,.040,'triangle');}
+  if(e.kind==='roomOpen'){
+    crunch(.075,3900,.058);tone(1150,730,.08,.026,'triangle');tone(1600,980,.10,.016,'sine',.045);
+  }
+  if(e.kind==='lift'){
+    tone(116,252,.19,.040,'triangle');
+    if(e.target==='resident')tone(460,820,.09,.032,'sine',.12);
+  }
   if(e.kind==='toss'){tone(330,125,.20,.052,'sawtooth');}
   if(e.belly){crunch(.24,1450,.16);tone(82,30,.37,.11);}
   if(e.kind==='grab')tone(230,400,.13,.032,'triangle');
@@ -144,6 +151,9 @@ function localize(){
   };
   for(const [id,value] of Object.entries(copy))el(id).textContent=value;
   el('pause').setAttribute('aria-label',t('Pause','Pausa'));el('arena').setAttribute('aria-label',t('Skullwing game','Juego de Skullwing'));
+  document.querySelector('.move-pad').setAttribute('aria-label',t('Movement','Movimiento'));
+  buttons.get('up').setAttribute('aria-label',t('Climb up','Trepar hacia arriba'));
+  buttons.get('down').setAttribute('aria-label',t('Climb down','Trepar hacia abajo'));
   buttons.get('left')?.setAttribute('aria-label',t('Move left','Mover a la izquierda'));
   buttons.get('right')?.setAttribute('aria-label',t('Move right','Mover a la derecha'));
   el('world').setAttribute('aria-label',t('City destruction playfield','Ciudad para demoler'));
@@ -199,16 +209,15 @@ function hint(text,seconds){el('hint').textContent=text;hintUntil=(city?.time||0
 function setHint(intro=false){
   const touch=matchMedia('(pointer: coarse)').matches;
   const h=city.actor.haul;
-  if(city.actor.cling){
-    hint(t(touch?'Hold Climb to go up. Let go to hang. Hold Smash to break the building.':'Hold Space to climb. Let go to hang, hold X to smash or press G to release.',
-      touch?'Mantén Trepar para subir. Suelta para colgarte. Mantén Golpe para derribar el edificio.':'Mantén Espacio para trepar. Suelta para colgarte, mantén X para golpear o pulsa G para soltarte.'),8);
+  if(city.actor.cling&&!h){
+    hint(t(touch?'Use ↑ and ↓ to climb. Let go to hang. Smash an occupied window.':'Use ↑ and ↓ or W and S to climb. Stop at a lit window and press X to smash it.',
+      touch?'Trepa con ↑ y ↓. Suelta para colgarte. Golpea una ventana ocupada.':'Trepa con ↑ y ↓ o W y S. Detente junto a una ventana iluminada y golpea con X.'),8);
     return;
   }
   if(h){
-    if(h.kind==='plane'){
-      const eat=city.monster==='nacho'?'F':'E';
-      hint(t(touch?'Tap Throw to launch the plane or Eat for a snack.':'T throws the plane. '+eat+' eats it.',
-        touch?'Toca Lanzar para arrojar el avión o Comer para darle una mordida.':'T para lanzar el avión. '+eat+' para comerlo.'),7);
+    if(h.kind==='plane'||h.kind==='resident'){
+      const throwKey=h.kind==='plane'?'T':'X';
+      hint(t(touch?'Tap Eat or Throw.':'E eats. '+throwKey+' throws.',touch?'Toca Comer o Lanzar.':'E para comer. '+throwKey+' para lanzar.'),6);
     }else if(h.kind==='wall')hint(t(touch?'Tap Hurl to throw the wall chunk.':'Press R to hurl the wall chunk.',touch?'Toca Lanzar para arrojar el muro.':'Pulsa R para lanzar el trozo de muro.'),6);
     else if(city.monster==='gingerbread')hint(t(touch?'Tap Eat, Throw or Punch.':'E eats. F throws. X punches it across the street.',touch?'Toca Comer, Lanzar o Golpe.':'E para comer, F para lanzar o X para lanzar de un golpe.'),6);
     else if(city.monster==='nacho')hint(t(touch?'Tap Throw or Eat.':'Press '+(h.kind==='car'?'E':'C')+' to throw, or F to eat.',touch?'Toca Lanzar o Comer.':'Pulsa '+(h.kind==='car'?'E':'C')+' para lanzar o F para comer.'),6);
@@ -216,8 +225,8 @@ function setHint(intro=false){
     return;
   }
   if(intro&&!city.defense){
-    hint(t(touch?'Tap Grip beside a building. Tap Plane as a plane flies past.':'G grabs a building. T catches a plane flying within reach.',
-      touch?'Toca Sujetar junto a un edificio. Toca Avión cuando pase uno cerca.':'G para agarrarte a un edificio. T para atrapar un avión que pase cerca.'),7);
+    hint(t(touch?'Press ↑ by a tower to climb. Smash a lit window, then tap Grab.':'↑ or W climbs a tower. Smash a lit window with X, then grab with E.',
+      touch?'Pulsa ↑ junto a una torre para trepar. Rompe una ventana iluminada y toca Agarrar.':'↑ o W para trepar. Rompe una ventana iluminada con X y agarra al residente con E.'),7);
     return;
   }
   if(city.monster==='nacho'){
@@ -248,57 +257,71 @@ function leave(){
   clearInput();closeDialog(false);city=null;setMode('menu');makeCards();el('start').focus({preventScroll:true});
 }
 function updateGrabButton(){
-  const car=buttons.get('grab'),person=buttons.get('roar');
-  const cookie=monster==='gingerbread';
-  const clinging=!!city?.actor.cling;
-  if(cookie)buttons.get('flop').setAttribute('aria-disabled',String(!city||city.actor.grounded||city.actor.dive||clinging));
-  const heldItem=city?.actor.haul,wall=heldItem?.kind==='wall',nacho=monster==='nacho';
-  updateCityMoves(heldItem,clinging);
+  const actor=city?.actor;
+  const held=actor?.haul?.kind, clinging=!!actor?.cling, airborne=!!actor&&!actor.grounded;
+  const wall=held==='wall', resident=held==='resident', plane=held==='plane';
+  const nacho=monster==='nacho', cookie=monster==='gingerbread';
+  const room=city&&!held?reachableRoom(city):null;
+  const passing=!!city&&!held&&!!planeTarget(city);
+  const target=room?.open?'resident':passing?'plane':room?'window':'';
+  const edible=!!held&&!wall&&(!nacho||plane||resident);
+  const throwCar=nacho&&held==='car';
+
+  const grab=buttons.get('grab'),extra=buttons.get('extra'),person=buttons.get('roar');
+  const grabText=edible?t('Eat','Comer'):throwCar?t('Throw','Lanzar'):t('Grab','Agarrar');
+  const grabName=target==='resident'?t('Grab resident','Agarrar residente'):target==='plane'?t('Catch plane','Atrapar avión'):throwCar?t('Throw car','Lanzar auto'):grabText;
+  el('grabName').textContent=grabText;
+  grab.setAttribute('aria-label',grabName);
+  grab.title=(nacho&&!clinging&&!held&&!passing&&!room?t('Grab a car','Agarrar un auto'):grabName)+' (E)';
+  grab.classList.toggle('carrying',edible||throwCar);
+  grab.classList.toggle('in-reach',target==='resident'||target==='plane');
+  grab.setAttribute('aria-disabled',String(wall||nacho&&held==='person'));
+
   el('jumpName').textContent=clinging?t('Climb','Trepar'):nacho?t('Jump','Saltar'):t('Flap','Volar');
-  el('extraName').textContent=nacho?t('Eat','Comer'):heldItem?t('Throw','Lanzar'):t('Car','Auto');
-  const extra=buttons.get('extra'),tear=buttons.get('tear');
-  extra.setAttribute('aria-label',nacho?t('Eat','Comer'):heldItem?t('Throw','Lanzar'):t('Lift car','Levantar auto'));
-  extra.setAttribute('aria-disabled',String(clinging||(nacho&&(!heldItem||wall))));
+  el('smashName').textContent=resident?t('Throw','Lanzar'):clinging?t('Smash','Golpe'):
+    airborne?(nacho?t('Flop','Plancha'):t('Meteor','Meteoro')):nacho||cookie?t('Punch','Golpe'):t('Smash','Golpe');
+  if(cookie)buttons.get('flop').setAttribute('aria-disabled',String(!airborne||actor.dive||clinging));
+
+  el('extraName').textContent=nacho?t('Eat','Comer'):held?t('Throw','Lanzar'):t('Car','Auto');
+  extra.setAttribute('aria-label',nacho?t('Eat','Comer'):held?t('Throw','Lanzar'):t('Lift car','Levantar auto'));
+  extra.setAttribute('aria-disabled',String(clinging&&!resident||(nacho&&(!held||wall))));
   el('tearName').textContent=wall?t('Hurl','Lanzar'):t('Rip wall','Arrancar');
-  tear.setAttribute('aria-disabled',String(clinging||(!!heldItem&&!wall)));
-  if(monster==='nacho'){
-    const held=city?.actor.haul?.kind;
-    const throwText=t('Throw','Lanzar'),carText=held==='car'?throwText:t('Car','Auto'),personText=held==='person'?throwText:t('Person','Persona');
-    if(el('grabName').textContent!==carText)el('grabName').textContent=carText;
-    if(el('roarName').textContent!==personText)el('roarName').textContent=personText;
-    const airborne=city&&!city.actor.grounded;
-    const attack=clinging?t('Smash','Golpe'):airborne?t('Flop','Plancha'):t('Punch','Golpe');
-    if(el('smashName').textContent!==attack)el('smashName').textContent=attack;
-    car.setAttribute('aria-label',held==='car'?t('Throw car','Lanzar auto'):t('Lift car','Levantar auto'));
-    person.setAttribute('aria-label',held==='person'?t('Throw person','Lanzar persona'):t('Grab person','Agarrar persona'));
-    car.title=car.getAttribute('aria-label')+' (E)';person.title=person.getAttribute('aria-label')+' (C)';
-    car.classList.toggle('carrying',held==='car');person.classList.toggle('carrying',held==='person');
-    car.setAttribute('aria-disabled',String(clinging||!!held&&held!=='car'));person.setAttribute('aria-disabled',String(clinging||!!held&&held!=='person'));
-    return;
+  buttons.get('tear').setAttribute('aria-disabled',String(clinging||!!held&&!wall));
+  if(nacho){
+    const tossing=held==='person';
+    el('roarName').textContent=tossing?t('Throw','Lanzar'):t('Person','Persona');
+    person.setAttribute('aria-label',tossing?t('Throw person','Lanzar persona'):t('Grab person','Agarrar persona'));
+    person.setAttribute('aria-disabled',String(clinging||!!held&&!tossing));
+    person.classList.toggle('carrying',tossing);
+  }else{
+    el('roarName').textContent=t('Roar','Rugir');person.setAttribute('aria-label',t('Roar','Rugir'));
+    person.classList.remove('carrying');
   }
-  el('roarName').textContent=t('Roar','Rugir');
-  car.removeAttribute('aria-label');person.removeAttribute('aria-label');
-  car.setAttribute('aria-disabled',String(clinging||wall));person.classList.remove('carrying');person.title=t('Roar','Rugir')+' (C)';
-  el('smashName').textContent=clinging?t('Smash','Golpe'):city&&!city.actor.grounded?t('Meteor','Meteoro'):cookie?t('Punch','Golpe'):t('Smash','Golpe');
-  const holding=!!heldItem&&!wall;
-  const label=holding?t('Eat','Comer'):t('Grab','Agarrar');
-  const button=buttons.get('grab');
-  if(el('grabName').textContent!==label)el('grabName').textContent=label;
-  button.classList.toggle('carrying',holding);
-  button.title=label+' (E)';
+  person.title=person.getAttribute('aria-label')+' (C)';
+  updateCityMoves(held,clinging,passing);
+  updateTargetHint(target);
 }
-function updateCityMoves(held,clinging){
-  const grip=buttons.get('climb'),plane=buttons.get('plane'),holdingPlane=held?.kind==='plane';
+function updateCityMoves(held,clinging,passing){
+  const grip=buttons.get('climb'),plane=buttons.get('plane'),holdingPlane=held==='plane';
   const gripLabel=clinging?t('Release building','Soltar edificio'):t('Grab building','Agarrarse al edificio');
   const planeLabel=holdingPlane?t('Throw plane','Lanzar avión'):t('Catch plane','Atrapar avión');
   el('climbName').textContent=clinging?t('Release','Soltar'):t('Grip','Sujetar');
   el('planeName').textContent=holdingPlane?t('Throw','Lanzar'):t('Plane','Avión');
   grip.setAttribute('aria-label',gripLabel);grip.title=gripLabel+' (G)';
-  grip.setAttribute('aria-pressed',String(clinging));grip.setAttribute('aria-disabled',String(!!held));
+  grip.setAttribute('aria-pressed',String(clinging));grip.setAttribute('aria-disabled',String(!!held&&!clinging));
   plane.setAttribute('aria-label',planeLabel);plane.title=planeLabel+' (T)';
   plane.setAttribute('aria-disabled',String(!!held&&!holdingPlane));
-  plane.classList.toggle('in-reach',!!city&&!held&&!!planeTarget(city));
-  plane.classList.toggle('carrying',holdingPlane);
+  plane.classList.toggle('in-reach',passing);plane.classList.toggle('carrying',holdingPlane);
+}
+function updateTargetHint(target){
+  const label=el('targetHint');
+  const touch=matchMedia('(pointer: coarse)').matches;
+  let cue='';
+  if(target==='window')cue=t(touch?'Occupied window · Smash':'Occupied window · Smash (X)',touch?'Ventana ocupada · Golpe':'Ventana ocupada · Golpe (X)');
+  if(target==='resident')cue=t(touch?'Open window · Grab':'Open window · Grab (E)',touch?'Ventana abierta · Agarrar':'Ventana abierta · Agarrar (E)');
+  if(target==='plane')cue=t(touch?'Plane in reach · Grab':'Plane in reach · Grab (E)',touch?'Avión al alcance · Agarrar':'Avión al alcance · Agarrar (E)');
+  if(label.textContent!==cue)label.textContent=cue;
+  label.dataset.target=target;label.hidden=!target;
 }
 function hud(){
   updateGrabButton();
@@ -334,6 +357,7 @@ function receive(e){
   if(e.kind==='wallMiss')hint(t('Face a nearby standing wall.','Mira hacia un edificio cercano que siga en pie.'),2);
   if(e.kind==='wallRip')callout(t('WALL RIPPED!','¡MURO ARRANCADO!'),.85);
   if(e.kind==='wallCling'){updateGrabButton();setHint();}
+  if(e.kind==='roomOpen'){updateGrabButton();}
   if(e.kind==='wallTop'){callout(t('ON THE ROOF!','¡EN EL TECHO!'));el('hint').textContent='';hintUntil=0;}
   if(e.kind==='wallRelease'&&!city.actor.haul){el('hint').textContent='';hintUntil=0;}
   if(e.kind==='climbMiss')hint(t('Move closer to the side of a standing building.','Acércate a la pared de un edificio que siga en pie.'),3);
@@ -397,8 +421,8 @@ function showDialog(which){
       touch?'Toca Volar dos veces para subir. Mantén para planear. Golpea en el aire para caer. Toca Agarrar y luego Comer.':'Flechas o A/D para moverte. Espacio para volar o planear, X para golpear o caer, C para rugir. Pulsa E para agarrar y otra vez para comer.');
   if(city.monster==='nacho'&&!done){
     el('dialogText').textContent=lost?t('Jump to dodge the amber target.','Salta para esquivar la mira ámbar.'):
-      t(touch?'Punch on the ground. Jump, then tap Flop over a car or rooftop. Tap Car or Person to lift, then Throw.':'Move with A/D or the arrows. Space jumps. X punches on the ground or belly flops in the air. E lifts cars and C grabs people. Press the same key again to throw.',
-      touch?'Golpea en el suelo. Salta y toca Plancha sobre un auto o un techo. Toca Auto o Persona para levantar y luego Lanzar.':'Muévete con A/D o las flechas. Espacio salta. X golpea en el suelo o hace una plancha en el aire. E levanta autos y C agarra personas. Repite la tecla para lanzar.');
+      t(touch?'Punch on the ground. Jump, then tap Flop over a car or rooftop. Tap Grab near a car or Person near someone on the street. Tap again to throw.':'Move with A/D or the arrows. Space jumps. X punches on the ground or belly flops in the air. E lifts cars and C grabs people. Press the same key again to throw.',
+      touch?'Golpea en el suelo. Salta y toca Plancha sobre un auto o un techo. Toca Agarrar cerca de un auto o Persona cerca de un peatón. Toca otra vez para lanzar.':'Muévete con A/D o las flechas. Espacio salta. X golpea en el suelo o hace una plancha en el aire. E levanta autos y C agarra personas. Repite la tecla para lanzar.');
   }
   if(city.monster==='gingerbread'&&!done&&!lost){
     el('dialogText').textContent=t(
@@ -408,9 +432,8 @@ function showDialog(which){
   const moves=el('cityMovesHelp');
   moves.hidden=which!=='pause';
   if(!moves.hidden){
-    const eat=city.monster==='nacho'?'F':'E';
-    moves.textContent=t(touch?'Tap Grip beside a building. Hold Climb to go up, hold Smash to break it, or tap Release. Tap Plane to catch a passing plane, then Throw or Eat.':'G grabs or releases a building. While hanging, hold Space to climb or hold X to smash. T catches or throws a passing plane. '+eat+' eats a held plane.',
-      touch?'Toca Sujetar junto a un edificio. Mantén Trepar para subir, mantén Golpe para derribarlo o toca Soltar. Toca Avión cuando pase uno cerca. Luego elige Lanzar o Comer.':'G para sujetar o soltar un edificio. Mientras cuelgas, mantén Espacio para trepar o X para golpear. T para atrapar o lanzar un avión. '+eat+' para comerlo.');
+    moves.textContent=t(touch?'Use ↑ by a wall to climb. Use ↓ to descend, even from the roof. Release the pad to hang. Smash a lit window and tap Grab for the resident. Grab also catches passing planes. Then tap Eat or Throw.':'↑/W climbs and ↓/S descends, even from a roof. Let go to hang. G releases the wall. X smashes a lit window. E grabs a resident or passing plane, then E eats. X throws residents and T throws planes.',
+      touch?'Trepa con ↑ junto a una pared. Baja con ↓, incluso desde el techo. Suelta el control para colgarte. Rompe una ventana iluminada y toca Agarrar para sacar al residente. También puedes agarrar aviones al vuelo. Luego elige Comer o Lanzar.':'Sube con ↑/W y baja con ↓/S, incluso desde un techo. Suelta para colgarte. G suelta la pared. X rompe una ventana iluminada. E agarra a un residente o atrapa un avión al vuelo. Otra E para comer. X lanza residentes y T lanza aviones.');
   }
   el('results').hidden=!done&&!lost;
   if(lost)el('results').textContent=city.cleared+' / '+city.buildings.length+' '+t('buildings down','edificios derribados')+' · '+city.score+' '+t('points','puntos');
@@ -424,7 +447,7 @@ function showDialog(which){
   el('dialogActions').replaceChildren(...options.map(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;return b;}));
   el('dialogActions').firstElementChild.focus({preventScroll:true});
 }
-const mapping={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyW:'jump',KeyZ:'jump',KeyX:'attack',KeyJ:'attack',KeyF:'extra',KeyR:'tear',KeyE:'grab',KeyC:'roar',KeyK:'roar',KeyV:'flop',KeyG:'climb',KeyT:'plane'};
+const mapping={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',KeyZ:'jump',KeyX:'attack',KeyJ:'attack',KeyF:'extra',KeyR:'tear',KeyE:'grab',KeyC:'roar',KeyK:'roar',KeyV:'flop',KeyG:'climb',KeyT:'plane'};
 function act(action){
   if(city.monster!=='nacho'&&action==='roar'&&city.charge<.999)hint(t('Roar is recharging. Smash a tower to charge it faster.','El rugido se recarga. Golpea una torre para cargarlo antes.'),2.6);
   if(action==='flop'&&city.monster!=='gingerbread')return;

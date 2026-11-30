@@ -1,4 +1,4 @@
-// The grip belongs to one facade. It stays in place when the player lets go of Jump.
+// The grip belongs to one facade. Releasing the movement controls holds its current height.
 export function releaseWall(city, jumpGrace=false) {
   const actor=city.actor;
   if(!actor.cling)return;
@@ -12,10 +12,8 @@ export function releaseWall(city, jumpGrace=false) {
   city.events.push({kind:'wallRelease',building});
 }
 
-export function toggleWallGrip(city) {
+function nearestFace(city) {
   const actor=city.actor;
-  if(actor.cling){releaseWall(city,true);return;}
-  if(actor.haul||actor.dive)return;
   let nearest=null,best=65;
   for(const building of city.buildings){
     if(building.hp<=0||actor.y>=building.h)continue;
@@ -27,10 +25,26 @@ export function toggleWallGrip(city) {
       nearest={building,side};
     }
   }
-  if(!nearest){city.events.push({kind:'climbMiss'});return;}
-  const {building,side}=nearest;
+  return nearest;
+}
+
+function gripWall(city,descending,announce) {
+  const actor=city.actor;
+  if(actor.haul||actor.dive)return false;
+  let face;
+  if(descending&&actor.support?.hp>0){
+    const roof=actor.support;
+    face={building:roof,side:Math.sign(actor.x-roof.x)||actor.face};
+  }else if(!descending||!actor.grounded){
+    face=nearestFace(city);
+  }
+  if(!face){
+    if(announce)city.events.push({kind:'climbMiss'});
+    return false;
+  }
+  const {building,side}=face;
   const wallDistance=city.monster==='skullwing'?47:24;
-  actor.cling=nearest;
+  actor.cling=face;
   actor.x=building.x+side*(building.w/2+wallDistance);
   actor.y=Math.max(actor.y,Math.min(9,building.h*.25));
   actor.vx=actor.vy=0;
@@ -42,19 +56,29 @@ export function toggleWallGrip(city) {
   actor.splashPose=actor.slamDrive=actor.throwPose=0;
   actor.diveStyle=null;
   city.events.push({kind:'wallCling',building});
+  return true;
 }
 
-export function ascendWall(city,distance) {
-  const actor=city.actor,{building,side}=actor.cling;
-  const rise=Math.min(distance,building.h-actor.y);
-  actor.y+=rise;
-  actor.climbStride+=rise*2*Math.PI/76;
-  if(actor.y<building.h)return;
+export function toggleWallGrip(city) {
+  if(city.actor.cling){releaseWall(city,true);return;}
+  gripWall(city,false,true);
+}
+
+export function climbWall(city,distance,announce=false) {
+  const actor=city.actor;
+  if(!actor.cling&&!gripWall(city,distance<0,announce))return false;
+  const {building,side}=actor.cling;
+  const y=Math.max(0,Math.min(building.h,actor.y+distance));
+  actor.climbStride+=(y-actor.y)*2*Math.PI/76;
+  actor.y=y;
+  if(y>0&&y<building.h)return true;
+  const onRoof=y===building.h;
   actor.cling=null;
-  actor.support=building;
   actor.grounded=true;
+  actor.support=onRoof?building:null;
   actor.landTime=0;
   actor.airFlaps=1;
-  actor.x=building.x+side*(building.w/2-9);
-  city.events.push({kind:'wallTop',building});
+  if(onRoof)actor.x=building.x+side*(building.w/2-9);
+  city.events.push({kind:onRoof?'wallTop':'wallBase',building});
+  return true;
 }

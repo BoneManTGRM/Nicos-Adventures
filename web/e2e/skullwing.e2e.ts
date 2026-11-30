@@ -234,8 +234,8 @@ for (const monster of ["skullwing","nacho","gingerbread"]) {
     await page.locator("#start").click();
     await move("climb", "g");
     await expect(button("climb")).toHaveAccessibleName(es ? "Soltar edificio" : "Release building");
-    await expect(button("jump")).toHaveText(es ? /Trepar/ : /Climb/);
-    await move("jump", "Space");
+    await expect(button("up")).toHaveAccessibleName(es ? "Trepar hacia arriba" : "Climb up");
+    await move("up", "ArrowUp");
     await move("attack", "x");
     await expect(page.locator("#score")).not.toHaveText("0");
     await expect(page.locator("#clearCount")).toHaveText("0 / 12");
@@ -250,30 +250,87 @@ for (const monster of ["skullwing","nacho","gingerbread"]) {
     await page.locator("#start").click();
     await move("climb", "g");
     await expect(async () => {
-      await move("jump", "Space");
+      await move("up", "ArrowUp");
       expect(await page.locator("#callout").innerText()).toContain(es ? "EN EL TECHO" : "ON THE ROOF");
-    }).toPass({intervals: [150], timeout: 10000});
+    }).toPass({intervals: [75], timeout: 20000});
   });
 
-  test(monster + " catches a passing plane, throws it, then eats one in a fresh city", async ({page}, info) => {
+  test(monster + " climbs up and down and grabs a resident through an occupied window", async ({page}, info) => {
     const es = info.project.metadata.language === "es-MX";
     const button = (action: string) => page.locator('[data-action="' + action + '"]');
     const move = (action: string, key: string) => info.project.use.hasTouch ? button(action).tap() : page.keyboard.press(key);
-    const catchPlane = async () => {
+    await page.goto("/games/skullwing/?monster=" + monster + "&mode=easy&lang=" + (es ? "es-MX" : "en"));
+    // Read the position actually delivered to the renderer. All motion and damage
+    // in this test still come from the same controls a player uses.
+    const rendered = await page.evaluateHandle(async () => {
+      const path = "/games/skullwing/renderer.mjs";
+      const {Renderer} = await import(path);
+      const frame = {height: 0, towerHeight: 0, time: 0};
+      const draw = Renderer.prototype.render;
+      Renderer.prototype.render = function (city: {time: number, actor: {y: number, cling?: {building: {h: number}}}}, dt: number) {
+        draw.call(this, city, dt);
+        frame.height = city.actor.y;
+        frame.time = city.time;
+        if (city.actor.cling) frame.towerHeight = city.actor.cling.building.h;
+      };
+      return frame;
+    });
+    const height = () => rendered.evaluate(frame => frame.height);
+    await page.locator("#start").click();
+    await move("climb", "g");
+    await expect(button("climb")).toHaveAttribute("aria-pressed", "true");
+    await expect.poll(() => rendered.evaluate(frame => frame.towerHeight)).toBeGreaterThan(120);
+    const from = await height();
+    await expect(button("down")).toHaveAccessibleName(es ? "Trepar hacia abajo" : "Climb down");
+    await move("up", "ArrowUp");
+    await move("up", "ArrowUp");
+    await expect.poll(height).toBeGreaterThan(from + 7);
+    const stopped = await rendered.evaluate(frame => ({...frame}));
+    await expect.poll(() => rendered.evaluate(frame => frame.time)).toBeGreaterThan(stopped.time + .3);
+    expect(await height()).toBeCloseTo(stopped.height, 1);
+    await move("down", "ArrowDown");
+    await expect.poll(height).toBeLessThan(stopped.height);
+    const target = page.locator("#targetHint");
+    // Let the aircraft pass before checking that Grab cannot reach through glass.
+    await expect(target).toHaveAttribute("data-target", "plane");
+    await expect(target).toHaveAttribute("data-target", "window");
+    await move("grab", "e");
+    await expect(button("climb")).toHaveAttribute("aria-pressed", "true");
+    await expect(target).toHaveAttribute("data-target", "window");
+    await move("attack", "x");
+    await expect(target).toHaveAttribute("data-target", "resident");
+    await expect(button("grab")).toHaveAccessibleName(es ? "Agarrar residente" : "Grab resident");
+    await move("grab", "e");
+    await expect(button("grab")).toHaveAccessibleName(es ? "Comer" : "Eat");
+    await move("grab", "e");
+    await expect(page.locator("#callout")).toContainText(es ? "ÑAM" : "CHOMP");
+    await expect(button("climb")).toHaveAttribute("aria-pressed", "true");
+    await expect(target).not.toHaveAttribute("data-target", "resident");
+  });
+
+  test(monster + " uses Grab on a passing plane from the street and the wall", async ({page}, info) => {
+    const es = info.project.metadata.language === "es-MX";
+    const button = (action: string) => page.locator('[data-action="' + action + '"]');
+    const move = (action: string, key: string) => info.project.use.hasTouch ? button(action).tap() : page.keyboard.press(key);
+    const catchPlane = async (fromWall: boolean) => {
       await page.locator("#start").click();
-      await expect(button("plane")).toHaveClass(/in-reach/);
-      await move("plane", "t");
-      await expect(button("plane")).toHaveAccessibleName(es ? "Lanzar avión" : "Throw plane");
+      if (fromWall) {
+        await move("climb", "g");
+        await expect(button("climb")).toHaveAttribute("aria-pressed", "true");
+      }
+      await expect(button("grab")).toHaveAccessibleName(es ? "Atrapar avión" : "Catch plane");
+      await move("grab", "e");
+      await expect(button("grab")).toHaveAccessibleName(es ? "Comer" : "Eat");
     };
     await page.goto("/games/skullwing/?monster=" + monster + "&mode=easy&lang=" + (es ? "es-MX" : "en"));
-    await catchPlane();
+    await catchPlane(false);
     await move("plane", "t");
     await expect(page.locator("#callout")).toContainText(es ? "AVIÓN AL AIRE" : "PLANE TOSS");
     await expect(button("plane")).toHaveAccessibleName(es ? "Atrapar avión" : "Catch plane");
     await page.locator("#pause").click();
     await page.getByRole("button", {name: es ? "Elegir ciudad" : "City select"}).click();
-    await catchPlane();
-    await move(monster === "nacho" ? "extra" : "grab", monster === "nacho" ? "f" : "e");
+    await catchPlane(true);
+    await move("grab", "e");
     await expect(page.locator("#callout")).toContainText(es ? "ÑAM" : "CHOMP");
     await expect(page.locator("#score")).not.toHaveText("0");
     await expect(button("plane")).toHaveAccessibleName(es ? "Atrapar avión" : "Catch plane");

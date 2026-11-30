@@ -1,6 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {cities} from '../public/games/skullwing/cities.mjs';
 import {fighters} from '../public/games/skullwing/fighters.mjs';
+import {carryAnchor} from '../public/games/skullwing/nacho-moves.mjs';
 import {newCity, press, step} from '../public/games/skullwing/simulation.mjs';
 
 const dt = 1/120;
@@ -18,18 +19,59 @@ function approachTower(city, side) {
   return tower;
 }
 
-describe('facade durability', () => {
-  it('gives taller towers progressively more health across districts', () => {
-    const buildings = cities.flatMap((_, district) => newCity(district).buildings);
-    const short = buildings.filter(b => b.h <= 88);
-    const medium = buildings.filter(b => b.h > 88 && b.h <= 147);
-    const tall = buildings.filter(b => b.h > 147 && b.h < 170);
-    const skyscrapers = buildings.filter(b => b.h >= 170);
-    for (const [group, hp] of [[short, 3], [medium, 4], [tall, 5], [skyscrapers, 6]]) {
-      expect(group.length).toBeGreaterThan(0);
-      expect(group.every(b => b.hp === hp && b.maxHp === hp)).toBe(true);
-    }
-  });
+it('raises each skyline while retaining the original durability budget in all nine districts', () => {
+  // Total building HP and the former tallest building in the shipped districts, in save-slot order.
+  const baseline = [[43,164],[59,175],[64,168],[57,153],[57,122],[67,170],[48,106],[68,161],[75,164]];
+  expect(baseline).toHaveLength(cities.length);
+  for (const [district, [hp, height]] of baseline.entries()) {
+    const {buildings} = newCity(district);
+    expect(Math.max(...buildings.map(b => b.h))).toBe(height + 76);
+    expect(buildings[0].h).toBeGreaterThanOrEqual(135);
+    expect(buildings.reduce((sum, b) => sum + b.hp, 0)).toBe(hp);
+    expect(buildings.every(b => b.hp === b.maxHp && b.hp >= 3 && b.hp <= 6)).toBe(true);
+  }
+});
+
+it('pulls the exposed resident on the current floor when another window is open below', () => {
+  const city = newCity(0, 'easy', 'gingerbread');
+  const tower = approachTower(city, -1);
+  const [lower, upper] = tower.rooms.filter(room => room.side === -1);
+  const lowerResident = lower.resident;
+  const upperResident = upper.resident;
+  press(city, 'up');
+  press(city, 'attack');
+  expect(lower.open).toBe(true);
+  expect(upper.open).toBe(false);
+  advance(city, (upper.y - 54 - city.actor.y) / 68, {up:true});
+  press(city, 'attack');
+  expect(upper.open).toBe(true);
+  const plane = city.air.planes[0];
+  plane.x = city.actor.x;
+  plane.y = city.actor.y + 87;
+  press(city, 'grab');
+  expect(city.actor.haul?.target).toBe(upperResident);
+  expect(lower.resident).toBe(lowerResident);
+  expect(plane.state).toBe('flying');
+  expect(carryAnchor(city.actor)).toEqual({x:tower.x + upper.x, y:upper.y});
+});
+
+it.each(fighters)('%s can release the wall, land and throw a held resident with Attack', monster => {
+  const city = newCity(0, 'easy', monster);
+  press(city, 'climb');
+  press(city, 'attack');
+  press(city, 'grab');
+  const resident = city.actor.haul.target;
+  press(city, 'climb');
+  advance(city, .65);
+  expect(city.actor.cling).toBeNull();
+  expect(city.actor.grounded).toBe(true);
+  expect(city.actor.haul.target).toBe(resident);
+  press(city, 'attack');
+  advance(city, .2);
+  expect(city.actor.haul).toBeNull();
+  expect(resident.toss.vx).toBeGreaterThan(0);
+  expect(city.people.filter(person => person === resident)).toHaveLength(1);
+  expect(city.events.filter(e => e.kind === 'toss' && e.target === 'resident')).toHaveLength(1);
 });
 
 describe('plane attacks', () => {
@@ -60,6 +102,57 @@ describe('plane attacks', () => {
 });
 
 describe.each(scenarios)('%s on %s', (monster, difficulty) => {
+  it('pulls one specific resident from the punched side and height, then eats them once', () => {
+    const city = newCity(0, difficulty, monster);
+    const tower = city.buildings[0];
+    city.air.planes = [];
+    if (city.defense) city.defense.hp = 3;
+    press(city, 'up');
+    expect(city.actor.cling?.building).toBe(tower);
+    press(city, 'grab');
+    expect(city.actor.haul).toBeNull();
+    expect(tower.rooms.every(room => !room.open)).toBe(true);
+    press(city, 'attack');
+    const room = tower.rooms.find(room => room.open && room.resident && room.side === -1);
+    expect(room).toBeDefined();
+    const resident = room.resident;
+    advance(city, 1.25, {up: true});
+    press(city, 'grab');
+    expect(city.actor.haul).toBeNull();
+    expect(room.resident).toBe(resident);
+    advance(city, 1.25, {down: true});
+    press(city, 'climb');
+    city.actor.x = tower.x + tower.w / 2 + 4;
+    press(city, 'up');
+    expect(city.actor.cling?.side).toBe(1);
+    press(city, 'grab');
+    expect(city.actor.haul).toBeNull();
+    press(city, 'climb');
+    city.actor.x = tower.x - tower.w / 2 - 4;
+    press(city, 'up');
+    const scoreBefore = city.score;
+    press(city, 'grab');
+    expect(city.actor.haul).toMatchObject({kind:'resident', startX:tower.x + room.x, startY:room.y});
+    expect(city.actor.haul.target).toBe(resident);
+    expect(carryAnchor(city.actor)).toEqual({x:tower.x + room.x, y:room.y});
+    expect(city.actor.cling?.building).toBe(tower);
+    expect(room.resident).toBeNull();
+    press(city, 'grab');
+    press(city, 'grab');
+    advance(city, 1.4);
+    expect(city.actor.haul).toBeNull();
+    expect(city.score).toBe(scoreBefore + 75);
+    expect(city.events.filter(e => e.kind === 'chomp' && e.target === 'resident')).toHaveLength(1);
+    if (city.defense) expect(city.defense.hp).toBe(4);
+    press(city, 'grab');
+    expect(city.actor.haul).toBeNull();
+    const restarted = newCity(0, difficulty, monster);
+    const freshRoom = restarted.buildings[0].rooms.find(r => r.x === room.x && r.y === room.y);
+    expect(freshRoom.open).toBe(false);
+    expect(freshRoom.resident).toBeTruthy();
+    expect(restarted.actor.haul).toBeNull();
+  });
+
   it('climbs partway, holds position, and punches the gripped wall until it falls', () => {
     const city = newCity(0, difficulty, monster);
     const tower = approachTower(city, -1);
@@ -78,9 +171,11 @@ describe.each(scenarios)('%s on %s', (monster, difficulty) => {
     expect(tower.hitY).toBeGreaterThan(heldHeight);
     expect(city.actor.dive).toBe(false);
     expect(city.actor.cling?.building).toBe(tower);
+    expect(tower.rooms.some(room => room.open && room.resident)).toBe(true);
     advance(city, 3, {attack: true});
     expect(tower.hp).toBe(0);
     expect(city.actor.cling).toBeNull();
+    expect(tower.rooms.some(room => room.resident)).toBe(false);
     expect(city.events.filter(e => e.kind === 'collapse' && e.b === tower)).toHaveLength(1);
   });
 
@@ -93,22 +188,33 @@ describe.each(scenarios)('%s on %s', (monster, difficulty) => {
     expect(city.actor.cling).toBeNull();
     advance(city, .3);
     approachTower(city, 1);
-    press(city, 'climb');
-    press(city, 'jump');
-    advance(city, 2.5, {jump: true});
+    press(city, 'up');
+    advance(city, tower.h / 68 + .2, {up: true});
     expect(city.actor.cling).toBeNull();
     expect(city.actor.support).toBe(tower);
     expect(city.actor.grounded).toBe(true);
     expect(city.actor.y).toBe(tower.h);
+    press(city, 'down');
+    advance(city, .3, {down: true});
+    const descending = city.actor.y;
+    expect(city.actor.cling?.building).toBe(tower);
+    expect(descending).toBeLessThan(tower.h);
+    advance(city, .3);
+    expect(city.actor.y).toBeCloseTo(descending);
+    advance(city, .15, {up: true});
+    expect(city.actor.y).toBeGreaterThan(descending);
+    advance(city, tower.h / 68 + .2, {down: true});
+    expect(city.actor.y).toBe(0);
+    expect(city.actor.grounded).toBe(true);
+    expect(city.actor.support).toBeNull();
+    expect(city.actor.cling).toBeNull();
   });
 
   it('catches a passing plane during normal play and eats it only once', () => {
     const city = newCity(0, difficulty, monster);
     if (city.defense) city.defense.hp = 3;
-    for (let attempt = 0; attempt < 30 && !city.actor.haul; attempt++) {
-      advance(city, .1);
-      press(city, 'plane');
-    }
+    advance(city, 1.2);
+    press(city, 'grab');
     const held = city.actor.haul;
     expect(held?.kind).toBe('plane');
     expect(held.target.state).toBe('held');
@@ -133,12 +239,12 @@ describe.each(scenarios)('%s on %s', (monster, difficulty) => {
     expect(city.actor.cling?.building).toBe(tower);
     const plane = city.air.planes[0];
     plane.x = city.actor.x + 400;
-    press(city, 'plane');
+    press(city, 'grab');
     expect(city.actor.haul).toBeNull();
     expect(city.actor.cling?.building).toBe(tower);
     plane.x = city.actor.x + 30;
     plane.y = city.actor.y + 74;
-    press(city, 'plane');
+    press(city, 'grab');
     expect(city.actor.cling).toBeNull();
     expect(city.actor.haul?.target).toBe(plane);
     city.actor.x = tower.x - tower.w / 2 - 125;

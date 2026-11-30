@@ -5,6 +5,7 @@ import {drawStreetPeople} from './pedestrian-art.mjs';
 import {grabTarget} from './pedestrians.mjs';
 import {drawPlane,drawAirFlash} from './plane-art.mjs';
 import {drawDefense} from './defense-art.mjs';
+import {drawRooms} from './window-art.mjs';
 import {drawStructure,drawWallChunk} from './demolition-art.mjs';
 import {drawVehicle} from './vehicle-art.mjs';
 import {SmashFX} from './smash-fx.mjs';
@@ -45,6 +46,7 @@ export class Renderer {
   }
   burst(x,y,count,type,dir=0){
     const colors=type==='chips'?['#f5bc77','#abadbc','#8e769e','#506685','#fce4a0']:
+      type==='glass'?['#b0e3de','#f4fff5','#74bccc','#ffd989']:
       type==='crumbs'?['#fff9ea','#c18246','#f4c78b','#fffdf9','#a95428']:
       type==='spark'?['#fff3ad','#ffaa5a','#ffd661']:['#dbc6ca','#8d8da6','#d3bdad'];
     const n=this.reduced?Math.ceil(count*.46):count;
@@ -60,6 +62,7 @@ export class Renderer {
     this.smashFX.event(e);
     if(e.kind==='wallRip'||e.kind==='wallBreak'){this.burst(e.x,e.y,16,'chips');this.shake=Math.max(this.shake,2.7);}
     if(e.kind==='stomp'&&e.meteor)this.rings.push({x:e.x+13,y:e.y,age:0,max:.53,size:118,type:'meteor'});
+    if(e.kind==='roomOpen')this.burst(e.x,e.y,8,'glass');
     if(e.kind==='planeCrash'){
       this.burst(e.x,e.y,13,'spark');this.burst(e.x,e.y,8,'dust');
       this.shake=Math.max(this.shake,2);
@@ -104,7 +107,9 @@ export class Renderer {
     c.save();c.translate(-camera,ground);
     for(const b of s.buildings){
       if(b.x+b.w+124<camera || b.x-b.w-124>camera+W) continue;
-      c.save();c.translate(b.x,0);drawStructure(c,b,v);c.restore();
+      c.save();c.translate(b.x,0);drawStructure(c,b,v);
+      if(b.hp>0)drawRooms(c,b,v);
+      c.restore();
     }
     for(const car of s.cars){
       if(car.state!=='held'&&car.x>=camera-55&&car.x<=camera+W+55)drawVehicle(c,car,t,this.reduced);

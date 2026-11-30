@@ -8,6 +8,16 @@ function advance(city,seconds,input=idle){
   for(let i=0;i<Math.round(seconds*120);i++)step(city,input,1/120);
 }
 const events=(city,kind)=>city.events.filter(e=>e.kind===kind);
+function jumpAboveFirstRoof(city){
+  const tower=city.buildings[0];
+  press(city,'up');
+  advance(city,tower.h/68+.15,{...idle,up:true});
+  expect(city.actor.support).toBe(tower);
+  city.actor.x=tower.x;
+  press(city,'jump');
+  advance(city,.20,{...idle,jump:true});
+  expect(city.actor.y).toBeGreaterThan(tower.h);
+}
 
 describe('Skullwing street destruction',()=>{
   it('launches the starting car into a tower and resolves every floor impact',()=>{
@@ -138,9 +148,7 @@ describe('Skullwing grab and eat',()=>{
 describe('Nacho the heavyweight luchador',()=>{
   it.each(cities.map((_,i)=>i))('belly-flops through a rooftop and wrecks street traffic in district %i',district=>{
     const s=newCity(district,'hard','nacho'), b=s.buildings[0];
-    s.actor.x=b.x;
-    press(s,'jump');advance(s,.3,{...idle,jump:true});
-    expect(s.actor.y).toBeGreaterThan(b.h);
+    jumpAboveFirstRoof(s);
     press(s,'attack');advance(s,.8);
     expect(events(s,'stomp').some(e=>e.belly&&e.y===b.h)).toBe(true);
     expect(b.hp).toBe(0);
@@ -250,8 +258,8 @@ describe.each(['skullwing','nacho','gingerbread'])('%s shared monster moves',mon
   });
 });
 it('Skullwing winds up in the air and lands a Meteor Drop on the tower',()=>{
-  const s=newCity(0,'easy','skullwing'),b=s.buildings[0];s.actor.x=b.x;
-  press(s,'jump');advance(s,.29,{...idle,jump:true});press(s,'attack');
+  const s=newCity(0,'easy','skullwing'),b=s.buildings[0];
+  jumpAboveFirstRoof(s);press(s,'attack');
   expect(s.actor.flopWindup).toBeGreaterThan(0);
   advance(s,.9);
   expect(events(s,'stomp').some(e=>e.meteor&&e.y===b.h)).toBe(true);
@@ -288,8 +296,8 @@ describe('Gingerbread Man combines both fighting styles',()=>{
   it.each([['attack','meteor',3],['flop','belly',4]])('uses %s in midair for a distinct %s strike', (action,style,damage)=>{
     const s=newCity(0,'easy','gingerbread'),tower=s.buildings[0];
     // Isolate the landing from subsequent damage by traffic and collapsing neighbors.
-    s.buildings=[tower];s.cars=[];tower.hp=tower.maxHp=4;s.actor.x=tower.x;
-    press(s,'jump');advance(s,.30,{...idle,jump:true});press(s,action);
+    s.buildings=[tower];s.cars=[];tower.hp=tower.maxHp=4;
+    jumpAboveFirstRoof(s);press(s,action);
     advance(s,.80);
     const impact=events(s,'stomp');
     expect(impact).toHaveLength(1);
