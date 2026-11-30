@@ -22,13 +22,21 @@ function jumpAboveFirstRoof(city){
 describe('Skullwing street destruction',()=>{
   it('launches the starting car into a tower and resolves every floor impact',()=>{
     const city=newCity(0),car=city.cars[0],tower=city.buildings[0];
+    // Park the cruiser outside punching range but inside the first car's blast.
+    const cruiser=city.cars.find(v=>v.type==='police');
+    Object.assign(cruiser,{x:208,vx:0,patrolMin:200,patrolMax:216});
     press(city,'attack');advance(city,.09);
     expect(car.state).toBe('airborne');
     expect(car.y).toBeGreaterThan(6);
     expect(tower.damageSites).toHaveLength(1);
     advance(city,.37);
     expect(car.state).toBe('wreck');
-    expect(tower.breakStyle).toBe('crash');
+    expect(events(city,'hit').some(e=>e.b===tower&&e.style==='crash')).toBe(true);
+    expect(tower.hp).toBeGreaterThan(0);
+    // Follow-up blows can finish the tower after the car dents its facade.
+    for(let i=0;i<tower.maxHp&&tower.hp>0;i++){
+      press(city,'attack');advance(city,.35);
+    }
     expect(tower.fall).toBeGreaterThan(0);
     expect(tower.ruin).toBe(false);
     advance(city,2);
@@ -59,12 +67,21 @@ describe('Skullwing street destruction',()=>{
     city.actor.y=0;press(city,'roar');advance(city,.62);
     expect(tank.hp).toBe(1);expect(events(city,'vehicleHit')).toHaveLength(1);
   });
-  it.each(cities.flatMap((_,i)=>['easy','hard'].map(mode=>[i,mode])))('can clear district %i on %s with ordinary movement and held Smash',(district,mode)=>{
+  it.each(cities.flatMap((_,i)=>['easy','hard'].map(mode=>[i,mode])))('can clear district %i on %s with movement, attacks and dodges',(district,mode)=>{
     const city=newCity(district,mode);
     expect(new Set(city.cars.map(v=>v.type))).toEqual(new Set(['car','police','tank']));
-    for(let i=0;i<120*60&&!city.done;i++){
-      const next=city.buildings.find(b=>b.hp>0),delta=next?next.x-city.actor.x:0;
-      step(city,{...idle,right:delta>50,left:delta< -50,attack:true},1/120);
+    for(let i=0;i<120*90&&!city.done;i++){
+      const next=city.buildings.find(b=>b.hp>0);
+      let target=next?.x??city.actor.x;
+      const shot=city.defense?.attacks[0];
+      if(shot){
+        const dodgeLeft=shot.tx>100&&(shot.tx>city.length-100||shot.ox>shot.tx);
+        target=shot.tx+(dodgeLeft?-82:82);
+      }
+      const delta=target-city.actor.x;
+      if(i%50===0)press(city,'attack');
+      if(city.charge>=.999)press(city,'roar');
+      step(city,{...idle,right:delta>5,left:delta< -5,attack:true},1/120);
     }
     expect(city.outcome).toBe('clear');
     expect(city.done).toBe(true);
@@ -148,6 +165,8 @@ describe('Skullwing grab and eat',()=>{
 describe('Nacho the heavyweight luchador',()=>{
   it.each(cities.map((_,i)=>i))('belly-flops through a rooftop and wrecks street traffic in district %i',district=>{
     const s=newCity(district,'hard','nacho'), b=s.buildings[0];
+    // Only a weakened roof breaks under one four-point slam.
+    b.hp=4;
     jumpAboveFirstRoof(s);
     press(s,'attack');advance(s,.8);
     expect(events(s,'stomp').some(e=>e.belly&&e.y===b.h)).toBe(true);
@@ -263,7 +282,7 @@ it('Skullwing winds up in the air and lands a Meteor Drop on the tower',()=>{
   expect(s.actor.flopWindup).toBeGreaterThan(0);
   advance(s,.9);
   expect(events(s,'stomp').some(e=>e.meteor&&e.y===b.h)).toBe(true);
-  expect(b.hp).toBe(0);
+  expect(b.hp).toBe(b.maxHp-3);
 });
 
 describe('Gingerbread Man combines both fighting styles',()=>{

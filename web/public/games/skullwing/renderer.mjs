@@ -6,6 +6,7 @@ import {grabTarget} from './pedestrians.mjs';
 import {drawPlane,drawAirFlash} from './plane-art.mjs';
 import {drawDefense} from './defense-art.mjs';
 import {drawRooms} from './window-art.mjs';
+import {reachableRoom} from './residents.mjs';
 import {drawStructure,drawWallChunk} from './demolition-art.mjs';
 import {drawVehicle} from './vehicle-art.mjs';
 import {SmashFX} from './smash-fx.mjs';
@@ -102,7 +103,8 @@ export class Renderer {
     c.save();
     const shake=this.reduced?0:this.shake;
     c.translate(Math.sin(t*73)*shake*.62,Math.cos(t*88)*shake*.4);
-    const v={district:s.district,width:W,height:H,ground,camera,time:t,levelWidth:s.length,reduced:this.reduced};
+    const targetRoom=reachableRoom(s);
+    const v={district:s.district,width:W,height:H,ground,camera,time:t,levelWidth:s.length,reduced:this.reduced,targetRoom};
     drawBackdrop(c,v);drawStreet(c,v);
     c.save();c.translate(-camera,ground);
     for(const b of s.buildings){

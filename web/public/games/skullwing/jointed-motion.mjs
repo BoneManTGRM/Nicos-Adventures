@@ -1,4 +1,5 @@
 import {climbBody,climbSocket} from './climb-body.mjs';
+import {preloadWall,drawWallPainting} from './wall-painting.mjs';
 import {parts} from './motion/joints.mjs';
 import {BITE,RELEASE} from './pedestrians.mjs';
 import {drawHeld} from './held-art.mjs';
@@ -13,6 +14,7 @@ const weight=n=>{const t=clamp(n,0,1);return t*t*(3-2*t);};
 const textures=new Map();
 export function preloadJoints(monster){
   if(typeof Image!=='function')return null;
+  preloadWall(monster);
   let image=textures.get(monster);
   if(!image||image.complete&&!image.naturalWidth){
     image=new Image();image.decoding='async';image.src=new URL('./motion/'+monster+'-joints.webp',import.meta.url).href;
@@ -50,7 +52,7 @@ function wallStep(turns) {
   return {y:19-38*weight(rise),lift:Math.sin(Math.PI*rise)};
 }
 function climbPose(a,monster) {
-  const rig=build[monster],ape=monster==='skullwing';
+  const cookie=monster==='gingerbread',rig=build[cookie?'nacho':monster],ape=monster==='skullwing';
   const {building,side}=a.cling,wall=(building.x+side*building.w/2-a.x)*a.face;
   const heightLeft=Math.max(0,building.h-a.y),phase=a.climbStride/tau;
   const body=climbBody(a,monster),mantle=body.mantle;
@@ -63,12 +65,20 @@ function climbPose(a,monster) {
   const limbs=[0,1].map(index=>{
     const near=index===1,offset=near?0:.5;
     const handStep=wallStep(phase+offset),footStep=wallStep(phase+offset+.5);
-    const shoulder=climbSocket(body,rig.shoulder[0]+(near?0:ape?22:39),rig.shoulder[1]+(near?0:2));
-    const hip=climbSocket(body,rig.hip[0]+(near?(ape?-6:-11):(ape?7:23)),rig.hip[1]);
-    const hand=point(wall+(near?0:5)-6*handStep.lift+mantle*6,
-      Math.max(roofY+1,-114+handStep.y+(near?0:3)));
-    const foot=point(wall-(ape?18:11)-7*footStep.lift+mantle*4,
-      Math.max(roofY-1,-29+footStep.y+(near?0:3)));
+    const shoulder=climbSocket(body,ape?(near?4:26):(near?-14:15),rig.shoulder[1]+(near?0:2));
+    const hip=climbSocket(body,ape?(near?-42:-26):(near?-11:13),rig.hip[1]);
+    // The trailing heel stays below the hip; the rising knee folds forward
+    // as its foot peels back. The toes of the painted feet extend past the ankle.
+    const hand=point(wall+(ape?(near?17:47):(near?3:27))-6*handStep.lift+mantle*(near?0:8),
+      Math.max(roofY+(near?(ape?31:26):1),-(ape?123:115)+handStep.y+(near?13:-13)));
+    if(cookie){
+      // Give the big cookie face its own space between staggered mittens.
+      hand.x+=near?6:14;
+      hand.y=Math.max(roofY+(near?24:1),near?-92+.70*handStep.y:-151+.74*handStep.y);
+    }
+    const ankleInset=ape?(near?27:5):(near?15:-8);
+    const foot=point(wall-ankleInset-13*footStep.lift+mantle*(near?0:8),
+      Math.min(a.y-3,Math.max(roofY+(near?46:3),-(ape?33:28)+footStep.y+(near?11:-9))));
     if(near&&grip) {
       const reach=haul.phase==='lift'?weight(haul.age/.095):eating?1-weight((haul.age-BITE)/(RELEASE-BITE)):1;
       hand.x=blend(hand.x,(grip.x-a.x)*a.face,reach);hand.y=blend(hand.y,a.y-grip.y,reach);
@@ -85,13 +95,17 @@ function climbPose(a,monster) {
       }
       hand.x=blend(hand.x-wind*26,impactX,strike);hand.y=blend(hand.y-wind*7,impactY,strike);
     }
-    return {arm:bend(shoulder,hand,...rig.arm,1),leg:bend(hip,foot,...rig.leg,1),roll:-.35+.21*mantle};
+    return {
+      arm:bend(shoulder,hand,ape?47:cookie?32:29,ape?53:cookie?38:35,1),
+      leg:bend(hip,foot,...rig.leg,-1),
+      roll:-.43+.32*footStep.lift+.17*mantle
+    };
   });
-  return {body,limbs,root:{x:0,y:-66,angle:0},wing:{angle:.07,fold:.42},monster,jaw};
+  return {body,limbs,root:{x:0,y:-66,angle:0},wing:{angle:-.05+.025*Math.sin(a.climbStride),fold:.32},wall:true,monster,jaw};
 }
 export function jointPose(a,monster,time,reduced=false){
   if(a.cling)return climbPose(a,monster);
-  const rig=build[monster],ape=monster==='skullwing',phase=a.stride/tau;
+  const rig=build[monster==='gingerbread'?'nacho':monster],ape=monster==='skullwing',phase=a.stride/tau;
   const stride=weight(a.walk/.80),cycle=Math.sin(a.stride);
   const yaw=a.yaw??a.face,side=Math.abs(yaw),facing=Math.sign(yaw)||a.face;
   const breath=reduced?0:.7*Math.sin(time*2.6);
@@ -246,18 +260,20 @@ export function articulate(image,pose){
     c.save();c.translate(root.x,root.y);c.rotate(root.angle);c.translate(0,66);
     function chain(i,arm){
       const {leg,arm:reach,roll}=limbs[i],select=name=>tiles[i?name:'far'+name[0].toUpperCase()+name.slice(1)];
+      const thickness=body.scale??1;
       if(arm){
-        drawBone(c,image,select('upper'),reach.start,reach.mid,ape?.36:.27);
-        drawBone(c,image,select('fore'),reach.mid,reach.end,ape?.35:.25);
+        drawBone(c,image,select('upper'),reach.start,reach.mid,(ape?(pose.wall?.32:.36):.27)*thickness);
+        drawBone(c,image,select('fore'),reach.mid,reach.end,(ape?(pose.wall?.29:.35):.25)*thickness);
       }else{
-        drawBone(c,image,select('thigh'),leg.start,leg.mid,ape?.28:.31);
-        drawBone(c,image,select('shin'),leg.mid,leg.end,ape?.25:.25);
-        const tile=select('foot'),[x,y,w,h]=tile.rect,[px,py]=tile.start,k=rig.footScale;
+        drawBone(c,image,select('thigh'),leg.start,leg.mid,(ape?.28:.31)*thickness);
+        drawBone(c,image,select('shin'),leg.mid,leg.end,.25*thickness);
+        const tile=select('foot'),[x,y,w,h]=tile.rect,[px,py]=tile.start,k=rig.footScale*thickness;
         c.save();c.translate(leg.end.x,leg.end.y);c.rotate(roll);c.drawImage(image,x,y,w,h,-px*k,-py*k,w*k,h*k);c.restore();
       }
     }
-    chain(0,true);chain(0,false);chain(1,false);
-    c.save();c.translate(body.x,body.y-66);c.rotate(body.tilt);c.translate(0,66);
+    chain(0,true);chain(0,false);
+    if(!pose.wall)chain(1,false);
+    c.save();c.translate(body.x,body.y-66);c.rotate(body.tilt);c.scale(body.scale??1,body.scale??1);c.translate(0,66);
     if(ape){
       const [x,y,w,h]=rig.core;
       c.save();c.translate(x,y);c.scale(w/tiles.body.rect[2],h/tiles.body.rect[3]);
@@ -271,6 +287,7 @@ export function articulate(image,pose){
     if(pose.jaw>0)drawBitingBody(c,image,monster,pose.jaw);
     else c.drawImage(image,...tiles.body.rect,...rig.core);
     c.restore();
+    if(pose.wall)chain(1,false);
     chain(1,true);c.restore();
   }};
 }
@@ -318,10 +335,10 @@ function settle(from,to,k){
     arm:connectedChain(from.limbs[i].arm,limb.arm,k),
     leg:connectedChain(from.limbs[i].leg,limb.leg,k),roll:blend(from.limbs[i].roll,limb.roll,k)
   }));
-  const body={...lerpPoint(from.body,to.body,k),tilt:blend(from.body.tilt,to.body.tilt,k)};
+  const body={...lerpPoint(from.body,to.body,k),tilt:blend(from.body.tilt,to.body.tilt,k),scale:blend(from.body.scale??1,to.body.scale??1,k)};
   const root={...lerpPoint(from.root,to.root,k),angle:blend(from.root.angle,to.root.angle,k)};
   const wing={angle:blend(from.wing.angle,to.wing.angle,k),fold:blend(from.wing.fold,to.wing.fold,k)};
-  return {monster:to.monster,body,root,wing,limbs,jaw:blend(from.jaw,to.jaw,k)};
+  return {monster:to.monster,body,root,wing,limbs,wall:to.wall,jaw:blend(from.jaw,to.jaw,k)};
 }
 function action(a){
   if(a.cling)return a.swipe>0?'wallPunch'+a.hand:'climb';
@@ -352,5 +369,6 @@ export function drawMonster(c,a,time,monster,reduced){
   const cruise=mode==='stride'&&!state.from&&a.walk>=.8&&a.flight<.005&&a.land<.01&&a.slamDrive<.002&&Math.abs(a.yaw??a.face)>.999;
   c.save();c.scale(facing,1);
   const figure=cruise?cruisingFigure(image,a,monster):articulate(image,pose);
-  figure.paint(c);drawHeld(c,a,facing,time,reduced);c.restore();
+  if(!drawWallPainting(c,a,monster))figure.paint(c);
+  drawHeld(c,a,facing,time,reduced);c.restore();
 }
