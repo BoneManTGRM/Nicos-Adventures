@@ -43,7 +43,7 @@ export function nachoCarBite(h) {
 }
 
 // Physics, the held object and both wrists follow one path in world space.
-export function carryAnchor(a,carBite=nachoCarBite(a.haul)) {
+export function carryAnchor(a,carBite=nachoCarBite(a.haul),mouth=null) {
   const h=a.haul,ape=h.monster==='skullwing',car=h.kind==='car'||h.kind==='plane';
   const direction=Math.sin((a.yaw??a.face)*Math.PI/2);
   const wallMouth=a.cling?climbMouth(a,h.monster):null;
@@ -53,6 +53,8 @@ export function carryAnchor(a,carBite=nachoCarBite(a.haul)) {
     rest=h.kind==='resident'?{x:wallMouth.x-(ape?21:5),y:wallMouth.y-16}:
       {x:wallMouth.x+(ape?15:10),y:wallMouth.y-33};
   }
+  const cookiePerson=h.monster==='gingerbread'&&(h.kind==='resident'||h.kind==='person');
+  if(cookiePerson&&wallMouth)rest={x:wallMouth.x+20,y:wallMouth.y-18};
   if(carBite&&!a.cling){
     const facing=Math.sign(a.yaw??a.face)||a.face;
     return {x:a.x+facing*carBite.x,y:a.y+carBite.y};
@@ -68,6 +70,13 @@ export function carryAnchor(a,carBite=nachoCarBite(a.haul)) {
   if(h.phase==='throw'){
     const t=Math.min(1,h.age/WINDUP),wind=Math.sin(Math.PI*t);
     x-=10*wind;y+=5*wind;
+  }else if(h.phase==='eat'&&cookiePerson&&mouth){
+    // Lift outside the cheek, then feed across the icing rim at lip height.
+    const t=h.age/BITE,lift=ease(t/.39),feed=ease((t-.32)/.38);
+    const face=Math.sign(a.yaw??a.face)||a.face;
+    x=mix(direction*rest.x*face,mouth.x+23,lift);
+    y=mix(rest.y,mouth.y+3,lift);
+    return {x:a.x+face*mix(x,mouth.x,feed),y:a.y+mix(y,mouth.y,feed)};
   }else if(h.phase==='eat'){
     const k=ease(h.age/BITE);
     x=mix(x,wallMouth?.x??(ape?68:10),k);y=mix(y,wallMouth?.y??(ape?96:116),k);

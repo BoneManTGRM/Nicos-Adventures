@@ -1,4 +1,4 @@
-import {climbBody,climbSocket} from './climb-body.mjs';
+import {climbBody,climbSocket,gingerbreadMouth} from './climb-body.mjs';
 import {parts} from './motion/joints.mjs';
 import {BITE,RELEASE} from './pedestrians.mjs';
 import {drawHeld} from './held-art.mjs';
@@ -78,7 +78,9 @@ function climbPose(a,monster) {
   const {building,side}=a.cling,wall=(building.x+side*building.w/2-a.x)*a.face;
   const heightLeft=Math.max(0,building.h-a.y),phase=a.climbStride/tau;
   const body=climbBody(a,monster),mantle=body.mantle;
-  const haul=a.haul, grip=haul?carryAnchor(a):null;
+  const root={x:0,y:-66,angle:0};
+  const mouth=cookie?gingerbreadMouth(body,root,Math.sin(Math.PI*(a.roar||0))):null;
+  const haul=a.haul, grip=haul?carryAnchor(a,null,mouth):null;
   const eating=haul?.phase==='eat';
   const jaw=eating?weight(haul.age/(BITE*.50))*(1-weight((haul.age-BITE)/((RELEASE-BITE)*.57))):0;
   // Both hands can use the roof lip of a short building. As the waist clears
@@ -88,7 +90,8 @@ function climbPose(a,monster) {
     const near=index===1,offset=near?0:.5;
     const handStep=wallStep(phase+offset),footStep=wallStep(phase+offset+.5);
     const shoulder=climbSocket(body,rig.shoulder[0]+(near?0:ape?22:39),rig.shoulder[1]+(near?0:2));
-    const hip=climbSocket(body,rig.hip[0]+(near?(ape?-6:-11):(ape?7:23)),rig.hip[1]);
+    const farHip=cookie?blend(11,23,body.stand):(ape?7:23);
+    const hip=climbSocket(body,rig.hip[0]+(near?(ape?-6:-11):farHip),rig.hip[1]);
     const hand=point(0,0),foot=point(0,0);
     if(ape){
       // Hook one hand overhead, and brace the foreground palm below the jaw.
@@ -108,13 +111,18 @@ function climbPose(a,monster) {
         hand.x=wall+(near?3:16)-5*handStep.lift+mantle*(near?5:12);
         hand.y=Math.max(roofY+(near?6:0),near?-88+.62*handStep.y:-148+.62*handStep.y);
       }
-      foot.x=wall-(near?15:-8)-13*footStep.lift+mantle*(near?0:8);
-      foot.y=Math.min(a.y-3,Math.max(roofY+(near?46:3),-28+footStep.y+(cookie?(near?29:-12):(near?11:-9))));
+      if(cookie){
+        foot.x=wall+(near?-14:-1)-7*footStep.lift;
+        foot.y=Math.min(a.y-9,(near?-13:-19)+footStep.y);
+      }else{
+        foot.x=wall-(near?15:-8)-13*footStep.lift+mantle*(near?0:8);
+        foot.y=Math.min(a.y-3,Math.max(roofY+(near?46:3),-28+footStep.y+(near?11:-9)));
+      }
     }
     // Plant the leading boot on the cornice first. As the hips pass over
     // that foot, transfer weight and bring the trailing foot onto the roof.
     // In the final inches these are exactly the next standing foot targets.
-    const plant=weight(((near?34:71)-heightLeft)/(near?34:40));
+    const plant=cookie?weight(((near?25:48)-heightLeft)/(near?25:28)):weight(((near?34:71)-heightLeft)/(near?34:40));
     const roofX=wall+9;
     foot.x=blend(foot.x,roofX+rig.hip[0]+(cookie?(near?-20:22):(near?-11:15)),plant);
     foot.y=blend(foot.y,roofY-(ape?8:9),plant);
@@ -124,6 +132,14 @@ function climbPose(a,monster) {
       // swing it onto the rooftop only in the last few inches.
       const trail=weight((73-heightLeft)/31)*(1-weight((29-heightLeft)/26));
       foot.y+=trail*22;
+    }
+    if(cookie){
+      // If a high hold would fold the calf back over the thigh, slide the
+      // contact down the facade until it is reachable at a natural knee bend.
+      const dx=foot.x-hip.x;
+      const minDrop=Math.sqrt(Math.max(0,46*46-dx*dx));
+      const maxDrop=Math.sqrt(Math.max(0,60*60-dx*dx));
+      foot.y=hip.y+clamp(foot.y-hip.y,Math.max(17,minDrop),Math.max(17,maxDrop));
     }
     const release=body.stand;
     hand.x=blend(hand.x,ape?roofX+(near?20:53):shoulder.x+(cookie?(near?8:30):21),release);
@@ -148,9 +164,9 @@ function climbPose(a,monster) {
     const wallHand=ape&&!striking&&!(near&&grip)&&body.stand<.82;
     const arm=wallHand?gripArm(shoulder,hand,rig.arm,hand.y<roofY+3,near):bend(shoulder,hand,...rig.arm,1);
     return {arm,leg:bend(hip,foot,...rig.leg,-1),
-      roll:(ape?(near?-.21:-.78)+.14*footStep.lift:-.43+.32*footStep.lift)*(1-plant)};
+      roll:(cookie?-.13-.10*footStep.lift:ape?(near?-.21:-.78)+.14*footStep.lift:-.43+.32*footStep.lift)*(1-plant)};
   });
-  return {body,limbs,root:{x:0,y:-66,angle:0},wing:{angle:(-.07+.025*Math.sin(a.climbStride))*(1-body.stand),fold:0},wall:body.stand<.95,monster,jaw};
+  return {body,limbs,root,heldAnchor:grip,wing:{angle:(-.07+.025*Math.sin(a.climbStride))*(1-body.stand),fold:0},wall:body.stand<.95,monster,jaw};
 }
 export function jointPose(a,monster,time,reduced=false){
   if(a.cling)return climbPose(a,monster);
@@ -161,8 +177,9 @@ export function jointPose(a,monster,time,reduced=false){
   const cookie=monster==='gingerbread';
   const meteor=cookie&&a.diveStyle==='meteor'?(a.slamDrive||0):0;
   const carBite=nachoCarBite(a.haul);
-  const anchor=a.haul?carryAnchor(a,carBite):null;
-  const handHeight=anchor?anchor.y-a.y:0;
+  const lifting=a.haul?.phase==='lift';
+  const liftAnchor=lifting?carryAnchor(a,carBite):null;
+  const handHeight=liftAnchor?liftAnchor.y-a.y:0;
   const h=a.haul,flight=a.flight||0,slam=meteor?0:(a.slamDrive||0);
   const scoop=h?.phase==='lift'?weight(1-handHeight/(ape?88:110))*weight(h.age/.105):0;
   const rip=h?.phase==='tear'?weight(h.age/.12)*(1-weight((h.age-.18)/.30)):0;
@@ -188,6 +205,8 @@ export function jointPose(a,monster,time,reduced=false){
   const wingBeat=flight*Math.sin(time*8.4-.5)*.27*(1-slam)+stride*Math.sin(a.stride*2)*.022;
   const wing={angle:wingBeat+(a.flap||0)*flight*.11,fold:slam*.38};
   const root={angle:pitch,x:(ape?3:9)*slam,y:-66+(ape?4:42)*slam};
+  const mouth=cookie&&eating?gingerbreadMouth(body,root,roar):null;
+  const anchor=liftAnchor||(h?carryAnchor(a,carBite,mouth):null);
   // Rotate the actual limb sockets with the same pelvis pivot as the painting.
   function socket(x,y){
     const height=y+66;
@@ -282,7 +301,7 @@ export function jointPose(a,monster,time,reduced=false){
     const belly=socket(ape?12:26,ape?-61:-78);
     root.y-=Math.max(0,...contacts,floor(belly,3))*Math.min(1,slam*4);
   }
-  return {body,limbs,root,wing,monster,jaw};
+  return {body,limbs,root,heldAnchor:anchor,wing,monster,jaw};
 }
 function drawBone(c,image,tile,start,end,width,openWrist=false){
   const [sx,sy,sw,sh]=tile.rect,[ox,oy]=tile.start;

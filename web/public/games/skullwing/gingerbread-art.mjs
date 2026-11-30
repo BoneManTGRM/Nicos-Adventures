@@ -1,4 +1,5 @@
 import {jointPose, preloadJoints} from './jointed-motion.mjs';
+import {BITE} from './pedestrians.mjs';
 import {drawHeld} from './held-art.mjs';
 
 // Each rectangle is tightly trimmed. The distant limbs have their own shaded
@@ -10,6 +11,7 @@ const fist = [516, 260, 248, 207], palm = [516, 516, 248, 214];
 const biscuit = [4, 516, 138, 248], boot = [260, 516, 248, 199];
 const pi = Math.PI;
 const icingPaths = new Map();
+let lowerLip;
 
 function icing(c, outline, fill) {
   if (!icingPaths.has(outline)) icingPaths.set(outline, new Path2D(outline));
@@ -38,12 +40,12 @@ function bone(c, sheet, tile, start, end, width, pivots, near) {
 }
 
 const upperPivots = [.62,.25,.34,.84], lowerPivots = [.62,.18,.46,.86];
-const legPivots = [.58,.23,.48,.82];
+const legPivots = [.58,.14,.48,.90];
 
 function leg(c, sheet, limb, near) {
   const {start,mid,end} = limb.leg;
-  bone(c,sheet,biscuit,start,mid,29,legPivots,near);
-  bone(c,sheet,biscuit,mid,end,23,legPivots,near);
+  bone(c,sheet,biscuit,mid,end,22,legPivots,near);
+  bone(c,sheet,biscuit,start,mid,26,legPivots,near);
   c.save(); c.translate(end.x,end.y); c.rotate(limb.roll);
   paint(c,sheet,boot,-11,-12,30,21,near);
   c.restore();
@@ -98,8 +100,15 @@ export function drawGingerbread(c, a, time, facing = a.face, reduced = false) {
     c.translate(0,66);
   }
 
+  function rootFrame() {
+    c.translate(root.x,root.y); c.rotate(root.angle); c.translate(0,66);
+  }
+  function faceFrame() {
+    bodyFrame();
+    c.translate(0,-104); c.rotate(-.075*roar); c.translate(0,104);
+  }
   c.save(); c.scale(direction,1);
-  c.save(); c.translate(root.x,root.y); c.rotate(root.angle); c.translate(0,66);
+  c.save(); rootFrame();
   if (magicalFlight) {
     const power = Math.max(.40,a.glide || 0,a.flap || 0);
     for (const limb of limbs) icingTrail(c,limb.leg.end,power,time,reduced);
@@ -111,12 +120,19 @@ export function drawGingerbread(c, a, time, facing = a.face, reduced = false) {
   paint(c,sheet,jacket,-32,-111,68,69);
   c.restore();
   if (bite) drawArm(1);
-  c.save(); bodyFrame();
-  c.translate(0,-104); c.rotate(-.075*roar); c.translate(0,104);
+  c.save(); faceFrame();
   paint(c,sheet,openMouth>.24 ? openHead : head,-35,-177,77,77);
   c.restore();
   if (!bite) drawArm(1);
   c.restore();
-  drawHeld(c,a,direction,time,reduced);
+  drawHeld(c,a,direction,time,reduced,pose.heldAnchor);
+  if(bite&&!a.haul.bit&&(a.haul.kind==='person'||a.haul.kind==='resident')&&a.haul.age>BITE*.64){
+    // Composite only the lower icing rim in front of the last part of the bite.
+    c.save(); rootFrame(); faceFrame(); c.translate(-35,-177); c.scale(77/248,77/242);
+    lowerLip??=new Path2D('M109 204 Q113 214 125 208 Q145 201 158 205 Q170 212 174 196 L184 214 L164 231 L110 230Z');
+    c.clip(lowerLip);
+    paint(c,sheet,openHead,0,0,248,242);
+    c.restore();
+  }
   c.restore();
 }
