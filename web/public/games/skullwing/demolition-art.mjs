@@ -54,10 +54,23 @@ function box(c,x,y,w,h,color) {
 }
 function floorCount(b) {return Math.max(3,Math.round(b.h/21));}
 
+// Repeated hits in one spot widen the same breach. Torn-out wall chunks keep
+// their exact outline so the loose piece still fits the opening it came from.
+function impactGroups(sites) {
+  const groups=[];
+  for(const site of sites){
+    const previous=!site.chunk&&groups.find(group=>!group.chunk&&Math.hypot(group.x-site.x,group.y-site.y)<12);
+    if(previous)previous.hits++;
+    else groups.push({...site,hits:1});
+  }
+  return groups;
+}
+
 function exposeRoom(c,b,site,index,wear,p) {
   const rng = random(b.seed+index*8129);
-  const cx=clamp(site.x,-b.w*.47,b.w*.47), cy=-clamp(site.y,4,b.h-2);
-  const rx=b.w*(.14+wear*.085)+rng()*2, ry=8+wear*8+rng()*3;
+  const spread=Math.min(1,(site.hits-1)/5);
+  const cx=clamp(site.x,-b.w*.47,b.w*.47)*(1-spread*.38), cy=-clamp(site.y,4,b.h-2);
+  const rx=b.w*(.16+wear*.09+spread*.16)+rng()*2, ry=10+wear*7+spread*14+rng()*3;
   const outline=site.chunk?site.chunk.points.map(([x,y])=>[cx+x,cy+y]):[];
   for (let n=0;!site.chunk&&n<17;n++) {
     const angle=(n+.2*rng())*2*Math.PI/17, radius=.70+rng()*.45;
@@ -98,7 +111,7 @@ function exposeRoom(c,b,site,index,wear,p) {
     const a=outline[i],d=outline[(i+1)%outline.length];
     line(c,[a,d],a[1]<cy?p.dark:p.cut,i%3===0?1.7:1.1);
     if(i%4===index%4){
-      const dx=(a[0]-cx)*.49,dy=(a[1]-cy)*.52;
+      const dx=(a[0]-cx)*(.49+wear*.65),dy=(a[1]-cy)*(.52+wear*.8);
       line(c,[a,[a[0]+dx*.31+1.7,a[1]+dy*.44],[a[0]+dx*.7-.8,a[1]+dy*.62],[a[0]+dx,a[1]+dy]],p.dark,.9);
     }
     if(i%5===0 && a[1]<cy)
@@ -106,13 +119,66 @@ function exposeRoom(c,b,site,index,wear,p) {
   }
   c.restore();
 }
+
+// Once several floors lose their cladding, expose the stacked slabs and braces
+// behind the glazing. The split starts close to the first impact and lengthens
+// in place with damage, including when the player keeps punching one floor.
+function exposeFrame(c,b,site,wear,p) {
+  if(wear<.35)return;
+  const progress=(wear-.35)/.65, direction=site.y<b.h*.55?-1:1;
+  const cx=clamp(site.x*.38,-b.w*.18,b.w*.18), cy=-clamp(site.y,24,b.h-24);
+  const length=b.h*(.13+.62*progress),width=b.w*(.045+.12*progress);
+  const shape=[[-.5,0],[-1,.22],[-.48,.3],[-1,.49],[-.4,.55],[-.68,.73],
+    [.06,1],[.28,.77],[.85,.63],[.54,.53],[1,.38],[.62,.27],[.91,.16],[.40,0]];
+  const edges=shape.map(([dx,dy])=>[cx+dx*width,cy+dy*length*direction]);
+  c.save();c.beginPath();c.rect(-b.w/2,-b.h+3,b.w,b.h-4);c.clip();
+  face(c,edges,p.dark);
+  c.save();trace(c,edges);c.clip();
+  const pitch=b.h/floorCount(b);
+  for(let y=-pitch;y>-b.h;y-=pitch){
+    if(Math.abs(y-cy)>length+pitch)continue;
+    line(c,[[cx-width,y],[cx+width,y+2]],p.cut,2.6);
+    line(c,[[cx-width,y+1],[cx+width,y-pitch+3]],p.steel,1.3);
+  }
+  c.restore();
+  line(c,edges.slice(0,7),p.cut,1.1);
+  c.restore();
+}
+
+function chippedEdge(c,b,site,wear,p) {
+  if(wear<.5)return;
+  const side=site.side||Math.sign(site.x)||1,stage=(wear-.5)*2;
+  // Strike the side between stories so an occupied sill still has its support.
+  const rooms=(b.rooms||[]).filter(room=>room.side===side);
+  const gaps=rooms.map((room,i)=>(room.y+(i?rooms[i-1].y:0))/2);
+  const y=gaps.length?gaps.reduce((near,gap)=>Math.abs(gap-site.y)<Math.abs(near-site.y)?gap:near):b.h*.28;
+  const depth=b.w*(.055+.14*stage),height=7+10*stage;
+  c.save();c.translate(b.w/2*side,-y);c.scale(-side,1);
+  const lip=[[-2,-height],[depth*.46,-height*.8],[depth*.34,-height*.45],
+    [depth,-height*.14],[depth*.64,height*.25],[depth*.75,height*.5],[.8,height],[-2,height+2]];
+  c.save();c.globalCompositeOperation='destination-out';face(c,lip,'#000');c.restore();
+  line(c,lip.slice(1,-1),p.cut,1.4);
+  line(c,[[depth*.42,-height*.54],[2,-height*.18],[3,height*.05]],p.steel,1);
+  c.restore();
+  // Small fallen pieces collect at this edge before the final collapse.
+  c.save();c.translate((b.w/2-1)*side,1);c.scale(side,1);
+  for(let i=0;i<2+Math.floor(stage*4);i++){
+    const x=2-i*2.8,h=2.2+(i*3%5);
+    face(c,[[x-3,0],[x-4,-h*.55],[x-1,-h],[x+3,-h*.42],[x+4,0]],p.dark);
+    face(c,[[x-4,-h*.55],[x-1,-h],[x+3,-h*.42],[x,-h*.45]],p.cut);
+  }
+  c.restore();
+}
+
 function facade(b,opts,scale) {
   const image=surface(-b.w/2-11,-b.h-43,b.w+22,b.h+46,scale);
-  drawBuilding(image.c,{...b,hp:b.maxHp},opts);
+  drawBuilding(image.c,b,opts);
   const wear=clamp(1-b.hp/Math.max(1,b.maxHp),0,1), p=materials[opts.district]||materials[0];
   if(wear>0) {
     const sites=b.damageSites?.length?b.damageSites:[{x:b.hitX??0,y:b.hitY??b.h*.4}];
-    sites.forEach((site,i)=>exposeRoom(image.c,b,site,i,wear,p));
+    exposeFrame(image.c,b,sites[0],wear,p);
+    impactGroups(sites).forEach((site,i)=>exposeRoom(image.c,b,site,i,wear,p));
+    chippedEdge(image.c,b,sites[0],wear,p);
   }
   // Empty frames and jagged sills break apart with the real facade.
   if(b.fall||b.ruin)drawRooms(image.c,b,opts);

@@ -1,4 +1,46 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+async function observeCallouts(page: Page) {
+  // Chain explosions can replace landing announcements within the same frame.
+  const announcements = await page.locator("#callout").evaluateHandle(el => {
+    const heard: string[] = [];
+    new MutationObserver(changes => {
+      for (const change of changes) {
+        for (const node of change.addedNodes) if (node.textContent) heard.push(node.textContent);
+      }
+    }).observe(el, {childList: true});
+    return heard;
+  });
+  return () => announcements.evaluate(heard => heard.join(" "));
+}
+
+async function expectSingleClimbingFigure(page: Page, monster: string) {
+  const layersPerFrame = await page.evaluate(async hero => {
+    const proto = CanvasRenderingContext2D.prototype;
+    const original = proto.drawImage;
+    const sprites = ["joints", "wall-cycle", "mantle"].map(layer => "/" + hero + "-" + layer + ".webp");
+    const drawn = new Set<string>();
+    proto.drawImage = new Proxy(original, {
+      apply(target, ctx: CanvasRenderingContext2D, args) {
+        const image = args[0];
+        if (ctx.canvas.id === "world" && ctx.globalAlpha > 0 && image instanceof HTMLImageElement &&
+            sprites.some(sprite => image.currentSrc.endsWith(sprite))) drawn.add(image.currentSrc);
+        return Reflect.apply(target, ctx, args);
+      },
+    });
+    const frames: number[] = [];
+    try {
+      for (let i = 0; i < 8; i++) {
+        await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+        if (drawn.size) frames.push(drawn.size);
+        drawn.clear();
+      }
+    } finally { proto.drawImage = original; }
+    return frames;
+  }, monster);
+  expect(layersPerFrame.length).toBeGreaterThan(1);
+  expect(Math.max(...layersPerFrame)).toBe(1);
+}
 
 test("Skullwing accepts touch and keyboard attacks and returns to city selection", async ({ page }, info) => {
   const spanish = info.project.metadata.language === "es-MX";
@@ -44,7 +86,7 @@ test("Skullwing accepts touch and keyboard attacks and returns to city selection
     await page.keyboard.press("c");
   }
   await expect(roar).toHaveAttribute("aria-disabled", "true");
-  await expect(page.locator("#clearCount")).not.toHaveText("0 / 12");
+  await expect(page.locator("#score")).not.toHaveText("0");
   await page.getByRole("button", { name: spanish ? "Pausa" : "Pause" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByRole("button", { name: spanish ? "Elegir ciudad" : "City select" }).click();
@@ -65,7 +107,7 @@ test("the first smash launches traffic into a building and counts the wrecks", a
   if (info.project.use.hasTouch) await page.locator('[data-action="attack"]').tap();
   else await page.keyboard.press("x");
   await expect(page.locator("#wreckCount")).toHaveText(spanish ? /Destrozos [1-9]/ : /Wrecks [1-9]/);
-  await expect(page.locator("#clearCount")).toHaveText("1 / 12");
+  await expect(page.locator("#clearCount")).toHaveText("0 / 12");
   await expect(page.locator("#world")).toBeVisible();
   await expect(page.locator("#score")).not.toHaveText("0");
   expect(errors).toEqual([]);
@@ -175,10 +217,11 @@ test("select Nacho, throw traffic and people, then belly flop", async ({page}, i
   await expect(page.locator('[data-action="roar"]')).toHaveAccessibleName(es?"Lanzar persona":"Throw person");
   await move("roar","c");
   await expect(page.locator("#callout")).toContainText(es?"POR LOS AIRES":"FLYING TOSS");
+  const announced = await observeCallouts(page);
   await move("jump","Space");
   await expect(page.locator("#smashName")).toHaveText(es?"Plancha":"Flop");
   await move("attack","x");
-  await expect(page.locator("#callout")).toContainText(es?"PLANCHAZO":"BELLY FLOP");
+  await expect.poll(announced).toContain(es?"PLANCHAZO":"BELLY FLOP");
   await expect(world).toHaveAttribute("data-horizontal","yes");
   await expect(world).toHaveAttribute("data-upright-again","yes");
   expect(oldArtwork).toEqual([]);
@@ -202,17 +245,7 @@ test("Gingerbread Man can use both aerial attacks and roar from the normal contr
   await expect(button("flop")).toHaveAccessibleName(es ? "Hacer una plancha" : "Belly flop");
   await expect(button("flop")).toBeInViewport();
   await expect(button("flop")).toBeDisabled();
-  // A chain explosion can replace a landing announcement during the same frame.
-  const announcements = await page.locator("#callout").evaluateHandle(el => {
-    const heard: string[] = [];
-    new MutationObserver(changes => {
-      for (const change of changes) {
-        for (const node of change.addedNodes) if (node.textContent) heard.push(node.textContent);
-      }
-    }).observe(el, {childList: true});
-    return heard;
-  });
-  const announced = () => announcements.evaluate(heard => heard.join(" "));
+  const announced = await observeCallouts(page);
   await move("jump", "Space");
   await move("jump", "Space");
   await move("attack", "x");
@@ -226,6 +259,45 @@ test("Gingerbread Man can use both aerial attacks and roar from the normal contr
 });
 
 for (const monster of ["skullwing","nacho","gingerbread"]) {
+  test(monster + " can hold Smash in front of a tower, then take time to grab a resident", async ({page}, info) => {
+    const es = info.project.metadata.language === "es-MX";
+    const touch = info.project.use.hasTouch === true;
+    const button = (action: string) => page.locator('[data-action="' + action + '"]');
+    const hold = (action: string, key: string, ms: number) => touch
+      ? button(action).click({delay: ms}) : page.keyboard.press(key, {delay: ms});
+    const grab = () => touch ? button("grab").tap() : page.keyboard.press("e");
+    const target = page.locator("#targetHint");
+    await page.goto("/games/skullwing/?monster=" + monster + "&mode=easy&lang=" + (es ? "es-MX" : "en"));
+    for (const onWall of [false, true]) {
+      await page.locator("#start").click();
+      // Walk into the facade and stop at a normal climbing height without aligning
+      // to a particular window or reading the simulation's coordinates.
+      await hold("right", "ArrowRight", 445);
+      if (onWall) {
+        await hold("up", "ArrowUp", 420);
+        // Stopping between floors used to leave two entire figures superimposed.
+        if (monster !== "gingerbread") await expectSingleClimbingFigure(page, monster);
+      }
+      await hold("attack", "x", 1675);
+      await expect(target).toHaveAttribute("data-target", "resident");
+      await expect(target).toHaveAccessibleName(es ? "Sacar al residente" : "Pull resident out");
+      await expect(page.locator("#clearCount")).toHaveText("0 / 12");
+      // Allow time to release Smash, read the cue and move a thumb over to Grab.
+      await page.waitForTimeout(650);
+      if (onWall && touch) await target.tap();
+      else await grab();
+      await expect(button("grab")).toHaveAccessibleName(es ? "Comer" : "Eat");
+      await expect(button("climb")).toHaveAttribute("aria-pressed", String(onWall));
+      await grab();
+      await expect(page.locator("#callout")).toContainText(es ? "ÑAM" : "CHOMP");
+      await expect(target).not.toHaveAttribute("data-target", "resident");
+      if (!onWall) {
+        await page.locator("#pause").click();
+        await page.getByRole("button", {name: es ? "Elegir ciudad" : "City select"}).click();
+      }
+    }
+  });
+
   test(monster + " clings to a tower and smashes it down over multiple hits", async ({page}, info) => {
     const es = info.project.metadata.language === "es-MX";
     const button = (action: string) => page.locator('[data-action="' + action + '"]');
@@ -292,7 +364,9 @@ for (const monster of ["skullwing","nacho","gingerbread"]) {
     await expect.poll(height).toBeLessThan(stopped.height);
     const target = page.locator("#targetHint");
     // Let the aircraft pass before checking that Grab cannot reach through glass.
-    await expect(target).toHaveAttribute("data-target", "plane");
+    const planeName = es ? "Atrapar avión" : "Catch plane";
+    await expect(button("grab")).toHaveAccessibleName(planeName);
+    await expect(button("grab")).not.toHaveAccessibleName(planeName);
     await expect(target).toHaveAttribute("data-target", "window");
     await move("grab", "e");
     await expect(button("climb")).toHaveAttribute("aria-pressed", "true");

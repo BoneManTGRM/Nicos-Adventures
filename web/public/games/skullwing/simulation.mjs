@@ -1,7 +1,7 @@
 import {releaseWall,toggleWallGrip,climbWall} from './climb.mjs';
 import {makeAirPatrol,stepPlanes} from './planes.mjs';
 import {isFighter} from './fighters.mjs';
-import {makeRooms,openRoom,clearRooms} from './residents.mjs';
+import {makeRooms,punchRoomTarget,openRoom,clearRooms} from './residents.mjs';
 import {grabSpecial,liftOrThrow,releaseHaul,punchPeople,stepHauls,chooseHeld} from './nacho-moves.mjs';
 import {makePedestrians,stepPedestrians} from './pedestrians.mjs';
 import {grabWall,stepFlyingWalls} from './wall-tear.mjs';
@@ -33,11 +33,12 @@ export function newCity(district,difficulty='easy',monster='skullwing') {
       w=Math.round(67+rand()*41);
       h=i===0?69:Math.round(64+rand()*(104+district*12));
     }
-    const hp = h >= 170 ? 6 : h > 147 ? 5 : h > 88 ? 4 : 3;
-    // Add several storeys without changing the established damage and scoring tiers.
+    const tier = h >= 170 ? 6 : h > 147 ? 5 : h > 88 ? 4 : 3;
+    const hp = 10 + (tier - 3) * 2;
+    // Score the size of the tower independently of how many hits its structure can take.
     h=Math.max(i===0?135:0,h+76);
     const building={x:x + w / 2,w,h,landmark,kind:(i + district * 2) % 5,seed:Math.floor(rand()*65535),
-      hp,maxHp:hp,impact:0,tilt:0,fall:0,fallDir:1,domino:false,ruin:false,impactStage:0,
+      hp,maxHp:hp,collapsePoints:tier*20,openingGraceUntil:0,impact:0,tilt:0,fall:0,fallDir:1,domino:false,ruin:false,impactStage:0,
       hitX:0,hitY:h/2,breakStyle:'punch',damageSites:[]};
     building.rooms=makeRooms(building,district,i);
     buildings.push(building);
@@ -47,28 +48,45 @@ export function newCity(district,difficulty='easy',monster='skullwing') {
   return {district,difficulty,air:makeAirPatrol(),monster:isFighter(monster)?monster:'skullwing',defense:difficulty==='hard'?makeDefense():null,outcome:null,buildings,cars,people:makePedestrians(buildings,district),length:x+100,time:0,actor:{
     x:77,y:0,vx:0,vy:0,face:1,yaw:1,airTime:0,landTime:1,turn:0,walk:0,stride:0,idle:0,grounded:true,support:null,
     coyote:.09,jumpBuffer:0,jumpHeld:false,airFlaps:1,flight:0,glide:0,dive:false,diveStyle:null,
-    haul:null,cling:null,climbStride:0,wallDirection:0,throwPose:0,splashPose:0,slamDrive:0,flopWindup:0,grip:null,swipe:0,hand:0,roar:0,land:0,flap:0,slide:0,attackWait:0
+    haul:null,cling:null,smashPause:null,climbStride:0,wallDirection:0,throwPose:0,splashPose:0,slamDrive:0,flopWindup:0,grip:null,swipe:0,hand:0,roar:0,land:0,flap:0,slide:0,attackWait:0
   },wrecks:{car:0,police:0,tank:0},score:0,cleared:0,combo:0,maxCombo:0,chainClock:0,charge:1,chunks:[],waves:[],events:[],done:false,finishWait:0};
 }
 function emit(s,kind,props={}) {s.events.push({kind,district:s.district,...props});}
 function hitBuilding(s,b,amount,direction,worldX,height,style,chunk) {
   if(b.hp<=0) return false;
-  b.hp=Math.max(0,b.hp-amount); b.impact=1; b.tilt=direction; s.charge=clamp(s.charge+.05,0,1);
+  const incidental=style==='crash'||style==='blast';
+  const opening=s.actor.smashPause?.building===b;
+  const preserveOpening=(style==='punch'&&opening)||(incidental&&(opening||s.time<b.openingGraceUntil));
+  const remaining=Math.max(preserveOpening?1:0,b.hp-amount);
+  if(remaining===b.hp&&incidental)return false;
+  b.hp=remaining; b.impact=1; b.tilt=direction; s.charge=clamp(s.charge+.05,0,1);
   b.hitX=clamp(worldX-b.x,-b.w*.49,b.w*.49);b.hitY=clamp(height,4,b.h-2);
   b.breakStyle=style;b.damageSites.push({x:b.hitX,y:b.hitY,side:Math.sign(b.hitX)||-direction,chunk});
-  emit(s,'hit',{b,x:b.x+b.hitX,y:b.hitY,direction,style});s.score+=20;
-  if(style==='punch'&&b.hp>0)openRoom(s,b,worldX,height);
+  emit(s,'hit',{b,x:b.x+b.hitX,y:b.hitY,direction,style});s.score+=8;
   if(b.hp===0){
     clearRooms(b);
     b.fall=.0001;b.fallDir=direction||1;s.cleared++;s.combo=s.chainClock>0?s.combo+1:1;
-    s.maxCombo=Math.max(s.combo,s.maxCombo);s.chainClock=3.35;
-    s.score+=100*s.combo+b.maxHp*20+(b.landmark?250:0);
+    s.maxCombo=Math.max(s.combo,s.maxCombo);s.chainClock=7;
+    s.score+=100*s.combo+b.collapsePoints+(b.landmark?250:0);
     emit(s,'collapse',{b,direction:b.fallDir,style,combo:s.combo});
     if(s.actor.cling?.building===b)releaseWall(s);
     if(s.actor.support===b){s.actor.support=null;s.actor.grounded=false;}
     if(s.cleared===s.buildings.length) s.finishWait=2.18;
   }
   return true;
+}
+function punchBuilding(s,building,x,y,target) {
+  if(target?.building===building){
+    x=building.x+target.room.x;
+    y=target.room.y;
+    if(openRoom(s,building,target.room)){
+      // One deliberate opening gives the player time to switch from Smash to Grab,
+      // including when that same punch sent nearby traffic into the wall.
+      building.openingGraceUntil=s.time+2.5;
+      s.actor.smashPause={building,travelX:0,travelY:0};
+    }
+  }
+  hitBuilding(s,building,1,s.actor.face,x,y,'punch');
 }
 function jump(s) {
   const a=s.actor;
@@ -95,8 +113,8 @@ function swing(s,bellyFlop=false) {
   if(a.cling){
     const {building,side}=a.cling,edge=building.x+side*building.w/2;
     a.swipe=1;a.hand=1-a.hand;a.attackWait=.34;
-    hitBuilding(s,building,1,a.face,edge,a.y+54,'punch');
-    emit(s,'swing',{x:edge,y:building.hitY,face:a.face,hit:true});
+    punchBuilding(s,building,edge,a.y+54,punchRoomTarget(s));
+    emit(s,'swing',{x:building.x+building.hitX,y:building.hitY,face:a.face,hit:true});
     return;
   }
   if(!a.grounded) {
@@ -121,12 +139,16 @@ function swing(s,bellyFlop=false) {
     return;
   }
   const reach=a.x+a.face*52;
-  const targets=s.buildings.filter(b=>b.hp>0 && Math.abs(b.x-reach)<b.w/2+42 && b.h+24>=a.y);
-  for(const b of targets) hitBuilding(s,b,1,a.face,reach,a.y+49,'punch');
+  const windowTarget=punchRoomTarget(s);
+  const targets=s.buildings.filter(b=>b===windowTarget?.building||
+    (b.hp>0 && Math.abs(b.x-reach)<b.w/2+42 && b.h+24>=a.y));
+  for(const b of targets)punchBuilding(s,b,reach,a.y+49,windowTarget);
   disruptDrone(s,reach,a.y+56,65);
   const carsHit=hitTraffic(s,reach,a.y+23,53,1,a.face);
   const peopleHit=s.monster!=='skullwing'&&punchPeople(s,reach);
-  emit(s,'swing',{x:reach,y:a.y+58,face:a.face,hit:targets.length>0||carsHit>0||peopleHit});
+  const hitX=windowTarget?windowTarget.building.x+windowTarget.room.x:reach;
+  const hitY=windowTarget?windowTarget.room.y:a.y+58;
+  emit(s,'swing',{x:hitX,y:hitY,face:a.face,hit:targets.length>0||carsHit>0||peopleHit});
 }
 export function press(s,action){
   if(s.done || s.outcome || s.finishWait>0) return;
@@ -164,7 +186,7 @@ export function press(s,action){
     return;
   }
   if(action==='roar'&&s.monster==='nacho'){liftOrThrow(s,'person');return;}
-  if(action==='attack') swing(s);
+  if(action==='attack'){a.smashPause=null;swing(s);}
   if(action==='flop' && s.monster==='gingerbread' && !a.grounded) swing(s,true);
   if(action==='roar' && s.charge>=.999 && !a.dive){
     s.charge=0;a.roar=1;s.waves.push({x:a.x,y:a.y+68,age:0,hit:new Set(),vehicles:new Set()});
@@ -194,7 +216,7 @@ function land(s,roof,impactSpeed){
 }
 export function step(s,input,dt) {
   if(s.done)return;
-  const a=s.actor; s.time+=dt;
+  const a=s.actor,previousY=a.y; s.time+=dt;
   if(s.outcome==='defeat'){
     s.downTime=Math.min(1,s.downTime+dt);
     const floor=a.support?.h||0;
@@ -252,7 +274,18 @@ export function step(s,input,dt) {
     }
   }else{a.glide=Math.max(0,a.glide-dt*8);a.coyote=.085;}
   a.flight+=((a.grounded||a.cling?0:1)-a.flight)*(1-Math.exp(-12*dt));
-  if(input.attack && (a.grounded||a.cling) && a.attackWait===0 && !s.finishWait)swing(s);
+  const pause=a.smashPause;
+  if(pause){
+    // Count travel under player control. Braking drift and an automatic fall
+    // shouldn't turn a held Smash into another punch or change the chosen room.
+    const dx=a.x-previousX,dy=a.y-previousY;
+    const climbAxis=wallDirection||(a.cling&&a.jumpHeld?1:0);
+    if(dx*axis>0)pause.travelX+=dx;
+    if(dy*climbAxis>0)pause.travelY+=dy;
+    if(!input.attack||Math.abs(pause.travelX)>48||Math.abs(pause.travelY)>36)a.smashPause=null;
+  }
+  if(input.attack && !a.smashPause && a.haul?.kind!=='resident' &&
+      (a.grounded||a.cling) && a.attackWait===0 && !s.finishWait)swing(s);
   for(const wave of s.waves) {
     wave.age+=dt;
     for(const b of s.buildings){

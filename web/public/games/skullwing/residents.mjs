@@ -5,7 +5,7 @@ export function makeRooms(building, district, index) {
   const inset = Math.min(18, building.w * .21);
   const first = Math.min(63, building.h - 17);
   const top = building.h - 20;
-  const rows = Math.max(1, Math.floor((top - first) / 61) + 1);
+  const rows = top - first < 34 ? 1 : Math.ceil((top - first) / 66) + 1;
   for (let row = 0; row < rows; row++) {
     const y = first + (rows > 1 ? row * (top-first)/(rows-1) : 0);
     for (const side of [-1, 1]) {
@@ -20,35 +20,99 @@ export function makeRooms(building, district, index) {
   return rooms;
 }
 
-function roomInReach(actor, building, handY, handX) {
-  if (building.hp <= 0 || actor.dive) return null;
-  const side = -actor.face;
-  if (actor.cling && (actor.cling.building !== building || actor.cling.side !== side)) return null;
-  const outside = (actor.x - building.x)*side - building.w / 2;
-  if (outside < -7 || outside > 70) return null;
-  let nearest = null, gap = 26;
-  for (const room of building.rooms) {
-    if (room.side !== side || !room.resident) continue;
-    if (handX !== undefined && Math.abs(building.x + room.x - handX) > 30) continue;
-    const distance = Math.abs(handY - room.y);
-    if (distance < gap) {nearest = room; gap = distance;}
+// Monsters walk along the street *in front of* the painted buildings. When the
+// body overlaps a facade, aim at its windows before considering the next tower.
+const punchReach = 84;
+const floorReach = 39;
+// At full running speed the monster coasts about 38 units after the pad is released.
+const followThrough = 46;
+function facingBuilding(city) {
+  const a = city.actor;
+  if (a.haul || a.dive) return null;
+  if (a.cling) return a.cling.building.hp > 0 ? a.cling.building : null;
+  let nearest = null, best = punchReach + 1;
+  for (const b of city.buildings) {
+    if (b.hp <= 0 || a.y >= b.h) continue;
+    const offset = b.x - a.x;
+    const gap = Math.abs(offset) - b.w / 2;
+    if (gap <= 0) return b;
+    if (gap < best && Math.sign(offset) === a.face) {nearest = b; best = gap;}
   }
   return nearest;
 }
 
-export function reachableRoom(city) {
-  const actor = city.actor;
-  if (actor.haul || actor.dive) return null;
-  const handY = actor.y + 54;
-  if (actor.cling) return roomInReach(actor,actor.cling.building,handY);
-  let nearest = null, best = Infinity;
-  for (const building of city.buildings) {
-    const room = roomInReach(actor,building,handY);
-    if (!room) continue;
-    const distance = Math.hypot(building.x+room.x-actor.x,room.y-handY);
-    if (distance < best) {nearest = room; best = distance;}
+function sideAt(actor, building) {
+  if (actor.cling) return actor.cling.side;
+  const offset = actor.x - building.x;
+  // When directly in front of a tower, a punch reaches the window beside the
+  // monster's leading hand. From the street outside it only reaches the near side.
+  if (Math.abs(offset) < building.w / 2) return Math.sign(offset + actor.face * 12) || actor.face;
+  return Math.sign(offset);
+}
+
+function handHeight(actor, building) {
+  const hand = actor.y + 54;
+  return actor.cling ? Math.min(hand, building.h - 20) : hand;
+}
+
+function closestRoom(building, side, handY, openOnly) {
+  let nearest = null, best = floorReach;
+  for (const room of building.rooms) {
+    if (!room.resident || room.side !== side || (openOnly && !room.open)) continue;
+    const distance = Math.abs(handY - room.y);
+    if (distance <= best) {nearest = room; best = distance;}
   }
   return nearest;
+}
+
+function lastOpeningInReach(city, front) {
+  const a = city.actor, opening = city.opening;
+  if (!opening || a.haul || a.dive) return null;
+  const {building,room} = opening;
+  if (!room.resident || !room.open || building.hp <= 0 || a.y >= building.h) return null;
+  if (a.cling && (a.cling.building !== building || a.cling.side !== room.side)) return null;
+  const onSide = (a.x - building.x) * room.side;
+  const drift = Math.abs(a.x - opening.actorX);
+  // A monster can step across the midpoint of the visible FRONT after a punch.
+  // The actual far edge of that facade, or a wall grip on its other side, blocks it.
+  if (onSide <= -building.w/2 || (onSide < -5 && drift > followThrough)) return null;
+  if (onSide > building.w/2 + punchReach + 20) return null;
+  if (Math.abs(handHeight(a,building) - room.y) > floorReach + 6) return null;
+  // A small backstep or turn should not hand a freshly opened window over to
+  // a passing plane. A different facade in front of the monster blocks the reach.
+  if (front !== building) {
+    if (drift > followThrough) return null;
+    const edge = building.x + room.side * building.w/2;
+    const lo = Math.min(a.x, edge), hi = Math.max(a.x, edge);
+    if (city.buildings.some(b => b !== building && b.hp > 0 && a.y < b.h &&
+      b.x + b.w/2 > lo && b.x - b.w/2 < hi)) return null;
+  }
+  return room;
+}
+
+export function punchRoomTarget(city) {
+  const building = facingBuilding(city);
+  if (!building) return null;
+  const a = city.actor;
+  const room = closestRoom(building,sideAt(a,building),handHeight(a,building),false);
+  return room ? {building,room} : null;
+}
+
+// HUD, highlight and Grab consult this same choice: an exposed person on the
+// current floor takes precedence over nearby unbroken glass and passing planes.
+export function reachableRoom(city) {
+  const building = facingBuilding(city);
+  const a = city.actor;
+  const focus = lastOpeningInReach(city,building);
+  if (focus && Math.abs(a.x-city.opening.actorX)<=followThrough && Math.abs(a.y-city.opening.actorY)<=20) return focus;
+  if (building) {
+    const side = sideAt(a,building), y = handHeight(a,building);
+    const opened = closestRoom(building,side,y,true);
+    if (opened || focus) return opened || focus;
+    // In free flight, Attack dives. A closed pane can only be punched from a footing or wall grip.
+    return a.grounded || a.cling ? closestRoom(building,side,y,false) : null;
+  }
+  return focus;
 }
 
 export function residentTarget(city) {
@@ -56,11 +120,13 @@ export function residentTarget(city) {
   return room?.open ? room : null;
 }
 
-export function openRoom(city, building, worldX, height) {
-  const room = roomInReach(city.actor,building,height,worldX);
-  if (!room || room.open) return;
-  room.open = true;
-  city.events.push({kind:'roomOpen', building, room, x:building.x+room.x, y:room.y});
+export function openRoom(city, building, selected) {
+  // Use the exact target that swing selected before it applied tower damage.
+  if (!selected.resident || selected.open) return null;
+  selected.open = true;
+  city.opening = {building, room:selected, actorX:city.actor.x, actorY:city.actor.y};
+  city.events.push({kind:'roomOpen', building, room:selected, x:building.x+selected.x, y:selected.y});
+  return selected;
 }
 
 export function clearRooms(building) {

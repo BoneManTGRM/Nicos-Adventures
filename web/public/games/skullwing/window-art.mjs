@@ -69,12 +69,22 @@ function tornWindow(c,empty) {
   shape(c,'M-11 -12 L-15 -14 L-14.5 -17 M12 4 L15 6 L15.5 9',null,'#483845',1.05);
 }
 
-export function drawRooms(c,b,{ground,height,time=0,reduced=false}={}) {
+function markWindow(c,open) {
+  // Short corner brackets leave the glass, the person and the punch visible.
+  const d=open?'M-20 -10 v-8 h8 M12 -18 h8 v8 M20 11 v7 h-8 M-12 18 h-8 v-7':
+    'M-16 -9 v-7 h7 M9 -16 h7 v7 M16 9 v7 h-7 M-9 16 h-7 v-7';
+  shape(c,d,null,'#24303c',3);
+  shape(c,d,null,open?'#96ffe2':'#ffdf77',1.5);
+}
+
+export function drawRooms(c,b,{ground,height,time=0,reduced=false,targetRoom=null}={}) {
   if(!b.rooms)return;
   for(const room of b.rooms){
     if(ground!==undefined&&(room.y>ground+20||room.y<ground-height-20))continue;
     c.save();c.translate(room.x,-room.y);c.lineJoin='round';c.lineCap='round';
-    if(room.open)tornWindow(c,!room.resident);else windowFrame(c);
+    if(room.open){
+      c.save();c.scale(1.36,1.18);tornWindow(c,!room.resident);c.restore();
+    }else windowFrame(c);
     if(room.resident)drawWindowResident(c,room.resident,time,reduced,room.open?'open':'inside',room.side);
     if(!room.open){
       // Reflections and glazing bars frame the face without hiding it.
@@ -83,6 +93,7 @@ export function drawRooms(c,b,{ground,height,time=0,reduced=false}={}) {
       shape(c,'M-13 9.7 L13 9.7 L14.5 12 L13 13 L-13 13 L-14 11Z','#cfab82',ink,1.1);
       shape(c,'M-12 10.6 L12 10.6',null,'#fff0c4',.85);
     }
+    if(room===targetRoom&&room.resident)markWindow(c,room.open);
     c.restore();
   }
 }

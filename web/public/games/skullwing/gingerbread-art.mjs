@@ -92,9 +92,9 @@ function coat(c) {
 function leg(c, limb, near) {
   const {start, mid, end} = limb.leg;
   const joints = [start,mid,end];
-  line(c,joints,crust,24); line(c,joints,near ? biscuit : '#b57948',20);
+  line(c,joints,crust,24); line(c,joints,near ? biscuit : '#a36742',20);
   c.save(); c.translate(end.x,end.y); c.rotate(limb.roll);
-  shape(c,'M-11 -5 Q-14 0 -12 5 Q-10 10 1 10 L11 10 Q18 9 16 3 Q14 -2 7 -4 Q-2 -8 -11 -5Z',near ? biscuit : '#b57948',crust,2.4);
+  shape(c,'M-11 -5 Q-14 0 -12 5 Q-10 10 1 10 L11 10 Q18 9 16 3 Q14 -2 7 -4 Q-2 -8 -11 -5Z',near ? biscuit : '#a36742',crust,2.4);
   shape(c,'M-9 5 Q1 8 12 6',null,near ? '#bd7d43' : '#9a623d',1.7);
   c.restore();
   c.save(); c.translate(end.x,end.y); c.rotate(Math.atan2(mid.y-end.y,mid.x-end.x)+Math.PI/2);
@@ -108,8 +108,8 @@ function arm(c, chain, near) {
   const angle = Math.atan2(end.y-mid.y,end.x-mid.x);
   c.save(); c.translate(end.x,end.y); c.rotate(angle);
   shape(c,'M-15 -9 Q-14 -12 -10 -10 Q-8 -12 -6 -9 L-5 8 Q-7 12 -10 10 Q-14 12 -15 8Z',near ? cream : frost,crust,1.8);
-  shape(c,'M-7 -8 Q-4 -10 -1 -9 Q2 -13 5 -10 Q8 -11 10 -7 Q14 -6 13 -1 Q15 5 9 8 Q3 12 -4 8 Q-9 7 -8 2Z',near ? frost : '#c5c9bb',crust,2.2);
-  shape(c,'M-6 -6 Q-2 -10 1 -7 Q4 -11 7 -7 Q10 -7 11 -3 Q11 -1 8 0 Q7 4 3 4 Q0 7 -4 4 Q-7 4 -6 -1Z',near ? cream : '#ece3c9');
+  shape(c,'M-7 -8 Q-4 -10 -1 -9 Q2 -13 5 -10 Q8 -11 10 -7 Q14 -6 13 -1 Q15 5 9 8 Q3 12 -4 8 Q-9 7 -8 2Z',near ? frost : '#a9aeaa',crust,2.2);
+  shape(c,'M-6 -6 Q-2 -10 1 -7 Q4 -11 7 -7 Q10 -7 11 -3 Q11 -1 8 0 Q7 4 3 4 Q0 7 -4 4 Q-7 4 -6 -1Z',near ? cream : '#d3ceb7');
   shape(c,'M2 6 Q6 6 8 3 M-5 -4 Q-1 -5 0 -2',null,iceShadow,1.1);
   c.restore();
 }
@@ -127,7 +127,7 @@ export function drawGingerbread(c, a, time, facing = a.face, reduced = false) {
   const direction = Math.sign(a.yaw ?? facing) || facing;
   const meteor = a.diveStyle === 'meteor' ? (a.slamDrive || 0) : 0;
   // Belly slams roll onto the coat. A meteor stays upright with a leading fist.
-  const pose = jointPose(meteor ? {...a, slamDrive:0} : a,'nacho',time,reduced);
+  const pose = jointPose(meteor ? {...a, slamDrive:0} : a,'gingerbread',time,reduced);
   const {root,body,limbs} = pose;
   const roar = Math.sin(Math.PI*(a.roar || 0));
   const magicalFlight = !a.cling && !a.grounded && !a.dive && (a.airFlaps===0 || a.glide>.1);
@@ -157,9 +157,11 @@ export function drawGingerbread(c, a, time, facing = a.face, reduced = false) {
     for (const limb of limbs) icingTrail(c,limb.leg.end,power,time,reduced);
   }
   arm(c,limbs[0].arm,false);
-  leg(c,limbs[0],false); leg(c,limbs[1],true);
+  leg(c,limbs[0],false);
+  if(!a.cling)leg(c,limbs[1],true);
   c.save(); c.translate(body.x,body.y-66); c.rotate(body.tilt); c.translate(0,66);
   coat(c); c.restore();
+  if(a.cling)leg(c,limbs[1],true);
   // The mouth stays readable as the nearer mitten guides the bite to the lips.
   if (eating) arm(c,limbs[1].arm,true);
   c.save(); c.translate(body.x,body.y-66); c.rotate(body.tilt); c.translate(0,66);

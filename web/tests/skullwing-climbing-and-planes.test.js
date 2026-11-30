@@ -19,17 +19,33 @@ function approachTower(city, side) {
   return tower;
 }
 
-it('raises each skyline while retaining the original durability budget in all nine districts', () => {
-  // Total building HP and the former tallest building in the shipped districts, in save-slot order.
+it('preserves each skyline and gives every district at least twice the original structural health', () => {
+  // Original total HP and the pre-expansion tallest building in save-slot order.
   const baseline = [[43,164],[59,175],[64,168],[57,153],[57,122],[67,170],[48,106],[68,161],[75,164]];
   expect(baseline).toHaveLength(cities.length);
   for (const [district, [hp, height]] of baseline.entries()) {
     const {buildings} = newCity(district);
     expect(Math.max(...buildings.map(b => b.h))).toBe(height + 76);
     expect(buildings[0].h).toBeGreaterThanOrEqual(135);
-    expect(buildings.reduce((sum, b) => sum + b.hp, 0)).toBe(hp);
-    expect(buildings.every(b => b.hp === b.maxHp && b.hp >= 3 && b.hp <= 6)).toBe(true);
+    expect(buildings.reduce((sum, b) => sum + b.hp, 0)).toBeGreaterThanOrEqual(hp * 2);
+    expect(buildings.every(b => b.hp === b.maxHp && [10,12,14,16].includes(b.maxHp))).toBe(true);
   }
+});
+
+it('keeps the last structural point through an opening punch and the car it sends into the same wall', () => {
+  const city = newCity(0), tower = city.buildings[0], car = city.cars[0];
+  tower.hp = 1;
+  press(city, 'attack');
+  advance(city, .48, {attack:true});
+  expect(car.state).toBe('wreck');
+  expect(tower.hp).toBe(1);
+  expect(tower.rooms.some(room => room.open && room.resident)).toBe(true);
+  advance(city, 2.8, {attack:true});
+  expect(tower.fall).toBe(0);
+  advance(city, .02);
+  press(city, 'attack');
+  expect(tower.hp).toBe(0);
+  expect(tower.fall).toBeGreaterThan(0);
 });
 
 it('pulls the exposed resident on the current floor when another window is open below', () => {
@@ -102,6 +118,50 @@ describe('plane attacks', () => {
 });
 
 describe.each(scenarios)('%s on %s', (monster, difficulty) => {
+  it('can hold Smash, step back from the broken window, grab its resident and eat', () => {
+    const city = newCity(0, difficulty, monster), tower = city.buildings[0];
+    // Walk just inside the painted facade, past the old narrow targeting band.
+    advance(city, .46, {right: true});
+    expect(city.actor.x).toBeGreaterThan(tower.x - tower.w / 2 + 8);
+    press(city, 'attack');
+    advance(city, 2.4, {attack: true});
+    const room = tower.rooms.find(r => r.open && r.resident);
+    expect(room).toBeDefined();
+    expect(tower.hp).toBeGreaterThan(0);
+    expect(tower.fall).toBe(0);
+    const resident = room.resident;
+    advance(city, .19, {left: true});
+    expect(city.actor.face).toBe(-1);
+    press(city, 'grab');
+    expect(city.actor.haul?.target).toBe(resident);
+    expect(room.resident).toBeNull();
+    press(city, 'grab');
+    advance(city, 1.3);
+    expect(city.events.filter(e => e.kind === 'chomp' && e.target === 'resident')).toHaveLength(1);
+    expect(tower.hp).toBeGreaterThan(0);
+  });
+
+  it('retains a pulled resident under the original Smash hold until the player chooses Eat', () => {
+    const city = newCity(0, difficulty, monster), tower = city.buildings[0];
+    press(city, 'up');
+    press(city, 'attack');
+    const room = tower.rooms.find(r => r.open && r.resident);
+    expect(room).toBeDefined();
+    const resident = room.resident, hp = tower.hp;
+    advance(city, 1.5, {attack:true});
+    // Touch controls can be pressed with different fingers and overlap.
+    advance(city, .20, {up:true, attack:true});
+    expect(tower.hp).toBe(hp);
+    press(city, 'grab');
+    expect(city.actor.haul?.target).toBe(resident);
+    advance(city, .70, {attack:true});
+    expect(city.actor.haul?.target).toBe(resident);
+    expect(city.events.filter(e => e.kind === 'toss')).toHaveLength(0);
+    press(city, 'grab');
+    advance(city, 1);
+    expect(city.events.filter(e => e.kind === 'chomp' && e.target === 'resident')).toHaveLength(1);
+  });
+
   it('pulls one specific resident from the punched side and height, then eats them once', () => {
     const city = newCity(0, difficulty, monster);
     const tower = city.buildings[0];
@@ -172,7 +232,18 @@ describe.each(scenarios)('%s on %s', (monster, difficulty) => {
     expect(city.actor.dive).toBe(false);
     expect(city.actor.cling?.building).toBe(tower);
     expect(tower.rooms.some(room => room.open && room.resident)).toBe(true);
-    advance(city, 3, {attack: true});
+    // A fresh press intentionally resumes demolition after the exposed-room opportunity.
+    advance(city, .36);
+    press(city, 'attack');
+    const stages = new Set();
+    for (let frame = 0; frame < 120 * 9 && tower.hp > 0; frame++) {
+      step(city, {left:false, right:false, attack:true}, dt);
+      if (tower.hp > 0) {
+        stages.add(Math.floor(4 * (1 - tower.hp / tower.maxHp)));
+        expect(tower.fall).toBe(0);
+      }
+    }
+    expect(stages).toEqual(new Set([0, 1, 2, 3]));
     expect(tower.hp).toBe(0);
     expect(city.actor.cling).toBeNull();
     expect(tower.rooms.some(room => room.resident)).toBe(false);
