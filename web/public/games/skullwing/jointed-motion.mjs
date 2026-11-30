@@ -1,5 +1,4 @@
 import {climbBody,climbSocket} from './climb-body.mjs';
-import {preloadWall,drawWallPainting} from './wall-painting.mjs';
 import {parts} from './motion/joints.mjs';
 import {BITE,RELEASE} from './pedestrians.mjs';
 import {drawHeld} from './held-art.mjs';
@@ -12,9 +11,17 @@ const point=(x,y)=>({x,y});
 const weight=n=>{const t=clamp(n,0,1);return t*t*(3-2*t);};
 
 const textures=new Map();
+let wallGrips;
+function preloadGrips(){
+  if(!wallGrips||wallGrips.complete&&!wallGrips.naturalWidth){
+    wallGrips=new Image();wallGrips.decoding='async';
+    wallGrips.src=new URL('./motion/wall-grips.webp',import.meta.url).href;
+  }
+  return wallGrips;
+}
 export function preloadJoints(monster){
   if(typeof Image!=='function')return null;
-  preloadWall(monster);
+  if(monster==='skullwing')preloadGrips();
   let image=textures.get(monster);
   if(!image||image.complete&&!image.naturalWidth){
     image=new Image();image.decoding='async';image.src=new URL('./motion/'+monster+'-joints.webp',import.meta.url).href;
@@ -51,6 +58,21 @@ function wallStep(turns) {
   const rise=(u-.5)*2;
   return {y:19-38*weight(rise),lift:Math.sin(Math.PI*rise)};
 }
+// The elbow-to-knuckle length of the street arm includes its fist. Solve the
+// shorter elbow-to-wrist bone for open fingers, keeping the same painted arm.
+const wristFraction=.68;
+const openHand={rect:[2,3,64,64],wrist:[9,44],pad:[55,29],scale:.46};
+const flatHand={rect:[69,15,88,40],wrist:[11,13],pad:[68,32],scale:.42};
+function gripArm(shoulder,contact,[upper,fore],ledge,near){
+  const tile=ledge?flatHand:openHand;
+  const wrist=point(contact.x-(tile.pad[0]-tile.wrist[0])*tile.scale,
+    contact.y-(tile.pad[1]-tile.wrist[1])*tile.scale);
+  const chain=bend(shoulder,wrist,upper,fore*wristFraction,near&&ledge?-1:1);
+  const base=chain.end;
+  chain.end=point(chain.mid.x+(base.x-chain.mid.x)/wristFraction,chain.mid.y+(base.y-chain.mid.y)/wristFraction);
+  chain.grip={tile,base};
+  return chain;
+}
 function climbPose(a,monster) {
   const cookie=monster==='gingerbread',rig=build[cookie?'nacho':monster],ape=monster==='skullwing';
   const {building,side}=a.cling,wall=(building.x+side*building.w/2-a.x)*a.face;
@@ -65,24 +87,52 @@ function climbPose(a,monster) {
   const limbs=[0,1].map(index=>{
     const near=index===1,offset=near?0:.5;
     const handStep=wallStep(phase+offset),footStep=wallStep(phase+offset+.5);
-    const shoulder=climbSocket(body,ape?(near?4:26):(near?-14:15),rig.shoulder[1]+(near?0:2));
-    const hip=climbSocket(body,ape?(near?-42:-26):(near?-11:13),rig.hip[1]);
-    // The trailing heel stays below the hip; the rising knee folds forward
-    // as its foot peels back. The toes of the painted feet extend past the ankle.
-    const hand=point(wall+(ape?(near?17:47):(near?3:27))-6*handStep.lift+mantle*(near?0:8),
-      Math.max(roofY+(near?(ape?31:26):1),-(ape?123:115)+handStep.y+(near?13:-13)));
-    if(cookie){
-      // Give the big cookie face its own space between staggered mittens.
-      hand.x+=near?6:14;
-      hand.y=Math.max(roofY+(near?24:1),near?-92+.70*handStep.y:-151+.74*handStep.y);
+    const shoulder=climbSocket(body,rig.shoulder[0]+(near?0:ape?22:39),rig.shoulder[1]+(near?0:2));
+    const hip=climbSocket(body,rig.hip[0]+(near?(ape?-6:-11):(ape?7:23)),rig.hip[1]);
+    const hand=point(0,0),foot=point(0,0);
+    if(ape){
+      // Hook one hand overhead, and brace the foreground palm below the jaw.
+      const height=near?-73+handStep.y*.70:-163+handStep.y*.72;
+      hand.x=wall+(near?5:34)-8*handStep.lift+mantle*(near?19:17);
+      hand.y=Math.max(roofY,height);
+      // The trailing foot stays below the hip; the other knee rises ahead of
+      // it. The long painted toes extend from the ankle onto the masonry.
+      foot.x=wall-(near?23:13)-8*footStep.lift;
+      foot.y=Math.min(a.y-4,near?4+.73*footStep.y:-48+.72*footStep.y);
+    }else{
+      if(cookie){
+        // Give the wide cookie face its own space between staggered mittens.
+        hand.x=wall+(near?9:41)-6*handStep.lift+mantle*(near?0:8);
+        hand.y=Math.max(roofY+(near?24:1),near?-90+.70*handStep.y:-160+.64*handStep.y);
+      }else{
+        hand.x=wall+(near?3:16)-5*handStep.lift+mantle*(near?5:12);
+        hand.y=Math.max(roofY+(near?6:0),near?-88+.62*handStep.y:-148+.62*handStep.y);
+      }
+      foot.x=wall-(near?15:-8)-13*footStep.lift+mantle*(near?0:8);
+      foot.y=Math.min(a.y-3,Math.max(roofY+(near?46:3),-28+footStep.y+(near?11:-9)));
     }
-    const ankleInset=ape?(near?27:5):(near?15:-8);
-    const foot=point(wall-ankleInset-13*footStep.lift+mantle*(near?0:8),
-      Math.min(a.y-3,Math.max(roofY+(near?46:3),-(ape?33:28)+footStep.y+(near?11:-9))));
+    // Plant the leading boot on the cornice first. As the hips pass over
+    // that foot, transfer weight and bring the trailing foot onto the roof.
+    // In the final inches these are exactly the next standing foot targets.
+    const plant=weight(((near?34:71)-heightLeft)/(near?34:40));
+    const roofX=wall+9;
+    foot.x=blend(foot.x,roofX+rig.hip[0]+(near?-11:15),plant);
+    foot.y=blend(foot.y,roofY-(ape?8:9),plant);
+    if(ape&&!near)foot.x+=22*plant*(1-body.stand);
+    if(ape&&near){
+      // As the other knee reaches the lip, drop the trailing foot below it;
+      // swing it onto the rooftop only in the last few inches.
+      const trail=weight((73-heightLeft)/31)*(1-weight((29-heightLeft)/26));
+      foot.y+=trail*22;
+    }
+    const release=body.stand;
+    hand.x=blend(hand.x,ape?roofX+(near?20:53):shoulder.x+21,release);
+    hand.y=blend(hand.y,ape?roofY-12:shoulder.y+33,release);
+    const striking=a.swipe>0&&near===Boolean(a.hand);
     if(near&&grip) {
       const reach=haul.phase==='lift'?weight(haul.age/.095):eating?1-weight((haul.age-BITE)/(RELEASE-BITE)):1;
       hand.x=blend(hand.x,(grip.x-a.x)*a.face,reach);hand.y=blend(hand.y,a.y-grip.y,reach);
-    } else if(a.swipe>0&&near===Boolean(a.hand)) {
+    } else if(striking) {
       const progress=1-a.swipe,wind=Math.sin(Math.PI*Math.min(1,progress/.25));
       const strike=weight((progress-.16)/.21)*(1-weight((progress-.63)/.37));
       // While the pane breaks, land the fist inside the occupied opening.
@@ -95,13 +145,12 @@ function climbPose(a,monster) {
       }
       hand.x=blend(hand.x-wind*26,impactX,strike);hand.y=blend(hand.y-wind*7,impactY,strike);
     }
-    return {
-      arm:bend(shoulder,hand,ape?47:cookie?32:29,ape?53:cookie?38:35,1),
-      leg:bend(hip,foot,...rig.leg,-1),
-      roll:-.43+.32*footStep.lift+.17*mantle
-    };
+    const wallHand=ape&&!striking&&!(near&&grip)&&body.stand<.82;
+    const arm=wallHand?gripArm(shoulder,hand,rig.arm,hand.y<roofY+3,near):bend(shoulder,hand,...rig.arm,1);
+    return {arm,leg:bend(hip,foot,...rig.leg,-1),
+      roll:(ape?(near?-.21:-.78)+.14*footStep.lift:-.43+.32*footStep.lift)*(1-plant)};
   });
-  return {body,limbs,root:{x:0,y:-66,angle:0},wing:{angle:-.05+.025*Math.sin(a.climbStride),fold:.32},wall:true,monster,jaw};
+  return {body,limbs,root:{x:0,y:-66,angle:0},wing:{angle:(-.07+.025*Math.sin(a.climbStride))*(1-body.stand),fold:0},wall:body.stand<.95,monster,jaw};
 }
 export function jointPose(a,monster,time,reduced=false){
   if(a.cling)return climbPose(a,monster);
@@ -216,13 +265,21 @@ export function jointPose(a,monster,time,reduced=false){
   }
   return {body,limbs,root,wing,monster,jaw};
 }
-function drawBone(c,image,tile,start,end,width){
+function drawBone(c,image,tile,start,end,width,openWrist=false){
   const [sx,sy,sw,sh]=tile.rect,[ox,oy]=tile.start;
   const dx=tile.end[0]-ox,dy=tile.end[1]-oy;
   const length=Math.hypot(end.x-start.x,end.y-start.y)/Math.hypot(dx,dy);
   c.save();c.translate(start.x,start.y);
   c.rotate(Math.atan2(end.y-start.y,end.x-start.x));
   c.scale(length,width);c.rotate(-Math.atan2(dy,dx));
+  if(openWrist){
+    // Trim the closed fist just beyond the wrist. Its replacement turns at
+    // the same joint and the original fur still overlaps the hand root.
+    const x=dx*(wristFraction+.08),y=dy*(wristFraction+.08);
+    c.beginPath();c.moveTo(x-dy*2,y+dx*2);c.lineTo(x+dy*2,y-dx*2);
+    c.lineTo(x+dy*2-dx*3,y-dx*2-dy*3);c.lineTo(x-dy*2-dx*3,y+dx*2-dy*3);
+    c.closePath();c.clip();
+  }
   c.drawImage(image,sx,sy,sw,sh,-ox,-oy,sw,sh);c.restore();
 }
 // Atlas coordinates trace the lip line and the underside of each painted chin.
@@ -260,21 +317,24 @@ export function articulate(image,pose){
     c.save();c.translate(root.x,root.y);c.rotate(root.angle);c.translate(0,66);
     function chain(i,arm){
       const {leg,arm:reach,roll}=limbs[i],select=name=>tiles[i?name:'far'+name[0].toUpperCase()+name.slice(1)];
-      const thickness=body.scale??1;
       if(arm){
-        drawBone(c,image,select('upper'),reach.start,reach.mid,(ape?(pose.wall?.32:.36):.27)*thickness);
-        drawBone(c,image,select('fore'),reach.mid,reach.end,(ape?(pose.wall?.29:.35):.25)*thickness);
+        drawBone(c,image,select('upper'),reach.start,reach.mid,ape?.36:.27);
+        const grip=reach.grip&&wallGrips?.complete&&wallGrips.naturalWidth?reach.grip:null;
+        drawBone(c,image,select('fore'),reach.mid,reach.end,ape?.35:.25,Boolean(grip));
+        if(grip){
+          const {tile,base}=grip,[,,w,h]=tile.rect,[x,y]=tile.wrist,k=tile.scale;
+          c.drawImage(wallGrips,...tile.rect,base.x-x*k,base.y-y*k,w*k,h*k);
+        }
       }else{
-        drawBone(c,image,select('thigh'),leg.start,leg.mid,(ape?.28:.31)*thickness);
-        drawBone(c,image,select('shin'),leg.mid,leg.end,.25*thickness);
-        const tile=select('foot'),[x,y,w,h]=tile.rect,[px,py]=tile.start,k=rig.footScale*thickness;
+        drawBone(c,image,select('thigh'),leg.start,leg.mid,ape?.28:.31);
+        drawBone(c,image,select('shin'),leg.mid,leg.end,.25);
+        const tile=select('foot'),[x,y,w,h]=tile.rect,[px,py]=tile.start,k=rig.footScale;
         c.save();c.translate(leg.end.x,leg.end.y);c.rotate(roll);c.drawImage(image,x,y,w,h,-px*k,-py*k,w*k,h*k);c.restore();
       }
     }
-    chain(0,true);chain(0,false);
-    if(!pose.wall)chain(1,false);
-    c.save();c.translate(body.x,body.y-66);c.rotate(body.tilt);c.scale(body.scale??1,body.scale??1);c.translate(0,66);
-    if(ape){
+    const climbing=ape&&pose.wall;
+    function enterBody(){c.save();c.translate(body.x,body.y-66);c.rotate(body.tilt);c.translate(0,66);}
+    function wings(){
       const [x,y,w,h]=rig.core;
       c.save();c.translate(x,y);c.scale(w/tiles.body.rect[2],h/tiles.body.rect[3]);
       for(const [tile,side] of [[tiles.wingFar,-1],[tiles.wingNear,1]]){
@@ -284,11 +344,22 @@ export function articulate(image,pose){
       }
       c.restore();
     }
+    if(climbing){enterBody();wings();c.restore();}
+    chain(0,true);
+    if(!climbing)chain(0,false);
+    if(!pose.wall)chain(1,false);
+    // Let the feeding arm pass behind the muzzle as the resident reaches it.
+    const feeding=pose.wall&&pose.jaw>0;
+    if(feeding)chain(1,true);
+    enterBody();
+    if(ape&&!climbing)wings();
     if(pose.jaw>0)drawBitingBody(c,image,monster,pose.jaw);
     else c.drawImage(image,...tiles.body.rect,...rig.core);
     c.restore();
+    if(climbing)chain(0,false);
     if(pose.wall)chain(1,false);
-    chain(1,true);c.restore();
+    if(!feeding)chain(1,true);
+    c.restore();
   }};
 }
 
@@ -328,14 +399,17 @@ function connectedChain(old,now,k){
     return point(parent.x+length*Math.cos(rotation),parent.y+length*Math.sin(rotation));
   }
   const mid=segment(start,old.start,old.mid,now.start,now.mid);
-  return {start,mid,end:segment(mid,old.mid,old.end,now.mid,now.end)};
+  const end=segment(mid,old.mid,old.end,now.mid,now.end);
+  const result={start,mid,end};
+  if(now.grip)result.grip={tile:now.grip.tile,base:lerpPoint(mid,end,wristFraction)};
+  return result;
 }
 function settle(from,to,k){
   const limbs=to.limbs.map((limb,i)=>({
     arm:connectedChain(from.limbs[i].arm,limb.arm,k),
     leg:connectedChain(from.limbs[i].leg,limb.leg,k),roll:blend(from.limbs[i].roll,limb.roll,k)
   }));
-  const body={...lerpPoint(from.body,to.body,k),tilt:blend(from.body.tilt,to.body.tilt,k),scale:blend(from.body.scale??1,to.body.scale??1,k)};
+  const body={...lerpPoint(from.body,to.body,k),tilt:blend(from.body.tilt,to.body.tilt,k)};
   const root={...lerpPoint(from.root,to.root,k),angle:blend(from.root.angle,to.root.angle,k)};
   const wing={angle:blend(from.wing.angle,to.wing.angle,k),fold:blend(from.wing.fold,to.wing.fold,k)};
   return {monster:to.monster,body,root,wing,limbs,wall:to.wall,jaw:blend(from.jaw,to.jaw,k)};
@@ -369,6 +443,6 @@ export function drawMonster(c,a,time,monster,reduced){
   const cruise=mode==='stride'&&!state.from&&a.walk>=.8&&a.flight<.005&&a.land<.01&&a.slamDrive<.002&&Math.abs(a.yaw??a.face)>.999;
   c.save();c.scale(facing,1);
   const figure=cruise?cruisingFigure(image,a,monster):articulate(image,pose);
-  if(!drawWallPainting(c,a,monster))figure.paint(c);
+  figure.paint(c);
   drawHeld(c,a,facing,time,reduced);c.restore();
 }
