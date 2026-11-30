@@ -78,8 +78,8 @@ function climbPose(a,monster) {
   const {building,side}=a.cling,wall=(building.x+side*building.w/2-a.x)*a.face;
   const heightLeft=Math.max(0,building.h-a.y),phase=a.climbStride/tau;
   const body=climbBody(a,monster),mantle=body.mantle;
-  const haul=a.haul, pulling=haul?.kind==='resident', grip=pulling?carryAnchor(a):null;
-  const eating=pulling&&haul.phase==='eat';
+  const haul=a.haul, grip=haul?carryAnchor(a):null;
+  const eating=haul?.phase==='eat';
   const jaw=eating?weight(haul.age/(BITE*.50))*(1-weight((haul.age-BITE)/((RELEASE-BITE)*.57))):0;
   // Both hands can use the roof lip of a short building. As the waist clears
   // the cornice, lean over it and push from the feet to reach the rooftop.
@@ -130,7 +130,7 @@ function climbPose(a,monster) {
     hand.y=blend(hand.y,ape?roofY-12:shoulder.y+33,release);
     const striking=a.swipe>0&&near===Boolean(a.hand);
     if(near&&grip) {
-      const reach=haul.phase==='lift'?weight(haul.age/.095):eating?1-weight((haul.age-BITE)/(RELEASE-BITE)):1;
+      const reach=(haul.phase==='lift'||haul.phase==='tear')?weight(haul.age/.095):eating?1-weight((haul.age-BITE)/(RELEASE-BITE)):1;
       hand.x=blend(hand.x,(grip.x-a.x)*a.face,reach);hand.y=blend(hand.y,a.y-grip.y,reach);
     } else if(striking) {
       const progress=1-a.swipe,wind=Math.sin(Math.PI*Math.min(1,progress/.25));

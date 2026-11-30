@@ -8,7 +8,7 @@ import {BITE} from './pedestrians.mjs';
 export function drawHeld(c,a,facing,time,reduced) {
   const h=a.haul;
   if(!h||h.bit||(h.kind==='wall'&&!h.target.detached))return;
-  const carBite=nachoCarBite(h),hand=carryAnchor(a,carBite);
+  const carBite=a.cling?null:nachoCarBite(h),hand=carryAnchor(a,carBite);
   c.save();c.translate((hand.x-a.x)*facing,a.y-hand.y);
   if(carBite){
     c.rotate(carBite.angle);c.scale(carBite.scale,carBite.scale);

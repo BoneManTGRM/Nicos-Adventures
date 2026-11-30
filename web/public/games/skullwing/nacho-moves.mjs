@@ -2,7 +2,6 @@ import {stepWallTear} from './wall-tear.mjs';
 import {BITE,RELEASE,BITE_POINTS,grabTarget} from './pedestrians.mjs';
 import {planeTarget} from './planes.mjs';
 import {residentTarget} from './residents.mjs';
-import {releaseWall} from './climb.mjs';
 import {climbMouth} from './climb-body.mjs';
 
 const REACH = .10;
@@ -47,10 +46,14 @@ export function nachoCarBite(h) {
 export function carryAnchor(a,carBite=nachoCarBite(a.haul)) {
   const h=a.haul,ape=h.monster==='skullwing',car=h.kind==='car'||h.kind==='plane';
   const direction=Math.sin((a.yaw??a.face)*Math.PI/2);
-  const roomMouth=h.kind==='resident'&&a.cling?climbMouth(a,h.monster):null;
-  const rest=roomMouth?{x:ape?31:13,y:roomMouth.y-16}:
-    ape?{x:91,y:101}:car?{x:1,y:146}:h.kind==='wall'?{x:23,y:81}:{x:51,y:101};
-  if(carBite){
+  const wallMouth=a.cling?climbMouth(a,h.monster):null;
+  let rest=ape?{x:91,y:101}:car?{x:1,y:146}:h.kind==='wall'?{x:23,y:81}:{x:51,y:101};
+  if(wallMouth){
+    // Cradle a resident near the jaw; hold bulky objects out in front of the chest.
+    rest=h.kind==='resident'?{x:wallMouth.x-(ape?21:5),y:wallMouth.y-16}:
+      {x:wallMouth.x+(ape?15:10),y:wallMouth.y-33};
+  }
+  if(carBite&&!a.cling){
     const facing=Math.sign(a.yaw??a.face)||a.face;
     return {x:a.x+facing*carBite.x,y:a.y+carBite.y};
   }
@@ -67,7 +70,7 @@ export function carryAnchor(a,carBite=nachoCarBite(a.haul)) {
     x-=10*wind;y+=5*wind;
   }else if(h.phase==='eat'){
     const k=ease(h.age/BITE);
-    x=mix(x,roomMouth?.x??(ape?68:10),k);y=mix(y,roomMouth?.y??(ape?96:116),k);
+    x=mix(x,wallMouth?.x??(ape?68:10),k);y=mix(y,wallMouth?.y??(ape?96:116),k);
   }
   return {x:a.x+direction*x,y:a.y+y};
 }
@@ -101,9 +104,10 @@ export function grabSpecial(s) {
   if(room){liftOrThrow(s,'resident',room);return true;}
   if(!planeTarget(s))return false;
   liftOrThrow(s,'plane');
-  if(s.actor.cling)releaseWall(s);
   return true;
 }
+
+export const attackThrows = kind => kind==='resident'||kind==='plane'||kind==='wall';
 
 export function chooseHeld(s,choice) {
   const h=s.actor.haul;

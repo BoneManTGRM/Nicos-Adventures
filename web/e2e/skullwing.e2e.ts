@@ -442,7 +442,7 @@ for (const monster of ["skullwing","nacho","gingerbread"]) {
     await expect(button("down")).toHaveAccessibleName(es ? "Trepar hacia abajo" : "Climb down");
     await move("up", "ArrowUp");
     await move("up", "ArrowUp");
-    await expect.poll(height).toBeGreaterThan(from + 7);
+    await expect.poll(height).toBeGreaterThanOrEqual(from + 14);
     const stopped = await rendered.evaluate(frame => ({...frame}));
     await expect.poll(() => rendered.evaluate(frame => frame.time)).toBeGreaterThan(stopped.time + .3);
     expect(await height()).toBeCloseTo(stopped.height, 1);
@@ -490,6 +490,7 @@ for (const monster of ["skullwing","nacho","gingerbread"]) {
     await page.locator("#pause").click();
     await page.getByRole("button", {name: es ? "Elegir ciudad" : "City select"}).click();
     await catchPlane(true);
+    await expect(button("climb")).toHaveAttribute("aria-pressed", "true");
     await move("grab", "e");
     await expect(page.locator("#callout")).toContainText(es ? "ÑAM" : "CHOMP");
     await expect(page.locator("#score")).not.toHaveText("0");
@@ -645,4 +646,46 @@ test("a window resident keeps the street crowd's painted scale and outfit throug
   }
   for (const phase of ["open", "held", "air"]) expect(sizes[phase].frame).toBeGreaterThanOrEqual(8);
   for (const phase of ["runner", "landed"]) expect(sizes[phase].frame).toBeLessThan(8);
+});
+
+
+test("wall controls tear the selected floor and browser Back returns to city selection", async ({page}, info) => {
+  const es=info.project.metadata.language==="es-MX";
+  await page.goto("/games/skullwing/?city=clockwork-heights&monster=gingerbread&mode=hard&lang="+(es?"es-MX":"en"));
+  const control=(action:string)=>page.locator('[data-action="'+action+'"]');
+  await page.locator("#start").click();
+  const center=async (action:string)=>{
+    const box=await control(action).boundingBox();
+    if(!box)throw new Error("Direction button is missing: "+action);
+    return {x:box.x+box.width/2,y:box.y+box.height/2};
+  };
+  const up=await center("up"),down=await center("down");
+  await page.mouse.move(up.x,up.y);
+  await page.mouse.down();
+  await expect(control("up")).toHaveClass(/held/);
+  await page.mouse.move(down.x,down.y);
+  await expect(control("down")).toHaveClass(/held/);
+  await expect(control("up")).not.toHaveClass(/held/);
+  await page.mouse.up();
+  await expect(control("down")).not.toHaveClass(/held/);
+  await control("up").click();
+  await control("tear").click();
+  await expect(page.locator("#towerMeter")).toBeVisible();
+  await expect(page.locator("#towerHp")).toHaveText(/\d+ \/ \d+/);
+  await expect(control("attack")).toHaveAccessibleName(es?"Lanzar":"Throw");
+  await control("attack").click();
+  await expect(page.locator("#targetHint")).toHaveAttribute("data-target","resident");
+  await page.locator("#targetHint").click();
+  await control("grab").click();
+  await expect(page.locator("#callout")).toContainText(es?"ÑAM":"CHOMP");
+  await expect(control("climb")).toHaveAttribute("aria-pressed","true");
+  const score=await page.locator("#score").innerText();
+  await page.goBack();
+  await expect(page.locator("#menu")).toBeVisible();
+  await expect(page.locator("#gingerbread")).toHaveAttribute("aria-pressed","true");
+  await page.goForward();
+  await expect(page.locator("#score")).toHaveText(score);
+  await page.getByRole("button",{name:es?"Continuar":"Resume"}).click();
+  await expect(page.locator("#arena")).toBeVisible();
+  await expect(page.locator("#districtName")).toHaveText(es?"Altos del Reloj":"Clockwork Heights");
 });

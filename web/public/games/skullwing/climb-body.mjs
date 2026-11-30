@@ -8,7 +8,7 @@ export function climbBody(a,monster) {
   const left=building.h-a.y;
   const mantle=ramp((91-left)/91),stand=ramp((31-left)/31),brace=mantle*(1-stand);
   let reach=0;
-  if(!ape&&h?.kind==='resident'&&h.phase==='lift'){
+  if(!ape&&(h?.phase==='lift'||h?.phase==='tear')){
     reach=ramp(h.age/.085)*(1-ramp((h.age-.12)/.24));
   }else if(!ape&&!h&&a.swipe>0){
     const progress=1-a.swipe;

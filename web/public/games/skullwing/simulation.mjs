@@ -2,7 +2,7 @@ import {releaseWall,toggleWallGrip,climbWall} from './climb.mjs';
 import {makeAirPatrol,stepPlanes} from './planes.mjs';
 import {isFighter} from './fighters.mjs';
 import {makeRooms,punchRoomTarget,openRoom,clearRooms} from './residents.mjs';
-import {grabSpecial,liftOrThrow,releaseHaul,punchPeople,stepHauls,chooseHeld} from './nacho-moves.mjs';
+import {grabSpecial,liftOrThrow,releaseHaul,punchPeople,stepHauls,chooseHeld,attackThrows} from './nacho-moves.mjs';
 import {makePedestrians,stepPedestrians} from './pedestrians.mjs';
 import {grabWall,stepFlyingWalls} from './wall-tear.mjs';
 import {cities} from './cities.mjs';
@@ -88,10 +88,14 @@ function punchBuilding(s,building,x,y,target) {
   }
   hitBuilding(s,building,1,s.actor.face,x,y,'punch');
 }
-function jump(s) {
+function jump(s, horizontal=0) {
   const a=s.actor;
   if(a.dive) return;
-  if(a.cling){climbWall(s,7);return;}
+  if(a.cling){
+    if(horizontal!==a.cling.side){climbWall(s,7);return;}
+    releaseWall(s,true);
+    a.face=horizontal;a.vx=horizontal*175;
+  }
   if(a.grounded || a.coyote>0){
     // A short dive may land during its windup cooldown. The next leap is a new attack.
     if(a.diveStyle && a.splashPose>0)a.attackWait=0;
@@ -105,7 +109,7 @@ function jump(s) {
 }
 function swing(s,bellyFlop=false) {
   const a=s.actor;
-  if(!bellyFlop&&a.haul?.kind==='resident'){
+  if(!bellyFlop&&attackThrows(a.haul?.kind)){
     chooseHeld(s,'throw');
     return;
   }
@@ -150,9 +154,10 @@ function swing(s,bellyFlop=false) {
   const hitY=windowTarget?windowTarget.room.y:a.y+58;
   emit(s,'swing',{x:hitX,y:hitY,face:a.face,hit:targets.length>0||carsHit>0||peopleHit});
 }
-export function press(s,action){
+export function press(s,action,input={}){
   if(s.done || s.outcome || s.finishWait>0) return;
   const a=s.actor;
+  if(action!=='attack')a.pendingPunch=null;
   if(action==='climb'){toggleWallGrip(s);return;}
   if(action==='up'||action==='down'){
     const direction=action==='up'?1:-1;
@@ -164,17 +169,13 @@ export function press(s,action){
     chooseHeld(s,s.monster==='nacho'?'eat':'throw');
     return;
   }
-  if(action==='plane'){
-    liftOrThrow(s,'plane');
-    if(a.cling&&a.haul?.kind==='plane')releaseWall(s);
-    return;
-  }
-  if(a.cling&&action!=='jump'&&action!=='attack'&&!(action==='roar'&&s.monster!=='nacho'))return;
-  if(action==='jump'){a.jumpHeld=true;jump(s);}
+  if(action==='plane'){liftOrThrow(s,'plane');return;}
   if(action==='tear'){
     if(a.haul?.kind==='wall')chooseHeld(s,'throw');else grabWall(s);
     return;
   }
+  if(a.cling&&action!=='jump'&&action!=='attack'&&!(action==='roar'&&s.monster!=='nacho'))return;
+  if(action==='jump'){a.jumpHeld=true;jump(s,Number(!!input.right)-Number(!!input.left));}
   if(action==='extra'){
     if(s.monster==='nacho')chooseHeld(s,'eat');
     else if(a.haul)chooseHeld(s,'throw');else liftOrThrow(s,'car');
@@ -186,7 +187,14 @@ export function press(s,action){
     return;
   }
   if(action==='roar'&&s.monster==='nacho'){liftOrThrow(s,'person');return;}
-  if(action==='attack'){a.smashPause=null;swing(s);}
+  if(action==='attack'){
+    a.smashPause=null;
+    if(a.attackWait>0&&a.swipe>0&&(a.cling||a.grounded)&&!a.haul){
+      a.pendingPunch={face:a.face,wall:a.cling?.building,roof:a.support};
+    }else{
+      a.pendingPunch=null;swing(s);
+    }
+  }
   if(action==='flop' && s.monster==='gingerbread' && !a.grounded) swing(s,true);
   if(action==='roar' && s.charge>=.999 && !a.dive){
     s.charge=0;a.roar=1;s.waves.push({x:a.x,y:a.y+68,age:0,hit:new Set(),vehicles:new Set()});
@@ -284,8 +292,16 @@ export function step(s,input,dt) {
     if(dy*climbAxis>0)pause.travelY+=dy;
     if(!input.attack||Math.abs(pause.travelX)>48||Math.abs(pause.travelY)>36)a.smashPause=null;
   }
-  if(input.attack && !a.smashPause && a.haul?.kind!=='resident' &&
-      (a.grounded||a.cling) && a.attackWait===0 && !s.finishWait)swing(s);
+  const pending=a.pendingPunch;
+  if(pending&&(a.haul||a.dive||!a.grounded&&!a.cling||a.face!==pending.face||
+      a.cling?.building!==pending.wall||a.support!==pending.roof))a.pendingPunch=null;
+  // A thumb held on Throw must lift before the same button starts punching again.
+  if(!input.attack)a.waitAttackRelease=false;
+  else if(attackThrows(a.haul?.kind))a.waitAttackRelease=true;
+  if(((input.attack&&!a.waitAttackRelease)||a.pendingPunch) && !a.smashPause && !attackThrows(a.haul?.kind) &&
+      (a.grounded||a.cling) && a.attackWait===0 && !s.finishWait){
+    a.pendingPunch=null;swing(s);
+  }
   for(const wave of s.waves) {
     wave.age+=dt;
     for(const b of s.buildings){
