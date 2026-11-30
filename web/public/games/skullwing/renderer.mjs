@@ -120,7 +120,7 @@ export class Renderer {
     for(const p of s.people){
       if(!p.toss||p.x<camera-20||p.x>camera+W+20)continue;
       c.save();c.translate(p.x,-p.toss.y-8);c.rotate(this.reduced?p.toss.angle*.2:p.toss.angle);
-      c.translate(0,8);drawPerson(c,p,t*11,true);c.restore();
+      c.translate(0,8);drawPerson(c,p,0,'alert');c.restore();
     }
     for(const chunk of s.chunks){
       c.save();c.translate(chunk.x,-chunk.y);c.rotate(chunk.angle);drawWallChunk(c,chunk);c.restore();

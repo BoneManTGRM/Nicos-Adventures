@@ -296,7 +296,7 @@ export function drawRex(ctx, {grip=null,groundHand=null,time=0,walk=0,facing=1,a
     if(!reaching){
       ctx.rotate(-holding.tilt);ctx.scale(holding.size,holding.size);ctx.translate(0,9);
     }
-    drawPerson(ctx,grip.person,reaching?grip.person.stride:time*(reduced?5:15),!reaching);
+    drawPerson(ctx,grip.person,grip.person.stride,reaching?'run':'alert',grip.person.dir*facing);
     if(!reaching){
       oval(ctx,-2,-8.5,3.1,2.1,'#343958',-.2);
       oval(ctx,-2.5,-9.3,2.3,.9,'#8891af',-.2);

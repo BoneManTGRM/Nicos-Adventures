@@ -42,6 +42,43 @@ async function expectSingleClimbingFigure(page: Page, monster: string) {
   expect(Math.max(...layersPerFrame)).toBe(1);
 }
 
+// Measure the actual torso texture or cookie eye at a fixed screen zoom. A
+// bounding box around the whole character changes whenever elbows or wings fold.
+async function displayedBodySize(page: Page, monster: string) {
+  return page.evaluate(async hero => {
+    const proto = CanvasRenderingContext2D.prototype;
+    const drawImage = proto.drawImage, ellipse = proto.ellipse;
+    let size: number[] = [];
+    function record(c: CanvasRenderingContext2D, width: number, height: number) {
+      const m = c.getTransform(), css = c.canvas.getBoundingClientRect().width / c.canvas.width;
+      size = [width * Math.hypot(m.a, m.b) * css, height * Math.hypot(m.c, m.d) * css];
+    }
+    proto.drawImage = new Proxy(drawImage, {
+      apply(fn, c: CanvasRenderingContext2D, args) {
+        const img = args[0];
+        if (c.canvas.id === "world" && img instanceof HTMLImageElement &&
+            img.currentSrc.endsWith("/" + hero + "-joints.webp") && args[1] === 0 && args[2] === 0) {
+          record(c, args[7], args[8]);
+        }
+        return Reflect.apply(fn, c, args);
+      },
+    });
+    proto.ellipse = new Proxy(ellipse, {
+      apply(fn, c: CanvasRenderingContext2D, args) {
+        if (hero === "gingerbread" && c.canvas.id === "world" && args[0] === -6 && args[1] === -132) {
+          record(c, 2 * args[2], 2 * args[3]);
+        }
+        return Reflect.apply(fn, c, args);
+      },
+    });
+    try {
+      for (let i = 0; i < 8 && !size.length; i++)
+        await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+    } finally { proto.drawImage = drawImage; proto.ellipse = ellipse; }
+    return size;
+  }, monster);
+}
+
 test("Skullwing accepts touch and keyboard attacks and returns to city selection", async ({ page }, info) => {
   const spanish = info.project.metadata.language === "es-MX";
   const touch = info.project.use.hasTouch === true;
@@ -259,6 +296,55 @@ test("Gingerbread Man can use both aerial attacks and roar from the normal contr
 });
 
 for (const monster of ["skullwing","nacho","gingerbread"]) {
+  test(monster + " keeps its street proportions from the wall to the rooftop", async ({page}, info) => {
+    const es = info.project.metadata.language === "es-MX";
+    const button = (action: string) => page.locator('[data-action="' + action + '"]');
+    const climb = () => info.project.use.hasTouch ? button("up").tap() : page.keyboard.press("ArrowUp");
+    let street: number[] | undefined;
+    // The two districts have different first-roof heights. Both are reachable
+    // directly from the start using the regular climb control.
+    for (const city of ["lantern-bay", "clockwork-heights"]) {
+      await page.goto("/games/skullwing/?city=" + city + "&monster=" + monster + "&mode=easy&lang=" + (es ? "es-MX" : "en"));
+      const elevation = await page.evaluateHandle(async () => {
+        const module = "/games/skullwing/renderer.mjs";
+        const {Renderer} = await import(module);
+        const state = {feet: 0, roof: 0};
+        const render = Renderer.prototype.render;
+        Renderer.prototype.render = function (city: {actor: {y: number, cling?: {building: {h: number}}}}, dt: number) {
+          render.call(this, city, dt);
+          state.feet = city.actor.y;
+          if (city.actor.cling) state.roof = city.actor.cling.building.h;
+        };
+        return state;
+      });
+      await page.locator("#start").click();
+      const riseTo = (height: number) => expect(async () => {
+        if (await elevation.evaluate(p => p.feet) < height) await climb();
+        expect(await elevation.evaluate(p => p.feet)).toBeGreaterThanOrEqual(height);
+      }).toPass({intervals: [60], timeout: 15000});
+      const compare = async (pose: string) => {
+        const size = await displayedBodySize(page, monster);
+        expect(size, city + " " + pose + " should draw the original body").toHaveLength(2);
+        street ??= size;
+        for (const [axis, length] of size.entries())
+          expect(length / street[axis], city + " " + pose + " scale").toBeCloseTo(1, 2);
+      };
+      await compare("street");
+      await climb();
+      await expect(button("climb")).toHaveAttribute("aria-pressed", "true");
+      await expect.poll(() => elevation.evaluate(p => p.roof)).toBeGreaterThan(100);
+      const roof = await elevation.evaluate(p => p.roof);
+      await riseTo(roof / 3);
+      await compare("hang");
+      await riseTo(roof - 16);
+      await expect(button("climb")).toHaveAttribute("aria-pressed", "true");
+      await compare("ledge");
+      await riseTo(roof);
+      await expect(button("climb")).toHaveAttribute("aria-pressed", "false");
+      await compare("rooftop");
+    }
+  });
+
   test(monster + " can hold Smash in front of a tower, then take time to grab a resident", async ({page}, info) => {
     const es = info.project.metadata.language === "es-MX";
     const touch = info.project.use.hasTouch === true;
@@ -478,3 +564,85 @@ for (const monster of ["skullwing", "nacho"]) {
     finally { await page.mouse.up(); }
   });
 }
+
+test("a window resident keeps the street crowd's painted scale and outfit through a throw", async ({page}, info) => {
+  const button = (name: string) => page.locator('[data-action="' + name + '"]');
+  const move = (action: string, key: string) => info.project.use.hasTouch ? button(action).tap() : page.keyboard.press(key);
+  await page.goto("/games/skullwing/?monster=skullwing&mode=easy");
+  const figures = await page.evaluateHandle(async () => {
+    const base = "/games/skullwing/";
+    const [{Renderer}, {crowdFrames}, {reachableRoom}, {carryAnchor}] = await Promise.all([
+      import(base + "renderer.mjs"), import(base + "monster-frames.mjs"),
+      import(base + "residents.mjs"), import(base + "nacho-moves.mjs")
+    ]);
+    type Person = {x: number, y: number, onStreet: boolean, toss?: {y: number, age: number}};
+    type Figure = {frame: number, x: number, y: number, height: number};
+    const observed: Record<string, Figure> = {};
+    const stamps: Figure[] = [];
+    const frames = new Map<string, number>(crowdFrames.map((r: number[], i: number) => [r.join(","), i]));
+    const draw = CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage = new Proxy(draw, {
+      apply(target, ctx: CanvasRenderingContext2D, args) {
+        const image = args[0];
+        if (ctx.canvas.id === "world" && image instanceof HTMLImageElement && image.currentSrc.endsWith("/street-people.webp")) {
+          const frame = frames.get(args.slice(1,5).join(","));
+          const m = ctx.getTransform();
+          const center = m.transformPoint({x: args[5] + args[7]/2, y: args[6] + args[8]/2});
+          if (frame !== undefined && center.x >= 0 && center.x < ctx.canvas.width && center.y >= 0 && center.y < ctx.canvas.height) {
+            stamps.push({frame, x: center.x, y: center.y, height: args[8]*Math.hypot(m.c,m.d)});
+          }
+        }
+        return Reflect.apply(target, ctx, args);
+      }
+    });
+    const render = Renderer.prototype.render;
+    let resident: Person;
+    Renderer.prototype.render = function (city: {
+      people: Person[], actor: {haul?: {target: Person, phase: string}}
+    }, dt: number) {
+      stamps.length = 0;
+      render.call(this, city, dt);
+      // Match visible atlas stamps to the actual passerby, window, hand and flight.
+      const ground = this.height * (this.height < this.width*.63 ? .84 : .78) + this.lift;
+      const record = (phase: string, x: number, y: number) => {
+        if (observed[phase]) return;
+        const distance = (f: Figure) => Math.hypot(f.x/this.pixel + this.camera - x, ground - f.y/this.pixel - y);
+        const nearest = stamps.reduce<Figure | undefined>((best, f) => !best || distance(f) < distance(best) ? f : best, undefined);
+        if (nearest && distance(nearest) < 12) observed[phase] = {...nearest, height: nearest.height/this.pixel};
+      };
+      const runner = city.people[0];
+      if (runner.onStreet) record("runner", runner.x, 6);
+      const room = reachableRoom(city);
+      if (!resident && room?.resident) resident = room.resident;
+      if (!resident) return;
+      if (room?.resident === resident) record(room.open ? "open" : "window", resident.x, resident.y);
+      if (city.actor.haul?.target === resident && city.actor.haul.phase === "hold") {
+        const hand = carryAnchor(city.actor);
+        record("held", hand.x, hand.y);
+      }
+      if (resident.toss && resident.toss.age > .2) record("air", resident.x, resident.toss.y + 8);
+      if (resident.onStreet) record("landed", resident.x, 6);
+    };
+    return observed;
+  });
+  await page.locator("#start").click();
+  await move("climb", "g");
+  await expect.poll(() => figures.evaluate(f => !!f.window && !!f.runner)).toBe(true);
+  await move("attack", "x");
+  await expect.poll(() => figures.evaluate(f => !!f.open)).toBe(true);
+  await move("grab", "e");
+  await expect.poll(() => figures.evaluate(f => !!f.held)).toBe(true);
+  await move("attack", "x");
+  await move("climb", "g");
+  // Follow the throw far enough that its landing stays inside a phone's viewport.
+  if (info.project.use.hasTouch) await button("right").click({delay: 1700});
+  else await page.keyboard.press("ArrowRight", {delay: 1700});
+  await expect.poll(() => figures.evaluate(f => !!f.air && !!f.landed)).toBe(true);
+  const sizes = await figures.jsonValue();
+  for (const phase of ["window", "open", "held", "air", "landed"]) {
+    expect(sizes[phase].frame % 4, phase + " outfit").toBe(sizes.window.frame % 4);
+    expect(sizes[phase].height / sizes.runner.height, phase + " scale").toBeCloseTo(1, 1);
+  }
+  for (const phase of ["open", "held", "air"]) expect(sizes[phase].frame).toBeGreaterThanOrEqual(8);
+  for (const phase of ["runner", "landed"]) expect(sizes[phase].frame).toBeLessThan(8);
+});

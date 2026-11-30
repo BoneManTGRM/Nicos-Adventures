@@ -158,10 +158,10 @@ export function drawGingerbread(c, a, time, facing = a.face, reduced = false) {
   }
   arm(c,limbs[0].arm,false);
   leg(c,limbs[0],false);
-  if(!a.cling)leg(c,limbs[1],true);
+  if(!pose.wall)leg(c,limbs[1],true);
   c.save(); c.translate(body.x,body.y-66); c.rotate(body.tilt); c.translate(0,66);
   coat(c); c.restore();
-  if(a.cling)leg(c,limbs[1],true);
+  if(pose.wall)leg(c,limbs[1],true);
   // The mouth stays readable as the nearer mitten guides the bite to the lips.
   if (eating) arm(c,limbs[1].arm,true);
   c.save(); c.translate(body.x,body.y-66); c.rotate(body.tilt); c.translate(0,66);
