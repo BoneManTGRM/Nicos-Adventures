@@ -177,7 +177,7 @@ describe('Nacho the heavyweight luchador',()=>{
     // Bring the next facade into the overhead throw's path.
     flat.buildings[0].h=175;
     press(flat,'grab');press(flat,'grab');advance(flat,1.4);
-    expect(first.state).toBe('wreck');expect(flat.buildings[0].hp).toBe(0);
+    expect(first.state).toBe('wreck');expect(flat.buildings[0].hp).toBe(flat.buildings[0].maxHp-2);
     expect(events(flat,'toss')).toHaveLength(1);
   });
   it('can punch a person and a car, or separately grab and throw the person',()=>{

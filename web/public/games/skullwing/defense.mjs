@@ -2,7 +2,8 @@
 const patterns={
   drone:{warning:1.05,travel:.62},
   police:{warning:1.18,travel:.74},
-  tank:{warning:1.30,travel:.68}
+  tank:{warning:1.30,travel:.68},
+  plane:{warning:1.12,travel:.64}
 };
 export function makeDefense(){
   return {maxHp:5,hp:5,hurt:0,next:2.4,turn:0,attacks:[],
@@ -17,6 +18,11 @@ export function disruptDrone(s,x,y,radius){
 }
 function chooseSource(s){
   const d=s.defense,a=s.actor;
+  // A passing aircraft takes an existing turn in the firing cadence.
+  if(d.turn%3===2){
+    const plane=s.air.planes.find(p=>p.state==='flying'&&Math.abs(p.x-a.x)<245);
+    if(plane)return {source:plane,type:'plane'};
+  }
   let closest=null,distance=200;
   for(const v of s.cars){
     if(v.type==='car'||v.state!=='driving'||a.y>v.y+96)continue;
@@ -32,8 +38,9 @@ function incoming(s){
   const shooter=chooseSource(s);
   if(!shooter)return false;
   const {source,type}=shooter,profile=patterns[type],a=s.actor;
-  const ox=source.x,oy=source.y+(type==='drone'?0:type==='tank'?22:14);
-  const attack={source,type,phase:'warning',ox,oy,x:ox,y:oy,tx:a.x,ty:a.y+43,age:0,...profile};
+  const muzzleHeight=type==='tank'?22:type==='police'?14:0;
+  const ox=source.x,oy=source.y+muzzleHeight;
+  const attack={source,type,phase:'warning',muzzleHeight,ox,oy,x:ox,y:oy,tx:a.x,ty:a.y+43,age:0,...profile};
   s.defense.attacks.push(attack);s.defense.turn++;
   s.events.push({kind:'warning',type,x:ox,y:oy});
   return true;
@@ -68,11 +75,11 @@ export function stepDefense(s,dt){
   for(let i=d.attacks.length-1;i>=0;i--){
     const p=d.attacks[i];p.age+=dt;
     if(p.phase==='warning'){
-      if(p.type==='drone'?drone.disabled>0:p.source.state!=='driving'){
+      if(p.type==='drone'?drone.disabled>0:p.source.state!==(p.type==='plane'?'flying':'driving')){
         d.attacks.splice(i,1);continue;
       }
       p.x=p.ox=p.source.x;
-      p.y=p.oy=p.source.y+(p.type==='drone'?0:p.type==='tank'?22:14);
+      p.y=p.oy=p.source.y+p.muzzleHeight;
       if(p.age<p.warning)continue;
       p.phase='flight';p.age=0;
       if(p.type==='drone')drone.flash=.42;

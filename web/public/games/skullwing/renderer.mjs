@@ -3,6 +3,7 @@ import {drawNacho} from './nacho-art.mjs';
 import {drawPerson} from './pedestrian-art.mjs';
 import {drawStreetPeople} from './pedestrian-art.mjs';
 import {grabTarget} from './pedestrians.mjs';
+import {drawPlane,drawAirFlash} from './plane-art.mjs';
 import {drawDefense} from './defense-art.mjs';
 import {drawStructure,drawWallChunk} from './demolition-art.mjs';
 import {drawVehicle} from './vehicle-art.mjs';
@@ -59,6 +60,10 @@ export class Renderer {
     this.smashFX.event(e);
     if(e.kind==='wallRip'||e.kind==='wallBreak'){this.burst(e.x,e.y,16,'chips');this.shake=Math.max(this.shake,2.7);}
     if(e.kind==='stomp'&&e.meteor)this.rings.push({x:e.x+13,y:e.y,age:0,max:.53,size:118,type:'meteor'});
+    if(e.kind==='planeCrash'){
+      this.burst(e.x,e.y,13,'spark');this.burst(e.x,e.y,8,'dust');
+      this.shake=Math.max(this.shake,2);
+    }
     if(e.kind==='personLanded')this.burst(e.x,e.y,4,'dust');
     if(e.kind==='hit')this.shake=Math.max(this.shake,1.35);
     else if(e.kind==='collapse')this.shake=Math.max(this.shake,3.2);
@@ -113,6 +118,10 @@ export class Renderer {
     for(const chunk of s.chunks){
       c.save();c.translate(chunk.x,-chunk.y);c.rotate(chunk.angle);drawWallChunk(c,chunk);c.restore();
     }
+    for(const plane of s.air.planes){
+      if(plane.state!=='held'&&plane.x>=camera-55&&plane.x<=camera+W+55)drawPlane(c,plane,t,this.reduced);
+    }
+    for(const pulse of s.air.flashes)drawAirFlash(c,pulse);
     if(a.dive&&a.diveStyle==='meteor')drawMeteorTrail(c,a,t,this.reduced);
     if(s.defense)drawDefense(c,s,this.reduced,'back');
     const shadeHeight=a.support?.h||0;
