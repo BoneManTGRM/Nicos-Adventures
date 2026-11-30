@@ -1,3 +1,4 @@
+import {drawGingerbread} from './gingerbread-art.mjs';
 import {drawNacho} from './nacho-art.mjs';
 import {drawPerson} from './pedestrian-art.mjs';
 import {drawStreetPeople} from './pedestrian-art.mjs';
@@ -43,6 +44,7 @@ export class Renderer {
   }
   burst(x,y,count,type,dir=0){
     const colors=type==='chips'?['#f5bc77','#abadbc','#8e769e','#506685','#fce4a0']:
+      type==='crumbs'?['#fff9ea','#c18246','#f4c78b','#fffdf9','#a95428']:
       type==='spark'?['#fff3ad','#ffaa5a','#ffd661']:['#dbc6ca','#8d8da6','#d3bdad'];
     const n=this.reduced?Math.ceil(count*.46):count;
     for(let i=0;i<n;i++){
@@ -68,6 +70,7 @@ export class Renderer {
     else if(e.kind==='stomp'||e.kind==='land'||e.kind==='leap'){
       this.burst(e.x,e.y+3,e.kind==='stomp'?22:7,'dust');
       if(e.kind==='stomp'){
+        if(e.monster==='gingerbread'&&e.belly)this.burst(e.x,e.y+8,13,'crumbs');
         this.rings.push({x:e.x,y:e.y,age:0,max:.45,size:e.belly?154:120,type:'floor'});
         this.shake=Math.max(this.shake,5);
       }
@@ -110,7 +113,7 @@ export class Renderer {
     for(const chunk of s.chunks){
       c.save();c.translate(chunk.x,-chunk.y);c.rotate(chunk.angle);drawWallChunk(c,chunk);c.restore();
     }
-    if(a.dive&&s.monster==='skullwing')drawMeteorTrail(c,a,t,this.reduced);
+    if(a.dive&&a.diveStyle==='meteor')drawMeteorTrail(c,a,t,this.reduced);
     if(s.defense)drawDefense(c,s,this.reduced,'back');
     const shadeHeight=a.support?.h||0;
     c.fillStyle='rgba(15,13,28,.37)';c.beginPath();c.ellipse(a.x,-shadeHeight+2,Math.max(11,40-(a.y-shadeHeight)*.09),5,0,0,Math.PI*2);c.fill();
@@ -127,7 +130,8 @@ export class Renderer {
     c.save();c.translate(a.x,-a.y);
     const facing=a.face;
     if(s.outcome==='defeat')c.rotate(a.face*Math.min(1,(s.downTime||0)*1.65)*(this.reduced?.13:.52));
-    if(s.monster==='nacho')drawNacho(c,a,t,facing,this.reduced);
+    if(s.monster==='gingerbread')drawGingerbread(c,a,t,facing,this.reduced);
+    else if(s.monster==='nacho')drawNacho(c,a,t,facing,this.reduced);
     else drawSkullwing(c,a,t,facing,this.reduced);
     c.restore();
     this.smashFX.draw(c,dt,v);

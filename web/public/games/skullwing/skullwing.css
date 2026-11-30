@@ -62,3 +62,47 @@
   #skullPoster{width:61%;height:76%;bottom:15%;right:0}
 }
 @media(orientation:landscape) and (max-height:570px){.ability-pad button{width:clamp(48px,7.6vw,76px);min-width:44px}}
+
+.fighters{flex-wrap:wrap}
+#app[data-monster=gingerbread]{--acid:#ffe3a0}
+#app[data-monster=gingerbread] .fighters [aria-pressed=true]{color:#fff8eb;background:#923039;border-color:#ffc9b1}
+#app[data-monster=gingerbread] .cover-art{
+  background:linear-gradient(0deg,#15314866,#183a5880),url("./harbor.webp") center/cover;
+}
+#app[data-monster=gingerbread] .cover-art:after{
+  content:"";position:absolute;inset:0;
+  background-image:radial-gradient(circle at 7px 11px,#fff9 1px,transparent 2px),radial-gradient(circle at 17px 8px,#fff7 1.3px,transparent 2.1px);
+  background-size:58px 73px,109px 83px;
+}
+#gingerbreadPoster{
+  position:absolute;z-index:-1;right:3%;bottom:1%;width:54%;height:96%;object-fit:contain;
+  object-position:center bottom;filter:drop-shadow(0 9px 5px #10223888);pointer-events:none;
+}
+#app[data-monster=gingerbread] .hero-copy{position:relative;max-width:58%}
+#app[data-monster=gingerbread] h1{font-size:clamp(2.75rem,6.3vw,6rem);line-height:.87}
+#app[data-monster=gingerbread] .ability-pad [data-action=flop]{background:#51303b;color:#ffe2bd;border-color:#91606a}
+.flop-icon{width:23px;height:17px;background:currentColor;clip-path:polygon(0 32%,47% 43%,58% 36%,67% 46%,80% 39%,83% 22%,94% 18%,100% 29%,96% 42%,89% 47%,79% 54%,100% 52%,98% 65%,74% 71%,59% 64%,38% 63%,9% 59%,3% 49%,32% 51%,0 42%)}
+@media(max-width:620px){
+  .fighters button{padding-inline:9px}
+  #app[data-monster=nacho] .fighters{width:calc(100vw - 24px)}
+  #app[data-monster=gingerbread] .cover{
+    display:grid;grid-template-columns:47% 53%;grid-template-rows:clamp(165px,30svh,265px) repeat(4,auto);
+    gap:10px 0;align-items:center;padding:10px 14px 20px;min-height:0;
+  }
+  #app[data-monster=gingerbread] .hero-copy{display:contents}
+  #app[data-monster=gingerbread] h1{grid-area:1/1;font-size:clamp(1.55rem,6.8vw,2.65rem);z-index:1}
+  #gingerbreadPoster{position:relative;grid-area:1/2;inset:auto;width:100%;height:100%;object-position:center;z-index:0}
+  #app[data-monster=gingerbread] .fighters,#app[data-monster=gingerbread] .modes,
+  #app[data-monster=gingerbread] .hero-copy #pitch,#app[data-monster=gingerbread] .hero-copy .main-button{
+    grid-column:1/-1;justify-self:start;max-width:100%;margin:0;
+  }
+  #app[data-monster=gingerbread] .fighters{display:grid;grid-template-columns:auto auto minmax(0,1fr);width:min(100%,24rem)}
+  #app[data-monster=gingerbread] .fighters button{padding-inline:6px;line-height:1.1}
+  #app[data-monster=gingerbread] .cover-ink{background:linear-gradient(90deg,#11243ac9,transparent 56%),linear-gradient(0deg,#111323 1%,transparent 54%)}
+}
+@media(max-width:660px) and (orientation:portrait){
+  #app[data-monster=gingerbread] .ability-pad{grid-template-columns:repeat(4,minmax(44px,1fr));max-width:310px}
+}
+@media(orientation:landscape) and (max-height:570px){
+  #app[data-monster=gingerbread] h1{font-size:clamp(2rem,5vw,3.4rem)}
+}

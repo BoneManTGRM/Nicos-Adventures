@@ -1,3 +1,4 @@
+import {isFighter} from './fighters.mjs';
 import {liftOrThrow,releaseHaul,punchPeople,stepHauls,chooseHeld} from './nacho-moves.mjs';
 import {makePedestrians,stepPedestrians} from './pedestrians.mjs';
 import {grabWall,stepFlyingWalls} from './wall-tear.mjs';
@@ -36,9 +37,9 @@ export function newCity(district,difficulty='easy',monster='skullwing') {
     x+=w+(route.gaps?route.gaps[i%route.gaps.length]+rand()*7:17+rand()*32);
   }
   const cars=makeTraffic(buildings,district,x+100);
-  return {district,difficulty,monster:monster==='nacho'?'nacho':'skullwing',defense:difficulty==='hard'?makeDefense():null,outcome:null,buildings,cars,people:makePedestrians(buildings,district),length:x+100,time:0,actor:{
+  return {district,difficulty,monster:isFighter(monster)?monster:'skullwing',defense:difficulty==='hard'?makeDefense():null,outcome:null,buildings,cars,people:makePedestrians(buildings,district),length:x+100,time:0,actor:{
     x:77,y:0,vx:0,vy:0,face:1,yaw:1,airTime:0,landTime:1,turn:0,walk:0,stride:0,idle:0,grounded:true,support:null,
-    coyote:.09,jumpBuffer:0,jumpHeld:false,airFlaps:1,flight:0,glide:0,dive:false,
+    coyote:.09,jumpBuffer:0,jumpHeld:false,airFlaps:1,flight:0,glide:0,dive:false,diveStyle:null,
     haul:null,throwPose:0,splashPose:0,slamDrive:0,flopWindup:0,grip:null,swipe:0,hand:0,roar:0,land:0,flap:0,slide:0,attackWait:0
   },wrecks:{car:0,police:0,tank:0},score:0,cleared:0,combo:0,maxCombo:0,chainClock:0,charge:1,chunks:[],waves:[],events:[],done:false,finishWait:0};
 }
@@ -63,19 +64,20 @@ function jump(s) {
   const a=s.actor;
   if(a.dive) return;
   if(a.grounded || a.coyote>0){
-    a.splashPose=0;a.throwPose=0;
-    if(s.monster==='nacho')a.swipe=0;
-    a.airTime=0;a.vy=s.monster==='nacho'?550:425;a.grounded=false;a.support=null;a.coyote=0;a.airFlaps=1;a.flap=.7;
+    a.splashPose=0;a.throwPose=0;a.diveStyle=null;
+    if(s.monster!=='skullwing')a.swipe=0;
+    a.airTime=0;a.vy=s.monster==='skullwing'?425:550;a.grounded=false;a.support=null;a.coyote=0;a.airFlaps=1;a.flap=.7;
     emit(s,'leap',{x:a.x,y:a.y});
   }else if(s.monster!=='nacho'&&a.airFlaps>0){
     a.airFlaps--;a.vy=355;a.flap=1;emit(s,'flap',{x:a.x,y:a.y+70});
   }else{a.jumpBuffer=.11;}
 }
-function swing(s) {
+function swing(s,bellyFlop=false) {
   const a=s.actor;
   if(a.dive || a.attackWait>0 || a.haul?.phase==='eat' || a.haul?.phase==='tear') return;
   if(!a.grounded) {
-    if(s.monster==='nacho'){
+    a.diveStyle=s.monster==='nacho'||bellyFlop?'belly':'meteor';
+    if(a.diveStyle==='belly'){
       if(a.haul)releaseHaul(s);
       a.vx+=a.face*95;
       a.flopWindup=.13;
@@ -83,11 +85,11 @@ function swing(s) {
     }else{
       a.flopWindup=.105;a.vy=Math.min(165,Math.max(65,a.vy));a.vx+=a.face*65;
     }
-    a.dive=true;a.attackWait=.22;emit(s,'dive',{x:a.x,y:a.y});return;
+    a.dive=true;a.attackWait=.22;emit(s,'dive',{x:a.x,y:a.y,style:a.diveStyle});return;
   }
-  if(s.monster==='nacho'){a.splashPose=0;a.throwPose=0;}
+  if(s.monster!=='skullwing'){a.splashPose=0;a.throwPose=0;}
   a.swipe=1;a.hand=1-a.hand;a.attackWait=.34;
-  if(s.monster==='nacho' && a.haul){
+  if(s.monster!=='skullwing' && a.haul){
     const item=a.haul.kind;
     releaseHaul(s,true);
     emit(s,'swing',{x:a.x+a.face*40,y:a.y+(item==='car'?108:72),face:a.face,hit:true});
@@ -98,7 +100,7 @@ function swing(s) {
   for(const b of targets) hitBuilding(s,b,1,a.face,reach,a.y+49,'punch');
   disruptDrone(s,reach,a.y+56,65);
   const carsHit=hitTraffic(s,reach,a.y+23,53,1,a.face);
-  const peopleHit=s.monster==='nacho'&&punchPeople(s,reach);
+  const peopleHit=s.monster!=='skullwing'&&punchPeople(s,reach);
   emit(s,'swing',{x:reach,y:a.y+58,face:a.face,hit:targets.length>0||carsHit>0||peopleHit});
 }
 export function press(s,action){
@@ -121,6 +123,7 @@ export function press(s,action){
   }
   if(action==='roar'&&s.monster==='nacho'){liftOrThrow(s,'person');return;}
   if(action==='attack') swing(s);
+  if(action==='flop' && s.monster==='gingerbread' && !a.grounded) swing(s,true);
   if(action==='roar' && s.charge>=.999 && !a.dive){
     s.charge=0;a.roar=1;s.waves.push({x:a.x,y:a.y+68,age:0,hit:new Set(),vehicles:new Set()});
     emit(s,'roar',{x:a.x,y:a.y+68});
@@ -130,10 +133,10 @@ function land(s,roof,impactSpeed){
   const a=s.actor, stomp=a.dive;
   a.landTime=0;a.grounded=true;a.support=roof;a.y=roof?.h ?? 0;a.vy=0;a.dive=false;a.airFlaps=1;
   a.land=stomp?1:clamp(impactSpeed/600,.2,.74);
-  const belly=stomp&&s.monster==='nacho';
+  const belly=stomp&&a.diveStyle==='belly';
   const impactX=a.x+(belly?a.face*18:0);
   if(stomp)a.splashPose=1;
-  emit(s,stomp?'stomp':'land',{x:impactX,y:a.y,power:a.land,belly,meteor:stomp&&!belly});
+  emit(s,stomp?'stomp':'land',{x:impactX,y:a.y,power:a.land,belly,meteor:stomp&&!belly,monster:s.monster});
   if(stomp){
     let brokeFloor=false;
     for(const b of s.buildings){
@@ -173,7 +176,7 @@ export function step(s,input,dt) {
   a.walk+=(speed-a.walk)*(1-Math.exp(-10*dt));a.idle+=dt;
   if(a.grounded){
     // One cycle covers one complete left-right stride in world space.
-    const length=s.monster==='nacho'?96:110;
+    const length=s.monster==='skullwing'?110:96;
     a.stride+=(a.x-previousX)*a.face*2*Math.PI/length;
     a.landTime+=dt;
   }else a.airTime+=dt;
@@ -188,7 +191,7 @@ export function step(s,input,dt) {
     const old=a.y;
     if(a.flopWindup>0){
       a.flopWindup=Math.max(0,a.flopWindup-dt);
-      a.vy=a.flopWindup>0?a.vy-dt*780:(s.monster==='nacho'?-390:-575);
+      a.vy=a.flopWindup>0?a.vy-dt*780:(a.diveStyle==='belly'?-390:-575);
     }else a.vy=Math.max(gliding?-75:-780,a.vy-dt*(a.dive?1880:gliding?300:a.jumpHeld?730:1080));
     a.y+=a.vy*dt;
     if(a.vy<=0){

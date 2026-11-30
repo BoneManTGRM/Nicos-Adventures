@@ -184,7 +184,37 @@ test("select Nacho, throw traffic and people, then belly flop", async ({page}, i
   expect(oldArtwork).toEqual([]);
 });
 
-for (const monster of ["skullwing","nacho"]) {
+test("Gingerbread Man can use both aerial attacks and roar from the normal controls", async ({page}, info) => {
+  const es = info.project.metadata.language === "es-MX";
+  const touch = info.project.use.hasTouch === true;
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto("/games/skullwing/?lang=" + (es ? "es-MX" : "en"));
+  const name = es ? "Hombre de Jengibre" : "Gingerbread Man";
+  await page.getByRole("button", {name, exact: true}).click();
+  await expect(page.getByRole("heading", {name, exact: true})).toBeVisible();
+  await expect(page).toHaveURL(/monster=gingerbread/);
+  await page.reload();
+  await expect(page.getByRole("button", {name, exact: true})).toHaveAttribute("aria-pressed", "true");
+  await page.locator("#start").click();
+  const button = (action: string) => page.locator('[data-action="' + action + '"]');
+  const move = (action: string, key: string) => touch ? button(action).tap() : page.keyboard.press(key);
+  await expect(button("flop")).toHaveAccessibleName(es ? "Hacer una plancha" : "Belly flop");
+  await expect(button("flop")).toBeInViewport();
+  await expect(button("flop")).toBeDisabled();
+  await move("jump", "Space");
+  await move("jump", "Space");
+  await move("attack", "x");
+  await expect(page.locator("#callout")).toContainText(es ? "METEORO" : "METEOR");
+  await move("jump", "Space");
+  await move("flop", "v");
+  await expect(page.locator("#callout")).toContainText(es ? "PLANCHAZO" : "BELLY FLOP");
+  await move("roar", "c");
+  await expect(button("roar")).toBeDisabled();
+  expect(errors).toEqual([]);
+});
+
+for (const monster of ["skullwing","nacho","gingerbread"]) {
   test(monster+" rips a standing tower, hurls the wall and eats a car",async({page},info)=>{
     const es=info.project.metadata.language==="es-MX";
     await page.goto("/games/skullwing/?monster="+monster+"&mode=easy&lang="+(es?"es-MX":"en"));

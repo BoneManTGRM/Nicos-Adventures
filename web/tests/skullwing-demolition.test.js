@@ -196,24 +196,27 @@ describe('Nacho the heavyweight luchador',()=>{
   });
 });
 
-it.each([['grab','car'],['roar','person']])('Nacho can punch a held %s object away',(action,kind)=>{
-  const s=newCity(0,'easy','nacho');
+it.each([
+  ['nacho','grab','car'],['nacho','roar','person'],
+  ['gingerbread','extra','car'],['gingerbread','grab','person']
+])('%s can use %s to pick up a %s and punch it away',(monster,action,kind)=>{
+  const s=newCity(0,'easy',monster);
   press(s,action);advance(s,.45);press(s,'attack');advance(s,.03);
   expect(s.actor.haul).toBeNull();
   expect(events(s,'toss')[0]).toMatchObject({target:kind,punched:true});
 });
 
-describe.each(['skullwing','nacho'])('%s shared monster moves',monster=>{
+describe.each(['skullwing','nacho','gingerbread'])('%s shared monster moves',monster=>{
   it.each(['car','person'])('gives a grabbed %s both an eat and a throw outcome',kind=>{
-    const skull=monster==='skullwing';
+    const nacho=monster==='nacho';
     for(const choice of ['eat','throw']){
       const s=newCity(0,'hard',monster);
       s.defense.hp=3;
       const target=kind==='car'?s.cars[0]:s.people[0];
-      const pickup=skull?(kind==='car'?'extra':'grab'):(kind==='car'?'grab':'roar');
+      const pickup=nacho?(kind==='car'?'grab':'roar'):(kind==='car'?'extra':'grab');
       press(s,pickup);
       expect(s.actor.haul.target).toBe(target);
-      const finish=choice==='eat'?(skull?'grab':'extra'):(skull?'extra':pickup);
+      const finish=choice==='eat'?(nacho?'extra':'grab'):(nacho?pickup:'extra');
       press(s,finish);press(s,finish);
       advance(s,.69);
       if(choice==='throw'){
@@ -253,4 +256,48 @@ it('Skullwing winds up in the air and lands a Meteor Drop on the tower',()=>{
   advance(s,.9);
   expect(events(s,'stomp').some(e=>e.meteor&&e.y===b.h)).toBe(true);
   expect(b.hp).toBe(0);
+});
+
+describe('Gingerbread Man combines both fighting styles',()=>{
+  it('jumps as high as Nacho, flaps once more, then glides while Jump is held',()=>{
+    const s=newCity(0,'easy','gingerbread'),nacho=newCity(0,'easy','nacho');
+    expect(s.monster).toBe('gingerbread');
+    press(s,'jump');press(nacho,'jump');
+    expect(s.actor.vy).toBe(nacho.actor.vy);
+    advance(s,.2);press(s,'jump');press(s,'jump');
+    expect(events(s,'flap')).toHaveLength(1);
+    advance(s,.8,{...idle,jump:true});
+    expect(s.actor.grounded).toBe(false);
+    expect(s.actor.glide).toBeGreaterThan(.8);
+    const glideSpeed=s.actor.vy;
+    advance(s,.16);
+    expect(s.actor.vy).toBeLessThan(glideSpeed);
+  });
+
+  it.each([['attack','meteor',3],['flop','belly',4]])('uses %s in midair for a distinct %s strike', (action,style,damage)=>{
+    const s=newCity(0,'easy','gingerbread'),tower=s.buildings[0];
+    // Isolate the landing from subsequent damage by traffic and collapsing neighbors.
+    s.buildings=[tower];s.cars=[];tower.hp=tower.maxHp=4;s.actor.x=tower.x;
+    press(s,'jump');advance(s,.30,{...idle,jump:true});press(s,action);
+    advance(s,.80);
+    const impact=events(s,'stomp');
+    expect(impact).toHaveLength(1);
+    expect(impact[0]).toMatchObject({y:tower.h,meteor:style==='meteor',belly:style==='belly'});
+    expect(tower.hp).toBe(tower.maxHp-damage);
+  });
+
+  it('punches street targets and can roar to interrupt a Hard-mode drone',()=>{
+    const street=newCity(0,'easy','gingerbread');
+    press(street,'attack');
+    expect(street.cars[0].state).toBe('airborne');
+    expect(street.people[0].toss?.vx).toBeGreaterThan(0);
+    const hard=newCity(1,'hard','gingerbread');
+    advance(hard,2.5);
+    press(hard,'roar');press(hard,'roar');
+    expect(events(hard,'roar')).toHaveLength(1);
+    expect(hard.actor.haul).toBeNull();
+    advance(hard,.7);
+    expect(events(hard,'droneHit')).toHaveLength(1);
+    expect(hard.defense.attacks).toHaveLength(0);
+  });
 });
