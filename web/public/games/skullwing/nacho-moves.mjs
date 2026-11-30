@@ -1,5 +1,6 @@
 import {stepWallTear} from './wall-tear.mjs';
 import {BITE,RELEASE,BITE_POINTS,grabTarget} from './pedestrians.mjs';
+import {planeTarget} from './planes.mjs';
 
 const REACH = .10;
 const HOIST = .32;
@@ -23,7 +24,8 @@ export function carTarget(s) {
 // Move the chassis clear of the mask, then bring its bumper to the mouth.
 // The wrists and the drawn car use the same rotation, scale and contact points.
 export function nachoCarBite(h) {
-  if(!h||(h.monster!=='nacho'&&h.monster!=='gingerbread')||h.kind!=='car'||h.phase!=='eat')return null;
+  if(!h||(h.monster!=='nacho'&&h.monster!=='gingerbread')||
+    (h.kind!=='car'&&h.kind!=='plane')||h.phase!=='eat')return null;
   const t=h.age/BITE;
   const forward=ease(t/.56),lower=ease((t-.19)/.48);
   const bite=ease((t-.63)/.37),scale=mix(1,.16,bite);
@@ -40,7 +42,7 @@ export function nachoCarBite(h) {
 
 // Physics, the held object and both wrists follow one path in world space.
 export function carryAnchor(a,carBite=nachoCarBite(a.haul)) {
-  const h=a.haul,ape=h.monster==='skullwing',car=h.kind==='car';
+  const h=a.haul,ape=h.monster==='skullwing',car=h.kind==='car'||h.kind==='plane';
   const direction=Math.sin((a.yaw??a.face)*Math.PI/2);
   const rest=ape?{x:91,y:101}:car?{x:1,y:146}:h.kind==='wall'?{x:23,y:81}:{x:51,y:101};
   if(carBite){
@@ -68,11 +70,13 @@ export function carryAnchor(a,carBite=nachoCarBite(a.haul)) {
 export function liftOrThrow(s, kind) {
   const a = s.actor, h = a.haul;
   if(h){if(h.kind===kind)chooseHeld(s,'throw');return;}
-  const target = kind === 'car' ? carTarget(s) : grabTarget(s);
+  const target = kind === 'plane' ? planeTarget(s) : kind === 'car' ? carTarget(s) : grabTarget(s);
   if (!target) { s.events.push({kind:'liftMiss', target:kind}); return; }
-  if (kind === 'car') target.state = 'held';
-  else target.onStreet = false;
-  a.haul = {kind, monster:s.monster,target, phase:'lift', age:0, startX:target.x, startY:kind==='car'?0:8, queued:null};
+  if (kind === 'person') target.onStreet = false;
+  else target.state = 'held';
+  a.haul = {kind, monster:s.monster,target, phase:'lift', age:0, startX:target.x, startY:kind==='person'?8:target.y, queued:null};
+  if(kind==='plane'&&s.defense)
+    s.defense.attacks=s.defense.attacks.filter(p=>p.source!==target||p.phase!=='warning');
   if(s.monster==='skullwing'&&kind==='person'){a.grip=a.haul;a.grip.person=target;}
   s.events.push({kind:'lift', target:kind});
 }
@@ -95,6 +99,8 @@ export function releaseHaul(s, punched=false) {
   const {x,y} = carryAnchor(a), target = h.target;
   if(h.kind==='wall'){
     s.chunks.push({...target,x,y:y+9,vx:a.face*308+a.vx*.25,vy:105,age:0,angle:0,spin:a.face*5.4});
+  }else if(h.kind==='plane'){
+    Object.assign(target,{x,y,dir:a.face,state:'thrown',vx:a.face*(punched?350:285)+a.vx*.25,vy:-64,angle:0,age:0});
   }else if (h.kind === 'car') {
     Object.assign(target,{x,y,dir:a.face,state:'airborne',vx:a.face*(punched?360:302)+a.vx*.25,vy:punched?22:70,
       angle:0,spin:a.face*4.8,hp:0,chain:0,flightAge:0,fuse:2.6,thrown:true});
@@ -130,11 +136,12 @@ export function stepHauls(s, dt, hitBuilding) {
     else if(h.phase==='eat'){
       if(h.age>=BITE&&!h.bit&&!s.outcome&&!s.finishWait){
         h.bit=true;
-        const car=h.kind==='car',points=car?125:BITE_POINTS;
+        const car=h.kind==='car',plane=h.kind==='plane',points=plane?150:car?125:BITE_POINTS;
         if(car){s.cars=s.cars.filter(v=>v!==h.target);s.wrecks[h.target.type]++;}
+        if(plane){h.target.state='gone';s.air.planes=s.air.planes.filter(p=>p!==h.target);}
         const healed=!!s.defense&&s.defense.hp<s.defense.maxHp;
         if(healed)s.defense.hp++;
-        s.score+=points;s.events.push({kind:'chomp',points,healed});
+        s.score+=points;s.events.push(plane?{kind:'chomp',target:'plane',points,healed}:{kind:'chomp',points,healed});
       }
       if(h.age>=RELEASE){a.haul=null;a.grip=null;}
     }

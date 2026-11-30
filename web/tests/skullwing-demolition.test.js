@@ -177,7 +177,7 @@ describe('Nacho the heavyweight luchador',()=>{
     // Bring the next facade into the overhead throw's path.
     flat.buildings[0].h=175;
     press(flat,'grab');press(flat,'grab');advance(flat,1.4);
-    expect(first.state).toBe('wreck');expect(flat.buildings[0].hp).toBe(0);
+    expect(first.state).toBe('wreck');expect(flat.buildings[0].hp).toBe(flat.buildings[0].maxHp-2);
     expect(events(flat,'toss')).toHaveLength(1);
   });
   it('can punch a person and a car, or separately grab and throw the person',()=>{
@@ -259,6 +259,17 @@ it('Skullwing winds up in the air and lands a Meteor Drop on the tower',()=>{
 });
 
 describe('Gingerbread Man combines both fighting styles',()=>{
+  it('can belly flop on the first jump after landing a short meteor',()=>{
+    const city=newCity(0,'easy','gingerbread');
+    press(city,'jump');press(city,'attack');
+    for(let i=0;i<120&&!city.actor.grounded;i++)step(city,idle,1/120);
+    expect(events(city,'stomp')[0]?.meteor).toBe(true);
+    press(city,'jump');press(city,'flop');
+    expect(city.actor.diveStyle).toBe('belly');
+    advance(city,.6);
+    expect(events(city,'stomp')[1]?.belly).toBe(true);
+  });
+
   it('jumps as high as Nacho, flaps once more, then glides while Jump is held',()=>{
     const s=newCity(0,'easy','gingerbread'),nacho=newCity(0,'easy','nacho');
     expect(s.monster).toBe('gingerbread');

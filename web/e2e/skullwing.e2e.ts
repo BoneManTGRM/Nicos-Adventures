@@ -202,19 +202,83 @@ test("Gingerbread Man can use both aerial attacks and roar from the normal contr
   await expect(button("flop")).toHaveAccessibleName(es ? "Hacer una plancha" : "Belly flop");
   await expect(button("flop")).toBeInViewport();
   await expect(button("flop")).toBeDisabled();
+  // A chain explosion can replace a landing announcement during the same frame.
+  const announcements = await page.locator("#callout").evaluateHandle(el => {
+    const heard: string[] = [];
+    new MutationObserver(changes => {
+      for (const change of changes) {
+        for (const node of change.addedNodes) if (node.textContent) heard.push(node.textContent);
+      }
+    }).observe(el, {childList: true});
+    return heard;
+  });
+  const announced = () => announcements.evaluate(heard => heard.join(" "));
   await move("jump", "Space");
   await move("jump", "Space");
   await move("attack", "x");
-  await expect(page.locator("#callout")).toContainText(es ? "METEORO" : "METEOR");
+  await expect.poll(announced, {intervals: [16]}).toContain(es ? "METEORO" : "METEOR");
   await move("jump", "Space");
   await move("flop", "v");
-  await expect(page.locator("#callout")).toContainText(es ? "PLANCHAZO" : "BELLY FLOP");
+  await expect.poll(announced).toContain(es ? "PLANCHAZO" : "BELLY FLOP");
   await move("roar", "c");
   await expect(button("roar")).toBeDisabled();
   expect(errors).toEqual([]);
 });
 
 for (const monster of ["skullwing","nacho","gingerbread"]) {
+  test(monster + " clings to a tower and smashes it down over multiple hits", async ({page}, info) => {
+    const es = info.project.metadata.language === "es-MX";
+    const button = (action: string) => page.locator('[data-action="' + action + '"]');
+    const move = (action: string, key: string) => info.project.use.hasTouch ? button(action).tap() : page.keyboard.press(key);
+    await page.goto("/games/skullwing/?monster=" + monster + "&mode=easy&lang=" + (es ? "es-MX" : "en"));
+    await page.locator("#start").click();
+    await move("climb", "g");
+    await expect(button("climb")).toHaveAccessibleName(es ? "Soltar edificio" : "Release building");
+    await expect(button("jump")).toHaveText(es ? /Trepar/ : /Climb/);
+    await move("jump", "Space");
+    await move("attack", "x");
+    await expect(page.locator("#score")).not.toHaveText("0");
+    await expect(page.locator("#clearCount")).toHaveText("0 / 12");
+    await expect(button("climb")).toHaveAccessibleName(es ? "Soltar edificio" : "Release building");
+    await expect(async () => {
+      await move("attack", "x");
+      expect(await page.locator("#clearCount").innerText()).toMatch(/^[1-9]\d* \/ 12$/);
+    }).toPass({intervals: [450], timeout: 15000});
+    await expect(button("climb")).toHaveAccessibleName(es ? "Agarrarse al edificio" : "Grab building");
+    await page.locator("#pause").click();
+    await page.getByRole("button", {name: es ? "Elegir ciudad" : "City select"}).click();
+    await page.locator("#start").click();
+    await move("climb", "g");
+    await expect(async () => {
+      await move("jump", "Space");
+      expect(await page.locator("#callout").innerText()).toContain(es ? "EN EL TECHO" : "ON THE ROOF");
+    }).toPass({intervals: [150], timeout: 10000});
+  });
+
+  test(monster + " catches a passing plane, throws it, then eats one in a fresh city", async ({page}, info) => {
+    const es = info.project.metadata.language === "es-MX";
+    const button = (action: string) => page.locator('[data-action="' + action + '"]');
+    const move = (action: string, key: string) => info.project.use.hasTouch ? button(action).tap() : page.keyboard.press(key);
+    const catchPlane = async () => {
+      await page.locator("#start").click();
+      await expect(button("plane")).toHaveClass(/in-reach/);
+      await move("plane", "t");
+      await expect(button("plane")).toHaveAccessibleName(es ? "Lanzar avión" : "Throw plane");
+    };
+    await page.goto("/games/skullwing/?monster=" + monster + "&mode=easy&lang=" + (es ? "es-MX" : "en"));
+    await catchPlane();
+    await move("plane", "t");
+    await expect(page.locator("#callout")).toContainText(es ? "AVIÓN AL AIRE" : "PLANE TOSS");
+    await expect(button("plane")).toHaveAccessibleName(es ? "Atrapar avión" : "Catch plane");
+    await page.locator("#pause").click();
+    await page.getByRole("button", {name: es ? "Elegir ciudad" : "City select"}).click();
+    await catchPlane();
+    await move(monster === "nacho" ? "extra" : "grab", monster === "nacho" ? "f" : "e");
+    await expect(page.locator("#callout")).toContainText(es ? "ÑAM" : "CHOMP");
+    await expect(page.locator("#score")).not.toHaveText("0");
+    await expect(button("plane")).toHaveAccessibleName(es ? "Atrapar avión" : "Catch plane");
+  });
+
   test(monster+" rips a standing tower, hurls the wall and eats a car",async({page},info)=>{
     const es=info.project.metadata.language==="es-MX";
     await page.goto("/games/skullwing/?monster="+monster+"&mode=easy&lang="+(es?"es-MX":"en"));

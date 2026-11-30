@@ -40,7 +40,51 @@ const build={
   nacho:{stride:96,footLift:21,leg:[28,33],arm:[26,32],core:[-29,-132,64,82],hip:[0,-63],shoulder:[-19,-102],footScale:.232},
   skullwing:{stride:110,footLift:15,leg:[30,37],arm:[47,53],core:[-109,-148,221,117],hip:[-38,-55],shoulder:[4,-91],footScale:.22}
 };
+// A planted limb moves down in actor space as the body rises. On the return
+// stroke it arcs away from the facade, then reaches up for the next hold.
+function wallStep(turns) {
+  const u=turns-Math.floor(turns);
+  if(u<.5)return {y:-19+76*u, lift:0};
+  const rise=(u-.5)*2;
+  return {y:19-38*weight(rise),lift:Math.sin(Math.PI*rise)};
+}
+function climbPose(a,monster) {
+  const rig=build[monster],ape=monster==='skullwing';
+  const {building,side}=a.cling,wall=(building.x+side*building.w/2-a.x)*a.face;
+  const heightLeft=Math.max(0,building.h-a.y),mantle=weight((86-heightLeft)/86);
+  const phase=a.climbStride/tau;
+  const body={
+    x:(ape?23:0)+mantle*(ape?29:20),
+    y:(ape?31:53)*mantle,
+    tilt:(ape?-.36:.06)+(ape?.67:.32)*mantle
+  };
+  function socket(x,y) {
+    const dy=y+66,cos=Math.cos(body.tilt),sin=Math.sin(body.tilt);
+    return point(body.x+x*cos-dy*sin,body.y-66+x*sin+dy*cos);
+  }
+  // Both hands can use the roof lip of a short building. As the waist clears
+  // the cornice, lean over it and push from the feet to reach the rooftop.
+  const roofY=-heightLeft;
+  const limbs=[0,1].map(index=>{
+    const near=index===1,offset=near?0:.5;
+    const handStep=wallStep(phase+offset),footStep=wallStep(phase+offset+.5);
+    const shoulder=socket(rig.shoulder[0]+(near?0:ape?22:39),rig.shoulder[1]+(near?0:2));
+    const hip=socket(rig.hip[0]+(near?(ape?-6:-11):(ape?7:23)),rig.hip[1]);
+    const hand=point(wall+(near?0:5)-6*handStep.lift+mantle*6,
+      Math.max(roofY+1,-114+handStep.y+(near?0:3)));
+    const foot=point(wall-(ape?18:11)-7*footStep.lift+mantle*4,
+      Math.max(roofY-1,-29+footStep.y+(near?0:3)));
+    if(a.swipe>0&&near===Boolean(a.hand)) {
+      const progress=1-a.swipe,wind=Math.sin(Math.PI*Math.min(1,progress/.25));
+      const strike=weight((progress-.16)/.21)*(1-weight((progress-.63)/.37));
+      hand.x+=strike*10-wind*26;hand.y=blend(hand.y-wind*7,Math.max(roofY+1,-54),strike);
+    }
+    return {arm:bend(shoulder,hand,...rig.arm,1),leg:bend(hip,foot,...rig.leg,1),roll:-.35+.21*mantle};
+  });
+  return {body,limbs,root:{x:0,y:-66,angle:0},wing:{angle:.07,fold:.42},monster,jaw:0};
+}
 export function jointPose(a,monster,time,reduced=false){
+  if(a.cling)return climbPose(a,monster);
   const rig=build[monster],ape=monster==='skullwing',phase=a.stride/tau;
   const stride=weight(a.walk/.80),cycle=Math.sin(a.stride);
   const yaw=a.yaw??a.face,side=Math.abs(yaw),facing=Math.sign(yaw)||a.face;
@@ -109,9 +153,9 @@ export function jointPose(a,monster,time,reduced=false){
     hand.y-=roar*(near?27:18);
     let elbowSide=1;
     if(anchor&&(near||h.kind!=='person')){
-      const spread=h.kind==='car'?(ape?8:13):h.kind==='wall'?5:0;
+      const spread=(h.kind==='car'||h.kind==='plane')?(ape?8:13):h.kind==='wall'?5:0;
       let gripX=-opposite*spread,gripY=spread?2:0,contact=grip;
-      if(!ape&&h.kind==='car')elbowSide=near?-1:1;
+      if(!ape&&(h.kind==='car'||h.kind==='plane'))elbowSide=near?-1:1;
       if(carBite){
         const cos=Math.cos(carBite.angle),sin=Math.sin(carBite.angle);
         const offsetX=gripX*cos-gripY*sin,offsetY=gripX*sin+gripY*cos;
@@ -135,7 +179,7 @@ export function jointPose(a,monster,time,reduced=false){
       const extension=Math.sin(Math.PI*Math.min(1,release/.81));
       const rest=1-weight(release);
       const start=a.releaseHand||point(ape?90:49,-92);
-      const spread=a.throwKind==='car'?(ape?8:13):a.throwKind==='wall'?5:0;
+      const spread=(a.throwKind==='car'||a.throwKind==='plane')?(ape?8:13):a.throwKind==='wall'?5:0;
       hand.x=blend(blend(hand.x,start.x-opposite*spread,rest),shoulder.x+rig.arm[0]+rig.arm[1]-2,extension);
       hand.y=blend(blend(hand.y,start.y+(spread?2:0),rest),shoulder.y+5,extension);
     }
@@ -274,6 +318,7 @@ function settle(from,to,k){
   return {monster:to.monster,body,root,wing,limbs,jaw:blend(from.jaw,to.jaw,k)};
 }
 function action(a){
+  if(a.cling)return a.swipe>0?'wallPunch'+a.hand:'climb';
   if(a.dive)return 'dive';
   if(a.splashPose>0)return 'impact';
   if(a.haul)return a.haul.phase;

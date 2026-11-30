@@ -130,7 +130,7 @@ export function drawGingerbread(c, a, time, facing = a.face, reduced = false) {
   const pose = jointPose(meteor ? {...a, slamDrive:0} : a,'nacho',time,reduced);
   const {root,body,limbs} = pose;
   const roar = Math.sin(Math.PI*(a.roar || 0));
-  const magicalFlight = !a.grounded && !a.dive && (a.airFlaps===0 || a.glide>.1);
+  const magicalFlight = !a.cling && !a.grounded && !a.dive && (a.airFlaps===0 || a.glide>.1);
   if (meteor>0 && !a.haul) {
     const arm = limbs[1].arm;
     arm.mid.x += 15*meteor; arm.mid.y += 8*meteor;
