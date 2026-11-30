@@ -68,6 +68,8 @@ function jump(s) {
   if(a.dive) return;
   if(a.cling){ascendWall(s,7);return;}
   if(a.grounded || a.coyote>0){
+    // A short dive may land during its windup cooldown. The next leap is a new attack.
+    if(a.diveStyle && a.splashPose>0)a.attackWait=0;
     a.splashPose=0;a.throwPose=0;a.diveStyle=null;
     if(s.monster!=='skullwing')a.swipe=0;
     a.airTime=0;a.vy=s.monster==='skullwing'?425:550;a.grounded=false;a.support=null;a.coyote=0;a.airFlaps=1;a.flap=.7;
@@ -98,6 +100,7 @@ function swing(s,bellyFlop=false) {
     }
     a.dive=true;a.attackWait=.22;emit(s,'dive',{x:a.x,y:a.y,style:a.diveStyle});return;
   }
+  a.diveStyle=null;
   if(s.monster!=='skullwing'){a.splashPose=0;a.throwPose=0;}
   a.swipe=1;a.hand=1-a.hand;a.attackWait=.34;
   if(s.monster!=='skullwing' && a.haul){

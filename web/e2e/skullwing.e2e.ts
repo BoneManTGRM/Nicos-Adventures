@@ -202,13 +202,24 @@ test("Gingerbread Man can use both aerial attacks and roar from the normal contr
   await expect(button("flop")).toHaveAccessibleName(es ? "Hacer una plancha" : "Belly flop");
   await expect(button("flop")).toBeInViewport();
   await expect(button("flop")).toBeDisabled();
+  // A chain explosion can replace a landing announcement during the same frame.
+  const announcements = await page.locator("#callout").evaluateHandle(el => {
+    const heard: string[] = [];
+    new MutationObserver(changes => {
+      for (const change of changes) {
+        for (const node of change.addedNodes) if (node.textContent) heard.push(node.textContent);
+      }
+    }).observe(el, {childList: true});
+    return heard;
+  });
+  const announced = () => announcements.evaluate(heard => heard.join(" "));
   await move("jump", "Space");
   await move("jump", "Space");
   await move("attack", "x");
-  await expect(page.locator("#callout")).toContainText(es ? "METEORO" : "METEOR");
+  await expect.poll(announced, {intervals: [16]}).toContain(es ? "METEORO" : "METEOR");
   await move("jump", "Space");
   await move("flop", "v");
-  await expect(page.locator("#callout")).toContainText(es ? "PLANCHAZO" : "BELLY FLOP");
+  await expect.poll(announced).toContain(es ? "PLANCHAZO" : "BELLY FLOP");
   await move("roar", "c");
   await expect(button("roar")).toBeDisabled();
   expect(errors).toEqual([]);
