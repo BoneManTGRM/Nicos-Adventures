@@ -102,21 +102,21 @@ function climbPose(a,monster) {
     }else{
       if(cookie){
         // Give the wide cookie face its own space between staggered mittens.
-        hand.x=wall+(near?9:41)-6*handStep.lift+mantle*(near?0:8);
+        hand.x=wall+(near?3:18)-6*handStep.lift+mantle*(near?2:5);
         hand.y=Math.max(roofY+(near?24:1),near?-90+.70*handStep.y:-160+.64*handStep.y);
       }else{
         hand.x=wall+(near?3:16)-5*handStep.lift+mantle*(near?5:12);
         hand.y=Math.max(roofY+(near?6:0),near?-88+.62*handStep.y:-148+.62*handStep.y);
       }
       foot.x=wall-(near?15:-8)-13*footStep.lift+mantle*(near?0:8);
-      foot.y=Math.min(a.y-3,Math.max(roofY+(near?46:3),-28+footStep.y+(near?11:-9)));
+      foot.y=Math.min(a.y-3,Math.max(roofY+(near?46:3),-28+footStep.y+(cookie?(near?29:-12):(near?11:-9))));
     }
     // Plant the leading boot on the cornice first. As the hips pass over
     // that foot, transfer weight and bring the trailing foot onto the roof.
     // In the final inches these are exactly the next standing foot targets.
     const plant=weight(((near?34:71)-heightLeft)/(near?34:40));
     const roofX=wall+9;
-    foot.x=blend(foot.x,roofX+rig.hip[0]+(near?-11:15),plant);
+    foot.x=blend(foot.x,roofX+rig.hip[0]+(cookie?(near?-20:22):(near?-11:15)),plant);
     foot.y=blend(foot.y,roofY-(ape?8:9),plant);
     if(ape&&!near)foot.x+=22*plant*(1-body.stand);
     if(ape&&near){
@@ -126,8 +126,8 @@ function climbPose(a,monster) {
       foot.y+=trail*22;
     }
     const release=body.stand;
-    hand.x=blend(hand.x,ape?roofX+(near?20:53):shoulder.x+21,release);
-    hand.y=blend(hand.y,ape?roofY-12:shoulder.y+33,release);
+    hand.x=blend(hand.x,ape?roofX+(near?20:53):shoulder.x+(cookie?(near?8:30):21),release);
+    hand.y=blend(hand.y,ape?roofY-12:shoulder.y+(cookie?(near?23:10):33),release);
     const striking=a.swipe>0&&near===Boolean(a.hand);
     if(near&&grip) {
       const reach=(haul.phase==='lift'||haul.phase==='tear')?weight(haul.age/.095):eating?1-weight((haul.age-BITE)/(RELEASE-BITE)):1;
@@ -158,17 +158,19 @@ export function jointPose(a,monster,time,reduced=false){
   const stride=weight(a.walk/.80),cycle=Math.sin(a.stride);
   const yaw=a.yaw??a.face,side=Math.abs(yaw),facing=Math.sign(yaw)||a.face;
   const breath=reduced?0:.7*Math.sin(time*2.6);
+  const cookie=monster==='gingerbread';
+  const meteor=cookie&&a.diveStyle==='meteor'?(a.slamDrive||0):0;
   const carBite=nachoCarBite(a.haul);
   const anchor=a.haul?carryAnchor(a,carBite):null;
   const handHeight=anchor?anchor.y-a.y:0;
-  const h=a.haul,flight=a.flight||0,slam=a.slamDrive||0;
+  const h=a.haul,flight=a.flight||0,slam=meteor?0:(a.slamDrive||0);
   const scoop=h?.phase==='lift'?weight(1-handHeight/(ape?88:110))*weight(h.age/.105):0;
   const rip=h?.phase==='tear'?weight(h.age/.12)*(1-weight((h.age-.18)/.30)):0;
   const recoil=a.grounded?(a.land||0)*(1-slam):0;
   const eating=h?.phase==='eat';
   const jaw=eating ? weight(h.age/(BITE*.50))*(1-weight((h.age-BITE)/((RELEASE-BITE)*.57))) : 0;
   const chew=eating?Math.sin(Math.PI*clamp((h.age-.29)/.22,0,1)):0;
-  const roar=ape?Math.sin(Math.PI*(a.roar||0)):0;
+  const roar=(ape||cookie)?Math.sin(Math.PI*(a.roar||0)):0;
   const windup=h?.phase==='throw'?Math.sin(Math.PI*Math.min(1,h.age/.16)):0;
   const crouch=(ape?15:41)*scoop+(ape?5:13)*rip;
   const bob=crouch+breath+stride*(1.2+1.8*Math.cos(2*a.stride))+(ape?6:13)*recoil-3*roar;
@@ -196,7 +198,8 @@ export function jointPose(a,monster,time,reduced=false){
     const near=index===1,opposite=near?1:-1;
     const foot=stepPath(phase+(near?0:.5),rig.stride,rig.footLift);
     const hip=socket(rig.hip[0]+(near?(ape?-6:-11):(ape?7:23)),rig.hip[1]);
-    const ankle=point(rig.hip[0]+(near?-11:15)+foot.x*stride,-(ape?8:9)+foot.y*stride);
+    const stance=cookie?(near?-20:22):(near?-11:15);
+    const ankle=point(rig.hip[0]+stance+foot.x*stride,-(ape?8:9)+foot.y*stride);
     const tuck=flight*(1-.82*slam);
     ankle.x+=tuck*(near?13:-13)-slam*(near?4:11);
     ankle.y-=tuck*(near?26:19)+slam*(near?4:9);
@@ -218,6 +221,22 @@ export function jointPose(a,monster,time,reduced=false){
       const reach=ape?point(shoulder.x+(near?45:66),shoulder.y+(near?77:59)):
         point(shoulder.x+(near?12:25),shoulder.y-(near?54:46));
       hand.x=blend(hand.x,reach.x,slam);hand.y=blend(hand.y,reach.y,slam);
+    }
+    if(cookie){
+      // Keep the lead fist out from the bow and buttons in his boxing stance.
+      const guard=(1-stride)*(1-flight)*(1-slam);
+      hand.x+=(near?-13:9)*guard;
+      hand.y-=(near?10:23)*guard;
+      if(!h&&!slam&&flight){
+        const spread=near?-1:1,glide=a.glide||0;
+        hand.x+=spread*30*glide;
+        hand.y+=15*glide;
+      }
+      if(near&&meteor&&!h){
+        hand.x=blend(hand.x,shoulder.x+27,meteor);
+        hand.y=blend(hand.y,shoulder.y+49,meteor);
+      }
+      hand.x+=roar*(near?-8:8);
     }
     hand.y-=roar*(near?27:18);
     let elbowSide=1;

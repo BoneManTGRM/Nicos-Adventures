@@ -1,4 +1,5 @@
 import {preloadSkullwing} from './skullwing-art.mjs';
+import {preloadJoints} from './jointed-motion.mjs';
 import {preloadNacho} from './nacho-art.mjs';
 import {cities} from './cities.mjs';
 import {fighters,isFighter} from './fighters.mjs';
@@ -169,8 +170,7 @@ function localize(){
 function fighterImage(id){
   if(id==='skullwing')return preloadSkullwing();
   if(id==='nacho')return preloadNacho();
-  // The cookie is drawn live on the canvas.
-  return null;
+  return preloadJoints('gingerbread');
 }
 function updateFighter(){
   const nacho=monster==='nacho',cookie=monster==='gingerbread';
