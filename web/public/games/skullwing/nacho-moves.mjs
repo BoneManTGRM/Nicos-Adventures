@@ -23,7 +23,7 @@ export function carTarget(s) {
 // Move the chassis clear of the mask, then bring its bumper to the mouth.
 // The wrists and the drawn car use the same rotation, scale and contact points.
 export function nachoCarBite(h) {
-  if(h?.monster!=='nacho'||h.kind!=='car'||h.phase!=='eat')return null;
+  if(!h||(h.monster!=='nacho'&&h.monster!=='gingerbread')||h.kind!=='car'||h.phase!=='eat')return null;
   const t=h.age/BITE;
   const forward=ease(t/.56),lower=ease((t-.19)/.48);
   const bite=ease((t-.63)/.37),scale=mix(1,.16,bite);

@@ -1,6 +1,7 @@
 import {preloadSkullwing} from './skullwing-art.mjs';
 import {preloadNacho} from './nacho-art.mjs';
 import {cities} from './cities.mjs';
+import {fighters,isFighter} from './fighters.mjs';
 import {newCity,step,press} from './simulation.mjs';
 import {Renderer} from './renderer.mjs';
 import {drawDistrictThumb} from './city-art.mjs';
@@ -15,10 +16,11 @@ const names=()=>cities.map(c=>t(c.en,c.es));
 const savedMode=read('difficulty','easy');
 let difficulty=(['easy','hard'].includes(q.get('mode'))?q.get('mode'):savedMode)==='hard'?'hard':'easy';
 const requestedMonster=q.get('monster');
-let monster=(['nacho','skullwing'].includes(requestedMonster)?requestedMonster:read('monster','skullwing'))==='nacho'?'nacho':'skullwing';
+const initialMonster=isFighter(requestedMonster)?requestedMonster:read('monster','skullwing');
+let monster=isFighter(initialMonster)?initialMonster:'skullwing';
 let selected=Math.max(0,cities.findIndex(c=>c.slug===q.get('city')));
 let mode='menu',dialog='',sound=read('sound',true),records=read('records',{});
-const recordKey=index=>(monster==='nacho'?'nacho-':'')+(difficulty==='hard'?'hard-':'')+index;
+const recordKey=index=>(monster==='skullwing'?'':monster+'-')+(difficulty==='hard'?'hard-':'')+index;
 function reflectSelection(){
   const url=new URL(location.href);
   url.searchParams.set('city',cities[selected].slug);url.searchParams.set('mode',difficulty);
@@ -85,7 +87,7 @@ function effect(e){
   if(e.kind==='chomp'){tone(260,94,.10,.05,'square');tone(370,620,.16,.035,'triangle',.09);}
   if(e.kind==='swing')tone(e.hit?160:250,e.hit?43:100,.115,.039,'triangle');
   if(e.kind==='wallRip'){crunch(.25,1830,.13);tone(88,32,.22,.06);}
-  if(e.kind==='dive'&&city.monster==='skullwing')tone(620,90,.22,.047,'triangle');
+  if(e.kind==='dive'&&e.style==='meteor')tone(620,90,.22,.047,'triangle');
   if(e.kind==='stomp'){tone(110,29,.31,.10,'sine');tone(154,41,.14,.04,'triangle');}
   if(e.kind==='land')tone(82,42,.12,.028,'sine');
   if(e.kind==='warning')tone(480,690,.14,.023,'triangle');
@@ -134,6 +136,7 @@ function localize(){
   el('lang').setAttribute('aria-label',es?'Switch to English':'Cambiar a español');
   const copy={
     easy:t('Easy','Fácil'),hard:t('Hard','Difícil'),
+    gingerbread:t('Gingerbread Man','Hombre de Jengibre'),flopName:t('Flop','Plancha'),
     startText:t('Smash the city','Aplasta la ciudad'),choose:t('Choose your city','Elige tu ciudad'),
     districtCount:cities.length+t(' cities',' ciudades'),districtLabel:t('DISTRICT','DISTRITO'),
     scoreLabel:t('SCORE','PUNTOS'),jumpName:t('Flap','Volar'),smashName:t('Smash','Golpe'),roarName:t('Roar','Rugir')
@@ -148,24 +151,40 @@ function localize(){
   if(city){el('districtName').textContent=names()[city.district];if(mode==='play'){setHint();hud();}}
   if(dialog)showDialog(dialog);
 }
+function fighterImage(id){
+  if(id==='skullwing')return preloadSkullwing();
+  if(id==='nacho')return preloadNacho();
+  // The cookie is drawn live on the canvas.
+  return null;
+}
 function updateFighter(){
-  const nacho=monster==='nacho';
+  const nacho=monster==='nacho',cookie=monster==='gingerbread';
   el('app').dataset.monster=monster;
   el('fighters').setAttribute('aria-label',t('Choose your monster','Elige tu monstruo'));
-  el('nacho').setAttribute('aria-pressed',String(nacho));el('skullwing').setAttribute('aria-pressed',String(!nacho));
-  el('heroTitle').setAttribute('aria-label',nacho?'Nacho':'Skullwing');
-  el('heroFirst').hidden=nacho;el('heroLast').textContent=nacho?'NACHO':'WING';
+  for(const id of fighters)el(id).setAttribute('aria-pressed',String(id===monster));
+  el('heroTitle').setAttribute('aria-label',el(monster).textContent);
+  el('heroFirst').hidden=nacho;
+  el('heroFirst').textContent=cookie?t('GINGERBREAD','HOMBRE DE'):'SKULL';
+  el('heroLast').textContent=cookie?t('MAN','JENGIBRE'):nacho?'NACHO':'WING';
   el('nachoPoster').hidden=!nacho;
-  el('skullPoster').hidden=nacho;
-  if(nacho)preloadNacho();else preloadSkullwing();
+  el('skullPoster').hidden=monster!=='skullwing';
+  const poster=el('gingerbreadPoster');
+  if(cookie&&!poster.hasAttribute('src'))poster.src='./gingerbread-champion.webp';
+  poster.hidden=!cookie;
+  fighterImage(monster);
   el('jumpName').textContent=nacho?t('Jump','Saltar'):t('Flap','Volar');
   el('chargeBar').hidden=nacho;
+  const flop=buttons.get('flop');
+  flop.hidden=!cookie;
+  flop.title=t('Belly flop in the air (V)','Haz una plancha en el aire (V)');
+  flop.setAttribute('aria-label',t('Belly flop','Hacer una plancha'));
 }
 function updateDifficulty(){
   const hard=difficulty==='hard';
   el('easy').setAttribute('aria-pressed',String(!hard));
   el('hard').setAttribute('aria-pressed',String(hard));
   el('pitch').textContent=hard?t('Five hearts. Dodge the amber target.','Cinco corazones. Esquiva la mira ámbar.'):
+    monster==='gingerbread'?t('Fly over a rooftop, then belly flop through it.','Vuela sobre un techo y derríbalo de un panzazo.'):
     monster==='nacho'?t('Body-slam a tower. Throw a car.','Cae de panza sobre una torre. Lanza un auto.'):t('Smash at your own pace.','Derriba la ciudad a tu ritmo.');
 }
 function setMode(value){
@@ -182,6 +201,7 @@ function setHint(){
   const h=city.actor.haul;
   if(h){
     if(h.kind==='wall')hint(t(touch?'Tap Hurl to throw the wall chunk.':'Press R to hurl the wall chunk.',touch?'Toca Lanzar para arrojar el muro.':'Pulsa R para lanzar el trozo de muro.'),6);
+    else if(city.monster==='gingerbread')hint(t(touch?'Tap Eat, Throw or Punch.':'E eats. F throws. X punches it across the street.',touch?'Toca Comer, Lanzar o Golpe.':'E para comer, F para lanzar o X para lanzar de un golpe.'),6);
     else if(city.monster==='nacho')hint(t(touch?'Tap Throw or Eat.':'Press '+(h.kind==='car'?'E':'C')+' to throw, or F to eat.',touch?'Toca Lanzar o Comer.':'Pulsa '+(h.kind==='car'?'E':'C')+' para lanzar o F para comer.'),6);
     else hint(t(touch?'Tap Eat or Throw.':'Press E to eat or F to throw.',touch?'Toca Comer o Lanzar.':'Pulsa E para comer o F para lanzar.'),6);
     return;
@@ -189,6 +209,11 @@ function setHint(){
   if(city.monster==='nacho'){
     hint(t(touch?'Jump, then Flop in the air. Rip Wall pulls out a piece of a tower.':'Space jumps. X belly flops. E lifts cars, C lifts people, R rips walls.',
       touch?'Salta y toca Plancha en el aire. Arrancar saca un trozo del muro.':'Espacio salta. X hace una plancha. E agarra autos, C personas y R arranca muros.'),7);
+    return;
+  }
+  if(city.monster==='gingerbread'){
+    hint(t(touch?'Tap Flap twice to fly. In the air, choose Meteor or Flop.':'Space twice to fly. X for a meteor dive or V for a belly flop. C roars.',
+      touch?'Toca Volar dos veces. En el aire, elige Meteoro o Plancha.':'Pulsa Espacio dos veces para volar. X para un meteoro, V para una plancha y C para rugir.'),8);
     return;
   }
   if(city.defense&&helpStage===0)hint(t('See the amber target? Move or jump to dodge.','¿Ves la mira ámbar? Muévete o salta para esquivar.'),7);
@@ -210,6 +235,8 @@ function leave(){
 }
 function updateGrabButton(){
   const car=buttons.get('grab'),person=buttons.get('roar');
+  const cookie=monster==='gingerbread';
+  if(cookie)buttons.get('flop').setAttribute('aria-disabled',String(!city||city.actor.grounded||city.actor.dive));
   const heldItem=city?.actor.haul,wall=heldItem?.kind==='wall',nacho=monster==='nacho';
   el('extraName').textContent=nacho?t('Eat','Comer'):heldItem?t('Throw','Lanzar'):t('Car','Auto');
   const extra=buttons.get('extra'),tear=buttons.get('tear');
@@ -235,7 +262,7 @@ function updateGrabButton(){
   el('roarName').textContent=t('Roar','Rugir');
   car.removeAttribute('aria-label');person.removeAttribute('aria-label');
   car.setAttribute('aria-disabled',String(wall));person.classList.remove('carrying');person.title=t('Roar','Rugir')+' (C)';
-  el('smashName').textContent=city&&!city.actor.grounded?t('Meteor','Meteoro'):t('Smash','Golpe');
+  el('smashName').textContent=city&&!city.actor.grounded?t('Meteor','Meteoro'):cookie?t('Punch','Golpe'):t('Smash','Golpe');
   const holding=!!heldItem&&!wall;
   const label=holding?t('Eat','Comer'):t('Grab','Agarrar');
   const button=buttons.get('grab');
@@ -324,7 +351,8 @@ function showDialog(which){
   dialog=which;clearInput();el('arena').inert=true;document.querySelector('.bar').inert=true;el('veil').hidden=false;
   el('dialogDistrict').textContent=names()[city.district].toUpperCase();
   const done=which==='clear',lost=which==='defeat';
-  el('dialogTitle').textContent=lost?(city.monster==='nacho'?t('Nacho is down!','¡Nacho cayó!'):t('Skullwing is down!','¡Skullwing cayó!')):done?t('City flattened!','¡Ciudad demolida!'):t('Paused','En pausa');
+  const name=el(city.monster).textContent;
+  el('dialogTitle').textContent=lost?t(name+' is down!','¡'+name+' cayó!'):done?t('City flattened!','¡Ciudad demolida!'):t('Paused','En pausa');
   const touch=matchMedia('(pointer: coarse)').matches;
   const tally=city.wrecks;
   el('dialogText').textContent=lost?
@@ -336,6 +364,11 @@ function showDialog(which){
     el('dialogText').textContent=lost?t('Jump to dodge the amber target.','Salta para esquivar la mira ámbar.'):
       t(touch?'Punch on the ground. Jump, then tap Flop over a car or rooftop. Tap Car or Person to lift, then Throw.':'Move with A/D or the arrows. Space jumps. X punches on the ground or belly flops in the air. E lifts cars and C grabs people. Press the same key again to throw.',
       touch?'Golpea en el suelo. Salta y toca Plancha sobre un auto o un techo. Toca Auto o Persona para levantar y luego Lanzar.':'Muévete con A/D o las flechas. Espacio salta. X golpea en el suelo o hace una plancha en el aire. E levanta autos y C agarra personas. Repite la tecla para lanzar.');
+  }
+  if(city.monster==='gingerbread'&&!done&&!lost){
+    el('dialogText').textContent=t(
+      touch?'Tap Flap twice to fly. Hold to glide. In the air, tap Meteor or Flop. Roar shakes towers. Grab a person or lift a Car, then Eat, Throw or Punch. Rip wall tears off a piece to hurl.':'Move with A/D or the arrows. Press Space twice to fly and hold it to glide. X punches on the ground or dives in the air. V belly flops and C roars. E grabs people, F lifts cars and R rips walls. With a person or car in hand, E eats, F throws and X power-punches on the ground.',
+      touch?'Toca Volar dos veces y mantén para planear. En el aire, toca Meteoro o Plancha. Rugir sacude las torres. Agarra a una persona o levanta un auto. Luego elige Comer, Lanzar o Golpe. Toca Arrancar para lanzar un trozo de muro.':'Muévete con A/D o las flechas. Pulsa Espacio dos veces para volar y mantén para planear. X golpea en el suelo o cae como meteoro en el aire. V hace una plancha y C ruge. E agarra personas, F levanta autos y R arranca muros. Si cargas una persona o un auto, E para comer, F para lanzar y X para lanzar de un golpe desde el suelo.');
   }
   el('results').hidden=!done&&!lost;
   if(lost)el('results').textContent=city.cleared+' / '+city.buildings.length+' '+t('buildings down','edificios derribados')+' · '+city.score+' '+t('points','puntos');
@@ -349,9 +382,10 @@ function showDialog(which){
   el('dialogActions').replaceChildren(...options.map(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;return b;}));
   el('dialogActions').firstElementChild.focus({preventScroll:true});
 }
-const mapping={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyW:'jump',KeyZ:'jump',KeyX:'attack',KeyJ:'attack',KeyF:'extra',KeyR:'tear',KeyE:'grab',KeyC:'roar',KeyK:'roar'};
+const mapping={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyW:'jump',KeyZ:'jump',KeyX:'attack',KeyJ:'attack',KeyF:'extra',KeyR:'tear',KeyE:'grab',KeyC:'roar',KeyK:'roar',KeyV:'flop'};
 function act(action){
   if(city.monster!=='nacho'&&action==='roar'&&city.charge<.999)hint(t('Roar is recharging. Smash a tower to charge it faster.','El rugido se recarga. Golpea una torre para cargarlo antes.'),2.6);
+  if(action==='flop'&&city.monster!=='gingerbread')return;
   press(city,action);updateGrabButton();
 }
 document.querySelectorAll('[data-action]').forEach(b=>{
@@ -385,15 +419,15 @@ el('lang').onclick=()=>{es=!es;write('spanish',es);const url=new URL(location.hr
 for(const value of ['easy','hard'])el(value).onclick=()=>{
   difficulty=value;write('difficulty',value);reflectSelection();updateDifficulty();makeCards();
 };
-for(const id of ['skullwing','nacho'])el(id).onclick=()=>{
+for(const id of fighters)el(id).onclick=()=>{
   monster=id;write('monster',id);reflectSelection();localize();
 };
 let launchRequest=0;
 el('launchCity').onclick=el('start').onclick=async()=>{
   unlock();
   const request=++launchRequest,fighter=monster;
-  const picture=fighter==='nacho'?preloadNacho():preloadSkullwing();
-  if(!picture.complete||!picture.naturalWidth){
+  const picture=fighterImage(fighter);
+  if(picture&&(!picture.complete||!picture.naturalWidth)){
     el('startText').textContent=t('Loading…','Cargando…');
     try { await picture.decode(); }
     catch {

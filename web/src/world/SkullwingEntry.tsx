@@ -6,7 +6,7 @@ export function SkullwingEntry({ es }: { es: boolean }) {
       <img className="starfall-entry__coast" src="/games/skullwing/poster.webp" alt="" width="500" height="281" loading="lazy" />
       <div className="starfall-entry__copy">
         <h2 id="skullwing-title">Skullwing</h2>
-        <p>{es ? "Conviértete en un gorila azul con alas. Planea sobre los techos y derriba nueve ciudades con tus puños, tus clavados y tu rugido." : "Become a giant winged gorilla. Glide over rooftops and bring down nine cities with punches, diving stomps, and a thunderous roar."}</p>
+        <p>{es ? "Elige a Skullwing, a Nacho o al Hombre de Jengibre. Vuela sobre los techos con el monstruo de Navidad y cae de panza en nueve ciudades." : "Choose Skullwing, Nacho, or the Gingerbread Man. Take the Christmas monster over the rooftops and belly flop into any of nine cities."}</p>
         <a data-testid="open-skullwing" href={es ? "/games/skullwing/?lang=es-MX" : "/games/skullwing/?lang=en"}>
           {es ? "Jugar Skullwing" : "Play Skullwing"}
         </a>
