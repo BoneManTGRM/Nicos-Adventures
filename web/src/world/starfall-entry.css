@@ -57,3 +57,5 @@
 .moonpaw-entry { background: #172339; border-color: #687ca1; }
 .moonpaw-entry .starfall-entry__coast { object-position: 72% 43%; image-rendering: auto; }
 .moonpaw-entry .starfall-entry__copy a { background: #a1ede3; color: #102a35; }
+
+.apple-hollow-actions { display: flex; flex-wrap: wrap; gap: .5rem; }

@@ -44,3 +44,16 @@ def test_health_endpoint() -> None:
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json()["status"] == "ok"
+
+
+def test_duplicate_only_profile_repair_reports_changes_once() -> None:
+    profile = client.post("/api/v1/profile/repair", json={}).json()["profile"]
+    profile["completed_missions"] = ["first", "first"]
+    profile["discovered_animals"] = ["Panda", "Panda"]
+    result = client.post("/api/v1/profile/repair", json=profile).json()
+    assert result["repaired"] and len(result["changes"]) == 2
+    assert result["profile"]["completed_missions"] == ["first"]
+    assert result["profile"]["discovered_animals"] == ["Panda"]
+    again = client.post("/api/v1/profile/repair", json=result["profile"]).json()
+    assert again["changes"] == []
+    assert again["repaired"] is False

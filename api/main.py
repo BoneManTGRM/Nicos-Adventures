@@ -104,6 +104,12 @@ def repair_profile(profile: ProfileModel) -> RepairReport:
         repaired.unlocked_locations = cleaned
         changes.append("Repaired unlocked world locations.")
 
-    repaired.completed_missions = list(dict.fromkeys(repaired.completed_missions))
-    repaired.discovered_animals = list(dict.fromkeys(repaired.discovered_animals))
+    missions = list(dict.fromkeys(repaired.completed_missions))
+    if missions != repaired.completed_missions:
+        repaired.completed_missions = missions
+        changes.append("Removed duplicate completed missions.")
+    animals = list(dict.fromkeys(repaired.discovered_animals))
+    if animals != repaired.discovered_animals:
+        repaired.discovered_animals = animals
+        changes.append("Removed duplicate animal discoveries.")
     return RepairReport(repaired=bool(changes), changes=changes, profile=repaired)

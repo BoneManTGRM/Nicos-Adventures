@@ -1,7 +1,7 @@
 const LEGACY_CACHE_MARKER = "nicos-world-static-v22";
-const CACHE = "nicos-world-static-v84-gingerbread-motion";
+const CACHE = "nicos-world-static-v85-arcade-offline";
 const FISHING_DOCUMENT = "/games/starfall-anglers/";
-const GAME_DOCUMENTS = [FISHING_DOCUMENT, "/games/timberline-hunt/", "/games/luma-lagoon/", "/games/skullwing/", "/games/mascaras-del-volcan/", "/games/moonpaw/"];
+const GAME_DOCUMENTS = [FISHING_DOCUMENT, "/games/timberline-hunt/", "/games/luma-lagoon/", "/games/skullwing/", "/games/mascaras-del-volcan/", "/games/moonpaw/", "/games/apple-hollow/"];
 const OFFLINE_ASSET_MANIFEST = "/offline-assets.json";
 const NICO_ART = "/assets/nico/nico-guide-art.b64";
 const APPROVED_NICO_ART = [
@@ -38,15 +38,17 @@ self.addEventListener("install", (event) => {
     if (!Array.isArray(manifest.assets)) throw new Error("Golden Adventure offline manifest is invalid");
     const cache = await caches.open(CACHE);
     await cache.addAll([...new Set([...SHELL, OFFLINE_ASSET_MANIFEST, ...manifest.assets])]);
+    await self.skipWaiting();
   })());
-  self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
-  );
-  self.clients.claim();
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    const retired = keys.filter(key => key.startsWith("nicos-world-static-") && key !== CACHE);
+    await Promise.all(retired.map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener("message", (event) => {
@@ -100,8 +102,9 @@ self.addEventListener("fetch", (event) => {
   if (url.origin === self.location.origin && url.pathname.endsWith("/assets/nico/nico-fullbody.b64")) {
     event.respondWith(
       Promise.all(APPROVED_NICO_ART.slice(0, 3).map(async (path) => {
-        const response = await fetch(path, { cache: "no-store" }).catch(() => caches.match(path));
-        if (!response) throw new Error("Approved Nico art unavailable");
+        const online = await fetch(path, { cache: "no-store" }).catch(() => undefined);
+        const response = online?.ok ? online : await caches.match(path);
+        if (!response?.ok) throw new Error("Approved Nico art unavailable");
         return response.text();
       })).then((chunks) => new Response(chunks.join(""), {
         headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
@@ -122,9 +125,11 @@ self.addEventListener("fetch", (event) => {
           const canonicalShell = url.origin === self.location.origin
             && ["/", "/index.html"].includes(url.pathname);
           if (response.ok && canonicalShell && /text\/html\b/i.test(response.headers.get("content-type") || "")) {
-            const copy = response.clone();
-            const cache = await caches.open(CACHE);
-            await cache.put("/index.html", copy);
+            try {
+              const cache = await caches.open(CACHE);
+              const copy = response.clone();
+              await cache.put("/index.html", copy);
+            } catch { /* The online page still works when storage is full. */ }
           }
           return response;
         })

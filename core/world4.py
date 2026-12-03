@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from typing import Any
 
 CAMPAIGN_MISSIONS: dict[str, dict[str, Any]] = {
@@ -504,7 +504,7 @@ def ensure_world4(profile: dict[str, Any]) -> dict[str, Any]:
 
 
 def utc_now() -> str:
-    return datetime.now(UTC).isoformat(timespec="seconds")
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
 def ability_report(profile: dict[str, Any]) -> dict[str, bool]:
@@ -760,7 +760,7 @@ def update_living_world(profile: dict[str, Any]) -> int:
 
 
 def seasonal_event(now: datetime | None = None) -> dict[str, str]:
-    current = now or datetime.now(UTC)
+    current = now or datetime.now(timezone.utc)
     month = current.month
     if month in {12, 1, 2}:
         return {
