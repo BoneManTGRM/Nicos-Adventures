@@ -325,7 +325,9 @@ if (!recovery.includes('dataset.recoverable !== "wildlife"')) throw new Error("A
 
 const sw = read("public/sw.js");
 const swRefresh = read("src/ServiceWorkerRefresh.tsx");
-if (!sw.includes("nicos-world-static-v22") || !swRefresh.includes('"v22"')) throw new Error("Nico system cache version is not v22");
+if (!/const CACHE = "nicos-world-static-v\d+[^"]*";/.test(sw) || !swRefresh.includes('.register("/sw.js"')) {
+  throw new Error("The app must register the canonical worker with a versioned offline cache.");
+}
 if (swRefresh.includes("window.location.reload")) {
   throw new Error("Service-worker updates must not force a reload during active play");
 }

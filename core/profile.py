@@ -5,7 +5,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from typing import Any
 
 from core.catalog import (
@@ -485,7 +485,7 @@ def remove_monster(profile: dict[str, Any], monster_id: str) -> None:
 
 def export_profile(profile: dict[str, Any]) -> str:
     exported = normalize_profile(profile)
-    exported["last_saved_at"] = datetime.now(UTC).isoformat(
+    exported["last_saved_at"] = datetime.now(timezone.utc).isoformat(
         timespec="seconds"
     )
     return json.dumps(

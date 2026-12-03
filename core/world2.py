@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import copy
 import random
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from typing import Any
 
 MISSIONS: dict[str, dict[str, Any]] = {
@@ -274,7 +274,7 @@ def complete_mission_if_ready(profile: dict[str, Any], mission_id: str) -> bool:
 def add_story(profile: dict[str, Any], story: dict[str, str]) -> None:
     state = ensure_world2(profile)
     item = dict(story)
-    item["created_at"] = datetime.now(UTC).isoformat()
+    item["created_at"] = datetime.now(timezone.utc).isoformat()
     state["stories"].append(item)
     del state["stories"][:-20]
     counts = profile.setdefault("counts", {})
@@ -374,7 +374,7 @@ def repair_profile(profile: dict[str, Any]) -> bool:
         profile["stars"] = 0
         repaired = True
     if repaired:
-        state["repairs"].append(datetime.now(UTC).isoformat())
+        state["repairs"].append(datetime.now(timezone.utc).isoformat())
         del state["repairs"][:-20]
     return repaired
 
@@ -389,7 +389,7 @@ def daily_adventure(profile: dict[str, Any]) -> str:
         "Visit Dinosaur Valley and recover a new fossil.",
         "Train a robot pet or visit a monster habitat.",
     )
-    seed = datetime.now(UTC).strftime("%Y-%m-%d") + str(
+    seed = datetime.now(timezone.utc).strftime("%Y-%m-%d") + str(
         profile.get("kid_name", "Nico")
     )
     return random.Random(seed).choice(options)

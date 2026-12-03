@@ -9,7 +9,10 @@ export function AppleHollowEntry({ es }: { es: boolean }) {
         <p>{es
           ? "Rescata a tres dragoncitos con el tercer ojo de tu dragón. Guíalos hasta la aldea y gana una medalla para tu casa del árbol."
           : "Find three lost hatchlings with your dragon’s third eye. Lead them back to the village and win a medal for your treehouse."}</p>
-        <a href="/games/apple-hollow/?play=wildwood" data-testid="open-apple-hollow">{es ? "Jugar en el bosque" : "Play Wildwood"}</a>
+        <div className="apple-hollow-actions">
+          <a href="/games/apple-hollow/?play=wildwood" data-testid="open-apple-hollow">{es ? "Jugar en el bosque" : "Play Wildwood"}</a>
+          <a href="/games/apple-hollow/?play=lantern-rescue">{es ? "Rescatar dragoncitos" : "Rescue the hatchlings"}</a>
+        </div>
       </div>
     </article>
   );

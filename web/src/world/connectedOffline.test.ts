@@ -11,7 +11,7 @@ const previousHash='61d686f4bb77951aa44f52de964d30ce989b6621ef30fbe603b1d10454da
 const currentAssets=['/assets/JourneyMenu-current.js','/assets/JourneyMenu-current.css','/assets/ArtStudio-current.js'];
 async function lifecycle() {
  const handlers:Record<string,(event:{waitUntil:(promise:Promise<unknown>)=>void})=>void>={};
- const caches=new Map<string,string[]>([[previousCache,['/assets/old.js']]]);
+ const caches=new Map<string,string[]>([[previousCache,['/assets/old.js']], ['other-app',['/owned-by-other-app']]]);
  let installedCache='';
  runInNewContext(worker,{
   URL,Response,
@@ -39,6 +39,7 @@ describe('connected release offline upgrade',()=>{
  it('retires the previous cache only while preserving the newly installed shell',async()=>{
   const result=await lifecycle();
   expect(result.caches.has(previousCache)).toBe(false);
+  expect(result.caches.get('other-app')).toEqual(['/owned-by-other-app']);
   expect(result.caches.get(result.installedCache)).toEqual(result.installed);
  });
 });

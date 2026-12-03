@@ -6,7 +6,7 @@ const headers = readFileSync(new URL("../../public/_headers", import.meta.url), 
 const worker = readFileSync(new URL("../../public/sw.js", import.meta.url), "utf8");
 const canonical = ["/", "/index.html"];
 
-async function navigation(path: string, contentType = "text/html") {
+async function navigation(path: string, contentType = "text/html", cacheFull = false) {
   const listeners: Record<string, (event: unknown) => void> = {};
   const stored: Array<{ key: string; body: string }> = [];
   let response: Promise<Response> | undefined;
@@ -15,7 +15,7 @@ async function navigation(path: string, contentType = "text/html") {
     URL, Response,
     self: { location: new URL(origin), addEventListener: (name: string, callback: (event: unknown) => void) => { listeners[name] = callback; } },
     fetch: async () => new Response("navigation body", { headers: { "content-type": contentType } }),
-    caches: { open: async () => ({ put: async (key: string, body: Response) => { stored.push({ key, body: await body.text() }); } }) },
+    caches: { open: async () => ({ put: async (key: string, body: Response) => { if (cacheFull) throw new Error("Quota exceeded"); stored.push({ key, body: await body.text() }); } }) },
   });
   listeners.fetch({
     request: { method: "GET", mode: "navigate", url: new URL(path, origin).href },
@@ -37,6 +37,9 @@ describe("edge-injected analytics and offline shell regression", () => {
   });
   it.each(["/store", "/store/", "/storehouse", "/unlisted-route", "https://other.invalid/store"])("does not replace the protected offline shell from %s", async path => {
     expect(await navigation(path)).toEqual([]);
+  });
+  it("serves the online home page when offline storage is full", async () => {
+    expect(await navigation("/", "text/html", true)).toEqual([]);
   });
   it("does not cache a non-HTML response as the offline application shell", async () => {
     expect(await navigation("/", "application/json")).toEqual([]);

@@ -230,6 +230,7 @@ test("all destinations keep their main local interactions working", async ({ pag
   const text = copy[language];
   const runtimeErrors: string[] = [];
   const externalRequests: string[] = [];
+  const appOrigin = new URL(testInfo.project.use.baseURL!).origin;
   const robotName = "Nico's BoltBot";
   const monsterName = `Nova ${language === "es-MX" ? "MX" : "EN"}`;
   const petName = `Sparky ${language === "es-MX" ? "MX" : "EN"}`;
@@ -243,7 +244,7 @@ test("all destinations keep their main local interactions working", async ({ pag
   });
   page.on("request", (request) => {
     const target = new URL(request.url());
-    if (target.protocol.startsWith("http") && target.origin !== "http://127.0.0.1:4173") externalRequests.push(target.origin);
+    if (target.protocol.startsWith("http") && target.origin !== appOrigin) externalRequests.push(target.origin);
   });
 
   await page.goto("/");

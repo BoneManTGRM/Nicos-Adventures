@@ -5,7 +5,7 @@ from __future__ import annotations
 import random
 import re
 import uuid
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from typing import Any
 
 from core.catalog import (
@@ -276,7 +276,7 @@ def build_robot(
     )
     stars = max(0, int(stars))
     energy = min(5, 3 + (stars >= 8) + (stars >= 18))
-    created_at = datetime.now(UTC).isoformat(timespec="seconds")
+    created_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     return {
         "id": uuid.uuid4().hex[:12],
         "name": clean_robot_name(name),
@@ -332,7 +332,7 @@ def customize_robot(
     for field in preserved_fields:
         if field in robot:
             rebuilt[field] = robot[field]
-    rebuilt["customized_at"] = datetime.now(UTC).isoformat(timespec="seconds")
+    rebuilt["customized_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     return rebuilt
 
 

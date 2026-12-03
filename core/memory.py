@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from typing import Any
 
 MAX_MEMORIES = 160
@@ -11,7 +11,7 @@ MAX_MEMORIES = 160
 
 def utc_now() -> str:
     """Return a compact, timezone-aware timestamp suitable for save files."""
-    return datetime.now(UTC).isoformat(timespec="seconds")
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
 def new_id(prefix: str) -> str:

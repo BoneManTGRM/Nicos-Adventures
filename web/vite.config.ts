@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
@@ -9,7 +10,7 @@ export default defineConfig({
       server.middlewares.use((request, _response, next) => {
         const url = new URL(request.url || "/", "http://localhost");
         const game = url.pathname.replace(/\/$/, "");
-        if (game === "/games/starfall-anglers" || game === "/games/timberline-hunt" || game === "/games/luma-lagoon" || game === "/games/skullwing" || game === "/games/mascaras-del-volcan") {
+        if (/^\/games\/[a-z0-9-]+$/.test(game) && existsSync(new URL("./public" + game + "/index.html", import.meta.url))) {
           request.url = game + "/index.html" + url.search;
         }
         next();
