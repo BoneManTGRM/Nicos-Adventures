@@ -994,7 +994,7 @@
  $("lanternScan").onclick=()=>{if(scanSpent||save.charm!=="eclipseangler")return;scanSpent=true;scanUntil=t+5;charmEffect("☾");bwControls();};
  $("speciesAction").onclick=()=>{if(phase!=="fight"||fight.bwDone||$("speciesCue").hidden)return;fight.bwDone=true;const move=Bluewater.signature(runningFish);if(move===2)clearHold();fight.tension=Math.max(.05,fight.tension-[.14,.10,.28][move]);fight.progress=Math.min(.99,fight.progress+[.10,.14,.065][move]);$("speciesCue").hidden=true;toast(bwText("Clean counter!","¡Buena maniobra!"));};
 
- if(navigator.serviceWorker&&location.pathname.startsWith("/games/starfall-anglers/"))navigator.serviceWorker.register("/sw.js").catch(()=>{});
+ if(navigator.serviceWorker&&!navigator.serviceWorker.controller&&location.pathname.startsWith("/games/starfall-anglers/"))navigator.serviceWorker.register("/sw.js").catch(()=>{});
  renderAll();fit();new ResizeObserver(fit).observe(scene);requestAnimationFrame(frame);
  openFishingFromOldLink();
 })();
