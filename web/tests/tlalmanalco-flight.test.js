@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {current,dragFlight,flightAim,newFlight,targetRing,tickFlight} from '../games/tlalmanalco/flight.js';
+import {current,dragFlight,flightAim,flightPad,newFlight,placeFlight,targetRing,tickFlight} from '../games/tlalmanalco/flight.js';
 import {altitude} from '../games/tlalmanalco/highlands.js';
 
 const axis=d=>Math.abs(d)>.52?Math.sign(d):0;
@@ -16,6 +16,79 @@ function fly(course,rate,boost,sideways=false){
 }
 
 describe('Tlalmanalco balloon flight',()=>{
+  it('maps the round pad to a position on contact, independent of hold time and frame rate',()=>{
+    for(const course of ['tour','ace'])for(const hz of [8,60,120]){
+      const f=newFlight(course);
+      placeFlight(f,-.5,.5);
+      expect(f.x).toBe(-5);
+      expect(f.y-current(f.z)).toBeCloseTo(2.5);
+      for(let i=0;i<hz;i++){
+        tickFlight(f,1/hz,{boost:i>hz/2});
+        expect(f.x).toBe(-5);
+        expect(f.y-current(f.z)).toBeCloseTo(2.5);
+      }
+      placeFlight(f,.5,0);
+      expect(f.x).toBe(5);
+      expect(f.y).toBeCloseTo(current(f.z));
+      placeFlight(f,0,0);
+      expect(f.x).toBe(0);
+    }
+  });
+
+  it('holds the same pad point across ring changes and the rising terrain',()=>{
+    for(const course of ['tour','ace']){
+      const f=newFlight(course);
+      placeFlight(f,.62,-.84);
+      expect(f.y).toBeGreaterThanOrEqual(11.5);
+      while(f.index<f.gates.length){
+        expect(flightPad(f).x).toBeCloseTo(.62);
+        expect(flightPad(f).y).toBeCloseTo(-.84);
+        expect(f.y).toBeCloseTo(Math.max(11.5,current(f.z)-2.52));
+        tickFlight(f,.1);
+      }
+      expect(flightPad(f)).toBeNull();
+      const glide=structuredClone(f);
+      placeFlight(f,-1,1);
+      expect(f).toEqual(glide);
+    }
+  });
+
+  it('lets the thumb take over from a ring tap, drag or keys without leftover movement',()=>{
+    const f=newFlight();
+    targetRing(f,0);
+    placeFlight(f,.31,.42);
+    tickFlight(f,.2);
+    expect(f.seeking).toBe(false);
+    expect(f.x).toBeCloseTo(3.1);
+    dragFlight(f,-20,0,390);
+    placeFlight(f,.31,.42);
+    expect(f.x).toBeCloseTo(3.1);
+    tickFlight(f,.5,{right:-1});
+    placeFlight(f,.31,.42);
+    tickFlight(f,.2);
+    expect(f.x).toBeCloseTo(3.1);
+    targetRing(f,0);
+    tickFlight(f,.5);
+    expect(f.x).toBe(0);
+    expect(f.padHeight).toBeNull();
+  });
+
+  it('maps the visible star back to the center of every ring, even on a small phone',()=>{
+    for(const course of ['tour','ace']){
+      const f=newFlight(course);
+      const radius=40;
+      for(let i=0;i<f.gates.length;i++){
+        const {starX,starY}=flightPad(f);
+        expect(Math.hypot(starX,starY)*radius).toBeLessThan(57);
+        placeFlight(f,Math.round(starX*radius)/radius,Math.round(starY*radius)/radius);
+        const {dx,dy}=flightAim(f);
+        expect(Math.hypot(dx,dy)).toBeLessThan(.15);
+        while(f.index===i)tickFlight(f,.12,{boost:true});
+        expect(f.gates[i].center).toBe(true);
+      }
+    }
+  });
+
   it('aims relative to the rising current on Ace and stops guiding on the final glide',()=>{
     const f=newFlight('ace');
     expect(flightAim(f).dy).toBeCloseTo(2.2);
