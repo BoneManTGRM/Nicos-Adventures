@@ -10,7 +10,6 @@ import { FRIENDLY_DUEL_ID } from './friendlyDuel';
 import { arcadeMissionId, completeOnce, hasCompleted } from './progression';
 import { WorldIcon } from './WorldIcon';
 import { useArcadeFavorites } from './ArcadeFavorites';
-import { EverythingRemoteEntry, remoteTitles } from './EverythingRemoteEntry';
 import { TlalmanalcoEntry } from './TlalmanalcoEntry';
 import { AppleHollowEntry } from './AppleHollowEntry';
 import { MoonpawEntry } from './MoonpawEntry';
@@ -52,8 +51,6 @@ type Poster = {
 const games: Poster[] = [
   { id: 'friends-map', genre: 'explore', title: 'Nico & Friends', spanish: 'Nico y sus amigos', art: friends,
     keywords: 'clockwork canopy owls búhos', description: ['Swing through the treetops with five friends. Can you rescue all nine owlets?', 'Recorre las copas de los árboles con cinco amigos. ¿Podrás rescatar a los nueve búhos?'] },
-  { id: 'everything-remote', genre: 'create', ...remoteTitles, entry: EverythingRemoteEntry,
-    keywords: 'time tiempo rewind rebobinar freeze congelar plaza skater patineta ball balón control remoto channel canal' },
   { id: 'apple-hollow', genre: 'explore', title: 'Apple Hollow', entry: AppleHollowEntry, keywords: 'wildwood dragon dragón aldea' },
   { id: 'monster-garage', genre: 'create', title: 'Nico’s Monster Garage', art: garage, keywords: 'truck car auto camión taller',
     description: ['Build a truck and test it on the ramps.', 'Arma un camión y pruébalo en las rampas.'] },
