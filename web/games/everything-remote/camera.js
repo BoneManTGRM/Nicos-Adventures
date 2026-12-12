@@ -1,9 +1,12 @@
 import {pose,tracks,cap} from './director.js';
 import {drawBall} from './ball.js';
+import {mateo} from './mateo.js';
+import {sofia} from './sofia.js';
+import {choreography} from './choreography.js';
 
 const ground={skater:[30,16,516,641],roller:[698,18,483,629],dog:[0,753,552,429],car:[555,826,699,298]};
 const flying={skater:[97,16,438,590,.9],roller:[682,5,518,617,1.03],dog:[21,658,579,562,1.25]};
-const order=['car','roller','skater','dog','ball'];
+const order=['car','ball','roller','skater','dog'];
 const frac=n=>n-Math.floor(n);
 const rand=i=>frac(Math.sin(i*71.813+4.34)*35221.47);
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -15,7 +18,7 @@ function offscreen(w,h){
 }
 export async function film(canvas){
   const ctx=canvas.getContext('2d',{alpha:false});
-  const [plaza,channels,cast,tricks]=await Promise.all(['plaza','channels','cast','tricks'].map(name=>new Promise((yes,no)=>{
+  const [plaza,channels,cast,tricks,red,teal]=await Promise.all(['plaza','channels','cast','tricks','mateo','sofia'].map(name=>new Promise((yes,no)=>{
     const im=new Image();
     im.onload=()=>yes(im);im.onerror=no;
     im.src='/games/everything-remote/'+name+'.webp';
@@ -23,8 +26,8 @@ export async function film(canvas){
   const plates=[[plaza,0,0,1536,1024],[channels,0,0,1254,625],[channels,0,629,1254,625]];
   const images={};
   // Precompute a silhouette and a low-resolution alpha mask for touches.
-  for(const [i,defs] of [ground,flying].entries())for(const [id,r] of Object.entries(defs)){
-    const sheet=i?tricks:cast,src=r.slice(0,4);
+  function prepare(id,key,sheet,r){
+    const src=r.slice(0,4);
     const mask=offscreen(64,64);mask.drawImage(sheet,...src,0,0,64,64);
     const alpha=mask.getImageData(0,0,64,64).data;
     const shadow=offscreen(224,224);shadow.drawImage(sheet,...src,0,0,224,224);
@@ -34,8 +37,12 @@ export async function film(canvas){
     const glow=night.createLinearGradient(0,0,src[2],src[3]);
     glow.addColorStop(0,'#ff337650');glow.addColorStop(.45,'#28184926');glow.addColorStop(1,'#4465e755');
     night.fillStyle=glow;night.fillRect(0,0,src[2],src[3]);
-    images[id+i]={sheet,src,shadow:shadow.canvas,alpha,night:night.canvas};
+    images[id+key]={sheet,src,scale:r[4]??1,shadow:shadow.canvas,alpha,night:night.canvas};
   }
+  for(const [id,r] of Object.entries(ground))prepare(id,'glide',cast,r);
+  for(const [id,r] of Object.entries(flying))prepare(id,'trick',tricks,r);
+  for(const [key,r] of Object.entries(mateo))prepare('skater',key,red,r);
+  for(const [key,r] of Object.entries(sofia))prepare('roller',key,teal,r);
   let W,H,ratio,bg=null,prev=-1,boxes=[],switchAt=-1;
   function resize(){
     W=canvas.clientWidth;H=canvas.clientHeight;
@@ -100,28 +107,35 @@ export async function film(canvas){
     ctx.restore();
   }
   function box(a){
-    const {x,y,air,dir}=pose(a);
-    const id=a.id,ball=id==='ball',high=air>.077&&id in flying;
-    const src=high?flying[id]:ground[id];
-    const img=images[id+Number(high)];
-    const h=Math.min(H,W*1.1)*tracks[id][5]*a.size*(src?.[4]||1);
-    const w=ball?h:h*src[2]/src[3];
+    const p=pose(a);
+    const {key,dir,pivot,contacts,time}=choreography(a,p);
+    const id=a.id,ball=id==='ball',human=id==='skater'||id==='roller';
+    const img=images[id+key],base=tracks[id][4]*H;
+    const unit=Math.min(H,W*1.1)*tracks[id][5]*a.size;
+    const h=unit*(img?.scale??1),w=ball?h:h*img.src[2]/img.src[3];
     // A full-size rider stays within the shot. At giant sizes, allow
     // intentional close-ups to run past the frame like a camera zoom.
-    const inset=Math.min(W*.5,w*.5/Math.max(1,a.size)+3);
-    const cx=cap(x*W,inset,W-inset),base=tracks[id][4]*H;
-    const bottom=Math.max(Math.min(h+5,H*.95),y*H);
-    return {a,id,w,h,cx,base,bottom,dir,img,ball,air};
+    const inside=(x,width)=>{
+      const inset=Math.min(W*.5,width*.5/Math.max(1,a.size)+3);
+      return cap(x,inset,W-inset);
+    };
+    // The targeting brackets follow a stable body frame, while the
+    // actual touch mask follows each hand, foot and wheel in the pose.
+    const aimW=human?unit*.9:w,aimH=human?unit*(id==='skater'?1.23:1.15):h;
+    const aimX=inside(p.x*W,aimW);
+    const cx=inside(aimX+dir*(.5-pivot)*w,w);
+    const bottom=Math.max(Math.min(aimH+5,H*.95),p.y*H);
+    return {id,w,h,cx,base,bottom,dir,img,ball,air:p.air,contacts,aimX,aimW,aimH,time};
   }
   function shadows(b,city){
-    const {img,cx,bottom,base,w,h,dir,air,ball}=b;
+    const {img,cx,bottom,base,w,h,dir,air,ball,contacts}=b;
     ctx.save();
     const y=Math.max(base,bottom);
     ctx.translate(cx,y);
     if(!ball){
       ctx.save();
       if(city){
-        ctx.globalAlpha=.24;ctx.transform(dir,0,0,-.71,0,0);
+        ctx.globalAlpha=.24;ctx.transform(dir,0,0,-.71,0,(y-bottom)*.71);
         ctx.drawImage(img.night,-w/2,-h,w,h);
       }else{
         ctx.globalAlpha=.31-cap(air,0,.3)*.6;
@@ -130,24 +144,38 @@ export async function film(canvas){
       }
       ctx.restore();
     }
-    ctx.scale(w*(ball?.57:.62),h*(ball?.16:.054));
+    if(contacts.length){
+      const touch=cap(1-(y-bottom)/Math.max(2,h*.047),0,1);
+      if(touch){
+        ctx.fillStyle='#180e0c';
+        ctx.globalAlpha=.73*touch;
+        ctx.beginPath();
+        for(const wheel of contacts){
+          const x=(wheel-.5)*w*dir;
+          ctx.moveTo(x,-h*.005);
+          ctx.ellipse(x,-h*.005,w*.054,Math.max(.8,h*.009),0,0,2*pi);
+        }
+        ctx.fill();
+      }
+    }
+    ctx.scale(w*(ball?.57:.62),h*(ball?.16:.051));
     const g=ctx.createRadialGradient(0,0,.02,0,0,1);
-    g.addColorStop(0,'#120d10eb');g.addColorStop(.55,'#24162194');g.addColorStop(1,'#19111900');
+    g.addColorStop(0,'#120d10ce');g.addColorStop(.55,'#24162175');g.addColorStop(1,'#19111900');
     ctx.globalAlpha=cap(1-air*3,.19,1);
     ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);
     ctx.restore();
   }
   function actor(b,city){
-    const {a,cx,bottom,w,h,dir,img,ball}=b;
+    const {time,cx,bottom,w,h,dir,img,ball}=b;
     ctx.save();
     ctx.translate(cx,bottom);ctx.scale(dir,1);
-    if(ball)drawBall(ctx,0,-h/2,h/2,a.time*3.8);
+    if(ball)drawBall(ctx,0,-h/2,h/2,time*3.8);
     else if(city)ctx.drawImage(img.night,-w/2,-h,w,h);
     else ctx.drawImage(img.sheet,...img.src,-w/2,-h,w,h);
     ctx.restore();
   }
   function focus(b){
-    const {cx,w,h,bottom}=b;
+    const {aimX:cx,aimW:w,aimH:h,bottom}=b;
     const cy=bottom-h/2,r=Math.max(21,w*.5+6),v=Math.max(21,h*.5+6);
     const l=Math.min(19,r*.47);
     ctx.save();ctx.shadowColor='#291d12ad';ctx.shadowBlur=3;ctx.shadowOffsetY=1;
@@ -168,6 +196,9 @@ export async function film(canvas){
     ctx.drawImage(bg.canvas,0,0,W,H);
     if(!still||s.channel===2)weather(s);
     boxes=order.map(id=>box(s.cast[id]));
+    // A targeted ball stays visible when the player moves it. Otherwise
+    // let it bounce behind the performers, leaving their faces visible.
+    if(s.target==='ball')boxes.push(...boxes.splice(1,1));
     for(const b of boxes)shadows(b,s.channel===2);
     for(const b of boxes)actor(b,s.channel===2);
     if(clean)return;

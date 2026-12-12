@@ -6,7 +6,6 @@
 <meta name="theme-color" content="#13161a">
 <title>The Everything Remote · Nico’s World</title>
 <link rel="icon" href="/orbit.svg">
-<link rel="preload" href="/games/everything-remote/plaza.webp" as="image">
 <link rel="stylesheet" href="./remote.css">
 </head>
 <body>
@@ -22,6 +21,7 @@
           <button class="glass" data-act="menu"><i data-icon="menu"></i></button>
         </div>
       </header>
+      <div id="timeline" hidden><div id="moves"></div><div id="rail" tabindex="0" role="slider" aria-valuemin="0"><div><i id="zone"></i><i id="cursor"></i></div></div></div>
       <div id="recording" hidden><span></span><b>REC</b> <time></time></div>
       <div role="status" id="toast" hidden></div>
       <div id="loader"><div id="sweep"></div><strong>THE EVERYTHING REMOTE</strong></div>

@@ -4,11 +4,13 @@ const hz = 16000;
 const tau = 2 * Math.PI;
 const noise = () => Math.random() * 2 - 1;
 const periods = { skater: 2, roller: 3.1, car: 8.6, dog: 2.8, ball: 2.34 };
+const filmTracks = { pass: 'court', toss: 'court', dance: 'dance', flip: 'park' };
+const filmPeriods = { court: 4, dance: 4, park: 4, catch: .32, landing: .25 };
 
 function field(channel) {
-  const samples = new Float32Array(Math.round(hz * (periods[channel] ?? 16)));
+  const samples = new Float32Array(Math.round(hz * (periods[channel] ?? filmPeriods[channel] ?? 16)));
   let low = 0, mid = 0, swell = 0;
-  const bed = channel === 'dog' || channel === 'ball' ? 0 : samples.length;
+  const bed = ['dog', 'ball', 'catch', 'landing'].includes(channel) ? 0 : samples.length;
   for (let i = 0; i < bed; i++) {
     const n = noise();
     low += .065 * (n - low);
@@ -17,7 +19,9 @@ function field(channel) {
       const phase = i / samples.length * tau;
       swell = .55 + .31 * Math.cos(3 * phase) + .14 * Math.sin(5 * phase);
     }
-    if (channel === 'skater') samples[i] = (.029 + .014 * swell) * low + .006 * (mid - low);
+    if (channel === 'court') samples[i] = .035 * low + .004 * mid;
+    else if (channel === 'park' || channel === 'dance') samples[i] = .038 * low + .014 * mid * swell;
+    else if (channel === 'skater') samples[i] = (.029 + .014 * swell) * low + .006 * (mid - low);
     else if (channel === 'roller') samples[i] = .016 * swell ** 2 * (mid - low);
     else if (channel === 'car') {
       // Tire sound swells as the car crosses the middle of the frame.
@@ -39,7 +43,29 @@ function field(channel) {
       samples[(start + i) % samples.length] += level * envelope * (Math.sin(phase) + grain * noise());
     }
   }
-  if (channel === 'skater') {
+  if (channel === 'catch') {
+    // A slap against the palms, the hollow ball and a faint gym reflection.
+    event(0, .048, 560, 260, .044, .75);
+    event(0, .24, 162, 106, .125);
+    event(.052, .26, 158, 103, .025, .18);
+  } else if (channel === 'landing') {
+    for (const t of [0, .033]) {
+      event(t, .075, 490, 215, .056, .75);
+      event(t, .19, 197, 118, .082);
+    }
+  } else if (channel === 'dance') {
+    for (let beat = 0; beat < 8; beat++) {
+      const t = beat * .5;
+      event(t, .2, beat % 2 ? 222 : 148, 82, .044, beat % 2 ? .36 : .03);
+      event(t + .25, .072, 720, 422, .007, 1.9);
+    }
+    [330, 392, 494, 440].forEach((f, i) => event(i + .12, .48, f, f, .021));
+  } else if (channel === 'park') {
+    event(.68, .21, 1390, 2000, .009);
+    event(.91, .36, 1870, 1290, .007);
+  } else if (channel === 'court') {
+    event(.86, .17, 610, 804, .009, .25);
+  } else if (channel === 'skater') {
     for (const t of [.17, .64, 1.14, 1.61]) {
       // Front and back wheels passing a paving joint.
       for (const lag of [0, .064]) event(t + lag, .047, 305, 110, .036, .52);
@@ -107,7 +133,7 @@ const tones = {
 export function makeAudio() {
   const state = { channel: 0, rate: 1, muted: false, objectMuted: false, hidden: false };
   const recordings = new Map();
-  let ctx, output, click, quietMix, lastTap = -1;
+  let ctx, output, click, quietMix, lastTap = -1, impact;
   const street = { offset: 0 };
   const layers = Object.keys(periods).map(id => ({ id, key: id + 'Rate', offset: 0 }));
   const silent = () => Boolean(state.muted || state.hidden);
@@ -164,9 +190,16 @@ export function makeAudio() {
       output.gain.setTargetAtTime(quiet ? 0 : .72, ctx.currentTime, .005);
       quietMix = quiet;
     }
-    run(street, state.channel, quiet ? 0 : state.rate);
+    const film = filmTracks[state.film];
+    const filmOff = quiet || state.objectMuted;
+    if (impact && (filmOff || impact.film !== state.film)) {
+      impact.amp.gain.setTargetAtTime(0, ctx.currentTime, .005);
+      impact = null;
+    }
+    run(street, film ?? state.channel, quiet || (film && filmOff) ? 0 : state.rate,
+      film ? state.filmFrame / 24 : undefined);
     for (const layer of layers) {
-      const off = quiet || (layer.id === 'skater' && state.objectMuted);
+      const off = quiet || film || (layer.id === 'skater' && state.objectMuted);
       run(layer, layer.id, off ? 0 : state[layer.key] ?? state.rate,
         layer.id === 'ball' ? state.ballTime : undefined);
     }
@@ -194,8 +227,22 @@ export function makeAudio() {
   }
 
   function update(changes) {
+    if ('channel' in changes && !('film' in changes)) state.film = null;
     Object.assign(state, changes);
     if (ctx && ctx.state !== 'closed') mix();
+  }
+
+  function contact(film) {
+    if (!ctx || ctx.state === 'closed' || silent() || state.objectMuted || film !== state.film) return;
+    if (film !== 'flip' && film !== 'pass' && film !== 'toss') return;
+    const at = ctx.currentTime;
+    if (impact && at - impact.at < .06) return;
+    const source = ctx.createBufferSource(), amp = ctx.createGain();
+    source.buffer = bufferFor(film === 'flip' ? 'landing' : 'catch', false);
+    source.connect(amp);
+    amp.connect(output);
+    source.start(at);
+    impact = { film, amp, at };
   }
 
   function cue(name) {
@@ -223,5 +270,5 @@ export function makeAudio() {
     tone(290, 102, .058, 0, .063);
     if (Object.hasOwn(tones, name)) for (const args of tones[name]) tone(...args);
   }
-  return { unlock, update, cue };
+  return { unlock, update, cue, contact };
 }

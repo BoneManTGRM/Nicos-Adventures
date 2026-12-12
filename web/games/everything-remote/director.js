@@ -9,14 +9,14 @@ const tau=2*Math.PI;
 // Centre, sweep, phase, period, ground contact, height in the camera frame.
 export const tracks={
   skater:[.34,.166,-.37,9.4,.843,.393],
-  roller:[.69,.161,2.83,11,.748,.264],
+  roller:[.74,.126,2.83,11,.748,.264],
   dog:[.703,.21,.42,8.4,.915,.184],
   car:[.5,.38,-1.2,17.2,.683,.108],
   ball:[.49,.316,.15,6.9,.907,.103]
 };
 export const duration=6;
 function actor(id){
-  return {id,time:0,rate:1,size:1,muted:false,offset:0,up:0,hop:null,loop:null};
+  return {id,time:0,rate:1,size:1,muted:false,offset:0,up:0,hop:null,greet:null,loop:null};
 }
 export function scene(){
   const cast=Object.fromEntries(subjects.map(id=>[id,actor(id)]));
@@ -43,26 +43,33 @@ function sample(a){
   const from=frames[lo],to=frames[hi];
   const u=cap((t-from.t)/(to.t-from.t||1),0,1);
   const mix=k=>from[k]+(to[k]-from[k])*u;
-  return {x:mix('x'),y:mix('y'),air:mix('air'),dir:from.dir};
+  return {x:mix('x'),y:mix('y'),air:mix('air'),dir:from.dir,
+    motionTime:mix('motionTime'),greeting:mix('greeting'),jumpFacing:from.jumpFacing,
+    jumpTime:from.jumpTime===null||to.jumpTime===null?from.jumpTime:mix('jumpTime')};
 }
 export function pose(a){
   if(a.loop)return sample(a);
   const {x,dir}=route(a);
   const u=(x+a.offset-.075)/.85;
-  const phase=a.hop==null?0:cap((a.time-a.hop.at)*a.hop.dir/1.58,0,1);
+  const jumpTime=a.hop?(a.time-a.hop.at)*a.hop.dir:null;
+  const phase=cap((jumpTime??0)/1.58,0,1);
+  const since=a.greet?(a.time-a.greet.at)*a.greet.dir:-1;
   const arc=4*phase*(1-phase);
   const bounce=a.id==='ball'?.394*4*mod(a.time/2.34+.29,1)*(1-mod(a.time/2.34+.29,1)):0;
   const air=bounce+arc*(a.id==='ball'?.175:.28)+a.up;
   const base=tracks[a.id][4];
   const y=cap(base-air,.15,.952);
-  return {x:.075+.85*mirror(u),y,dir:dir*(mod(u,2)>1?-1:1),air:base-y};
+  return {x:.075+.85*mirror(u),y,dir:dir*(mod(u,2)>1?-1:1),air:base-y,motionTime:a.time,
+    greeting:since<0?0:Math.max(0,1-since/1.6),jumpTime,jumpFacing:a.hop?.facing??null};
 }
 export function rate(s,command){
-  const current=selected(s).rate;
-  const r=command==='back'?(current===-1?-2:current===-2?-4:-1):
+  const r=transport(selected(s).rate,command);
+  for(const a of all(s))a.rate=r;
+}
+export function transport(current,command){
+  return command==='back'?(current===-1?-2:current===-2?-4:-1):
     command==='fast'?(current===2?4:2):command==='slow'?.25:
     command==='pause'?0:1;
-  for(const a of all(s))a.rate=r;
 }
 // A drag on the display jogs time in 1/30 s increments. Always use the
 // clocks captured on contact so reversing the drag undoes every step.
@@ -101,11 +108,17 @@ export function nudge(s,dx,dy){
     const p=pose(a);place(a,p.x+dx,p.y+dy);
   }
 }
+export function wave(a){
+  if(a.loop){const p=pose(a);anchor(a,p.x,p.y)}
+  a.hop=null;
+  if(!a.rate)a.rate=1;
+  a.greet={at:a.time,dir:Math.sign(a.rate)};
+}
 export function jump(s){
   for(const a of members(s)){
     if(a.loop){const p=pose(a);anchor(a,p.x,p.y)}
     if(!a.rate)a.rate=1;
-    a.hop={at:a.time,dir:Math.sign(a.rate)};
+    a.hop={at:a.time,dir:Math.sign(a.rate),facing:pose(a).dir};
   }
 }
 export function tune(s,n){s.channel=mod(n,channels.length)}
