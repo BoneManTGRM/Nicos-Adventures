@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { flowers, start, walkable, insideNave, nearDoor } from '../games/tlalmanalco/layout.js';
-import { all, findRoute, newPlayer, restore, step, visitChurch } from '../games/tlalmanalco/play.js';
+import { flowers, start, walkable, insideNave, nearDoor, bridges, landmarks, ringHeight } from '../games/tlalmanalco/layout.js';
+import { all, findRoute, newPlayer, restore, step, visitChurch, travelTo } from '../games/tlalmanalco/play.js';
 
 const idle = {right:0,forward:0,pan:0};
 const tick=(p,input=idle,onPick=()=>{})=>step(p,1/60,input,onPick);
@@ -83,5 +83,54 @@ describe('San Luis church',()=>{
     expect(insideNave(3.08,6.7)).toBe(false);
     expect(insideNave(-3.08,6.7)).toBe(false);
     expect(p.collected).toBe(0);
+  });
+});
+
+describe('the expanded valley',()=>{
+  it('keeps each bridge open from bank to bank and prevents walking into the river',()=>{
+    expect(bridges).toEqual([-30,0,30]);
+    for(const x of bridges){
+      for(let i=0;i<=26;i++){
+        const z=14+i/2;
+        expect(walkable(x,z)).toBe(true);
+        if(z>=15&&z<=26){
+          expect(walkable(x+1.6,z)).toBe(false);
+          expect(walkable(x-1.6,z)).toBe(false);
+        }
+      }
+    }
+  });
+  it('connects town to every landmark by foot and guides walkers home across the river',()=>{
+    for(const place of landmarks){
+      for(const [origin,end] of [[start,place],[place,flowers[0]]]){
+        const route=findRoute(origin,end);
+        expect(route.length).toBeGreaterThan(0);
+        const p={...newPlayer(),x:origin.x,z:origin.z,route};
+        let blocked=false;
+        for(let i=0;i<1800&&p.route.length;i++){
+          tick(p);blocked ||= !walkable(p.x,p.z);
+        }
+        expect(blocked).toBe(false);
+        expect(p.route).toHaveLength(0);
+        expect(Math.hypot(end.x-p.x,end.z-p.z)).toBeLessThan(1.5);
+      }
+    }
+  });
+  it('preserves stamps, time and the flower hunt through travel, church visits and reloads',()=>{
+    const p={...newPlayer(),collected:9,minutes:607};
+    visitChurch(p,true);
+    for(const place of landmarks){
+      travelTo(p,place);
+      expect(walkable(p.x,p.z)).toBe(true);
+      expect(p.inside).toBe(false);
+      expect(p.collected).toBe(9);
+      expect(p.minutes).toBe(607);
+    }
+    expect(p.stamps).toBe(15);
+    expect(ringHeight(p.x,p.z)).toBe(.32);
+    visitChurch(p,true);
+    expect(restore(p).stamps).toBe(15);
+    expect(restore({collected:9,stamps:256}).stamps).toBe(0);
+    expect(restore({collected:9}).collected).toBe(9);
   });
 });

@@ -71,7 +71,8 @@ export function bake(group,scene,compact=false) {
 }
 export function canvasMap(width,height,draw) {
   const c=document.createElement('canvas'); c.width=width; c.height=height;
-  draw(c.getContext('2d'),width,height);
+  // Large painted atlases are read once into WebGL after thousands of small paths.
+  draw(c.getContext('2d',{willReadFrequently:width>=2048}),width,height);
   const map=new T.CanvasTexture(c);
   map.colorSpace=T.SRGBColorSpace;
   return map;

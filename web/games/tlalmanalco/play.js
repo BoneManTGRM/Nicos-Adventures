@@ -1,21 +1,30 @@
-import {start,flowers,walkable,insideNave,churchDoor} from './layout.js';
+import {start,flowers,walkable,insideNave,churchDoor,limits,landmarks} from './layout.js';
 
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const turn=(from,to,k)=>from+Math.atan2(Math.sin(to-from),Math.cos(to-from))*k;
 export const all=(1<<flowers.length)-1;
 export function newPlayer(){
-  return {...start,yaw:0,pitch:0,angle:0,jump:0,vy:0,speed:0,pose:0,win:false,inside:false,firstPerson:false,collected:0,route:[],minutes:480};
+  return {...start,yaw:0,pitch:0,angle:0,jump:0,vy:0,speed:0,pose:0,win:false,inside:false,firstPerson:false,collected:0,stamps:0,route:[],minutes:480};
 }
 export function visitChurch(p,inside){
   Object.assign(p,newPlayer(),{
-    collected:p.collected,minutes:p.minutes,inside,
+    collected:p.collected,stamps:p.stamps,minutes:p.minutes,inside,
     x:inside?0:churchDoor.x,z:inside?8.55:-5.7,angle:Math.PI,
+  });
+}
+export function travelTo(p,place){
+  const i=landmarks.indexOf(place);
+  if(i<0)return;
+  Object.assign(p,newPlayer(),{
+    x:place.x,z:place.z,collected:p.collected,stamps:p.stamps|(1<<i),minutes:p.minutes,
+    angle:i===3?0:Math.PI
   });
 }
 export function restore(data) {
   const p=newPlayer();
   if(!data||!Number.isInteger(data.collected)||data.collected<0||data.collected>all)return p;
   p.collected=data.collected;
+  if(Number.isInteger(data.stamps)&&data.stamps>=0&&data.stamps<16)p.stamps=data.stamps;
   if(data.inside===true)visitChurch(p,true);
   const allowed=p.inside?insideNave:walkable;
   if(Number.isFinite(data.x)&&Number.isFinite(data.z)&&allowed(data.x,data.z)){
@@ -38,17 +47,17 @@ let cells;
 function grid(){
   if(cells)return cells;
   cells=new Map();
-  for(let u=-44;u<=44;u++) for(let v=-44;v<=65;v++) {
-    if(walkable(u/2,v/2))cells.set(u+v*128,{x:u/2,z:v/2});
+  for(let u=limits.left*2;u<=limits.right*2;u++) for(let v=limits.top*2;v<=limits.bottom*2;v++) {
+    if(walkable(u/2,v/2))cells.set(u+v*256,{x:u/2,z:v/2});
   }
   return cells;
 }
 export function findRoute(from,to){
   if(clear(from,to))return [to];
   const table=grid(),seen=new Map(),q=[];
-  const origin=Math.round(from.x*2)+Math.round(from.z*2)*128;
+  const origin=Math.round(from.x*2)+Math.round(from.z*2)*256;
   for(let j=-1;j<=1;j++) for(let i=-1;i<=1;i++){
-    const k=origin+j*128+i;
+    const k=origin+j*256+i;
     if(table.has(k)&&clear(from,table.get(k))) {q.push(k);seen.set(k,null)}
   }
   for(let i=0;i<q.length;i++){
@@ -59,14 +68,18 @@ export function findRoute(from,to){
       const route=[];
       let a=from;
       for(let j=0;j<path.length;j++){
-        if(!clear(a,path[j])){a=path[j-1];route.push(a)}
+        if(!clear(a,path[j])){a=path[j-1];route.push({x:a.x,z:a.z})}
       }
       route.push(to);return route;
     }
-    for(const step of [1,-1,128,-128,129,-129,-127,127]){
-      const n=k+step,b=table.get(n);
-      if(b&&!seen.has(n)&&clear(at,b)){seen.set(n,k);q.push(n)}
+    if(!at.edges){
+      at.edges=[];
+      for(const step of [1,-1,256,-256,257,-257,-255,255]){
+        const n=k+step,b=table.get(n);
+        if(b&&clear(at,b))at.edges.push(n);
+      }
     }
+    for(const n of at.edges)if(!seen.has(n)){seen.set(n,k);q.push(n)}
   }
   return [];
 }

@@ -6,7 +6,7 @@ import {summits} from './summits.js';
 export function valley() {
   const canvas = document.createElement('canvas');
   const w = canvas.width = 4096, h = canvas.height = 1024, horizon = 702;
-  const c = canvas.getContext('2d');
+  const c = canvas.getContext('2d',{willReadFrequently:true});
   let seed = 278;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const poly = (color, ...points) => {

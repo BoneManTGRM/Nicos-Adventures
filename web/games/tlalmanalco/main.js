@@ -1,6 +1,6 @@
 import {stage} from './scene.js';
-import {flowers,nearDoor,churchDoor} from './layout.js';
-import {newPlayer,restore,findRoute,step,all,visitChurch} from './play.js';
+import {flowers,nearDoor,churchDoor,landmarks} from './layout.js';
+import {newPlayer,restore,findRoute,step,all,visitChurch,travelTo} from './play.js';
 import {villageMap} from './map.js';
 import {song} from './sound.js';
 
@@ -18,8 +18,8 @@ let stick=null,swipe=null,right=0,forward=0,timer,stamp='';
 const keys=new Set();
 try{p=restore(JSON.parse(sessionStorage.getItem(storageKey)))}catch{}
 function save(){
-  const {x,z,yaw,minutes,collected,inside}=p;
-  try{sessionStorage.setItem(storageKey,JSON.stringify({x,z,yaw,minutes,collected,inside}))}catch{}
+  const {x,z,yaw,minutes,collected,stamps,inside}=p;
+  try{sessionStorage.setItem(storageKey,JSON.stringify({x,z,yaw,minutes,collected,stamps,inside}))}catch{}
 }
 function toast(text,ms=2600) {
   clearTimeout(timer);
@@ -98,7 +98,7 @@ function pause(){
   $('page').append(hints);
   choice(tr('Resume','Continuar'),close);
   choice(tr('Back to bridge','Volver al puente'),()=>{
-    p={...newPlayer(),collected:p.collected,minutes:p.minutes};finish=0;save();hud();close();
+    p={...newPlayer(),collected:p.collected,stamps:p.stamps,minutes:p.minutes};finish=0;save();hud();close();
   });
   choice(tr('Español','English'),()=>{
     es=!es;const url=new URL(location.href);url.searchParams.set('lang',es?'es-MX':'en');history.replaceState(null,'',url);hud();pause();
@@ -110,16 +110,33 @@ function win(){
   choice(tr('Keep exploring','Seguir explorando'),close);
   choice(tr('Play again','Volver a jugar'),()=>{p=newPlayer();finish=0;hud();save();close()});arcade();
 }
+function markVisit(place,already){
+  const count=landmarks.filter((_,i)=>p.stamps&(1<<i)).length;
+  const name=es?place.es:place.en;
+  toast(already?name:name+' · '+count+' / 4 '+tr('stamps','sellos'));
+  if(!already){
+    music.pick(count===4);
+    if(count===4)game.burst(p.x,p.z,true);
+  }
+  save();
+}
 function openMap(){
-  if(!game)return;
+  if(!game||finish)return;
   const complete=p.collected===all;
+  const count=landmarks.filter((_,i)=>p.stamps&(1<<i)).length;
   dialog('map','Tlalmanalco',complete?tr('All five flowers found!','¡Ya encontraste las cinco flores!'):
-    tr('Tap a flower to walk to it. Steer to take over.','Toca una flor para ir hacia ella. Muévete para tomar el control.'));
+    tr('Tap a flower to walk or a landmark to travel.','Toca una flor para caminar o un lugar para viajar.'));
+  const stamps=document.createElement('strong');
+  stamps.textContent=tr('Places visited','Lugares visitados')+'  '+count+' / 4';
+  $('intro').append(stamps);
   $('page').append(villageMap(p.inside?{...p,...churchDoor,yaw:0}:p,es,f=>{
     if(p.inside){visitChurch(p,false);hud()}
     p.route=findRoute(p,f);close();
     if(!p.route.length){toast(tr('Try moving a step first.','Da un paso e inténtalo otra vez.'));return}
     toast((es?f.es:f.en)+' · '+tr('Guided walk','Paseo guiado'));
+  },place=>{
+    const already=p.stamps&(1<<landmarks.indexOf(place));
+    travelTo(p,place);hud();close();markVisit(place,already);
   }));
   choice(p.inside?tr('Exit church','Salir de la iglesia'):tr('Visit church','Visitar la iglesia'),()=>{
     visitChurch(p,false);finish=0;hud();close();save();
@@ -252,6 +269,13 @@ function frame(now){
     pan:press('KeyQ')-press('KeyE'),reduced
   };
   for(let left=dt;left>0;left-=1/60)step(p,Math.min(left,1/60),input,pickup);
+  if(!p.inside&&!finish){
+    landmarks.forEach((f,i)=>{
+      if(!(p.stamps&(1<<i))&&Math.hypot(f.x-p.x,f.z-p.z)<3.45){
+        p.stamps|=1<<i;markVisit(f,false);
+      }
+    });
+  }
   $('churchControls').hidden=!!finish||(!p.inside&&!nearDoor(p));
   clock();game.draw(p,t,dt);
   if(finish>0){

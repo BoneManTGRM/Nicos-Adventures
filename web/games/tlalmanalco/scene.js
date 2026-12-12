@@ -4,7 +4,7 @@ import {buildNave} from './nave.js';
 import {buildTown} from './town.js';
 import {makeHero} from './hero.js';
 import {makeLocal} from './locals.js';
-import {bridgeY,flowers,churchDoor} from './layout.js';
+import {bridgeY,flowers,churchDoor,landmarks,ringHeight} from './layout.js';
 import {canvasMap,place} from './static.js';
 
 const tau=2*Math.PI;
@@ -50,7 +50,7 @@ export function stage(canvas,reduce) {
   sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.normalBias=.036; sun.shadow.bias=-.00025; sun.shadow.radius=2;
   scene.add(sun,sun.target,new T.HemisphereLight(0xfffafa,0xffdbd3,1.97));
-  const {sky,water,reveal}=buildTown(scene);
+  const {sky,water,reveal,animateValley}=buildTown(scene);
   const animateVolcano=volcano(sky);
   const lookoutCam=new T.PerspectiveCamera(38,1,.1,170);
   lookoutCam.position.set(0,13,9);
@@ -68,11 +68,14 @@ export function stage(canvas,reduce) {
     ['dog',2.35,10.55,-.76],['vendor',-3.6,8.2,.64],['cat',-3.15,11.75,.12],
     ['musician',-3.5,-1.2,1.13],['vendor',-12.8,3.65,.1],['cat',8,-8.76,.4],
     ['musician',12.6,-2,-1.2],['dog',-3,-10,.72],
+    ['musician',-2,-33.1,.42],['dog',2.8,-32.4,-.7],['cat',-43,-.9,.7],
+    ['vendor',-37,.13,-.75],['dog',38,1.25,.86],['cat',44,1.43,-.57],
+    ['musician',5.2,43,-1.1],['vendor',-5.1,45,1.4],['dog',-5.3,48,1.45],
   ].map(([kind,x,z,a],i)=>{
     const actor=makeLocal(kind,i+1);
     place(scene,actor.root,x,0,z,1,a);
     const sh=shadow(1.5);sh.position.set(x,.03,z);
-    return {...actor,a};
+    return {...actor,a,sh};
   });
   const icon=new T.SpriteMaterial({map:blossom,transparent:true,depthWrite:false});
   const glow=new T.SpriteMaterial({map:soft,color:0xffde62,opacity:.7,transparent:true,blending:T.AdditiveBlending,depthWrite:false});
@@ -153,24 +156,35 @@ export function stage(canvas,reduce) {
     if(hero.root.parent!==scene)scene.add(hero.root,feet);
     hero.root.visible=feet.visible=true;
     const {x,z,yaw,jump,speed,angle,win,collected,pose}=p;
-    const y=bridgeY(z);
+    const y=bridgeY(z)+ringHeight(x,z);
     hero.root.position.set(x,y+jump,z);hero.root.rotation.y=angle;
     hero.animate(t,dt,speed,jump,win||pose>0);
     feet.position.set(x,y+.034,z);
-    feet.rotation.x=-Math.PI/2+(y>0?.148*Math.sin((z-20.5)*Math.PI/11):0);
+    feet.rotation.x=-Math.PI/2+(bridgeY(z)>0?.148*Math.sin((z-20.5)*Math.PI/11):0);
     feet.material.opacity=.63-.25*jump;
     // Ease the framing up to the bell tower as the player approaches the church.
     const porch=(1-T.MathUtils.smoothstep(Math.hypot(x-churchDoor.x,z-churchDoor.z),6,10))
       * Math.max(0,Math.cos(yaw))**6;
-    const dist=(camera.fov<60?6.35:5.45)+1.72*porch;
-    camera.position.set(x+Math.sin(yaw)*dist,y+2.83+jump*.36,z+Math.cos(yaw)*dist);
-    camera.rotation.set(-.113+.20*porch-p.pitch,yaw,0,'YXZ');
+    let scenic=0,millFrame=0;
+    for(let i=0;i<3;i++){
+      const f=landmarks[i];
+      const distance=Math.hypot(x-f.x,z-f.z);
+      const facing=(1-T.MathUtils.smoothstep(distance,3,9))*Math.max(0,Math.cos(yaw))**4;
+      scenic=Math.max(scenic,facing);
+      if(i===1)millFrame=facing*T.MathUtils.clamp((.82-camera.aspect)*3,0,1);
+    }
+    const dist=6.3*millFrame+2.95*scenic+(camera.fov<60?6.35:5.45)+1.72*porch;
+    camera.position.set(x+Math.sin(yaw)*dist,y+2.83+2.4*millFrame+jump*.36,z+Math.cos(yaw)*dist);
+    camera.rotation.set(-.113+.20*porch+.196*scenic-.107*millFrame-p.pitch,yaw,0,'YXZ');
     sky.position.copy(camera.position);
     animateVolcano(t,reduce,0);
     reveal(p,camera.position);
+    animateValley(reduce?0:t);
     water.offset.x=-t*.037;
-    locals.forEach(({root,animate,a},i)=>{
+    locals.forEach(({root,animate,a,sh},i)=>{
       const dx=x-root.position.x,dz=z-root.position.z;
+      root.visible=sh.visible=dx*dx+dz*dz<26**2;
+      if(!root.visible)return;
       const close=Math.hypot(dx,dz)<4.2;
       const turn=(close?Math.atan2(dx,dz):a)-root.rotation.y;
       root.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-7*dt));
