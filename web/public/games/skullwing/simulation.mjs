@@ -2,6 +2,7 @@ import {punchBlock} from './block-items.mjs';
 import {releaseWall,toggleWallGrip,climbWall} from './climb.mjs';
 import {makeAirPatrol,stepPlanes} from './planes.mjs';
 import {isFighter} from './fighters.mjs';
+import {advanceCast,beginCast,warpStep,strideLength,specials} from './hunt.mjs';
 import {makeRooms,punchRoomTarget,openRoom,clearRooms} from './residents.mjs';
 import {grabSpecial,liftOrThrow,releaseHaul,punchPeople,stepHauls,chooseHeld,attackThrows} from './nacho-moves.mjs';
 import {makePedestrians,stepPedestrians} from './pedestrians.mjs';
@@ -55,6 +56,7 @@ export function newCity(district,difficulty='easy',monster='skullwing') {
 function emit(s,kind,props={}) {s.events.push({kind,district:s.district,...props});}
 function hitBuilding(s,b,amount,direction,worldX,height,style,chunk) {
   if(b.hp<=0) return false;
+  if(style==='punch' && b.frozenUntil>s.time)amount*=2;
   const incidental=style==='crash'||style==='blast';
   const opening=s.actor.smashPause?.building===b;
   const preserveOpening=(style==='punch'&&opening)||(incidental&&(opening||s.time<b.openingGraceUntil));
@@ -172,25 +174,55 @@ function swing(s,bellyFlop=false) {
   const hitY=windowTarget?windowTarget.room.y:a.y+58;
   emit(s,'swing',{x:hitX,y:hitY,face:a.face,hit:targets.length>0||carsHit>0||peopleHit});
 }
+const cityPowers = {
+  skullwing:{radius:254,damage:8}, nacho:{radius:216,damage:10}, gingerbread:{radius:282,damage:6},
+  cinderjaw:{radius:177,damage:4}, frostfang:{radius:258,damage:6}, voidveil:{radius:180,damage:9}
+};
+function powerHit(s){
+  const {monster,face,center,radius}=s.cast;
+  for(const b of s.buildings){
+    if(!b.hp || Math.abs(center-b.x)>radius+b.w*.5)continue;
+    if(monster==='frostfang')b.frozenUntil=s.time+4;
+    hitBuilding(s,b,cityPowers[monster].damage,Math.sign(b.x-center)||face,center,b.h*.68,'ultimate');
+  }
+  hitTraffic(s,center,10,radius,4,0);
+}
+function cityPower(s){
+  const cast=beginCast(s), a=s.actor;
+  const {monster,x,y,face}=cast;
+  cast.center=x;
+  cast.radius=cityPowers[monster].radius;
+  if(monster==='voidveil'){
+    // Aim the rift down the street. At the city limits, travel back into play.
+    const dir=(face===1?s.length-24-x:x-26)<88?-face:face;
+    cast.end=clamp(x+dir*246,26,s.length-24);
+    cast.center=(x+cast.end)/2;
+    cast.warping=true;
+    cast.elapsed=0;
+    releaseWall(s,true);
+    a.escape=0;
+    a.smashPause=null;
+    if(s.defense)s.defense.attacks.length=0;
+  }
+  if(monster==='frostfang'&&s.defense){
+    disruptDrone(s,x,y,Infinity);
+    s.defense.attacks.length=0;
+    s.defense.next=Math.max(s.defense.next,4);
+  }
+  if(monster==='gingerbread'&&s.defense)s.defense.hp=Math.min(s.defense.maxHp,s.defense.hp+1);
+  if(monster!=='nacho')s.charge=1;
+  emit(s,'ultimate',{x,y:y+60});
+  powerHit(s);
+}
 export function press(s,action,input={}){
   if(s.done || s.outcome || s.finishWait>0) return;
   const a=s.actor;
   if(action!=='attack')a.pendingPunch=null;
   if(action==='power'){
-    if(s.fury<100)return;
-    s.fury=0;s.ultimate=1;a.roar=1;
-    emit(s,'ultimate',{x:a.x,y:a.y+60});
-    const cookie=s.monster==='gingerbread',quake=s.monster==='nacho';
-    const radius=quake?216:cookie?282:254;
-    for(const b of s.buildings){
-      if(Math.abs(a.x-b.x)>radius+b.w*.5)continue;
-      hitBuilding(s,b,quake?10:cookie?6:8,Math.sign(b.x-a.x)||a.face,a.x,b.h*.68,'ultimate');
-    }
-    if(cookie&&s.defense)s.defense.hp=Math.min(s.defense.maxHp,s.defense.hp+1);
-    if(!quake)s.charge=1;
-    hitTraffic(s,a.x,10,radius,4,0);
+    if(s.fury>=100)cityPower(s);
     return;
   }
+  if(s.cast?.warping&&s.cast.actor===a&&['climb','up','down'].includes(action))return;
   if(action==='climb'){toggleWallGrip(s);return;}
   if(action==='up'||action==='down'){
     if(s.run&&a.escape)return;
@@ -231,7 +263,12 @@ export function press(s,action,input={}){
   }
   if(action==='flop' && s.monster==='gingerbread' && !a.grounded) swing(s,true);
   if(action==='roar' && s.charge>=.999 && !a.dive){
-    s.charge=0;a.roar=1;s.waves.push({x:a.x,y:a.y+68,age:0,hit:new Set(),vehicles:new Set()});
+    const blaze=s.monster==='cinderjaw', pulse=s.monster==='voidveil';
+    s.charge=0;a.roar=1;s.waves.push({
+      x:a.x,y:a.y+68,age:0,hit:new Set(),vehicles:new Set(),
+      color:specials[s.monster][2],speed:pulse?645:blaze?320:470,radius:pulse?314:blaze?158:225,
+      force:blaze?3:2,chill:s.monster==='frostfang'
+    });
     emit(s,'roar',{x:a.x,y:a.y+68});
   }
 }
@@ -259,7 +296,7 @@ function land(s,roof,impactSpeed){
 export function step(s,input,dt) {
   if(s.done)return;
   const a=s.actor; s.time+=dt;
-  s.ultimate=Math.max(0,s.ultimate-dt);
+  advanceCast(s,dt,powerHit);
   if(s.outcome==='defeat'){
     s.downTime=Math.min(1,s.downTime+dt);
     const floor=a.support?.h||0;
@@ -277,12 +314,13 @@ export function step(s,input,dt) {
     for(const b of s.buildings){
       if(wave.hit.has(b)||b.hp<=0)continue;
       const dx=Math.max(0,Math.abs(b.x-wave.x)-b.w/2),dy=Math.max(0,wave.y-b.h);
-      if(Math.hypot(dx,dy)<Math.min(225,wave.age*470)){
-        wave.hit.add(b);hitBuilding(s,b,2,Math.sign(b.x-wave.x)||a.face,wave.x,wave.y,'roar');
+      if(Math.hypot(dx,dy)<Math.min(wave.radius,wave.age*wave.speed)){
+        if(wave.chill)b.frozenUntil=Math.max(b.frozenUntil||0,s.time+2);
+        wave.hit.add(b);hitBuilding(s,b,wave.force,Math.sign(b.x-wave.x)||a.face,wave.x,wave.y,'roar');
       }
     }
-    const radius=Math.min(220,wave.age*470);
-    hitTraffic(s,wave.x,wave.y,radius,2,0,wave.vehicles);
+    const radius=Math.min(wave.radius-5,wave.age*wave.speed);
+    hitTraffic(s,wave.x,wave.y,radius,wave.force,0,wave.vehicles);
     disruptDrone(s,wave.x,wave.y,radius);
   }
   s.waves=s.waves.filter(w=>w.age<.62);
@@ -302,9 +340,7 @@ export function step(s,input,dt) {
     if(b.fall>=1){b.ruin=true;emit(s,'settle',{x:b.x,y:6,w:b.w});}
   }
   stepHauls(s,dt,hitBuilding);
-  const impact=a.splashPose,release=clamp((impact-.08)/.66,0,1);
-  const slamTarget=a.dive?1:release*release*(3-2*release);
-  a.slamDrive+=(slamTarget-a.slamDrive)*(1-Math.exp(-dt*(a.dive?17:24)));
+  stepSlam(a,dt);
   if(s.chunks.length)stepFlyingWalls(s,dt,hitBuilding,hitTraffic);
   stepTraffic(s,dt,hitBuilding);
   stepPlanes(s,dt,hitBuilding);
@@ -314,16 +350,23 @@ export function step(s,input,dt) {
   if(s.finishWait>0){s.finishWait-=dt;if(s.finishWait<=0){s.done=true;s.outcome='clear';emit(s,'clear');}}
 }
 
+export function stepSlam(a,dt){
+  const impact=a.splashPose,release=clamp((impact-.08)/.66,0,1);
+  const slamTarget=a.dive?1:release*release*(3-2*release);
+  a.slamDrive+=(slamTarget-a.slamDrive)*(1-Math.exp(-dt*(a.dive?17:24)));
+}
+
 export function stepActor(s,input,dt){
   const a=s.actor,previousY=a.y;
   for(const key of timedMotions) a[key]=Math.max(0,a[key]-dt*motionDecay[key]);
   a.attackWait=Math.max(0,a.attackWait-dt);a.jumpBuffer=Math.max(0,a.jumpBuffer-dt);
-  const wallDirection=Number(!!input.up)-Number(!!input.down);
+  const warping=warpStep(s,dt);
+  const wallDirection=warping?0:Number(!!input.up)-Number(!!input.down);
   // One continuous hold comes to rest at the roof or pavement. A fresh press can change walls.
   if(wallDirection&&!a.escape&&(a.cling||wallDirection!==a.wallDirection)){
     if(climbWall(s,wallDirection*(s.run?146:68)*dt))a.wallDirection=wallDirection;
   }else if(!wallDirection)a.wallDirection=0;
-  const axis=a.cling?0:Number(!!input.right)-Number(!!input.left);
+  const axis=a.cling||warping?0:Number(!!input.right)-Number(!!input.left);
   if(axis && a.face!==axis){a.turn=1;if(a.grounded&&Math.abs(a.vx)>110)a.slide=1;a.face=axis;}
   const acceleration=s.run?1380:a.grounded?690:430;
   a.vx=approach(a.vx,axis*(a.dive?120:a.roar>.55?116:227),dt*(axis?acceleration:s.run&&a.grounded?1660:a.grounded?670:118));
@@ -334,7 +377,7 @@ export function stepActor(s,input,dt){
   a.walk+=(speed-a.walk)*(1-Math.exp(-10*dt));a.idle+=dt;
   if(a.grounded){
     // One cycle covers one complete left-right stride in world space.
-    const length=s.monster==='skullwing'?110:96;
+    const length=strideLength(s.monster);
     a.stride+=(a.x-previousX)*a.face*2*Math.PI/length;
     a.landTime+=dt;
   }else a.airTime+=dt;

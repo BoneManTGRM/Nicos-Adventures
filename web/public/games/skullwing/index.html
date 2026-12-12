@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#111224" />
     <meta
       name="description"
-      content="Climb skyscrapers and smash nine cities in Arcade Run, solo or with a friend. Play as Skullwing, Nacho or Gingerbread Man and battle three bosses in Titan Hunt."
+      content="Climb skyscrapers and smash nine cities in Arcade Run, solo or with a friend. Choose from six monsters with unique powers and battle three bosses in Titan Hunt."
     />
     <link rel="icon" href="./skullwing-champion.webp" />
     <link rel="preload" href="./anton.ttf" as="font" crossorigin />
@@ -41,6 +41,7 @@
             decoding="async"
             hidden
           /><img id="gingerbreadPoster" alt="" decoding="async" hidden />
+          <canvas id="titanPoster" aria-hidden="true" hidden></canvas>
           <div class="cover-ink"></div>
           <div class="hero-copy">
             <span id="typeTag"></span>
@@ -54,13 +55,16 @@
             <button id="skullwing" type="button" aria-pressed="true">Skullwing</button
             ><button id="nacho" type="button" aria-pressed="false">Nacho</button
             ><button id="gingerbread" type="button" aria-pressed="false">Gingerbread Man</button>
+            <button id="cinderjaw" type="button" aria-pressed="false">Cinderjaw</button>
+            <button id="frostfang" type="button" aria-pressed="false">Frostfang</button>
+            <button id="voidveil" type="button" aria-pressed="false">Voidveil</button>
           </div>
           <div id="settings">
             <div id="modes" class="modes" role="group" aria-label="Difficulty">
               <button id="easy" type="button" aria-pressed="true">Easy</button
               ><button id="hard" type="button" aria-pressed="false">Hard</button>
             </div>
-            <p id="pitch">Smash at your own pace.</p>
+            <p id="pitch" aria-live="polite">Smash at your own pace.</p>
           </div>
           <div id="cabinet">
           <button id="solo"><span id="runTitle">Arcade Run</span><span id="runCaption"></span></button>

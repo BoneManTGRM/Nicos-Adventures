@@ -1,5 +1,5 @@
 import {blockSky,drawPrizes,playerTag} from './block-art.mjs';
-import {drawTitan,drawAura,drawSpecial} from './titan-art.mjs';
+import {atlas,drawTitan,drawAura,drawSpecial} from './titan-art.mjs';
 import {drawGingerbread} from './gingerbread-art.mjs';
 import {drawNacho} from './nacho-art.mjs';
 import {drawPerson} from './pedestrian-art.mjs';
@@ -16,6 +16,56 @@ import {drawBackdrop,drawStreet} from './city-art.mjs';
 import {drawSkullwing} from './skullwing-art.mjs';
 import {drawMeteorTrail,drawMeteorImpact} from './meteor-art.mjs';
 import {clamp} from './simulation.mjs';
+
+import {drawHeld} from './held-art.mjs';
+import {drawCinderjaw} from './cinderjaw.mjs';
+import {drawFrostfang} from './frostfang.mjs';
+import {drawVoidveil} from './voidveil.mjs';
+
+const rigs={cinderjaw:drawCinderjaw, frostfang:drawFrostfang, voidveil:drawVoidveil};
+function drawFighter(c,a,time,monster,reduced){
+  const facing=Math.sign(a.yaw??a.face)||a.face;
+  // Compress into the pivot, then open the stance in the new direction.
+  const pivot=reduced||a.haul?0:1-Math.abs(a.yaw??a.face);
+  c.scale(1-.21*pivot,1-.045*pivot);
+  if(monster==='gingerbread')drawGingerbread(c,a,time,a.face,reduced);
+  else if(monster==='nacho')drawNacho(c,a,time,a.face,reduced);
+  else if(monster==='skullwing')drawSkullwing(c,a,time,a.face,reduced);
+  else if(atlas.naturalWidth){
+    c.scale(facing,1);
+    rigs[monster](c,a,time,reduced,atlas);
+    drawHeld(c,a,facing,time,reduced);
+  }
+}
+
+// Render between the last two 120 Hz physics samples. The view copies
+// current actions and holds, without ever writing visual positions to physics.
+// Its identity is stable across frames for the rig's pose transition cache.
+const motionKeys=['x','y','yaw','walk','stride','climbStride','flight','glide','slamDrive'];
+const samples=new WeakMap();
+function capture(actor){
+  let pair=samples.get(actor);
+  if(!pair){
+    pair={previous:{},view:{}};
+    samples.set(actor,pair);
+  }
+  pair.cling=actor.cling;
+  for(const key of motionKeys)pair.previous[key]=actor[key];
+}
+export function captureMotion(s){
+  capture(s.actor);
+  if(s.run?.partner)capture(s.run.partner.actor);
+}
+function interpolate(actor,k){
+  const pair=samples.get(actor);
+  if(!pair)return actor;
+  const {previous,view}=pair;
+  Object.assign(view,actor);
+  // Grabbing a facade and stepping onto its roof both move the local origin.
+  if(pair.cling!==actor.cling)k=1;
+  for(const key of motionKeys)view[key]=previous[key]+(actor[key]-previous[key])*k;
+  return view;
+}
 
 export class Renderer {
   constructor(canvas,reduced) {
@@ -99,17 +149,20 @@ export class Renderer {
     else if(e.kind==='ricochet')this.burst(e.x,e.y,9,'spark');
     else if(e.kind==='roar')this.shake=Math.max(this.shake,3.5);
   }
-  render(s,dt){
+  render(s,dt,blend=1){
     this.pace(dt);
     if(s.run){
       const peak=Math.max(s.actor.y,s.run.partner?.actor.y||0);
       const target=Math.max(470,(peak+(s.run.partner?204:172))/.845);
       this.blockHeight=Math.max(target,this.blockHeight-dt*245);
     }
-    const factor=s.run?Math.min(this.width/(s.length+44),this.height/this.blockHeight):s.hunt?Math.min(this.width/410,this.height/264):1;
+    const factor=s.run?Math.min(this.width/(s.length+72),this.height/this.blockHeight):s.hunt?Math.min(this.width/410,this.height/264):1;
     const c=this.ctx,W=this.width/factor,H=this.height/factor;if(!W||!H)return;
-    this.frame+=dt;const a=s.actor, look=W*.42-clamp(a.vx*.15,-27,27);
-    const target=clamp(a.x-look,0,Math.max(0,s.length-W));
+    this.frame+=dt;const a=interpolate(s.actor,blend), look=W*.42-clamp(a.vx*.15,-27,27);
+    // Leave enough street in view for a full wingspan or a sweeping tail at the boundary.
+    const margin=96;
+    const target=clamp(a.x-look,-margin,Math.max(0,s.length-W+margin));
+    if(this.frame===0)this.camera=target;
     this.camera+=(target-this.camera)*(1-Math.exp(-7.5*dt));
     if(s.hunt)this.camera=(410-W)/2;
     if(s.run)this.camera=(s.length-W)/2;
@@ -154,11 +207,9 @@ export class Renderer {
     drawAura(c,s,this.reduced);
     const partner=s.run?.partner;
     if(partner){
-      const other=partner.actor;
+      const other=interpolate(partner.actor,blend);
       c.save();c.translate(other.x,-other.y);
-      if(partner.monster==='gingerbread')drawGingerbread(c,other,t,other.face,this.reduced);
-      else if(partner.monster==='nacho')drawNacho(c,other,t,other.face,this.reduced);
-      else drawSkullwing(c,other,t,other.face,this.reduced);
+      drawFighter(c,other,t,partner.monster,this.reduced);
       c.restore();
     }
     const shadeHeight=a.support?.h||0;
@@ -174,21 +225,18 @@ export class Renderer {
       c.restore();
     }
     c.save();c.translate(a.x,-a.y);
-    const facing=a.face;
     if(s.outcome==='defeat')c.rotate(a.face*Math.min(1,(s.downTime||0)*1.65)*(this.reduced?.13:.52));
-    if(s.monster==='gingerbread')drawGingerbread(c,a,t,facing,this.reduced);
-    else if(s.monster==='nacho')drawNacho(c,a,t,facing,this.reduced);
-    else drawSkullwing(c,a,t,facing,this.reduced);
+    drawFighter(c,a,t,s.monster,this.reduced);
     c.restore();
     if(partner){
       c.save();playerTag(c,a,1);playerTag(c,partner.actor,2);c.restore();
     }
     this.smashFX.draw(c,dt,v);
     for(const wave of s.waves){
-      const r=Math.max(2,wave.age*470);
+      const r=Math.max(2,wave.age*(wave.speed||470));
       c.save();c.globalAlpha=clamp(1-wave.age/.62,0,1);
       for(let i=0;i<3;i++){
-        c.strokeStyle=['#dffcff','#a8a9ff','#f5ceff'][i];c.lineWidth=3-i*.55;
+        c.strokeStyle=[wave.color||'#dffcff','#a8a9ff','#f5ceff'][i];c.lineWidth=3-i*.55;
         c.beginPath();c.ellipse(wave.x,-wave.y,Math.max(1,r-i*8),Math.max(1,r*.62-i*5),0,0,Math.PI*2);c.stroke();
       }c.restore();
     }

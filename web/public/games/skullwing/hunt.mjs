@@ -9,7 +9,11 @@ export const specials = {
   skullwing: ['Skybreak', 'Rayos', '#77e9ff'],
   nacho: ['Quake', 'Temblor', '#ffb04f'],
   gingerbread: ['Starfall', 'Estrellas', '#ff83c8'],
+  cinderjaw: ['Eruption', 'Erupción', '#ff7136'],
+  frostfang: ['Ice Age', 'Era glacial', '#67edff'],
+  voidveil: ['Warp', 'Portal', '#ec89ff'],
 };
+const superDamage = { skullwing: 44, nacho: 53, gingerbread: 36, cinderjaw: 19, frostfang: 28, voidveil: 47 };
 export const skins = [
   ['Original', 'Original', '#b9edff', 0],
   ['Solar', 'Solar', '#ffd551', 2],
@@ -19,6 +23,42 @@ export const skins = [
 ];
 const clamp = (x, l, r) => Math.min(r, Math.max(l, x));
 const direction = (a, b) => Math.sign(b - a) || 1;
+// Stride is signed: when backing away in an arena, planted feet stay in world space.
+export function strideLength(monster) {
+  return monster === 'skullwing' || monster === 'frostfang' ? 110 : 96;
+}
+
+// Keep the origin and caster even when co-op switches control to the other player.
+export function beginCast(s) {
+  const { actor, monster } = s;
+  s.fury = 0;
+  s.ultimate = actor.roar = 1;
+  s.cast = { actor, monster, x: actor.x, y: actor.y, face: actor.face };
+  return s.cast;
+}
+
+// The first eruption hits on press. Fire two more pulses on the simulation clock.
+export const pulseDelay = 0.3;
+export function advanceCast(s, dt, erupt) {
+  const previous = s.ultimate;
+  s.ultimate = Math.max(0, previous - dt);
+  if (previous && s.cast?.monster === 'cinderjaw' && !s.outcome) {
+    for (let n = 1; n <= 2; n++) {
+      const at = 1 - n * pulseDelay;
+      if (previous > at && s.ultimate <= at && !s.outcome) erupt(s);
+    }
+  }
+}
+
+export function warpStep(s, dt) {
+  const cast = s.cast;
+  if (!cast?.warping || cast.actor !== s.actor) return false;
+  const t = Math.min(1, (cast.elapsed += dt) / 0.32);
+  s.actor.x = cast.x + (cast.end - cast.x) * t * t * (3 - 2 * t);
+  s.actor.vx = 0;
+  if (t === 1) cast.warping = false;
+  return true;
+}
 function emit(s, kind, opts = {}) {
   s.events.push({ district: s.district, kind, ...opts });
 }
@@ -59,6 +99,8 @@ export function newHunt(s) {
     superCount: 0,
     marks: [],
     stun: 0,
+    iceArmor: false,
+    shatter: 0,
   };
   s.cars = [];
   s.people = [];
@@ -99,20 +141,30 @@ function hurtBoss(s, power, kind) {
     emit(s, 'enrage');
   }
 }
+function eruptionHit(s) {
+  hurtBoss(s, superDamage.cinderjaw, 'super');
+}
 export function huntPress(s, key, input = {}) {
   const h = s.hunt,
     a = s.actor;
   if (s.outcome) return;
   if (key === 'power' && s.fury >= 100) {
-    s.fury = 0;
-    s.ultimate = 1;
-    a.roar = 1;
+    const cast = beginCast(s);
     h.superCount++;
     h.invincible = Math.max(0.55, h.invincible);
     emit(s, 'ultimate', { x: h.x, y: h.y + 58 });
-    hurtBoss(s, s.monster === 'nacho' ? 53 : s.monster === 'skullwing' ? 44 : 36, 'super');
+    hurtBoss(s, superDamage[s.monster], 'super');
     if (s.monster === 'gingerbread') h.life = Math.min(h.maxLife, h.life + 1);
     if (s.monster === 'skullwing' && !s.outcome) phase(h, 'rest', 1.5);
+    if (s.monster === 'frostfang') h.iceArmor = true;
+    if (s.monster === 'voidveil' && !s.outcome) {
+      // Cross to the far side unless the arena wall leaves no landing space.
+      const offset = direction(a.x, h.x) * 84;
+      cast.end = h.x + offset;
+      if (cast.end < 41 || cast.end > 369) cast.end = h.x - offset;
+      cast.elapsed = h.evade = h.cooldown = h.stun = 0;
+      cast.warping = true;
+    }
     return;
   }
   if (h.stun > 0) return;
@@ -165,6 +217,13 @@ function hitPlayer(s) {
     s.fury = Math.min(100, s.fury + 27);
     h.cooldown = 0.35;
     emit(s, 'perfect');
+    return;
+  }
+  if (h.iceArmor) {
+    h.iceArmor = false;
+    h.shatter = 0.48;
+    h.invincible = 0.75;
+    hurtBoss(s, 22, 'super');
     return;
   }
   h.life--;
@@ -259,7 +318,8 @@ export function huntStep(s, input, dt) {
   const h = s.hunt,
     a = s.actor;
   s.time += dt;
-  s.ultimate = Math.max(0, s.ultimate - dt);
+  advanceCast(s, dt, eruptionHit);
+  h.shatter = Math.max(0, h.shatter - dt);
   h.hit = Math.max(0, h.hit - dt);
   if (s.outcome) {
     s.finishWait -= dt;
@@ -312,15 +372,18 @@ export function huntStep(s, input, dt) {
     a.vx += clamp(goal - a.vx, -dt * 1800, dt * 1800);
   }
   const old = a.x;
-  a.x = clamp(a.x + a.vx * dt, 41, 369);
-  if (!h.evade && h.phase !== 'attack' && a.y < 45 && Math.abs(h.x - a.x) < 72) {
+  const warping = warpStep(s, dt);
+  if (!warping) a.x = clamp(a.x + a.vx * dt, 41, 369);
+  if (!warping && !h.evade && h.phase !== 'attack' && a.y < 45 && Math.abs(h.x - a.x) < 72) {
     const side = direction(h.x, old);
     a.x = clamp(h.x + side * 72, 41, 369);
     if (Math.abs(a.x - h.x) < 70) h.x = a.x - side * 72;
     a.vx = 0;
   }
-  a.stride += Math.abs(old - a.x) * 0.06;
-  a.walk += (Math.min(1, Math.abs(a.vx) / 218) - a.walk) * dt * 10;
+  const dxStep = warping ? 0 : a.x - old;
+  if (a.grounded) a.stride += dxStep * a.face * 2 * Math.PI / strideLength(s.monster);
+  const speed = dt ? Math.min(1, Math.abs(dxStep) / (dt * 242)) : 0;
+  a.walk += (speed - a.walk) * (1 - Math.exp(-dt * 10));
   if (!a.grounded) {
     a.vy -= dt * (a.dive ? 1600 : 1010);
     a.y += a.vy * dt;

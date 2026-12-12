@@ -38,7 +38,7 @@ export function climbSocket(body,x,y) {
 
 export function climbMouth(a,monster) {
   const ape=monster==='skullwing';
-  const mouth=climbSocket(climbBody(a,monster),ape?68:10,ape?-96:-116);
+  const mouth=climbSocket(climbBody(a,monster),ape?68:monster==='cinderjaw'?40:10,ape?-96:-116);
   return {x:mouth.x,y:-mouth.y};
 }
 

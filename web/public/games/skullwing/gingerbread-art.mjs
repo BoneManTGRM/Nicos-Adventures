@@ -1,4 +1,4 @@
-import {jointPose, preloadJoints} from './jointed-motion.mjs';
+import {animatedPose, preloadJoints} from './jointed-motion.mjs';
 import {BITE} from './pedestrians.mjs';
 import {drawHeld} from './held-art.mjs';
 
@@ -80,7 +80,7 @@ export function drawGingerbread(c, a, time, facing = a.face, reduced = false) {
   const sheet = preloadJoints('gingerbread');
   if (!sheet?.naturalWidth) return;
   const direction = Math.sign(a.yaw ?? facing) || facing;
-  const pose = jointPose(a,'gingerbread',time,reduced);
+  const pose = animatedPose(a,'gingerbread',time,reduced);
   const {root,body,limbs} = pose;
   const roar = Math.sin(pi*(a.roar || 0));
   const bite = a.haul?.phase === 'eat';

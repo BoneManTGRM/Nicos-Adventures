@@ -46,8 +46,11 @@ export function nachoCarBite(h) {
 export function carryAnchor(a,carBite=nachoCarBite(a.haul),mouth=null) {
   const h=a.haul,ape=h.monster==='skullwing',car=h.kind==='car'||h.kind==='plane';
   const direction=Math.sin((a.yaw??a.face)*Math.PI/2);
-  const wallMouth=a.cling?climbMouth(a,h.monster):null;
+  const frost=h.monster==='frostfang', cinder=h.monster==='cinderjaw';
+  const wallMouth=a.cling?(frost?{x:8,y:112}:climbMouth(a,h.monster)):null;
   let rest=ape?{x:91,y:101}:car?{x:1,y:146}:h.kind==='wall'?{x:23,y:81}:{x:51,y:101};
+  if(frost)rest=car?{x:25,y:142}:{x:80,y:69};
+  if(cinder)rest=car?{x:10,y:157}:{x:53,y:86};
   if(wallMouth){
     // Cradle a resident near the jaw; hold bulky objects out in front of the chest.
     rest=h.kind==='resident'?{x:wallMouth.x-(ape?21:5),y:wallMouth.y-16}:
@@ -79,7 +82,7 @@ export function carryAnchor(a,carBite=nachoCarBite(a.haul),mouth=null) {
     return {x:a.x+face*mix(x,mouth.x,feed),y:a.y+mix(y,mouth.y,feed)};
   }else if(h.phase==='eat'){
     const k=ease(h.age/BITE);
-    x=mix(x,wallMouth?.x??(ape?68:10),k);y=mix(y,wallMouth?.y??(ape?96:116),k);
+    x=mix(x,wallMouth?.x??(ape?68:frost?65:cinder?40:10),k);y=mix(y,wallMouth?.y??(ape?96:frost?92:cinder?112:116),k);
   }
   return {x:a.x+direction*x,y:a.y+y};
 }

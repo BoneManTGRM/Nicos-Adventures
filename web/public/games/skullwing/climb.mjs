@@ -43,7 +43,7 @@ function gripWall(city,descending,announce) {
     return false;
   }
   const {building,side}=face;
-  const wallDistance=city.monster==='skullwing'?47:24;
+  const wallDistance=city.monster==='skullwing'||city.monster==='frostfang'?47:24;
   actor.cling=face;
   actor.x=building.x+side*(building.w/2+wallDistance);
   actor.y=Math.max(actor.y,Math.min(9,building.h*.25));

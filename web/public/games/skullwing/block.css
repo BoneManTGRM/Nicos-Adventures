@@ -106,7 +106,7 @@
 #app.block {
   background: #100c22;
 }
-.block #power,
+#app:not(.pair) #p2power,
 .block #hint,
 .block #targetHint,
 .block #mapHud,
@@ -121,6 +121,69 @@
   border-bottom: 0;
   padding-inline: 3%;
   height: 51px;
+}
+.block .game-hud :is(#power, #p2power) {
+  width: clamp(90px, 24vw, 140px);
+  flex: none;
+  min-height: 42px;
+  padding: 2px 4px;
+  line-height: 1;
+  font-size: clamp(13px, 3vw, 16px);
+  font-weight: 1000;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--element) 25%, #18162f) var(--amount), #18162f var(--amount));
+  border: 1px solid var(--element);
+  color: var(--element);
+  border-radius: 7px;
+  touch-action: none;
+  user-select: none;
+}
+.block #power i {
+  display: none;
+}
+.block .game-hud :is(#power, #p2power)::before {
+  display: block;
+  content: attr(data-meter);
+  white-space: pre;
+  font-size: 12px;
+  margin-bottom: 2px;
+  color: white;
+}
+.block .game-hud :is(#power, #p2power).charged {
+  background: var(--element);
+  border-color: white;
+  color: #100e23;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--element) 45%, transparent);
+}
+.block .game-hud :is(#power, #p2power).charged::before {
+  color: inherit;
+}
+@media (max-width: 600px) {
+  .block.pair .game-hud > div:first-child {
+    display: none;
+  }
+  .block.pair .game-hud {
+    padding-inline: 6px;
+    gap: 5px;
+  }
+  .block.pair .game-hud :is(#power, #p2power) {
+    flex: 1;
+    min-width: 0;
+  }
+  .block .game-hud > div:first-child strong {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+@media (max-height: 590px) and (orientation: landscape) {
+  .block .game-hud :is(#power, #p2power) {
+    min-height: 30px;
+    padding: 1px 2px;
+    font-size: 13px;
+  }
+  .block .game-hud :is(#power, #p2power)::before {
+    margin-bottom: 0;
+  }
 }
 .block .game-hud small {
   font: 9px/1.35 Block;
@@ -362,7 +425,7 @@
 }
 @media (max-height: 590px) and (orientation: landscape) {
   .block .game-hud {
-    height: 34px;
+    height: 38px;
   }
   #runHud {
     min-height: 25px;
@@ -391,7 +454,7 @@
   }
   .block.pair #arena {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: auto auto minmax(0, 1fr) auto;
   }
   .block.pair #arena > * {
@@ -400,7 +463,24 @@
   .block.pair #arena #controls,
   .block.pair #arena #secondPad {
     grid-column: span 1;
-    padding-inline: 5%;
+    padding-inline: clamp(6px, 1vw, 14px);
+  }
+  #app.block.pair :is(#controls, #secondPad)::before {
+    position: absolute;
+    top: 9px;
+    left: 12px;
+    font-size: 10px;
+  }
+  #app.block.pair :is(#controls, #secondPad) .move-pad {
+    --size: clamp(32px, 6.5vw, 43px);
+  }
+  #app.block.pair :is(#controls, #secondPad) .ability-pad {
+    min-width: 0;
+    gap: 9px;
+  }
+  #app.block.pair :is(#controls, #secondPad) .ability-pad button {
+    width: clamp(44px, 10vw, 68px);
+    font-size: clamp(12px, 2.8vw, 18px);
   }
   #runSign {
     top: 2%;
@@ -430,6 +510,6 @@
     display: none;
   }
   #app.block .game-hud {
-    height: 40px;
+    height: 46px;
   }
 }

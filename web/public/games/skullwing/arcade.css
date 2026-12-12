@@ -62,7 +62,7 @@ body {
 #menu .cover {
   border-radius: 19px;
   min-height: 0;
-  height: clamp(240px, 26vw, 354px);
+  height: clamp(224px, min(26vw, 100svh - 505px), 354px);
   box-shadow: inset 0 0 0 1px #fff3;
   display: flex;
   align-items: center;
@@ -114,7 +114,8 @@ body {
   transform: skew(-6deg) rotate(-4deg);
   margin: 0 0 6% 4%;
 }
-#menu .cover > img {
+#menu .cover > img,
+#menu .cover > #titanPoster {
   position: absolute;
   top: 1%;
   right: 1%;
@@ -139,6 +140,32 @@ body {
   right: 0;
   width: 51%;
 }
+#app[data-monster='cinderjaw'] {
+  --acid: #ffac59;
+  --sky: url(caldera.webp);
+}
+#app[data-monster='frostfang'] {
+  --acid: #83edff;
+  --sky: url(coral.webp);
+}
+#app[data-monster='voidveil'] {
+  --acid: #efa4ff;
+  --sky: url(orbit.webp);
+}
+#menu .cover:has(#titanPoster:not([hidden])) .cover-art {
+  background-image: linear-gradient(120deg, #100a3a88, transparent), var(--sky);
+}
+#menu .cover > #titanPoster {
+  width: 58%;
+  right: 0;
+  height: 94%;
+  top: 3%;
+  object-position: center;
+  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--acid) 45%, transparent)) drop-shadow(0 7px 4px #130f39ad);
+}
+#app[data-monster='cinderjaw'] #menu h1 {
+  font-size: 27cqw;
+}
 #hangar {
   grid-column: 1;
   display: grid;
@@ -146,7 +173,7 @@ body {
 }
 #menu #fighters {
   display: grid;
-  grid-template-columns: 1fr 0.95fr 1.3fr;
+  grid-template-columns: 1fr 1fr 1.23fr;
   gap: 8px;
   width: 100%;
   margin: 0;
@@ -182,11 +209,20 @@ body {
 #menu #fighters #nacho:before {
   background: #874330 url(nacho-champion.webp) 36% 2% /144% no-repeat;
 }
+#menu #fighters #cinderjaw:before {
+  background: #944531 url(titans.webp) 3.7% 1% /710% no-repeat;
+}
+#menu #fighters #frostfang:before {
+  background: #16417c url(titans.webp) 0% 40% /650% no-repeat;
+}
+#menu #fighters #voidveil:before {
+  background: #58235d url(titans.webp) 6.8% 80% /620% no-repeat;
+}
 #menu #fighters button[aria-pressed='true'] {
   background: var(--acid);
   color: #17152c;
   border-color: #ffffdd;
-  box-shadow: 0 3px #748d2a;
+  box-shadow: 0 3px color-mix(in srgb, var(--acid) 48%, #151226);
 }
 #settings {
   display: flex;

@@ -8,7 +8,7 @@ const right={...idle,right:true};
 const left={...idle,left:true};
 const dt=1/120;
 
-describe.each(['skullwing','nacho'])('%s limb motion',monster=>{
+describe.each(['skullwing','nacho','cinderjaw'])('%s limb motion',monster=>{
   it.each([false,true])('alternates planted and swinging feet while carrying a car (%s)',loaded=>{
     const city=newCity(0,'easy',monster),a=city.actor;
     if(loaded){
@@ -58,6 +58,9 @@ describe.each(['skullwing','nacho'])('%s limb motion',monster=>{
     expect(headings.some(v=>Math.abs(v)<.11)).toBe(true);
     expect(headings.at(-1)).toBe(-1);
   });
+});
+
+describe.each(['skullwing','nacho'])('%s aerial motion',monster=>{
   it('rotates into the aerial special and unwinds through touchdown',()=>{
     const city=newCity(0,'easy',monster),a=city.actor;
     press(city,'jump');

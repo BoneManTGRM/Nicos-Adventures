@@ -47,6 +47,7 @@ function bend(start,target,upper,lower,side){
   return {start,mid:point(start.x+ux*along-uy*out,start.y+uy*along+ux*out),end:point(start.x+ux*d,start.y+uy*d)};
 }
 const build={
+  cinderjaw:{stride:96,footLift:19,leg:[31,33],arm:[27,35],hip:[0,-60],shoulder:[-24,-97]},
   nacho:{stride:96,footLift:21,leg:[28,33],arm:[26,32],core:[-29,-132,64,82],hip:[0,-63],shoulder:[-19,-102],footScale:.232},
   skullwing:{stride:110,footLift:15,leg:[30,37],arm:[47,53],core:[-109,-148,221,117],hip:[-38,-55],shoulder:[4,-91],footScale:.22}
 };
@@ -174,8 +175,8 @@ export function jointPose(a,monster,time,reduced=false){
   const stride=weight(a.walk/.80),cycle=Math.sin(a.stride);
   const yaw=a.yaw??a.face,side=Math.abs(yaw),facing=Math.sign(yaw)||a.face;
   const breath=reduced?0:.7*Math.sin(time*2.6);
-  const cookie=monster==='gingerbread';
-  const meteor=cookie&&a.diveStyle==='meteor'?(a.slamDrive||0):0;
+  const cookie=monster==='gingerbread',cinder=monster==='cinderjaw';
+  const meteor=(cookie||cinder)&&a.diveStyle==='meteor'?(a.slamDrive||0):0;
   const carBite=nachoCarBite(a.haul);
   const lifting=a.haul?.phase==='lift';
   const liftAnchor=lifting?carryAnchor(a,carBite):null;
@@ -187,10 +188,10 @@ export function jointPose(a,monster,time,reduced=false){
   const eating=h?.phase==='eat';
   const jaw=eating ? weight(h.age/(BITE*.50))*(1-weight((h.age-BITE)/((RELEASE-BITE)*.57))) : 0;
   const chew=eating?Math.sin(Math.PI*clamp((h.age-.29)/.22,0,1)):0;
-  const roar=(ape||cookie)?Math.sin(Math.PI*(a.roar||0)):0;
+  const roar=(ape||cookie||cinder)?Math.sin(Math.PI*(a.roar||0)):0;
   const windup=h?.phase==='throw'?Math.sin(Math.PI*Math.min(1,h.age/.16)):0;
   const crouch=(ape?15:41)*scoop+(ape?5:13)*rip;
-  const bob=crouch+breath+stride*(1.2+1.8*Math.cos(2*a.stride))+(ape?6:13)*recoil-3*roar;
+  const bob=crouch+breath+meteor*6+stride*(1.2+1.8*Math.cos(2*a.stride))+(ape?6:13)*recoil-3*roar;
   const twist=cycle*stride*(ape?3.3:3.9),punch=a.swipe>0&&!h&&a.throwPose<=0;
   const hit=punch?1-a.swipe:0;
   const wind=punch?Math.sin(Math.PI*clamp(hit/.23,0,1)):0;
@@ -217,7 +218,7 @@ export function jointPose(a,monster,time,reduced=false){
     const near=index===1,opposite=near?1:-1;
     const foot=stepPath(phase+(near?0:.5),rig.stride,rig.footLift);
     const hip=socket(rig.hip[0]+(near?(ape?-6:-11):(ape?7:23)),rig.hip[1]);
-    const stance=cookie?(near?-20:22):(near?-11:15);
+    const stance=cinder?(near?-24:24):cookie?(near?-20:22):(near?-11:15);
     const ankle=point(rig.hip[0]+stance+foot.x*stride,-(ape?8:9)+foot.y*stride);
     const tuck=flight*(1-.82*slam);
     ankle.x+=tuck*(near?13:-13)-slam*(near?4:11);
@@ -240,6 +241,16 @@ export function jointPose(a,monster,time,reduced=false){
       const reach=ape?point(shoulder.x+(near?45:66),shoulder.y+(near?77:59)):
         point(shoulder.x+(near?12:25),shoulder.y-(near?54:46));
       hand.x=blend(hand.x,reach.x,slam);hand.y=blend(hand.y,reach.y,slam);
+    }
+    if(cinder){
+      // Carry both gauntlets forward in flight, then drive them into the street.
+      const guard=(1-stride)*(1-flight);
+      hand.x+=guard*(near?1:9);
+      hand.y+=guard*(near?4:1);
+      hand.x+=flight*(near?-24:7);
+      hand.y+=flight*(near?33:19);
+      hand.x=blend(hand.x,shoulder.x+(near?24:36),meteor);
+      hand.y=blend(hand.y,shoulder.y+54,meteor);
     }
     if(cookie){
       // Keep the lead fist out from the bow and buttons in his boxing stance.
@@ -450,7 +461,7 @@ function settle(from,to,k){
   const body={...lerpPoint(from.body,to.body,k),tilt:blend(from.body.tilt,to.body.tilt,k)};
   const root={...lerpPoint(from.root,to.root,k),angle:blend(from.root.angle,to.root.angle,k)};
   const wing={angle:blend(from.wing.angle,to.wing.angle,k),fold:blend(from.wing.fold,to.wing.fold,k)};
-  return {monster:to.monster,body,root,wing,limbs,wall:to.wall,jaw:blend(from.jaw,to.jaw,k)};
+  return {monster:to.monster,body,root,wing,limbs,heldAnchor:to.heldAnchor,wall:to.wall,jaw:blend(from.jaw,to.jaw,k)};
 }
 function action(a){
   if(a.cling)return a.swipe>0?'wallPunch'+a.hand:'climb';
@@ -463,22 +474,33 @@ function action(a){
   return a.roar>.001?'roar':'stride';
 }
 
-export function drawMonster(c,a,time,monster,reduced){
-  const image=preloadJoints(monster);
-  if(!image?.complete||!image.naturalWidth)return;
-  const mode=action(a),facing=Math.sign(a.yaw??a.face)||a.face;
+export function animatedPose(a,monster,time,reduced){
+  const mode=action(a);
   let pose=jointPose(a,monster,time,reduced),state=playback.get(a);
   if(!state){state={mode};playback.set(a,state);}
   if(mode!==state.mode){
     state.from=time-state.time<.09?state.pose:null;
+    if(state.from && state.cling!==a.cling){
+      // A new grip or mantle relocates the physics origin in a single tick.
+      // Start the blend from the last visible position, not the new origin.
+      const {root}=state.from;
+      state.from={...state.from,root:{...root,x:root.x+(state.x-a.x)*a.face,y:root.y+a.y-state.y}};
+    }
     state.start=time;state.mode=mode;
   }
   if(state.from){
     const k=weight((time-state.start)/.072);
     if(k<1)pose=settle(state.from,pose,k);else state.from=null;
   }
-  state.pose=pose;state.time=time;
-  const cruise=mode==='stride'&&!state.from&&a.walk>=.8&&a.flight<.005&&a.land<.01&&a.slamDrive<.002&&Math.abs(a.yaw??a.face)>.999;
+  state.pose=pose;state.time=time;state.x=a.x;state.y=a.y;state.cling=a.cling;
+  return pose;
+}
+export function drawMonster(c,a,time,monster,reduced){
+  const image=preloadJoints(monster);
+  if(!image?.complete||!image.naturalWidth)return;
+  const facing=Math.sign(a.yaw??a.face)||a.face;
+  const pose=animatedPose(a,monster,time,reduced),state=playback.get(a);
+  const cruise=state.mode==='stride'&&!state.from&&a.walk>=.8&&a.flight<.005&&a.land<.01&&a.slamDrive<.002&&Math.abs(a.yaw??a.face)>.999;
   c.save();c.scale(facing,1);
   const figure=cruise?cruisingFigure(image,a,monster):articulate(image,pose);
   figure.paint(c);

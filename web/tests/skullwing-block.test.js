@@ -1,12 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { newBlock, nextBlock, blockPress, blockStep } from '../public/games/skullwing/block-run.mjs';
 import { newCity } from '../public/games/skullwing/simulation.mjs';
+import { fighters } from '../public/games/skullwing/fighters.mjs';
 const dt = 1 / 120;
 const advance = (s, n, held = {}) => {
   for (let i = 0; i < n; i++) blockStep(s, held, dt);
 };
 describe('Arcade Run', () => {
-  for (const id of ['skullwing', 'nacho', 'gingerbread']) {
+  for (const id of fighters) {
     it(id + ' can travel through all nine cities, carrying points and remaining energy', () => {
       let previous;
       for (let day = 1; day <= 9; day++) {

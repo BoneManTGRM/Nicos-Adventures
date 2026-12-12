@@ -4,10 +4,18 @@ import { makeDefense } from './defense.mjs';
 import { makeTraffic } from './traffic.mjs';
 import { makePedestrians } from './pedestrians.mjs';
 import { makeRooms } from './residents.mjs';
-import { newCity, step, stepActor, press } from './simulation.mjs';
+import { newCity, step, stepActor, stepSlam, press } from './simulation.mjs';
 import { releaseWall } from './climb.mjs';
+import { specials } from './hunt.mjs';
 
-export const mate = { skullwing: 'nacho', nacho: 'gingerbread', gingerbread: 'skullwing' };
+export const mate = {
+  skullwing: 'nacho',
+  nacho: 'gingerbread',
+  gingerbread: 'skullwing',
+  cinderjaw: 'frostfang',
+  frostfang: 'voidveil',
+  voidveil: 'cinderjaw',
+};
 export const pads = ['left', 'right', 'up', 'down', 'jump', 'attack'];
 export function newBlock(s, players, previous) {
   const day = (previous?.day || 0) + 1,
@@ -25,6 +33,8 @@ export function newBlock(s, players, previous) {
     bonus: 0,
   });
   s.score = run.base;
+  // Like Titan Hunt, start partly charged so a short round has time for a special.
+  s.fury = 25;
   s.defense = makeDefense();
   const max = hard ? 9 : 12;
   s.defense.hp = previous ? Math.min(max, previous.energy + 1) : max;
@@ -80,13 +90,15 @@ function partnerTurn(s, fn) {
   }
 }
 export function pad2(input) {
-  return Object.fromEntries(pads.map((key) => [key, !!input['p2' + key]]));
+  const held = {};
+  for (const key of pads) held[key] = !!input['p2' + key];
+  return held;
 }
 export function blockPress(s, key, input) {
   if (s.finishWait || s.outcome) return;
   const secondary = key.startsWith('p2'),
     move = secondary ? key.slice(2) : key;
-  if (!pads.includes(move)) return;
+  if (!pads.includes(move) && move !== 'power') return;
   function act() {
     const a = s.actor;
     const held = secondary ? pad2(input) : input;
@@ -127,10 +139,9 @@ function move(s, held, dt, second) {
     releaseWall(s, true);
   }
   if (second) {
-    a.splashPose = Math.max(0, a.splashPose - 2.8 * dt);
     stepActor(s, held, dt);
-    const k = Math.max(0, Math.min(1, (a.splashPose - 0.08) / 0.66));
-    a.slamDrive += ((a.dive ? 1 : k * k * (3 - 2 * k)) - a.slamDrive) * dt * 16;
+    a.splashPose = Math.max(0, a.splashPose - 2.4 * dt);
+    stepSlam(a, dt);
   } else step(s, held, dt);
 }
 export function blockStep(s, input, dt) {
@@ -153,4 +164,35 @@ export function blockStep(s, input, dt) {
       drain(s);
     }
   }
+}
+
+// Both players fill one meter and can spend it on either fighter's special.
+export function setupRunPowers() {
+  const second = document.createElement('button');
+  second.id = 'p2power';
+  second.dataset.action = 'p2power';
+  second.setAttribute('aria-keyshortcuts', '/');
+  second.append(document.createElement('span'));
+  document.getElementById('pause').before(second);
+}
+export function runPowers(s, es) {
+  const partner = s.run.partner;
+  const amount = Math.floor(s.fury);
+  function show(id, monster, player, key) {
+    const button = document.getElementById(id);
+    const special = specials[monster];
+    const name = special[es ? 1 : 0];
+    const text = button.lastElementChild;
+    const label = (partner ? player + ' · ' : '') + key + '  ' + (amount >= 100 ? '⚡' : amount + '%');
+    if (text.textContent === name && button.dataset.meter === label) return;
+    text.textContent = name;
+    button.dataset.meter = label;
+    button.style.setProperty('--element', special[2]);
+    button.style.setProperty('--amount', amount + '%');
+    button.classList.toggle('charged', amount >= 100);
+    button.setAttribute('aria-disabled', String(amount < 100));
+    button.title = name + ' (' + key + ')';
+  }
+  show('power', s.monster, 'P1', 'Q');
+  if (partner) show('p2power', partner.monster, 'P2', '/');
 }

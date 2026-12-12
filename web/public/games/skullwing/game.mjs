@@ -1,14 +1,14 @@
-import {newBlock,blockPress,blockStep,nextBlock,mate} from './block-run.mjs';
+import {newBlock,blockPress,blockStep,nextBlock,mate,setupRunPowers,runPowers} from './block-run.mjs';
 import {newHunt,huntStep,huntPress,titans,titanIndex,specials,skins,avoidByJump} from './hunt.mjs';
-import {portrait,loadTitan} from './titan-art.mjs';
+import {portrait,loadTitan,atlas,frames} from './titan-art.mjs';
 import {career,award,objectives} from './progress.mjs';
 import {preloadSkullwing} from './skullwing-art.mjs';
 import {preloadJoints} from './jointed-motion.mjs';
 import {preloadNacho} from './nacho-art.mjs';
 import {cities} from './cities.mjs';
-import {fighters,isFighter} from './fighters.mjs';
+import {fighters,isFighter,titanFighters} from './fighters.mjs';
 import {newCity,step,press} from './simulation.mjs';
-import {Renderer} from './renderer.mjs';
+import {Renderer,captureMotion} from './renderer.mjs';
 import {attackThrows} from './nacho-moves.mjs';
 import {planeTarget} from './planes.mjs';
 import {reachableRoom} from './residents.mjs';
@@ -165,6 +165,21 @@ el('dismiss').onclick=()=>el('locker').close();
 const runKey=players=>'arcade-'+players+'-'+difficulty;
 const digits=n=>String(n).padStart(6,'0');
 const runBest=players=>Number(records[runKey(players)])||0;
+function profile(){
+  // The first two strings are the stacked title on the fighter poster.
+  return {
+    skullwing:['SKULL','WING',t('Sky titan','Titán alado'),t('Call down lightning and recharge Roar.','Lanza rayos y recarga Rugido.'),t('Stun the titan with lightning.','Aturde al titán con rayos.')],
+    nacho:['','NACHO',t('Heavyweight','Peso pesado'),t('Shake the ground for massive damage.','Sacude el suelo y causa daño masivo.')],
+    gingerbread:[t('GINGERBREAD','HOMBRE DE'),t('MAN','JENGIBRE'),t('Star baker','Dulce cósmico'),t('Rain down stars and restore a heart.','Lanza estrellas y recupera un corazón.')],
+    cinderjaw:['CINDER','JAW',t('Magma brute','Furia volcánica'),t('Blast foes with three lava bursts.','Lanza tres explosiones de lava.')],
+    frostfang:['FROST','FANG',t('Glacier cat','Felino polar'),t('Freeze defenses and weaken towers.','Congela defensas y debilita torres.'),t('Block one hit and strike back with ice.','Bloquea un golpe y contraataca con hielo.')],
+    voidveil:['VOID','VEIL',t('Rift walker','Ser del vacío'),t('Tear through towers in a single dash.','Atraviesa torres en un solo impulso.'),t('Warp to the titan and recharge Dash.','Aparece junto al titán y recarga Esquiva.')]
+  }[monster];
+}
+function powerTip(hunting=false){
+  const [,,,cityTip,huntTip]=profile();
+  return t(...specials[monster])+' · '+(hunting&&huntTip?huntTip:cityTip);
+}
 function showChoice(){
  el('runTitle').textContent=t('Arcade Run','Modo Arcade');
  el('runCaption').textContent='1P  •  '+(runBest(1)?t('Best ','Récord ')+digits(runBest(1)):t('Flatten every block','Derriba cada calle'));
@@ -177,7 +192,7 @@ function showChoice(){
  el('huntTitle').textContent=t('Titan Hunt','Caza titán');
  el('localHunt').textContent=t('Hunt ','Cazar a ')+boss.name;
  el('hunt').style.setProperty('--foe',boss.color);
- el('typeTag').textContent=monster==='nacho'?t('Heavyweight','Peso pesado'):monster==='gingerbread'?t('Star baker','Dulce cósmico'):t('Sky titan','Titán alado');
+ el('typeTag').textContent=profile()[2];
  el('app').style.setProperty('--glow',skins[progress.skin][2]);
 }
 function setArena(){
@@ -199,7 +214,7 @@ function setArena(){
  for(const key of ['jump','attack','dash']){buttons.get(key).removeAttribute('aria-label');buttons.get(key).classList.remove('cue');}
  const power=el('power');
  if(hunt)document.querySelector('.ability-pad').append(power);
- else document.querySelector('.game-hud').insertBefore(power,el('pause'));
+ else document.querySelector('.game-hud').insertBefore(power,el('p2power'));
  el('targetHint').hidden=true;promptedObject=null;
  el('hint').textContent='';hintUntil=0;
  for(const id of ['combo','towerMeter','health'])el(id).hidden=true;
@@ -311,8 +326,19 @@ function localize(){
 function fighterImage(id){
   if(id==='skullwing')return preloadSkullwing();
   if(id==='nacho')return preloadNacho();
-  return preloadJoints('gingerbread');
+  if(id==='gingerbread')return preloadJoints(id);
+  if(atlas.complete&&!atlas.naturalWidth)atlas.src=new URL('./titans.webp',import.meta.url).href;
+  return atlas;
 }
+function paintPoster(){
+  const canvas=el('titanPoster'),id=titanFighters.indexOf(monster);
+  canvas.hidden=id<0;
+  if(id<0||!atlas.naturalWidth)return;
+  const [x,y,w,h]=frames[id][2];
+  canvas.width=w;canvas.height=h;
+  canvas.getContext('2d').drawImage(atlas,x,y,w,h,0,0,w,h);
+}
+atlas.addEventListener('load',paintPoster);
 function updateFighter(){
   const nacho=monster==='nacho',cookie=monster==='gingerbread';
   el('app').dataset.monster=monster;
@@ -320,8 +346,10 @@ function updateFighter(){
   for(const id of fighters)el(id).setAttribute('aria-pressed',String(id===monster));
   el('heroTitle').setAttribute('aria-label',el(monster).textContent);
   el('heroFirst').hidden=nacho;
-  el('heroFirst').textContent=cookie?t('GINGERBREAD','HOMBRE DE'):'SKULL';
-  el('heroLast').textContent=cookie?t('MAN','JENGIBRE'):nacho?'NACHO':'WING';
+  const [first,last]=profile();
+  el('heroFirst').textContent=first;
+  el('heroLast').textContent=last;
+  paintPoster();
   el('nachoPoster').hidden=!nacho;
   el('skullPoster').hidden=monster!=='skullwing';
   const poster=el('gingerbreadPoster');
@@ -338,9 +366,8 @@ function updateDifficulty(){
   const hard=difficulty==='hard';
   el('easy').setAttribute('aria-pressed',String(!hard));
   el('hard').setAttribute('aria-pressed',String(hard));
-  el('pitch').textContent=hard?t('Less energy. Faster attacks.','Menos energía. Ataques rápidos.'):
-    monster==='gingerbread'?t('Fly over a rooftop, then belly flop through it.','Vuela sobre un techo y derríbalo de un panzazo.'):
-    monster==='nacho'?t('Body-slam a tower. Throw a car.','Cae de panza sobre una torre. Lanza un auto.'):t('Climb higher. Hit harder.','Trepa y golpea más fuerte.');
+  el('pitch').textContent=powerTip();
+  el('hard').title=t('Less energy. Faster attacks.','Menos energía. Ataques rápidos.');
 }
 function setMode(value){
   mode=value;el('app').dataset.view=value;el('menu').hidden=value!=='menu';el('arena').hidden=value!=='play';
@@ -389,7 +416,17 @@ function setHint(intro=false){
   else if(helpStage===0)hint(t(touch?'Grab a person or car. Jump, then tap Meteor in the air.':'E grabs people, F grabs cars, R rips walls. Jump with Space and press X for Meteor.',touch?'Agarra personas o autos. Salta y toca Meteoro en el aire.':'E agarra personas, F autos y R arranca muros. Salta con Espacio y pulsa X para Meteoro.'),8);
   else if(helpStage===1)hint(t(touch?'Tap Flap twice to fly. Hold it to glide.':'Tap Space twice to fly. Hold it to glide.',touch?'Toca Volar dos veces. Mantenlo para planear.':'Pulsa Espacio dos veces. Mantenlo para planear.'),6);
   else if(helpStage===2)hint(t(touch?'Tap Smash in midair to dive.':'Press X in midair to dive.',touch?'Toca Golpe en el aire para caer con fuerza.':'Pulsa X en el aire para caer con fuerza.'),5);
+  else if(titanFighters.includes(monster))hint(citySkill(touch),6);
   else hint(t(touch?'Roar shakes every nearby building.':'Press C to roar through nearby buildings.',touch?'Ruge para sacudir los edificios cercanos.':'Pulsa C para sacudir los edificios cercanos.'),6);
+}
+function citySkill(touch){
+  const action=el('roarName').textContent+(touch?'':' [C]');
+  const effect={
+    cinderjaw:t('Blast nearby towers.','Daña las torres cercanas.'),
+    frostfang:t('Freeze towers for double punch damage.','Congela las torres para golpear el doble de fuerte.'),
+    voidveil:t('Hit distant towers with a shockwave.','Golpea torres lejanas con una onda.')
+  };
+  return action+' · '+effect[monster];
 }
 function callout(text,seconds=.9){el('callout').textContent=text;callUntil=city.time+seconds;}
 function begin(index,fromHistory=false,hunt=!!city?.hunt,players=0,carry=null){
@@ -480,7 +517,8 @@ function updateGrabButton(){
     person.setAttribute('aria-disabled',String(clinging||!!held&&!tossing));
     person.classList.toggle('carrying',tossing);
   }else{
-    el('roarName').textContent=t('Roar','Rugir');person.setAttribute('aria-label',t('Roar','Rugir'));
+    const name={cinderjaw:t('Blaze','Llama'),frostfang:t('Chill','Frío'),voidveil:t('Pulse','Pulso')}[monster]||t('Roar','Rugir');
+    el('roarName').textContent=name;person.setAttribute('aria-label',name);
     person.classList.remove('carrying');
   }
   person.title=person.getAttribute('aria-label')+' (C)';
@@ -530,6 +568,7 @@ el('targetHint').addEventListener('keydown',e=>{
   if(!e.repeat)useTargetPrompt();
 });
 function runHud(){
+ runPowers(city,es);
  const s=city,r=s.run,d=s.defense,pair=r.players===2;
  const touch=matchMedia('(pointer: coarse)').matches;
  const set=(id,text)=>{if(el(id).textContent!==text)el(id).textContent=text;};
@@ -593,6 +632,21 @@ function hud(){
 }
 function receive(e){
   render.event(e);effect(e);
+  if(e.kind==='ultimate'){
+    const caster=city.cast?.monster||monster;
+    callout(t(...specials[caster])+'!',.85);
+    if(caster==='cinderjaw'){
+      for(const delay of [0,.30,.60])tone(175,34,.29,.095,'sawtooth',delay);
+      crunch(.54,980,.16);
+    }else if(caster==='frostfang'){
+      [880,1320,1760,2640].forEach((n,i)=>tone(n,n*.98,.47,.046,'sine',i*.05));
+      crunch(.31,4100,.09);
+    }else if(caster==='voidveil'){
+      tone(90,940,.24,.065,'triangle');tone(940,44,.52,.065,'triangle',.16);
+    }else{
+      crunch(.4,1650,.15);tone(640,75,.58,.065,'triangle');
+    }
+  }
   if(city.run){
     if(e.kind==='crumble'){
       callout(t('Jump clear!','¡Salta!'),.63);
@@ -619,9 +673,6 @@ function receive(e){
     return;
   }
   if(city.hunt)huntEvent(e);
-  if(e.kind==='ultimate'){
-    callout(t(...specials[monster])+'!',.85);crunch(.4,1650,.15);tone(640,75,.58,.065,'triangle');
-  }
   if(e.kind==='hit'&&Math.abs(e.b.x-city.actor.x)<e.b.w/2+100){
     lastHitTower=e.b;towerMeterUntil=city.time+2.5;
   }
@@ -676,7 +727,13 @@ function frame(ts){
   raf=0;if(!city||dialog||mode!=='play')return;
   const dt=last?Math.min((ts-last)/1000,.075):0;last=ts;acc+=dt;
   const scoreBefore=city.score;
-  while(acc>=1/120&&!city.done){(city.run?blockStep:city.hunt?huntStep:step)(city,input,1/120);acc-=1/120;}
+  const tick=1/120;
+  const simulate=city.run?blockStep:city.hunt?huntStep:step;
+  while(acc>=tick&&!city.done){
+    if(acc<2*tick)captureMotion(city);
+    simulate(city,input,tick);
+    acc-=tick;
+  }
   for(const e of city.events)receive(e);city.events.length=0;
   if(city.run&&!city.outcome&&!city.finishWait&&sound){
     const beat=Math.floor(city.time/.215);
@@ -686,7 +743,7 @@ function frame(ts){
       if(note)tone(note,note,.092,.014,'triangle');
     }
   }
-  render.render(city,dt);if(city.score!==scoreBefore||city.time>=nextHud||city.done){hud();nextHud=city.time+.075;}
+  render.render(city,dt,city.done?1:acc/tick);if(city.score!==scoreBefore||city.time>=nextHud||city.done){hud();nextHud=city.time+.075;}
   if(hintUntil&&city.time>hintUntil){hintUntil=0;el('hint').textContent='';}
   if(callUntil&&city.time>callUntil){callUntil=0;el('callout').textContent='';}
   schedule();
@@ -705,6 +762,7 @@ function runDialog(which){
  const moves=el('cityMovesHelp');
  moves.hidden=!paused;
  moves.textContent=pair?t('P1 uses WASD, F and G. P2 uses arrows, comma and period. Share energy and points.','P1 usa WASD, F y G. P2 usa flechas, coma y punto. Comparten energía y puntos.'):t('Move with arrows. Z jumps and X smashes. Finish within 30 seconds for a speed bonus.','Muévete con flechas. Z salta y X golpea. Termina en menos de 30 segundos para ganar puntos extra.');
+ moves.textContent+=pair?t(' Share a power meter. Q for P1, / for P2.',' Comparten la barra de poder. Q para P1, / para P2.'):t(' Press Q at full charge.',' Pulsa Q con la carga completa.');
  el('mission').textContent=paused?t('Burgers +2 energy • Gems +500 • Red sparks −1 energy','Hamburguesas +2 de energía • Gemas +500 • Chispas rojas −1 de energía'):t('Burgers ','Hamburguesas ')+r.food+'  ·  '+t('Gems ','Gemas ')+r.loot+'  ·  '+t('Time bonus +','Bono de tiempo +')+r.bonus;
  el('results').hidden=false;
  el('results').textContent=score+' '+'PTS'+'  ·  '+(city.score>recordBefore&&!paused?t('New high score!','¡Nuevo récord!'):'HI '+digits(recordBefore));
@@ -737,6 +795,11 @@ function showDialog(which){
       t(touch?'Punch on the ground. Jump, then tap Flop over a car or rooftop. Tap Grab near a car or Walker near a pedestrian. Tap again to throw.':'Move with A/D or the arrows. Space jumps. X punches on the ground or belly flops in the air. E lifts cars and C grabs people. Press the same key again to throw.',
       touch?'Golpea en el suelo. Salta y toca Plancha sobre un auto o un techo. Toca Agarrar cerca de un auto o Peatón junto a alguien en la calle. Toca otra vez para lanzar.':'Muévete con A/D o las flechas. Espacio salta. X golpea en el suelo o hace una plancha en el aire. E levanta autos y C agarra personas. Repite la tecla para lanzar.');
   }
+  if(titanFighters.includes(city.monster)&&!done){
+    el('dialogText').textContent=lost?t('Jump when the amber target locks on.','Salta cuando aparezca la mira ámbar.'):
+      t(touch?'Tap Flap twice to fly. Hold to glide. Tap Smash to dive. ':'Move with A/D or arrows. Space to fly, X to smash or dive. ',
+        touch?'Toca Volar dos veces para subir. Mantén para planear. Toca Golpe para caer. ':'Muévete con A/D o flechas. Espacio para volar y X para golpear o caer. ')+citySkill(touch);
+  }
   if(city.monster==='gingerbread'&&!done&&!lost){
     el('dialogText').textContent=t(
       touch?'Tap Flap twice to fly. Hold to glide. In the air, tap Meteor or Flop. Roar shakes towers. Grab a person or lift a Car, then Eat, Throw or Punch. Rip wall tears off a piece to hurl.':'Move with A/D or the arrows. Press Space twice to fly and hold it to glide. X punches on the ground or dives in the air. V belly flops and C roars. E grabs people, F lifts cars and R rips walls. With a person or car in hand, E eats, F throws and X power-punches on the ground.',
@@ -768,7 +831,7 @@ function showDialog(which){
     if(lost)el('results').textContent=t('Titan health ','Vida del titán ')+Math.ceil(100*h.hp/h.max)+'% · '+city.score+' '+t('points','puntos');
   }
   if(which==='pause'){
-    const desc=monster==='skullwing'?t('Skybreak stuns titans and recharges Roar.','Rayos aturde a los titanes y recarga Rugido.'):monster==='nacho'?t('Quake deals heavy damage.','Temblor causa mucho daño.'):t('Starfall restores one heart.','Estrellas recupera un corazón.');
+    const desc=powerTip(!!city.hunt);
     moves.textContent+=' '+t('Tap the glowing special or press Q. ','Toca el especial brillante o pulsa Q. ')+desc;
   }
   if(done&&bonus>=0)el('results').textContent+=' · '+t('New aura','Nueva aura')+' '+t(...skins[bonus]);
@@ -787,7 +850,7 @@ function act(action){
   }
   if(action==='power'&&city.fury<100){hint(t('Smash towers to charge your special.','Golpea edificios para cargar tu especial.'),2);return;}
   if(action==='dash')return;
-  if(city.monster!=='nacho'&&action==='roar'&&city.charge<.999)hint(t('Roar is recharging. Smash a tower to charge it faster.','El rugido se recarga. Golpea una torre para cargarlo antes.'),2.6);
+  if(city.monster!=='nacho'&&action==='roar'&&city.charge<.999)hint(el('roarName').textContent+t(' is recharging. Smash a tower to charge it faster.',' se recarga. Golpea una torre para cargar antes.'),2.6);
   if(action==='flop'&&city.monster!=='gingerbread')return;
   press(city,action,input);updateGrabButton();
 }
@@ -804,7 +867,8 @@ for(const b of el('secondPad').querySelectorAll('[data-action]')){
  b.removeAttribute('aria-keyshortcuts');
 }
 el('secondPad').addEventListener('contextmenu',e=>e.preventDefault());
-const duoKeys={KeyW:'up',KeyA:'left',KeyS:'down',KeyD:'right',KeyF:'jump',KeyG:'attack',KeyZ:'jump',KeyX:'attack',ArrowUp:'p2up',ArrowDown:'p2down',ArrowLeft:'p2left',ArrowRight:'p2right',Comma:'p2jump',Period:'p2attack'};
+setupRunPowers();
+const duoKeys={KeyQ:'power',Slash:'p2power',KeyW:'up',KeyA:'left',KeyS:'down',KeyD:'right',KeyF:'jump',KeyG:'attack',KeyZ:'jump',KeyX:'attack',ArrowUp:'p2up',ArrowDown:'p2down',ArrowLeft:'p2left',ArrowRight:'p2right',Comma:'p2jump',Period:'p2attack'};
 document.querySelectorAll('[data-action]').forEach(b=>{
   const action=b.dataset.action;buttons.set(action,b);
   b.addEventListener('pointerdown',e=>{
