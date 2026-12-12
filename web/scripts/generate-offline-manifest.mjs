@@ -68,7 +68,7 @@ const orchard = "/games/apple-hollow/";
 const orchardFiles = readdirSync(path.join(dist, orchard), {recursive:true, withFileTypes:true}).filter(entry => entry.isFile() && entry.name !== "index.html").map(entry => "/" + path.relative(dist, path.join(entry.parentPath, entry.name)).split(path.sep).join("/"));
 const remote = "/games/everything-remote/";
 const remotePhotos = readdirSync(path.join(dist, remote), { recursive: true, withFileTypes: true })
-  .filter(entry => entry.isFile() && entry.name.endsWith(".webp"))
+  .filter(entry => entry.isFile() && /\.(?:webp|glb)$/.test(entry.name))
   .map(entry => "/" + path.relative(dist, path.join(entry.parentPath, entry.name)).split(path.sep).join("/"));
 const manifest = {
   version: 1,
