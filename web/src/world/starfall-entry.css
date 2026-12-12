@@ -61,3 +61,5 @@
 .tlalmanalco-entry { background: #153d46; border-color: #59bdaf; }
 .tlalmanalco-entry .starfall-entry__coast { object-position: center 56%; image-rendering: auto; }
 .tlalmanalco-entry .starfall-entry__copy a { background: #ffce50; color: #43213f; }
+
+.everything-remote-entry .starfall-entry__coast { object-position: center; image-rendering: auto; }
