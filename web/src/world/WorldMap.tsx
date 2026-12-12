@@ -14,7 +14,6 @@ import type { LocalProfile, SectionId } from "../types";
 import { tr, ui } from "../i18n/core";
 import { NicoVideoCard } from "./NicoVideoCard";
 import { nextAdventure } from "./journey";
-import { EverythingRemoteEntry, remoteTitles } from "./EverythingRemoteEntry";
 import { TlalmanalcoEntry } from "./TlalmanalcoEntry";
 import { AppleHollowEntry } from "./AppleHollowEntry";
 import { MoonpawEntry } from "./MoonpawEntry";
@@ -34,10 +33,9 @@ const LivingWorldAtlas = lazy(() => import("./LivingWorldAtlas").then((module) =
 
 const picks = [
   ["apple-hollow", "Apple Hollow", AppleHollowEntry],
-  ["everything-remote", remoteTitles.title, EverythingRemoteEntry, remoteTitles.spanish],
   ["moonpaw", "Moonpaw", MoonpawEntry],
   ["tlalmanalco", "Tlalmanalco", TlalmanalcoEntry],
-  ["luma-lagoon", "Luma Lagoon", LumaLagoonEntry, "Laguna Luma"],
+  ["luma-lagoon", "Luma Lagoon", LumaLagoonEntry],
   ["starfall-anglers", "Starfall Anglers", StarfallEntry],
   ["mascaras", "Máscaras del Volcán", MascarasEntry],
   ["skullwing", "Skullwing", SkullwingEntry],
@@ -73,9 +71,9 @@ function GameShelf({profile, allGames}: {profile:LocalProfile; allGames:()=>void
       <button type="button" className="shelf-turn" disabled={ends.end} onClick={()=>page(1)} aria-label={es?"Más juegos":"Next games"}><WorldIcon name="next"/></button>
     </div>
     <div ref={reel} className="shelf-track">
-      {picks.map(([id,name,Entry,spanish])=>{
+      {picks.map(([id,name,Entry])=>{
         const liked=favorites.includes(id);
-        const title=es&&spanish?spanish:name;
+        const title=id==='luma-lagoon'&&es?'Laguna Luma':name;
         return <div className="game-box" key={id}>
           <Entry es={es}/>
           <button type="button" className="save-game" onClick={()=>toggle(id)} aria-pressed={liked} aria-label={es?`Favorito · ${title}`:`Favorite · ${title}`}><WorldIcon name="heart"/></button>
