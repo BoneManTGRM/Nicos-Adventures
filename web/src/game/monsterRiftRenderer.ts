@@ -1,5 +1,13 @@
-import { clearSight, PILLARS, RIFT_EXIT, RIFT_HEIGHT, RIFT_WIDTH } from './monsterRift';
-import type { RiftState } from './monsterRift';
+import {
+  attackDirections,
+  enemyFrame,
+  clearSight,
+  PILLARS,
+  RIFT_EXIT,
+  RIFT_HEIGHT,
+  RIFT_WIDTH,
+} from './monsterRift';
+import type { Enemy, RiftState } from './monsterRift';
 const THEMES = [
   ['#122b46', '#28415a', '#77dccc'],
   ['#2e244a', '#4b375c', '#dcc480'],
@@ -12,7 +20,7 @@ export function releaseRiftArt() {
     cached = null;
   }
 }
-function circle(c: CanvasRenderingContext2D, x: number, y: number, r: number, fill: string) {
+function circle(c: CanvasRenderingContext2D, x: number, y: number, r: number, fill: string | CanvasGradient) {
   c.beginPath();
   c.arc(x, y, r, 0, Math.PI * 2);
   c.fillStyle = fill;
@@ -156,7 +164,111 @@ function hatchling(c: C, x: number, y: number, t: number) {
   diamond(c, 0, -42, 8, '#fff7ae');
   c.restore();
 }
-export function drawRift(c: C, s: RiftState, w: number, h: number, reduced = false) {
+// The top row is the four single-shot rivals. The bottom row holds both
+// spread attackers and the dragon king before and after his transformation.
+const hues = ['#c770ff', '#ff823d', '#38edff', '#aaf647', '#ff4987', '#50acff', '#cb68ff', '#ff642c'];
+function drawEnemy(c: C, s: RiftState, e: Enemy, atlas: HTMLImageElement | undefined, reduced: boolean) {
+  const index = enemyFrame(e),
+    tint = hues[index],
+    fan = e.style === 'fan',
+    raging = index === 7;
+  const size = e.boss ? 116 : fan ? 80 : 65;
+  const radius = size / 2,
+    angle = Math.atan2(s.player.y - e.y, s.player.x - e.x);
+  const charging = e.clock <= 0.64 && clearSight(e, s.player);
+  const charge = charging ? 1 - Math.max(0, e.clock) / 0.64 : 0;
+  const phase = s.time * (fan ? 6 : e.boss ? 2.6 : 3.6) + e.id * 2.4;
+  const bob = reduced ? 0 : Math.sin(phase) * (fan ? 5 : 2.5);
+  const recoil = reduced ? 0 : (5 * e.flash) / 0.15 + charge * 4;
+  c.save();
+  c.translate(e.x, e.y);
+  c.fillStyle = '#020a1b99';
+  c.beginPath();
+  c.ellipse(0, radius * 0.71, radius * 0.82, radius * 0.28, 0, 0, Math.PI * 2);
+  c.fill();
+  const halo = c.createRadialGradient(0, 0, radius * 0.22, 0, 0, radius * 1.4);
+  halo.addColorStop(0, tint + (charging || raging ? 'f0' : '95'));
+  halo.addColorStop(1, tint + '00');
+  circle(c, 0, 0, radius * 1.4, halo);
+  if (e.boss) {
+    c.save();
+    if (!reduced) c.rotate(s.time * (raging ? 1.25 : 0.5));
+    for (let i = 0; i < 12; i++) {
+      c.rotate(Math.PI / 6);
+      diamond(c, 0, -radius - 3, i % 3 === 0 ? 10 : 4, tint);
+    }
+    c.restore();
+  }
+  c.save();
+  c.translate(-Math.cos(angle) * recoil, bob - Math.sin(angle) * recoil);
+  if (!reduced) c.rotate(Math.cos(angle) * 0.09 + Math.sin(phase) * 0.045);
+  if (atlas?.naturalWidth) {
+    const cell = atlas.naturalWidth / 4;
+    const draw = () =>
+      c.drawImage(atlas, (index % 4) * cell, index >= 4 ? cell : 0, cell, cell, -radius, -radius, size, size);
+    draw();
+    if (e.flash > 0) {
+      c.globalCompositeOperation = 'lighter';
+      c.globalAlpha = Math.min(0.75, e.flash * 6);
+      draw();
+    }
+  } else {
+    // A visible silhouette keeps play possible while the local atlas decodes.
+    circle(c, 0, 0, radius * 0.78, '#201533');
+    ring(c, 0, 0, radius * 0.78, tint, 3);
+    for (const side of [-1, 1]) {
+      c.save();
+      c.rotate(-side * 0.45);
+      diamond(c, side * radius * 0.31, 0, radius * 0.27, '#ffde68');
+      c.restore();
+    }
+  }
+  c.restore();
+  if (charging) {
+    const r = radius + 5 + (reduced ? 0 : 7 * (1 - charge));
+    c.save();
+    c.rotate(angle);
+    ring(c, 0, 0, r, '#ff826d', 2);
+    for (const offset of attackDirections(e)) {
+      c.save();
+      c.rotate(offset);
+      c.beginPath();
+      c.moveTo(r + 12, 0);
+      c.lineTo(r - 2, -6);
+      c.lineTo(r + 1, 0);
+      c.lineTo(r - 2, 6);
+      c.closePath();
+      c.lineWidth = 2;
+      c.strokeStyle = '#7b1638';
+      c.stroke();
+      c.fillStyle = '#fff3b9';
+      c.fill();
+      c.restore();
+    }
+    c.restore();
+  }
+  if (e.boss || e.hp < e.maxHp) {
+    const width = e.boss ? 94 : 40;
+    const top = Math.max(5 - e.y, -radius - (e.boss || charging ? 26 : 12));
+    c.fillStyle = '#081123';
+    c.fillRect(-width / 2 - 2, top - 2, width + 4, 9);
+    c.fillStyle = raging ? '#ff7148' : e.boss ? '#f4a1ff' : '#ffcf79';
+    c.fillRect(-width / 2, top, width * Math.max(0, e.hp / e.maxHp), 5);
+    if (e.boss) {
+      c.fillStyle = '#081123';
+      for (let i = 1; i < 4; i++) c.fillRect(width * (i / 4 - 0.5) - 1, top, 2, 5);
+    }
+  }
+  c.restore();
+}
+export function drawRift(
+  c: C,
+  s: RiftState,
+  w: number,
+  h: number,
+  reduced = false,
+  atlas?: HTMLImageElement,
+) {
   const t = reduced ? 0 : s.time;
   const scale = Math.min(1.2, Math.max(0.68, Math.min(Math.max(w / 960, 0.88), h / 660))),
     vw = w / scale,
@@ -166,8 +278,11 @@ export function drawRift(c: C, s: RiftState, w: number, h: number, reduced = fal
     y = vh >= RIFT_HEIGHT ? (RIFT_HEIGHT - vh) / 2 : clamp(s.player.y - vh / 2, 0, RIFT_HEIGHT - vh);
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.fillStyle = '#081624';
-  c.fillRect(0, 0, w, h);
-  c.setTransform(scale, 0, 0, scale, -x * scale, -y * scale);
+  c.fillRect(0, 0, c.canvas.width, c.canvas.height);
+  const dx = (scale * c.canvas.width) / w,
+    dy = (scale * c.canvas.height) / h;
+  c.setTransform(dx, 0, 0, dy, -x * dx, -y * dy);
+  c.imageSmoothingQuality = 'high';
   c.drawImage(background(s.level), 0, 0);
   if (s.eclipse) {
     c.fillStyle = '#6b114c3d';
@@ -199,75 +314,22 @@ export function drawRift(c: C, s: RiftState, w: number, h: number, reduced = fal
       diamond(c, p.x, p.y - 3, 9, '#fff5af');
     }
   }
-  for (const e of s.enemies) {
-    const r = e.boss ? 42 : 22,
-      bob = Math.sin(t * 3 + e.id) * 3,
-      angry = e.boss && e.hp <= e.maxHp / 2;
-    c.save();
-    c.translate(e.x, e.y);
-    if (e.clock < 0.64 && clearSight(e, s.player)) {
-      ring(c, 0, 0, r + 6 + Math.max(0, e.clock) * 20, '#ff9e82', 3);
-      c.rotate(Math.atan2(s.player.y - e.y, s.player.x - e.x));
-      diamond(c, r + 13, 0, 9, '#fff0ad');
-      c.restore();
-      c.save();
-      c.translate(e.x, e.y);
-    }
-    circle(c, 0, 12, r, '#030b2044');
-    c.translate(0, bob);
-    const color = e.flash
-      ? '#fff0ab'
-      : angry
-        ? '#ff677d'
-        : e.boss
-          ? '#a577ff'
-          : e.style === 'fan'
-            ? '#fa7595'
-            : '#ad8cff';
-    for (const d of [-1, 1]) {
-      c.fillStyle = color;
-      c.beginPath();
-      c.moveTo(d * r * 0.3, -r * 0.5);
-      c.lineTo(d * r * (e.style === 'fan' ? 1.6 : 1), -r * 1.18);
-      c.lineTo(d * r, -r * 0.02);
-      c.fill();
-    }
-    circle(c, 0, 0, r, color);
-    circle(c, -r * 0.13, -r * 0.18, r * 0.79, '#ffffff26');
-    for (const d of [-1, 1]) {
-      circle(c, d * r * 0.36, -4, r * 0.25, '#fff');
-      circle(c, d * r * 0.32, -3, r * 0.135, '#17203b');
-    }
-    c.strokeStyle = '#3b2354';
-    c.lineWidth = 3;
-    c.beginPath();
-    c.arc(0, 5, r * 0.25, 0, Math.PI);
-    c.stroke();
-    c.fillStyle = '#15273b';
-    c.fillRect(-r, -r - 16, r * 2, 6);
-    c.fillStyle = '#ffe09b';
-    c.fillRect(-r, -r - 16, r * 2 * Math.max(0, e.hp / e.maxHp), 6);
-    if (e.boss) {
-      c.fillStyle = '#ffce58';
-      c.beginPath();
-      c.moveTo(-23, -34);
-      c.lineTo(-33, -53);
-      c.lineTo(-8, -42);
-      c.lineTo(0, -55);
-      c.lineTo(8, -42);
-      c.lineTo(33, -53);
-      c.lineTo(23, -34);
-      c.fill();
-    }
-    c.restore();
-  }
+  for (const e of s.enemies) drawEnemy(c, s, e, atlas, reduced);
   for (const b of s.bolts) {
     const color = b.friendly ? (s.surge ? '#7bffeb' : '#ffdf76') : '#ff6798';
     if (!reduced)
       for (let i = 3; i > 0; i--)
         circle(c, b.x - b.vx * 0.016 * i, b.y - b.vy * 0.016 * i, 7 - i, color + '88');
-    circle(c, b.x, b.y, b.friendly ? 8 : 11, color);
-    circle(c, b.x - 2, b.y - 2, b.friendly ? 5 : 4, '#fff7e9');
+    if (b.friendly) {
+      circle(c, b.x, b.y, 8, color);
+      circle(c, b.x - 2, b.y - 2, 5, '#fff7e9');
+    } else {
+      circle(c, b.x, b.y, 14, '#ff286333');
+      circle(c, b.x, b.y, 10, '#8d124d');
+      ring(c, b.x, b.y, 9.5, '#ffbbba', 1.5);
+      circle(c, b.x, b.y, 7, '#ff336b');
+      diamond(c, b.x, b.y, 6, '#fff4e1');
+    }
   }
   if (s.invulnerable > 0) ring(c, s.player.x, s.player.y - 18, 49, '#8bf2dd');
   if (s.powerFlash > 0 && !reduced)

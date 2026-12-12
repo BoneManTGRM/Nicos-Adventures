@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   clearSight,
+  enemyFrame,
+  attackDirections,
   createRift,
   pauseRift,
   powerKind,
@@ -162,5 +164,46 @@ describe('rift choices', () => {
     stepRift(s, { ...none(), x: 1 }, 0.03, 'Rainbow shield');
     expect(s.traveled).toBeGreaterThan(8);
     expect(s.bolts).toHaveLength(10);
+  });
+});
+
+describe('Rift enemy art and attack tells', () => {
+  it('keeps distinct silhouettes as the wave thins and matches warning marks to volleys', () => {
+    const s = createRift();
+    expect(s.enemies.map(enemyFrame)).toEqual([0, 1, 2, 3]);
+    s.enemies.shift();
+    expect(s.enemies.map(enemyFrame)).toEqual([1, 2, 3]);
+    for (const [frame, shots] of [1, 1, 1, 1, 3, 3, 5, 10].entries()) {
+      const boss = frame >= 6;
+      const e = {
+        ...s.enemies[0],
+        id: frame < 4 ? frame + 1 : frame === 4 ? 4 : 2,
+        x: 480,
+        y: 240,
+        clock: 0,
+        style: boss ? ('crown' as const) : frame >= 4 ? ('fan' as const) : ('puff' as const),
+        boss,
+        maxHp: 24,
+        hp: frame === 7 ? 12 : 24,
+      };
+      s.status = 'playing';
+      s.bolts = [];
+      s.enemies = [e];
+      expect(enemyFrame(e)).toBe(frame);
+      expect(attackDirections(e)).toHaveLength(shots);
+      stepRift(s, none(), 0.01, '');
+      expect(s.bolts).toHaveLength(shots);
+    }
+  });
+  it('keeps a smaller attacker visible alongside the king', () => {
+    const s = createRift();
+    s.status = 'playing';
+    s.enemies = [
+      { ...s.enemies[0], x: 480, y: 250, boss: true, style: 'crown' },
+      { ...s.enemies[1], x: 480, y: 250 },
+    ];
+    for (let i = 0; i < 30; i++) stepRift(s, none(), 1 / 30, '');
+    expect(riftDistance(s.enemies[0], s.enemies[1])).toBeGreaterThan(72);
+    expect(s.enemies.every((e) => riftFree(e, e.boss ? 40 : 21))).toBe(true);
   });
 });

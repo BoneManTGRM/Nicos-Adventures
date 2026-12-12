@@ -14,6 +14,20 @@ export type Enemy = Point & {
   clock: number;
   flash: number;
 };
+// Keep each rival's identity stable as other enemies leave the arena.
+export function enemyFrame(e: Enemy) {
+  if (e.boss) return e.hp <= e.maxHp / 2 ? 7 : 6;
+  if (e.style === 'fan') return 4 + (Math.floor(e.id / 2) % 2);
+  return (e.id - 1) % 4;
+}
+const single = [0],
+  spread = [0, 0.32, -0.32],
+  royal = [0, 0.26, -0.26, 0.52, -0.52],
+  nova = Array.from({ length: 10 }, (_, i) => (i * Math.PI) / 5);
+export function attackDirections(e: Enemy): readonly number[] {
+  if (e.boss) return e.hp <= e.maxHp / 2 ? nova : royal;
+  return e.style === 'fan' ? spread : single;
+}
 export type Bolt = Point & { id: number; vx: number; vy: number; life: number; friendly: boolean };
 export type Pickup = Point & { id: number; kind: 'baby' | 'heart' | 'gem' };
 export type RiftState = {
@@ -69,6 +83,31 @@ function move(p: Point, dx: number, dy: number, r = 20): void {
   if (riftFree({ x: p.x + dx, y: p.y }, r)) p.x += dx;
   if (riftFree({ x: p.x, y: p.y + dy }, r)) p.y += dy;
 }
+// Large crowns and wings should stay legible when several enemies converge.
+// Ease apart inside the arena and slide past pillars with the same movement
+// rules as pursuit. Their attack ranges and hit areas stay unchanged.
+function spaceEnemies(enemies: Enemy[], player: Point, dt: number) {
+  for (let i = 0; i < enemies.length; i++) {
+    const a = enemies[i];
+    if (a.hp <= 0) continue;
+    for (let j = i + 1; j < enemies.length; j++) {
+      const b = enemies[j];
+      if (b.hp <= 0) continue;
+      const distance = riftDistance(a, b);
+      const overlap = (a.boss || b.boss ? 88 : 60) - distance;
+      if (overlap <= 0) continue;
+      const shift = Math.min(95, overlap * 8) * dt;
+      const x = distance ? (a.x - b.x) / distance : 1,
+        y = distance ? (a.y - b.y) / distance : 0;
+      for (const e of [a, b]) {
+        if (e.boss) continue;
+        const amount = e === a ? shift : -shift;
+        const candidate = { x: e.x + x * amount, y: e.y + y * amount };
+        if (riftDistance(candidate, player) > 49) move(e, x * amount, y * amount, 21);
+      }
+    }
+  }
+}
 export function clearSight(a: Point, b: Point): boolean {
   const d = riftDistance(a, b),
     n = Math.ceil(d / 18);
@@ -118,7 +157,7 @@ function stage(s: RiftState) {
       id: s.nextId++,
       style: 'crown',
       x: 480,
-      y: 200,
+      y: 248,
       hp: 24,
       maxHp: 24,
       boss: true,
@@ -213,7 +252,14 @@ function reward(s: RiftState, p: Point, base: number, color: string) {
   s.score += base * s.combo;
   effect(s, p, color, base * s.combo);
 }
-function volley(s: RiftState, p: Point, angle: number, speed: number, friendly: boolean, offsets: number[]) {
+function volley(
+  s: RiftState,
+  p: Point,
+  angle: number,
+  speed: number,
+  friendly: boolean,
+  offsets: readonly number[],
+) {
   for (const offset of offsets) {
     if (s.bolts.length >= 36) break;
     s.bolts.push({
@@ -240,6 +286,7 @@ function hitPlayer(s: RiftState, n: number) {
 }
 function hitEnemy(s: RiftState, e: Enemy, n: number) {
   if (e.hp <= 0) return;
+  if (e.boss && e.hp > e.maxHp / 2 && e.hp - n <= e.maxHp / 2 && e.hp > n) effect(s, e, '#ff963b');
   e.hp -= n;
   e.flash = 0.15;
   if (e.hp <= 0) {
@@ -292,6 +339,7 @@ function tick(s: RiftState, input: RiftInput, dt: number, power: string, evoluti
     volley(s, s.player, angle, 520, true, split ? [0, -0.2, 0.2] : [0]);
     s.shotCooldown = s.surge > 0 ? 0.119 : 0.248;
   }
+  spaceEnemies(s.enemies, s.player, dt);
   for (const e of s.enemies) {
     if (e.hp <= 0) continue;
     e.flash = Math.max(0, e.flash - dt);
@@ -312,20 +360,13 @@ function tick(s: RiftState, input: RiftInput, dt: number, power: string, evoluti
     if (e.clock <= 0 && s.bolts.length < 36 && clearSight(e, s.player)) {
       const angry = e.boss && e.hp <= e.maxHp / 2;
       e.clock = e.boss ? (angry ? 1.65 : 2.25) : e.style === 'fan' ? 3.5 : 4.1;
-      const offsets = angry
-        ? Array.from({ length: 10 }, (_, i) => (i * Math.PI) / 5)
-        : e.boss
-          ? [0, 0.26, -0.26, 0.52, -0.52]
-          : e.style === 'fan'
-            ? [0, 0.32, -0.32]
-            : [0];
       volley(
         s,
         e,
         Math.atan2(s.player.y - e.y, s.player.x - e.x),
         e.boss ? 148 : e.style === 'fan' ? 112 : 94,
         false,
-        offsets,
+        attackDirections(e),
       );
     }
   }

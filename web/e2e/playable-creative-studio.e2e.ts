@@ -130,9 +130,15 @@ test('cousins retain natural artwork proportions without a Nico frame',async({pa
 });
 
 test('Monster Rift link offers Eclipse and drag-to-fire with a clean release',async({page})=>{
+ const sheet=page.waitForResponse(r=>r.url().includes('rift-enemies')&&r.url().includes('.webp'));
  await page.goto('/?play=monster-rift');
+ expect((await sheet).ok()).toBeTruthy();
+ const king=page.locator('.rift-rivals span').last();
+ await expect(king).toHaveCSS('background-image',/rift-enemies/);
+ const normal=await king.evaluate(el=>getComputedStyle(el).backgroundPosition);
  await page.locator('.rift-charms button').last().click();
  await page.locator('.rift-eclipse').click();
+ await expect(king).not.toHaveCSS('background-position',normal);
  await page.getByTestId('rift-start').click();
  await expect(page.locator('.monster-rift')).toHaveAttribute('data-eclipse','true');
  const canvas=page.getByTestId('rift-canvas');

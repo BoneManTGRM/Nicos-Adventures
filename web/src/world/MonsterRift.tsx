@@ -6,6 +6,7 @@ import { completeOnce } from './progression';
 import { createRift, pauseRift, powerKind, RIFT_SAMPLE, stepRift } from '../game/monsterRift';
 import type { Charm, RiftInput, RiftState } from '../game/monsterRift';
 import { drawRift, releaseRiftArt } from '../game/monsterRiftRenderer';
+import rivals from '../assets/atlas/rift-enemies.webp';
 import './monster-rift.css';
 import './monster-clean-stage.css';
 const empty = (): RiftInput => ({ x: 0, y: 0, fire: false, power: false });
@@ -135,6 +136,7 @@ export function MonsterRift({
       c = canvas.current!,
       ctx = c.getContext('2d', { alpha: false });
     if (!ctx) return;
+    const atlas = new Image();
     const cancel = () => {
       clearTimeout(timer);
       cancelAnimationFrame(frame);
@@ -143,7 +145,7 @@ export function MonsterRift({
     const paint = () => {
       if (!active) return;
       const s = sim.current,
-        view = drawRift(ctx, s, w, h, reduced.matches),
+        view = drawRift(ctx, s, w, h, reduced.matches, atlas),
         rect = stage.current!.getBoundingClientRect();
       const sx = rect.width / w,
         sy = rect.height / h;
@@ -220,10 +222,18 @@ export function MonsterRift({
     const resize = () => {
       const r = stage.current!.getBoundingClientRect(),
         ratio = Math.min(1, 1024 / Math.max(1, r.width), 640 / Math.max(1, r.height));
-      w = c.width = Math.max(1, Math.round(r.width * ratio));
-      h = c.height = Math.max(1, Math.round(r.height * ratio));
+      // Keep camera bounds independent from the physical pixels used for detailed sprites.
+      w = Math.max(1, Math.round(r.width * ratio));
+      h = Math.max(1, Math.round(r.height * ratio));
+      const density = Math.min(2, Math.max(1, window.devicePixelRatio) / ratio, 1536 / Math.max(w, h));
+      c.width = Math.round(w * density);
+      c.height = Math.round(h * density);
       paint();
     };
+    atlas.onload = () => {
+      if (active) paint();
+    };
+    atlas.src = rivals;
     const observer = new ResizeObserver(resize);
     observer.observe(stage.current!);
     resize();
@@ -264,6 +274,7 @@ export function MonsterRift({
       cancel();
       observer.disconnect();
       clear();
+      atlas.onload = null;
       releaseRiftArt();
       window.removeEventListener('keydown', down);
       window.removeEventListener('keyup', up);
@@ -317,7 +328,7 @@ export function MonsterRift({
         names[view.level - 1] +
         ' · ' +
         (view.enemies
-          ? view.enemies + (es ? ' traviesos' : ' puffs')
+          ? view.enemies + (es ? ' rivales' : ' enemies')
           : es
             ? 'Busca las crías'
             : 'Find the hatchlings');
@@ -410,9 +421,23 @@ export function MonsterRift({
             <div className="rift-panel">
               <small>{finished ? (es ? 'RESULTADOS' : 'RUN RESULTS') : names[view.level - 1]}</small>
               {view.status === 'ready' && (
-                <div className="rift-portrait" aria-hidden="true">
-                  <div className="monster-rift__avatar">
-                    <MonsterStage monster={selected} />
+                <div className="rift-duel" aria-hidden="true">
+                  <div className="rift-portrait">
+                    <div className="monster-rift__avatar">
+                      <MonsterStage monster={selected} />
+                    </div>
+                  </div>
+                  <strong>VS</strong>
+                  <div className="rift-rivals">
+                    {(eclipse ? [5, 1, 7] : [4, 2, 6]).map((frame) => (
+                      <span
+                        key={frame}
+                        style={{
+                          backgroundImage: 'url(' + rivals + ')',
+                          backgroundPosition: ((frame % 4) * 100) / 3 + '% ' + (frame >= 4 ? '100%' : '0%'),
+                        }}
+                      />
+                    ))}
                   </div>
                 </div>
               )}
@@ -441,8 +466,8 @@ export function MonsterRift({
               ) : (
                 <p>
                   {es
-                    ? 'Arrastra para moverte y lanzar destellos. Rescata a las tres crías y despeja el camino al portal. Cada rescate acelera tus destellos y recarga tu poder.'
-                    : 'Drag to move and fire. Rescue three hatchlings and clear the puffs to open each portal. Rescues boost fire speed and refill your power.'}
+                    ? 'Arrastra para moverte y lanzar destellos. Salva a las tres crías y vence a los rivales para abrir el portal. Cada rescate recarga tu poder.'
+                    : 'Drag to move and fire. Save three hatchlings and defeat the enemies to open the portal. Each rescue recharges your power.'}
                 </p>
               )}
               {view.status !== 'paused' && (
@@ -494,7 +519,7 @@ export function MonsterRift({
                   onClick={() => setEclipse(!eclipse)}
                 >
                   {eclipse ? '☑' : '☐'}{' '}
-                  {es ? 'Eclipse · Más rivales, más velocidad' : 'Eclipse · More puffs, faster attacks'}
+                  {es ? 'Eclipse · Más rivales, más velocidad' : 'Eclipse · More enemies, faster attacks'}
                 </button>
               )}
               <button
