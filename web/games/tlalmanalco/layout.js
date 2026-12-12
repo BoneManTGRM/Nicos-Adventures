@@ -1,5 +1,6 @@
+import {trailSolids,forest} from './highlands.js';
 export const start = {x:0, z:21};
-export const limits={left:-53,right:53,top:-48,bottom:56};
+export const limits={left:-53,right:53,top:-145,bottom:56};
 export const bridges=[-30,0,30];
 export const landmarks=[
   {x:0,z:-30,en:'Bandstand',es:'Kiosco',site:{x:0,z:-38,r:4.54,h:8}},
@@ -9,6 +10,7 @@ export const landmarks=[
 ];
 // Road centerlines also drive the overview map.
 export const roads=[
+  [[0,-42],[0,-48]],
   [[-49,6],[46,6]], [[-47,29],[47,29]],
   [[-30,44],[-30,-29],[30,-29],[30,44]],
   [[-45,44],[45,44]], [[0,29],[0,53]], [[0,-30],[0,-18]],
@@ -65,6 +67,7 @@ export const bridgeY=z=>Math.abs(z-20.5)<5.5?.52*Math.cos((z-20.5)*Math.PI/11):0
 
 // Keep the camera and walking rules aligned with the architectural footprints.
 export const blocks = [
+  ...trailSolids,...forest,
   ...landmarks.slice(0,3).map(place=>place.site),
   ...[-1,1].flatMap(s=>[
     {x:s*4,z:46,a:0,w:.12,d:4.1,h:2},

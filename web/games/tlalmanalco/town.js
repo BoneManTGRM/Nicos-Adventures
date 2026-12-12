@@ -79,7 +79,7 @@ function ground(scene) {
     shade(fountain.x,fountain.z,3,'#603738cc');
   });
   map.anisotropy=4;
-  for(const [a,b] of [[-58,15.38],[25.62,66]]){
+  for(const [a,b] of [[-48,15.38],[25.62,66]]){
     const g=new T.PlaneGeometry(124,b-a),uv=g.attributes.uv;
     for(let i=0;i<4;i++)uv.setY(i,1-(58+(uv.getY(i)===1?a:b))/124);
     const mesh=new T.Mesh(g,new T.MeshLambertMaterial({map}));
@@ -298,6 +298,7 @@ export function buildTown(scene) {
   for(let i=0;i<220;i++){
     const a=i*2*pi/220,r=(60+random()*6)/Math.max(Math.abs(Math.sin(a)),Math.abs(Math.cos(a)));
     const x=Math.sin(a)*r,z=Math.cos(a)*r+4;
+    if(z< -48)continue;
     stone(p,sample([0x64aa6a,0x83b958,0x59a370]),x,-1.6,z,7,2+random()*4,7);
     place(p,pine(i+1),x,0,z,.55+random()*.95,a);
   }

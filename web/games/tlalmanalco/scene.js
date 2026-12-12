@@ -1,6 +1,8 @@
 import * as T from 'three';
 import {peaks,volcano} from './summits.js';
 import {buildNave} from './nave.js';
+import {buildRidge} from './ridge.js';
+import {groundLevel} from './highlands.js';
 import {buildTown} from './town.js';
 import {makeHero} from './hero.js';
 import {makeLocal} from './locals.js';
@@ -52,6 +54,7 @@ export function stage(canvas,reduce) {
   scene.add(sun,sun.target,new T.HemisphereLight(0xfffafa,0xffdbd3,1.97));
   const {sky,water,reveal,animateValley}=buildTown(scene);
   const animateVolcano=volcano(sky);
+  let ridge;
   const lookoutCam=new T.PerspectiveCamera(38,1,.1,170);
   lookoutCam.position.set(0,13,9);
   lookoutCam.rotation.x=.143;
@@ -110,7 +113,7 @@ export function stage(canvas,reduce) {
     particles=Array.from({length:win?100:32},(_,i)=>{
       spray.setColorAt(i,new T.Color([0xffb517,0xff3d89,0x12d2c5,0xffead1,0xc764ff][i%5]));
       const a=Math.random()*tau,v=.9+Math.random()*(win?4:2);
-      return {x,y:1.15,z,vx:Math.sin(a)*v,vy:Math.random()*4+(win?5:2),vz:Math.cos(a)*v};
+      return {x,y:groundLevel(x,z)+1.15,z,vx:Math.sin(a)*v,vy:Math.random()*4+(win?5:2),vz:Math.cos(a)*v};
     });
     spray.instanceColor.needsUpdate=true;
   }
@@ -156,7 +159,7 @@ export function stage(canvas,reduce) {
     if(hero.root.parent!==scene)scene.add(hero.root,feet);
     hero.root.visible=feet.visible=true;
     const {x,z,yaw,jump,speed,angle,win,collected,pose}=p;
-    const y=bridgeY(z)+ringHeight(x,z);
+    const y=bridgeY(z)+ringHeight(x,z)+groundLevel(x,z);
     hero.root.position.set(x,y+jump,z);hero.root.rotation.y=angle;
     hero.animate(t,dt,speed,jump,win||pose>0);
     feet.position.set(x,y+.034,z);
@@ -173,12 +176,22 @@ export function stage(canvas,reduce) {
       scenic=Math.max(scenic,facing);
       if(i===1)millFrame=facing*T.MathUtils.clamp((.82-camera.aspect)*3,0,1);
     }
-    const dist=6.3*millFrame+2.95*scenic+(camera.fov<60?6.35:5.45)+1.72*porch;
-    camera.position.set(x+Math.sin(yaw)*dist,y+2.83+2.4*millFrame+jump*.36,z+Math.cos(yaw)*dist);
-    camera.rotation.set(-.113+.20*porch+.196*scenic-.107*millFrame-p.pitch,yaw,0,'YXZ');
+    const deck=(1-T.MathUtils.smoothstep(Math.hypot(x,z+132),4,11));
+    const cabin=(1-T.MathUtils.smoothstep(Math.hypot(x-31,z+81),4,9))*Math.max(0,Math.cos(yaw))**4;
+    const lake=(1-T.MathUtils.smoothstep(Math.hypot(x+29,z+76),3,10))*Math.max(0,Math.cos(yaw))**4;
+    const climb=T.MathUtils.smoothstep(-z,49,68);
+    const zoom=1+.19*deck;
+    if(zoom!==camera.zoom){camera.zoom=zoom;camera.updateProjectionMatrix()}
+    const dist=2.36*deck+3.64*cabin+1.75*lake+6.3*millFrame+2.95*scenic+(camera.fov<60?6.35:5.45)+1.72*porch;
+    const cx=x+Math.sin(yaw)*dist,cz=z+Math.cos(yaw)*dist;
+    const cy=Math.max(y+2.83+2.4*millFrame+.92*lake+jump*.36,groundLevel(cx,cz)+1.18);
+    camera.position.set(cx,cy,cz);
+    camera.rotation.set(-.113+.20*porch+.196*scenic-.107*millFrame+.12*cabin+.065*deck-.019*lake-p.pitch,yaw,0,'YXZ');
     sky.position.copy(camera.position);
     animateVolcano(t,reduce,0);
     reveal(p,camera.position);
+    if(!ridge&&(p.z< -10||p.sightings===7))ridge=buildRidge(scene);
+    ridge?.update(p,camera,y,t,reduce);
     animateValley(reduce?0:t);
     water.offset.x=-t*.037;
     locals.forEach(({root,animate,a,sh},i)=>{
@@ -201,7 +214,8 @@ export function stage(canvas,reduce) {
         s.scale.setScalar(.155+.105*Math.sin(t*5+k));
       });
     });
-    if(!reduce){
+    dust.visible=climb<.91;
+    if(!reduce&&dust.visible){
       petals.forEach(([u,v,w],i)=>{
         temp.position.set(x+u+Math.sin(t+v)*.42,(v+10-t*.52%10)%10,w+z);
         temp.rotation.set(i+t,i*t*.07,w+t); temp.scale.set(.035,.022,.008);
@@ -215,10 +229,11 @@ export function stage(canvas,reduce) {
       temp.position.set(b.x,b.y,b.z);temp.rotation.set(i+6*t,i*3+t,4*t);
       temp.scale.set(.065,.135,.023);temp.updateMatrix();spray.setMatrixAt(i,temp.matrix);
     });
-    if(particles.length){spray.instanceMatrix.needsUpdate=true;particles=particles.filter(b=>b.y>0)}
+    if(particles.length){spray.instanceMatrix.needsUpdate=true;particles=particles.filter(b=>b.y>groundLevel(b.x,b.z))}
     renderer.render(scene,camera);
   }
   function outlook(t,eruption,markers){
+    ridge?.hide();
     sky.position.copy(lookoutCam.position);
     animateVolcano(t,reduce,eruption);
     reveal(lookoutCam.position,lookoutCam.position);

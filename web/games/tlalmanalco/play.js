@@ -1,30 +1,48 @@
-import {start,flowers,walkable,insideNave,churchDoor,limits,landmarks} from './layout.js';
+import {stops,trailhead} from './highlands.js';
+import {start,flowers,walkable,insideNave,churchDoor,landmarks} from './layout.js';
 
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const turn=(from,to,k)=>from+Math.atan2(Math.sin(to-from),Math.cos(to-from))*k;
 export const all=(1<<flowers.length)-1;
 export function newPlayer(){
-  return {...start,yaw:0,pitch:0,angle:0,jump:0,vy:0,speed:0,pose:0,win:false,inside:false,firstPerson:false,collected:0,stamps:0,route:[],minutes:480};
+  return {...start,yaw:0,pitch:0,angle:0,jump:0,vy:0,speed:0,pose:0,win:false,inside:false,firstPerson:false,collected:0,stamps:0,sightings:0,companion:true,route:[],minutes:480};
+}
+// Change locations without carrying a jump, camera mode or auto-walk across the transition.
+export function relocate(p,arrival={}){
+  const {collected,stamps,sightings,companion,minutes}=p;
+  Object.assign(p,newPlayer(),{collected,stamps,sightings,companion,minutes},arrival);
 }
 export function visitChurch(p,inside){
-  Object.assign(p,newPlayer(),{
-    collected:p.collected,stamps:p.stamps,minutes:p.minutes,inside,
-    x:inside?0:churchDoor.x,z:inside?8.55:-5.7,angle:Math.PI,
-  });
+  relocate(p,{inside,x:inside?0:churchDoor.x,z:inside?8.55:-5.7,angle:Math.PI});
 }
 export function travelTo(p,place){
   const i=landmarks.indexOf(place);
   if(i<0)return;
-  Object.assign(p,newPlayer(),{
-    x:place.x,z:place.z,collected:p.collected,stamps:p.stamps|(1<<i),minutes:p.minutes,
-    angle:i===3?0:Math.PI
-  });
+  relocate(p,{x:place.x,z:place.z,stamps:p.stamps|(1<<i),angle:i===3?0:Math.PI});
+}
+export function visitTrail(p,place){
+  if(place!==trailhead&&!stops.includes(place))return;
+  relocate(p,{x:place.x,z:place.z,angle:Math.PI});
+}
+export function nearbyAnimal(p){
+  if(p.inside||p.z> -72)return -1;
+  return stops.findIndex(({target},i)=>!(p.sightings&(1<<i))&&dist(p,target)<5);
+}
+export function observe(p){
+  const i=nearbyAnimal(p);
+  if(i>=0){
+    p.sightings|=1<<i;
+    if(p.sightings===7)p.companion=true;
+  }
+  return i;
 }
 export function restore(data) {
   const p=newPlayer();
   if(!data||!Number.isInteger(data.collected)||data.collected<0||data.collected>all)return p;
   p.collected=data.collected;
   if(Number.isInteger(data.stamps)&&data.stamps>=0&&data.stamps<16)p.stamps=data.stamps;
+  if(Number.isInteger(data.sightings)&&data.sightings>=0&&data.sightings<=7)p.sightings=data.sightings;
+  if(data.companion===false&&p.sightings===7)p.companion=false;
   if(data.inside===true)visitChurch(p,true);
   const allowed=p.inside?insideNave:walkable;
   if(Number.isFinite(data.x)&&Number.isFinite(data.z)&&allowed(data.x,data.z)){
@@ -43,43 +61,59 @@ function clear(a,b){
   for(let i=1;i<=n;i++)if(!walkable(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n))return false;
   return true;
 }
-let cells;
-function grid(){
-  if(cells)return cells;
-  cells=new Map();
-  for(let u=limits.left*2;u<=limits.right*2;u++) for(let v=limits.top*2;v<=limits.bottom*2;v++) {
-    if(walkable(u/2,v/2))cells.set(u+v*256,{x:u/2,z:v/2});
-  }
-  return cells;
-}
+// A* discovers nearby half-metre cells on demand. The key stride exceeds
+// the whole map width, so an eastward step cannot wrap into another row.
+const key=(x,z)=>Math.round(x*2)+Math.round(z*2)*256;
 export function findRoute(from,to){
+  if(!walkable(from.x,from.z)||!walkable(to.x,to.z))return [];
   if(clear(from,to))return [to];
-  const table=grid(),seen=new Map(),q=[];
-  const origin=Math.round(from.x*2)+Math.round(from.z*2)*256;
-  for(let j=-1;j<=1;j++) for(let i=-1;i<=1;i++){
-    const k=origin+j*256+i;
-    if(table.has(k)&&clear(from,table.get(k))) {q.push(k);seen.set(k,null)}
+  const heap=[],best=new Map();
+  function push(node){
+    best.set(node.key,node);
+    let i=heap.length;
+    while(i&&heap[(i-1)>>1].score>node.score){
+      heap[i]=heap[(i-1)>>1];i=(i-1)>>1;
+    }
+    heap[i]=node;
   }
-  for(let i=0;i<q.length;i++){
-    const k=q[i],at=table.get(k);
+  function pop(){
+    const first=heap[0],last=heap.pop();
+    if(heap.length){
+      let i=0;
+      while(2*i+1<heap.length){
+        let j=i*2+1;
+        if(j+1<heap.length&&heap[j+1].score<heap[j].score)j++;
+        if(heap[j].score>=last.score)break;
+        heap[i]=heap[j];i=j;
+      }
+      heap[i]=last;
+    }
+    return first;
+  }
+  function expand(at,parent,cost){
+    const k=key(at.x,at.z);
+    if((best.get(k)?.cost??Infinity)<=cost||!walkable(at.x,at.z)||!clear(parent??from,at))return;
+    push({...at,key:k,parent,cost,score:cost+dist(at,to)});
+  }
+  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+    const a={x:(Math.round(from.x*2)+i)/2,z:(Math.round(from.z*2)+j)/2};
+    expand(a,null,dist(a,from));
+  }
+  while(heap.length){
+    const at=pop();
+    if(best.get(at.key)!==at)continue;
     if(dist(at,to)<.8&&clear(at,to)){
-      const path=[to];
-      for(let n=k;n!=null;n=seen.get(n))path.unshift(table.get(n));
-      const route=[];
-      let a=from;
-      for(let j=0;j<path.length;j++){
-        if(!clear(a,path[j])){a=path[j-1];route.push({x:a.x,z:a.z})}
+      const path=[to],route=[];
+      for(let v=at;v;v=v.parent)path.push({x:v.x,z:v.z});
+      let anchor=from;
+      for(let j=path.length-2;j>=0;j--){
+        if(!clear(anchor,path[j])){anchor=path[j+1];route.push(anchor)}
       }
       route.push(to);return route;
     }
-    if(!at.edges){
-      at.edges=[];
-      for(const step of [1,-1,256,-256,257,-257,-255,255]){
-        const n=k+step,b=table.get(n);
-        if(b&&clear(at,b))at.edges.push(n);
-      }
+    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(i||j){
+      expand({x:at.x+.5*i,z:at.z+.5*j},at,at.cost+((i&&j)?Math.SQRT1_2:.5));
     }
-    for(const n of at.edges)if(!seen.has(n)){seen.set(n,k);q.push(n)}
   }
   return [];
 }
@@ -116,7 +150,11 @@ export function step(p,dt,input,onFlower) {
     p.pose=0;
     const target=Math.atan2(p.x-ox,p.z-oz);
     p.angle=turn(p.angle,target,1-Math.exp(-17*dt));
-    if(p.route.length&&!input.reduced)p.yaw=turn(p.yaw,target+Math.PI,1-Math.exp(-3*dt));
+    if(p.route.length&&!input.reduced){
+      const destination=p.route.at(-1);
+      const arriving=stops.includes(destination)&&dist(p,destination)<4;
+      p.yaw=turn(p.yaw,arriving?0:target+Math.PI,1-Math.exp(-4*dt));
+    }
   }
   if(p.pose>0||p.win)p.angle=turn(p.angle,p.yaw,1-Math.exp(-14*dt));
   if(p.inside)return;

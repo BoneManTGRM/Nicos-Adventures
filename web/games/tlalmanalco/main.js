@@ -1,6 +1,7 @@
+import {stops,trailhead} from './highlands.js';
 import {stage} from './scene.js';
 import {flowers,nearDoor,churchDoor,landmarks} from './layout.js';
-import {newPlayer,restore,findRoute,step,all,visitChurch,travelTo} from './play.js';
+import {newPlayer,restore,findRoute,step,all,visitChurch,travelTo,visitTrail,nearbyAnimal,observe,relocate} from './play.js';
 import {villageMap} from './map.js';
 import {song} from './sound.js';
 
@@ -18,8 +19,8 @@ let stick=null,swipe=null,right=0,forward=0,timer,stamp='';
 const keys=new Set();
 try{p=restore(JSON.parse(sessionStorage.getItem(storageKey)))}catch{}
 function save(){
-  const {x,z,yaw,minutes,collected,stamps,inside}=p;
-  try{sessionStorage.setItem(storageKey,JSON.stringify({x,z,yaw,minutes,collected,stamps,inside}))}catch{}
+  const {x,z,yaw,minutes,collected,stamps,sightings,companion,inside}=p;
+  try{sessionStorage.setItem(storageKey,JSON.stringify({x,z,yaw,minutes,collected,stamps,sightings,companion,inside}))}catch{}
 }
 function toast(text,ms=2600) {
   clearTimeout(timer);
@@ -31,8 +32,9 @@ function label(id,en,mx){
 }
 function hud(){
   document.documentElement.lang=es?'es-MX':'en';
-  $('location').querySelector('strong').textContent=p.inside?'San Luis':'Tlalmanalco';
-  $('season').textContent=p.inside?tr('Church','Iglesia'):tr('Spring','Primavera');
+  $('location').querySelector('strong').textContent=p.inside?'San Luis':p.z< -48?tr('Highlands','Sierra'):'Tlalmanalco';
+  $('season').textContent=p.inside?tr('Church','Iglesia'):p.z< -48?countSeen()+' / 3':tr('Spring','Primavera');
+  refreshTrail();
   $('door').textContent=p.inside?tr('Exit church','Salir de la iglesia'):tr('Enter church','Entrar a la iglesia');
   $('eyes').hidden=!p.inside;
   $('eyes').textContent=p.firstPerson?tr('Show El Rayo','Ver al luchador'):tr('Look around','Mirar alrededor');
@@ -71,6 +73,7 @@ function dialog(view,title,intro){
   release();paused=true;save();music.toggle(false);
   $('toast').classList.remove('on');
   panel.dataset.view=view;
+  $('maps').hidden=view!=='map';
   $('title').textContent=title;$('intro').textContent=intro;
   $('page').replaceChildren();$('choices').replaceChildren();
   $('emblem').querySelector('use').setAttribute('href',view==='win'?'#flower':'#mask');
@@ -97,8 +100,11 @@ function pause(){
   }
   $('page').append(hints);
   choice(tr('Resume','Continuar'),close);
+  if(p.sightings===7)choice(p.companion?tr('Let the butterfly rest','Dar descanso a la mariposa'):tr('Call the butterfly','Llamar a la mariposa'),()=>{
+    p.companion=!p.companion;save();close();
+  });
   choice(tr('Back to bridge','Volver al puente'),()=>{
-    p={...newPlayer(),collected:p.collected,stamps:p.stamps,minutes:p.minutes};finish=0;save();hud();close();
+    relocate(p);finish=0;save();hud();close();
   });
   choice(tr('Español','English'),()=>{
     es=!es;const url=new URL(location.href);url.searchParams.set('lang',es?'es-MX':'en');history.replaceState(null,'',url);hud();pause();
@@ -120,30 +126,79 @@ function markVisit(place,already){
   }
   save();
 }
-function openMap(){
+const mountainName=place=>es?place.es:place.en;
+function countSeen(){return stops.filter((_,i)=>p.sightings&(1<<i)).length}
+function refreshTrail(){
+  const i=nearbyAnimal(p);
+  $('spot').hidden=i<0;
+  if(i>=0)$('spot').textContent=es?'Observar · '+stops[i].names[1]:'Spot · '+stops[i].names[0];
+}
+function spotAnimal(){
+  if(lookout||paused||finish)return;
+  const i=observe(p);
+  if(i<0)return;
+  const allSeen=p.sightings===7;
+  p.route=[];save();hud();music.pick(allSeen);
+  game.burst(p.x,p.z,allSeen);
+  if(allSeen){
+    toast(tr('All three found! A monarch will follow you.','¡Encontraste a los tres! Una monarca te acompañará.'),5200);
+  }else{
+    toast(stops[i].names[es?1:0]+' · '+countSeen()+' / 3');
+  }
+  canvas.focus({preventScroll:true});
+}
+$('spot').onclick=spotAnimal;
+function openMap(sheet){
   if(!game||finish)return;
+  const high=sheet==='trails'||(sheet!=='town'&&p.z< -48);
   const complete=p.collected===all;
   const count=landmarks.filter((_,i)=>p.stamps&(1<<i)).length;
-  dialog('map','Tlalmanalco',complete?tr('All five flowers found!','¡Ya encontraste las cinco flores!'):
+  const instructions=high?(p.sightings===7?tr('You found all three animals!','¡Encontraste a los tres animales!'):
+    tr('Visit each stop and tap Spot to find its animal.','Visita cada lugar y toca Observar para encontrar al animal.')):
+    (complete?tr('All five flowers found!','¡Ya encontraste las cinco flores!'):
     tr('Tap a flower to walk or a landmark to travel.','Toca una flor para caminar o un lugar para viajar.'));
+  dialog('map',high?tr('Mountain trails','Senderos'):'Tlalmanalco',instructions);
+  $('townTab').textContent=tr('Town','Pueblo');
+  $('trailTab').textContent=tr('Mountain trails','Senderos');
+  $('townTab').setAttribute('aria-pressed',String(!high));
+  $('trailTab').setAttribute('aria-pressed',String(high));
+  $('townTab').onclick=()=>openMap('town');
+  $('trailTab').onclick=()=>openMap('trails');
   const stamps=document.createElement('strong');
-  stamps.textContent=tr('Places visited','Lugares visitados')+'  '+count+' / 4';
+  stamps.textContent=high?(tr('Wildlife','Animales')+'  '+countSeen()+' / 3'):
+    (tr('Places visited','Lugares visitados')+'  '+count+' / 4');
   $('intro').append(stamps);
-  $('page').append(villageMap(p.inside?{...p,...churchDoor,yaw:0}:p,es,f=>{
+  function walk(f){
     if(p.inside){visitChurch(p,false);hud()}
     p.route=findRoute(p,f);close();
     if(!p.route.length){toast(tr('Try moving a step first.','Da un paso e inténtalo otra vez.'));return}
-    toast((es?f.es:f.en)+' · '+tr('Guided walk','Paseo guiado'));
-  },place=>{
+    toast(mountainName(f)+' · '+tr('Guided walk','Paseo guiado'));
+  }
+  function mountainTrip(place){
+    visitTrail(p,place);hud();close();save();
+    toast(mountainName(place));
+  }
+  $('page').append(villageMap(p.inside?{...p,...churchDoor,yaw:0}:p,es,walk,place=>{
+    if(high){mountainTrip(place);return}
     const already=p.stamps&(1<<landmarks.indexOf(place));
     travelTo(p,place);hud();close();markVisit(place,already);
-  }));
-  choice(p.inside?tr('Exit church','Salir de la iglesia'):tr('Visit church','Visitar la iglesia'),()=>{
-    visitChurch(p,false);finish=0;hud();close();save();
-  });
+  },high,()=>mountainTrip(trailhead)));
+  if(high){
+    const next=stops.find((_,i)=>!(p.sightings&(1<<i)))??stops[2];
+    const routes=es?['Caminar al lago','Ir a la cabaña','Ir al mirador']:['Hike to the lake','Hike to the cabin','Hike to the deck'];
+    choice(routes[stops.indexOf(next)],()=>walk(next));
+  }else{
+    choice(p.inside?tr('Exit church','Salir de la iglesia'):tr('Visit church','Visitar la iglesia'),()=>{
+      visitChurch(p,false);finish=0;hud();close();save();
+    });
+  }
   choice(tr('View both peaks','Ver las dos cumbres'),()=>viewPeaks(true));
-  choice(p.inside?tr('Back inside','Volver al interior'):tr('Back to town','Volver al pueblo'),close);
-  if(complete)choice(tr('Play again','Volver a jugar'),restart);
+  if(p.z< -48&&!high)choice(tr('Back to bridge','Volver al puente'),()=>{
+    relocate(p);save();hud();close();
+  });
+  else choice(p.inside?tr('Back inside','Volver al interior'):p.z< -48?
+    tr('Back to trail','Volver al sendero'):tr('Back to town','Volver al pueblo'),close);
+  if(complete&&!high)choice(tr('Play again','Volver a jugar'),restart);
 }
 function enterOrLeave(){
   if(paused||finish||lookout||(!p.inside&&!nearDoor(p)))return;
@@ -159,7 +214,7 @@ function viewPeaks(value){
   $('summits').hidden=!value;
   document.body.classList.toggle('lookout',value);
   if(value){
-    $('return').textContent=p.inside?tr('Back inside','Volver al interior'):tr('Back to town','Volver al pueblo');
+    $('return').textContent=p.inside?tr('Back inside','Volver al interior'):p.z< -48?tr('Back to trail','Volver al sendero'):tr('Back to town','Volver al pueblo');
     $('erupt').textContent=tr('Watch an eruption','Ver una erupción');
     close();$('return').focus({preventScroll:true});
   } else {release();canvas.focus({preventScroll:true})}
@@ -234,7 +289,7 @@ window.addEventListener('keydown',e=>{
   if(e.repeat)return;
   if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();jump()}
   if(e.code==='KeyM')openMap();
-  if(e.code==='KeyF')enterOrLeave();
+  if(e.code==='KeyF'){if(nearbyAnimal(p)>=0)spotAnimal();else enterOrLeave()}
   if(e.code==='KeyV'&&p.inside)$('eyes').click();
   if(e.code==='KeyP')pose();
   if(e.code==='Escape')pause();
@@ -268,7 +323,10 @@ function frame(now){
     forward:forward+press('KeyW','ArrowUp')-press('KeyS','ArrowDown'),
     pan:press('KeyQ')-press('KeyE'),reduced
   };
+  const at=nearbyAnimal(p),onTrail=p.z< -48;
   for(let left=dt;left>0;left-=1/60)step(p,Math.min(left,1/60),input,pickup);
+  if(onTrail!==(p.z< -48))hud();
+  if(at!==nearbyAnimal(p))refreshTrail();
   if(!p.inside&&!finish){
     landmarks.forEach((f,i)=>{
       if(!(p.stamps&(1<<i))&&Math.hypot(f.x-p.x,f.z-p.z)<3.45){
