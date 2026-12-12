@@ -421,6 +421,10 @@ function normalizeLumaPet(candidate: unknown): LumaPet | undefined {
   const name = pet.name.trim().slice(0, 18);
   if (!name || (pet.color !== "coral" && pet.color !== "mint" && pet.color !== "violet")) return undefined;
   const timestamp = (value: unknown) => Math.floor(clampNumber(value, 0, Number.MAX_SAFE_INTEGER, 0));
+  const life = asRecord(pet.life);
+  const stat = (value: unknown, max = 9999999) => Math.floor(clampNumber(value, 0, max, 0));
+  const decor = stat(life?.owned,255) | 1;
+  const slots = Array.from({length:3},(_,i)=>Array.isArray(life?.slots) ? stat(life.slots[i],8) : 0);
   const trail = asRecord(pet.journey);
   const wins = Array.isArray(trail?.wins)
     ? Array.from({length: 4}, (_, index) => Math.floor(clampNumber((trail.wins as unknown[])[index], 0, 9999, 0)))
@@ -429,6 +433,11 @@ function normalizeLumaPet(candidate: unknown): LumaPet | undefined {
   const wear = Math.floor(clampNumber(trail?.wear, 0, 4, 0));
   const home = Math.floor(clampNumber(trail?.home, 0, 4, 0));
   return {
+    ...(life ? { life: {
+      day:stat(life.day), days:stat(life.days), tasks:stat(life.tasks,7), tastes:stat(life.tastes,31),
+      affection:stat(life.affection), games:stat(life.games), trips:stat(life.trips), best:stat(life.best,1000),
+      owned:decor, slots:slots.map((id,i)=>id && (decor & (1 << (id-1))) && slots.indexOf(id)===i ? id : 0)
+    } } : {}),
     ...(trail ? { journey: { wins, owned, wishes: Math.floor(clampNumber(trail.wishes, 0, 999999, 0)), wear: owned & (1 << wear) ? wear : 0,
       home: home && wins[home - 1] > 0 ? home : 0, pearls: Math.floor(clampNumber(trail.pearls, 0, 99999, 0)) } } : {}),
     version: 1, name, color: pet.color, born: timestamp(pet.born), updated: timestamp(pet.updated),

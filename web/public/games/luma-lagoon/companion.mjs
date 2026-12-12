@@ -144,7 +144,7 @@ export function animateCompanion({state,stage,petTap,callPet}) {
       scene.append(node);setTimeout(()=>node.remove(),1650);
     }
   }
-  let routine=null;
+  let routine=null,meal=0;
   const pearl=document.createElement('i');pearl.className='fetchPearl';pearl.hidden=true;pearl.setAttribute('aria-hidden','true');scene.append(pearl);
   function stopTrick(){
     routine=null;pearl.hidden=true;delete scene.dataset.routine;
@@ -161,14 +161,15 @@ export function animateCompanion({state,stage,petTap,callPet}) {
     b.onclick=e=>{e.stopPropagation();b.disabled=true;b.classList.add('popped');setTimeout(()=>b.remove(),220);};
     scene.append(b);setTimeout(()=>b.remove(),3300);
   }
-  function act(kind){
+  function act(kind,snack=0){
     stopTrick();
     expression=kind;held=t+(kind==='feed'?2.3:kind==='wash'?2:1.7);wait=4;
     goalX=x;goalY=y;
     if(kind==='hatch')hatchAt=t;
     else effect(kind,kind==='wash'?12:kind==='nap'?3:7);
     if(kind==='feed'){
-      const berry=document.createElement('span');berry.className='berryTreat';berry.textContent='🍓';berry.setAttribute('aria-hidden','true');
+      meal=snack;
+      const berry=document.createElement('span');berry.className='berryTreat tile';berry.style.backgroundPosition=(snack%4)*100/3+'% '+Math.floor(snack/4)*100/3+'%';berry.setAttribute('aria-hidden','true');
       berry.style.left=limit(x*width,petWidth*.46+3,width-petWidth*.46-3)+facing*petWidth*.14+'px';
       berry.style.top=y*height-petHeight*.24+'px';scene.append(berry);setTimeout(()=>berry.remove(),700);
     }
@@ -191,7 +192,8 @@ export function animateCompanion({state,stage,petTap,callPet}) {
   touch.addEventListener('pointerdown',e=>{rubbed=false;stroke=[e.clientX,e.clientY];touch.setPointerCapture?.(e.pointerId);});
   touch.addEventListener('pointermove',e=>{
     if(!stroke || Math.hypot(e.clientX-stroke[0],e.clientY-stroke[1])<23) return;
-    stroke=null;rubbed=true;if(!state().sleeping)petTap();
+    rubbed=true;if(!state().sleeping)petTap();
+    stroke=scene.classList.contains('washing')?[e.clientX,e.clientY]:null;
   });
   touch.addEventListener('pointerup',()=>{stroke=null;});
   touch.addEventListener('pointercancel',()=>{stroke=null;});
@@ -244,7 +246,7 @@ export function animateCompanion({state,stage,petTap,callPet}) {
     position.style.transform='translate3d('+Math.round((foot-petWidth/2)*10)/10+'px,'+Math.round((y*height-petHeight*.77+bob)*10)/10+'px,0)';
     const tilt=quiet?0:(moving?Math.sin(t*4.3)*2.8:Math.sin(t*1.6)*1.4)+(heldNow&&expression==='love'?Math.sin((held-t)*8)*3.2:0);
     rig.style.transform='rotate('+(tilt+roll)+'deg) scale('+((quiet?facing:turn)*(1-breath*.6))+','+(1+breath)+')';
-    const desired=!s.pet?0:s.sleeping?2:heldNow?({love:1,feed:4,wash:1,wake:5,play:1,hatch:1}[expression]??0):moving||s.playing?3:(s.tired?5:0);
+    const desired=!s.pet?0:s.sleeping?2:heldNow?({love:1,feed:meal===0?4:1,wash:1,wake:5,play:1,hatch:1}[expression]??0):moving||s.playing?3:(s.tired?5:0);
     if(desired!==to){from=blend<.5?from:to;to=desired;blend=0;started=t;}
     blend=quiet?1:smooth(limit((t-started)/.19,0,1));
     if(t>blinkAt+.17)blinkAt=t+2.6+Math.random()*3;
@@ -294,6 +296,15 @@ export function animateCompanion({state,stage,petTap,callPet}) {
         ink.globalAlpha=to===from?1:Math.min(1,.6+blend);
         ink.drawImage(hats,(s.wear-1)*piece,0,piece,hats.height,w*px,h*py,w*.29,h*.25);ink.globalAlpha=1;
       }
+      if(Number(scene.dataset.level)>=4){
+        const a=quiet?0:t;
+        for(let k=0;k<5;k++){
+          const angle=a*.85+k*Math.PI*2/5;
+          const mx=w*(.5+.43*Math.sin(angle)),my=h*(.43+.31*Math.cos(angle));
+          ink.fillStyle=k%2?'#fcdaff':'#ffe393';
+          ink.beginPath();ink.moveTo(mx,my-12);ink.lineTo(mx+6,my);ink.lineTo(mx,my+12);ink.lineTo(mx-6,my);ink.fill();
+        }
+      }
       if(s.mastered){
         ink.strokeStyle='#fff0b5';ink.lineWidth=3;ink.beginPath();ink.ellipse(w*.64,h*.065,w*.135,h*.037,-.08,0,2*Math.PI);ink.stroke();
       }
@@ -308,5 +319,5 @@ export function animateCompanion({state,stage,petTap,callPet}) {
   function wake(){if(!frameHandle && !document.hidden && !scene.hidden && seen)frameHandle=requestAnimationFrame(draw);}
   document.addEventListener('visibilitychange',()=>{prev=0;wake();});
   window.addEventListener('pageshow',wake);
-  return {wake,act,trick};
+  return {wake,act,trick,stopTrick};
 }

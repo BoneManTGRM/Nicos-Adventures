@@ -17,7 +17,7 @@ export function mountHarbor({current,language,update,tone,leaveFireflies}){
   function switchView(target){
     if(trialOpen)return;
     leaveFireflies();
-    view=target;cache='';refresh();
+    view=target;cache='';refresh();window.scrollTo(0,0);
   }
   function refresh() {
     const p=current(), j=journey(p), lang=language(), idx=lang==='es-MX'?1:0;
@@ -32,9 +32,10 @@ export function mountHarbor({current,language,update,tone,leaveFireflies}){
     const bg=destinations[j.home-1]?.art || 'lagoon.webp';
     home.style.backgroundImage='url('+bg+')';
     $('placeName').textContent=j.home ? destinations[j.home-1].name[idx] : w('Moonwater Cove','Bahía de la Luna');
-    $('wallet').textContent='◈ '+j.pearls+' '+w(j.pearls===1?'pearl':'pearls',j.pearls===1?'perla':'perlas');
+    $('wallet').textContent=j.pearls+' '+w(j.pearls===1?'pearl':'pearls',j.pearls===1?'perla':'perlas');
     $('wallet').hidden=!p;
     tabs.hidden=!p;panel.hidden=!p||view==='lagoon';
+    document.getElementById('layout').hidden=!!p&&view!=='lagoon';
     home.hidden=!!p && view!=='lagoon';
     $('home').hidden=!p||view!=='lagoon';
     $('postcards').hidden=!!p;
@@ -140,5 +141,5 @@ export function mountHarbor({current,language,update,tone,leaveFireflies}){
     },afterClose:()=>{trialOpen=false;refresh();$('route-'+route)?.focus({preventScroll:true});}});
   }
   for(const b of $('harborNav').children)b.onclick=()=>switchView(b.dataset.view);
-  return {refresh,view:()=>view};
+  return {refresh,visit:switchView,view:()=>view};
 }

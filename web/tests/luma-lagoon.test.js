@@ -100,3 +100,49 @@ describe('Luma Lagoon expeditions', () => {
     expect(traceCircuit([0,...solvedCircuit.slice(1)])).toEqual({lit:[],complete:false});
   });
 });
+
+import {life,level,trait,record,tend,today,favorite,decorate} from '../public/games/luma-lagoon/life.mjs';
+describe('Luma companion life',()=>{
+  const now = new Date(2026,1,3,12).getTime();
+  it('rewards three different daily activities once, with a safe clock and no attendance penalty',()=>{
+    let p=hatch('Ray','mint',now);
+    expect(trait(p)).toBe(1);
+    for(const a of ['love','love','feed'])p=record(tend(p,a,now).pet,a,now).pet;
+    expect(today(p,now).mask).toBe(3);
+    const prize=record(tend(p,'bubbles',now).pet,'bubbles',now,84);
+    expect(prize.daily).toBe(true);
+    expect(journey(prize.pet).pearls).toBe(12);
+    expect(life(prize.pet)).toMatchObject({days:1,best:84,games:1,tasks:7});
+    expect(record(prize.pet,'love',now-24*hour).daily).toBe(false);
+    expect(today(prize.pet,now-24*hour).mask).toBe(7);
+    expect(today(prize.pet,now+48*hour).mask).toBe(0);
+    expect(life(record(prize.pet,'love',now+48*hour).pet).days).toBe(2);
+  });
+  it('keeps every old stage, adds three and remembers favorite food and decor in a world export',()=>{
+    const old={...testPet(),bond:36};
+    expect(level(old)).toBe(2);
+    expect(level({...old,bond:120})).toBe(5);
+    const i=favorite(old), meal=tend(old,'feed',hour,i);
+    expect(meal.note).toBe('favorite');
+    let p=record(meal.pet,'feed',hour,i).pet;
+    expect(life(p).tastes).toBe(1<<i);
+    expect(decorate(p,1,1)).toBeNull();
+    p=completeTrip(p,1,hour);
+    p=decorate(p,1,1);
+    expect(journey(p).pearls).toBe(1);
+    p=decorate(p,1,2);
+    expect(life(p).slots).toEqual([0,0,2]);
+    expect(journey(p).pearls).toBe(1);
+    const profile={...createProfile('Nico'),lumaLagoon:p};
+    expect(importProfile(exportProfile(profile)).lumaLagoon).toEqual(p);
+    expect(life(decorate(p,1,2)).slots).toEqual([0,0,0]);
+    expect(life({...old,life:{slots:[1,1,8],owned:1}}).slots).toEqual([1,0,0]);
+  });
+  it('lets naps run in the background or end after a dream game',()=>{
+    const p=tend(testPet(),'nap',hour).pet;
+    expect(tend(p,'feed',hour).note).toBe('asleep');
+    expect(tend(p,'dream',hour).pet).toMatchObject({sleeping:false,energy:100});
+    expect(advance(p,5*hour).sleeping).toBe(false);
+    expect(tend(testPet(),'dream',hour)).toBeNull();
+  });
+});

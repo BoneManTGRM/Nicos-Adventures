@@ -51,9 +51,9 @@ export const outfits = [
 ];
 export const wishes = [
   ['love','Give me a little head rub.','¿Me acaricias la cabecita?'],
-  ['feed','Can I have a moon berry?','¿Me das una baya lunar?'],
+  ['feed','Can I have a little snack?','¿Me das una merienda?'],
   ['fireflies','Catch five fireflies with me!','¡Atrapemos cinco luciérnagas!'],
-  ['wash','Let’s make some bubbles!','¡Hagamos burbujas!'],
+  ['wash','Can I have a bubble bath?','¿Me das un baño de espuma?'],
   ['trip','Take me on an expedition.','Llévame de expedición.'],
   ['nap','Tuck me in for a little nap.','Arrópame para una siestecita.'],
 ];

@@ -200,6 +200,10 @@ export type MovieProject = {
 };
 
 export type LumaPet = {
+  life?: {
+    day: number; days: number; tasks: number; tastes: number;
+    affection: number; games: number; trips: number; best: number; owned: number; slots: number[];
+  };
   journey?: { wins: number[]; wishes: number; pearls: number; owned: number; wear: number; home: number };
   version: 1;
   name: string;
