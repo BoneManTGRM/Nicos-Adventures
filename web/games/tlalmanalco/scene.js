@@ -1,0 +1,166 @@
+import * as T from 'three';
+import {buildTown} from './town.js';
+import {makeHero} from './hero.js';
+import {makeLocal} from './locals.js';
+import {bridgeY,flowers} from './layout.js';
+import {canvasMap,place} from './static.js';
+
+const tau=2*Math.PI;
+const pink='#fa4580';
+function petalPath(c) {
+  for(let i=0;i<8;i++) {
+    c.rotate(tau/8);
+    c.beginPath();c.ellipse(0,-60,29,51,0,0,tau);
+    c.stroke();c.fill();
+  }
+}
+function bloom(){
+  return canvasMap(256,256,c=>{
+    c.translate(128,128);
+    c.lineWidth=15;c.strokeStyle='#fffbd7';c.fillStyle=pink;petalPath(c);
+    c.strokeStyle=pink;c.lineWidth=1;petalPath(c);
+    c.fillStyle='#ff98ad';
+    for(let i=0;i<8;i++){
+      c.rotate(tau/8);c.beginPath();c.ellipse(0,-52,12,26,0,0,tau);c.fill();
+    }
+    c.fillStyle='#ffbf15';c.strokeStyle='#fffac8';c.lineWidth=7;
+    c.beginPath(); c.arc(0,0,38,0,tau);c.stroke();c.fill();
+    c.fillStyle='#ffef84';c.beginPath();c.arc(-8,-10,16,0,tau);c.fill();
+  });
+}
+function halo(){
+  return canvasMap(128,128,c=>{
+    const g=c.createRadialGradient(64,64,0,64,64,64);
+    g.addColorStop(0,'#ffffff');g.addColorStop(.4,'#ffffffaa');g.addColorStop(1,'#ffffff00');
+    c.fillStyle=g;c.fillRect(0,0,128,128);
+  });
+}
+export function stage(canvas,reduce) {
+  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(52,1,.08,170);
+  scene.fog=new T.FogExp2(0xfff3df,.0145);scene.background=new T.Color(0x60bded);
+  renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.PCFShadowMap;
+  renderer.shadowMap.autoUpdate=false; renderer.shadowMap.needsUpdate=true;
+  const sun=new T.DirectionalLight(0xffedc0,2.16);
+  sun.position.set(-24,38,17);sun.target.position.set(0,0,4);
+  sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+  Object.assign(sun.shadow.camera,{left:-37,right:37,top:37,bottom:-37,near:.5,far:100});
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.normalBias=.036; sun.shadow.bias=-.00025; sun.shadow.radius=2;
+  scene.add(sun,sun.target,new T.HemisphereLight(0xfffafa,0xffdbd3,1.97));
+  const {sky,water,reveal}=buildTown(scene);
+  const hero=makeHero();scene.add(hero.root);
+  const soft=halo(), blossom=bloom();
+  function shadow(size) {
+    const shadow=new T.Mesh(new T.PlaneGeometry(size,size),
+      new T.MeshBasicMaterial({map:soft,color:0x531637,transparent:true,opacity:.54,depthWrite:false}));
+    shadow.rotation.x=-Math.PI/2; scene.add(shadow);
+    return shadow;
+  }
+  const feet=shadow(1.46);
+  const locals=[
+    ['dog',2.35,10.55,-.76],['vendor',-3.6,8.2,.64],['cat',-3.15,11.75,.12],
+    ['musician',-3.5,-1.2,1.13],['vendor',-12.8,3.65,.1],['cat',8,-8.76,.4],
+    ['musician',12.6,-2,-1.2],['dog',-3,-10,.72],
+  ].map(([kind,x,z,a],i)=>{
+    const actor=makeLocal(kind,i+1);
+    place(scene,actor.root,x,0,z,1,a);
+    const sh=shadow(1.5);sh.position.set(x,.03,z);
+    return {...actor,a};
+  });
+  const icon=new T.SpriteMaterial({map:blossom,transparent:true,depthWrite:false});
+  const glow=new T.SpriteMaterial({map:soft,color:0xffde62,opacity:.7,transparent:true,blending:T.AdditiveBlending,depthWrite:false});
+  const stars=canvasMap(64,64,c=>{
+    c.fillStyle='white';c.beginPath();
+    for(const [x,y] of [[32,0],[39,24],[64,32],[39,40],[32,64],[25,40],[0,32],[25,24]])c.lineTo(x,y);
+    c.fill();
+  });
+  const spark=new T.SpriteMaterial({map:stars,color:0xfffbab,transparent:true,depthWrite:false});
+  const items=flowers.map(f=>{
+    const group=place(scene,new T.Group(),f.x,0,f.z);
+    const light=place(group,new T.Sprite(glow),0,0,0,2.3);
+    const face=place(group,new T.Sprite(icon.clone()),0,0,0,1.06);
+    face.renderOrder=3;
+    const ring=place(group,new T.Mesh(new T.RingGeometry(.49,.55,36),new T.MeshBasicMaterial({color:0xfffea5,side:T.DoubleSide})),0,.03,0);
+    ring.rotation.x=-Math.PI/2;
+    const sparks=Array.from({length:5},()=>place(group,new T.Sprite(spark),0,0,0,.25));
+    return {face,light,sparks,group};
+  });
+  const dust=new T.InstancedMesh(new T.OctahedronGeometry(1),new T.MeshBasicMaterial(),220);
+  const temp=new T.Object3D();
+  const petals=Array.from({length:dust.count},(_,i)=>{
+    dust.setColorAt(i,new T.Color([0xff9ddd,0xfff797,0xeeb3fe,0xfff6ac][i%4]));
+    return [Math.random()*32-16,Math.random()*10,Math.random()*37-16];
+  });
+  dust.frustumCulled=false;if(!reduce)scene.add(dust);
+  let particles=[];
+  const spray=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial(),100);
+  spray.frustumCulled=false;spray.count=0;scene.add(spray);
+  function burst(x,z,win){
+    if(reduce)return;
+    particles=Array.from({length:win?100:32},(_,i)=>{
+      spray.setColorAt(i,new T.Color([0xffb517,0xff3d89,0x12d2c5,0xffead1,0xc764ff][i%5]));
+      const a=Math.random()*tau,v=.9+Math.random()*(win?4:2);
+      return {x,y:1.15,z,vx:Math.sin(a)*v,vy:Math.random()*4+(win?5:2),vz:Math.cos(a)*v};
+    });
+    spray.instanceColor.needsUpdate=true;
+  }
+  function resize(){
+    camera.aspect=innerWidth/innerHeight;
+    camera.fov=T.MathUtils.clamp(70-10*camera.aspect,55,65);
+    camera.updateProjectionMatrix();
+    renderer.setPixelRatio(Math.min(devicePixelRatio,2,Math.sqrt(1900000/(innerWidth*innerHeight))));
+    renderer.setSize(innerWidth,innerHeight,false);
+  }
+  resize(); window.addEventListener('resize',resize);
+  function draw(p,t,dt) {
+    const {x,z,yaw,jump,speed,angle,win,collected,pose}=p;
+    const y=bridgeY(z);
+    hero.root.position.set(x,y+jump,z);hero.root.rotation.y=angle;
+    hero.animate(t,dt,speed,jump,win||pose>0);
+    feet.position.set(x,y+.034,z);
+    feet.rotation.x=-Math.PI/2+(y>0?.148*Math.sin((z-20.5)*Math.PI/11):0);
+    feet.material.opacity=.63-.25*jump;
+    const dist=camera.fov<60?6.35:5.45;
+    camera.position.set(x+Math.sin(yaw)*dist,y+2.83+jump*.36,z+Math.cos(yaw)*dist);
+    camera.rotation.set(-.113-p.pitch,yaw,0,'YXZ');
+    sky.position.copy(camera.position);
+    reveal(p,camera.position);
+    water.offset.x=-t*.037;
+    locals.forEach(({root,animate,a},i)=>{
+      const dx=x-root.position.x,dz=z-root.position.z;
+      const close=Math.hypot(dx,dz)<4.2;
+      const turn=(close?Math.atan2(dx,dz):a)-root.rotation.y;
+      root.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-7*dt));
+      animate(t+.74*i,false,close);
+    });
+    items.forEach(({face,group,light,sparks},i)=>{
+      group.visible=!(collected&(1<<i));
+      if(!group.visible)return;
+      light.position.y=face.position.y=1.16+Math.sin(t*2.8+i)*.1;
+      face.material.rotation=Math.sin(t*2+i)*.14;
+      sparks.forEach((s,k)=>{
+        const a=t*1.45+k*tau/5;
+        s.position.set(.7*Math.cos(a),1.16+Math.sin(a*2)*.68,Math.sin(a)*.5);
+        s.scale.setScalar(.155+.105*Math.sin(t*5+k));
+      });
+    });
+    if(!reduce){
+      petals.forEach(([u,v,w],i)=>{
+        temp.position.set(x+u+Math.sin(t+v)*.42,(v+10-t*.52%10)%10,w+z);
+        temp.rotation.set(i+t,i*t*.07,w+t); temp.scale.set(.035,.022,.008);
+        temp.updateMatrix();dust.setMatrixAt(i,temp.matrix);
+      });
+      dust.instanceMatrix.needsUpdate=true;
+    }
+    spray.count=particles.length;
+    particles.forEach((b,i)=>{
+      b.x+=b.vx*dt;b.z+=b.vz*dt;b.y+=b.vy*dt;b.vy-=dt*9;
+      temp.position.set(b.x,b.y,b.z);temp.rotation.set(i+6*t,i*3+t,4*t);
+      temp.scale.set(.065,.135,.023);temp.updateMatrix();spray.setMatrixAt(i,temp.matrix);
+    });
+    if(particles.length){spray.instanceMatrix.needsUpdate=true;particles=particles.filter(b=>b.y>0)}
+    renderer.render(scene,camera);
+  }
+  return {draw,burst};
+}
