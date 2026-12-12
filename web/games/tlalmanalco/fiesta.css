@@ -110,3 +110,7 @@ body:has(#churchControls:not([hidden]),#spot:not([hidden])) #journal span {displ
  #panel[data-view="journal"] #choices button {font-size:13px;}
  #activity {min-height:36px;bottom:calc(4px + env(safe-area-inset-bottom));padding-block:2px}
 }
+#actions #jump.airborne {
+ background:linear-gradient(#ffca3a,#e6741d);
+ box-shadow:0 3px 0 #a74425,0 0 14px #ffdc7b91;
+}
