@@ -1,7 +1,7 @@
 import {altitude} from './highlands.js';
 
 // X, height relative to the rising air current, Z. Fixed routes make each
-// run comparable with the last. The tour can be won with sideways taps;
+// run comparable with the last. The tour can be flown with sideways drags;
 // the tighter switchbacks on the ace route need both steering axes.
 const routes={
   tour:{
@@ -29,7 +29,7 @@ function ease(t){
 
 // Start climbing five metres ahead of the terrain. Even at full descent
 // the basket clears the pine canopy and the cross on the church tower.
-function current(z){
+export function current(z){
   const tower=ease((18-Math.abs(z+16))/10);
   return 11.5+3.25*ease((launch-z)/21)+1.4*tower+altitude(z-5);
 }
@@ -40,14 +40,14 @@ export function newFlight(course='tour'){
   const gates=path.map(([x,h,z])=>({x,y:current(z)+h,z,hit:null,center:false,at:null}));
   return {
     course,gates,target,radius,speed,
-    x:0,y:current(launch),z:launch,drive:0,lift:0,boosting:false,
+    x:0,y:current(launch),z:launch,drive:0,lift:0,boosting:false,seeking:false,
     time:0,progress:0,index:0,passed:0,centers:0,score:0,bonus:0,
     won:false,done:false,perfect:false
   };
 }
 
 // Speed eases 90% of the way to its target in 0.23 s. Integrate that
-// curve for both live play and the sight, including mid-boost crossings.
+// curve through every crossing independently of lateral steering.
 function advance(f,end,dt){
   const target=routes[f.course].speed*(f.boosting?1.5:1);
   const diff=f.speed-target;
@@ -69,16 +69,36 @@ function advance(f,end,dt){
   return {z,step};
 }
 
+// A drag is displacement, never a command to keep travelling. Apply each
+// delta when it arrives, including swipes completed entirely between frames.
+export function dragFlight(f,dx,dy,shortEdge){
+  if(!f.gates[f.index]||shortEdge<=0)return;
+  const scale=20/clamp(shortEdge,320,680);
+  f.seeking=false;
+  f.x=clamp(f.x+dx*scale,-10,10);
+  if(f.course==='ace'){
+    const base=current(f.z);
+    f.y=clamp(f.y-dy*scale,Math.max(11.5,base-3),base+5);
+  }
+}
+
+// A Tour tap steers toward exactly one ring. It never scores a gate early
+// or carries over to the next gate, and manual input always takes priority.
+export function targetRing(f,index){
+  if(f.course==='tour'&&index===f.index&&f.gates[index])f.seeking=true;
+}
+
 function steer(f,z,dt,right,forward){
   if(f.course==='tour')forward=0;
   const magnitude=Math.max(1,Math.hypot(right,forward));
   const dx=right/magnitude,dy=forward/magnitude;
-  const blend=1-Math.exp(-9*dt);
-  const drive=f.drive+(dx-f.drive)*blend,lift=f.lift+(dy-f.lift)*blend;
-  // Integrate the eased velocity so short taps cover the same distance
-  // on high-refresh displays and on phones rendering fewer frames.
-  f.x=clamp(f.x+8.7*(dx*dt+(f.drive-drive)/9),-10,10);
-  f.drive=drive;
+  if(dx)f.seeking=false;
+  // Ease the hanging rig in the renderer. Player steering starts, stops
+  // and reverses immediately even while the basket is still banking.
+  const delta=f.gates[f.index].x-f.x;
+  const step=f.seeking?clamp(delta,-12*dt,12*dt):8.7*dx*dt;
+  f.x=clamp(f.x+step,-10,10);
+  f.drive=f.seeking?Math.sign(step):dx;
   const base=current(z);
   if(f.course==='tour'){
     // Follow the current and ease between the rings' relative heights.
@@ -90,25 +110,17 @@ function steer(f,z,dt,right,forward){
     f.lift=(h-from)*6*t*(1-t)*f.speed/(start-end)/6.4;
     return;
   }
-  const offset=f.y-current(f.z)+6.4*(dy*dt+(f.lift-lift)/9);
+  const offset=f.y-current(f.z)+6.4*dy*dt;
   f.y=base+clamp(offset,Math.max(-3,11.5-base),5);
-  f.lift=lift;
+  f.lift=dy;
 }
 
-// How far to steer right/up if we release the stick and keep the boost setting.
+// Aim in the rising air's coordinate system. A released manual control
+// always holds its lane, regardless of changes in forward speed.
 export function flightAim(f){
   const g=f.gates[f.index];
   if(!g)return null;
-  const p={...f};
-  while(p.z>g.z){
-    // Only the launch has a moving lower limit. Follow it in short steps
-    // while descending, then integrate the rest of the glide in one step.
-    const dt=f.index===0&&p.lift<-.001?1/60:Infinity;
-    const {z,step}=advance(p,g.z,dt);
-    steer(p,z,step,0,0);
-    p.z=z;
-  }
-  return {dx:g.x-p.x,dy:f.course==='tour'?0:g.y-p.y};
+  return {dx:g.x-f.x,dy:f.course==='tour'?0:g.y-current(g.z)-(f.y-current(f.z))};
 }
 
 function cross(f,g){
@@ -116,6 +128,7 @@ function cross(f,g){
   g.at=f.time;
   g.hit=d<=f.radius;
   g.center=d<=f.radius/2;
+  f.seeking=false;
   f.index++;
   if(!g.hit)return 'miss';
   f.passed++;

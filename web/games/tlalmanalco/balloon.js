@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {bake,beam,box,canvasMap,drum,place,stone} from './static.js';
 import {groundLevel} from './highlands.js';
+import {current} from './flight.js';
 
 const tau=2*Math.PI;
 const navy=0x201538,red=0xe5184a,gold=0xffb421,cream=0xffef95,blue=0x008795;
@@ -8,6 +9,22 @@ const navy=0x201538,red=0xe5184a,gold=0xffb421,cream=0xffef95,blue=0x008795;
 // pilot's world position remains at the floor, including on the sky deck.
 const rigScale=.42;
 export const balloonCenter=5.5*rigScale;
+
+// Orbit around the pilot to keep a distant turn in view. Only this
+// background motion is eased. Steering itself offsets the pilot in the
+// frame immediately, including the first frame after a reversal.
+export function chaseFrame(f,aspect,orbit,dt,reduce){
+  const {clamp,lerp}=T.MathUtils;
+  const limit=clamp(.60*aspect-.15,.025,.24);
+  const yaw=limit*Math.tanh(.026*f.x/limit);
+  const g=f.gates[f.index];
+  const bearing=g?Math.atan2(g.x-f.x,f.z-g.z+11.6):0;
+  const edge=.39*aspect;
+  const angle=bearing+yaw;
+  const target=clamp(1.6*(clamp(angle,-edge,edge)-angle),-.22,.22);
+  const lift=f.course==='ace'?.32*(f.y-current(f.z)):0;
+  return {yaw,lift,orbit:reduce?0:lerp(orbit,target,1-Math.exp(-5*dt))};
+}
 
 // Paint one quarter of the canopy, then repeat it around the four sides.
 function fabric(){
@@ -308,21 +325,17 @@ export function makeBalloon(){
     light.material.opacity=.36+.43*heat;
     envelope.material.emissiveIntensity=.092+.155*heat;
   }
-  let flight,pan=0,scenic=0;
+  let flight,orbit=0,scenic=0;
   function frameCamera(f,lens,aspect,dt,reduce,postcard){
-    const {smoothstep,clamp,lerp}=T.MathUtils;
+    const {smoothstep,lerp}=T.MathUtils;
     const portrait=aspect<.88;
-    const g=f.gates[f.index];
-    // Keep upcoming switchbacks on a phone screen without snapping the
-    // camera across the valley when the next ring becomes active.
-    const bearing=g?Math.atan2(g.x-f.x,f.z-g.z+11.6):0;
-    const target=portrait?clamp(bearing*.42,-.118,.118):0;
     if(flight!==f){
-      flight=f;pan=0;scenic=0;
+      flight=f;orbit=0;scenic=0;
       roll=surge=thrust=0;
     }
+    const view=chaseFrame(f,aspect,orbit,dt,reduce);
     if(!postcard){
-      pan=reduce?0:lerp(pan,target,1-Math.exp(-4*dt));
+      orbit=view.orbit;
       scenic=lerp(scenic,Number(f.wide),reduce?1:1-Math.exp(-6*dt));
     }
     const launch=smoothstep(f.intro||0,0,2.25);
@@ -335,9 +348,9 @@ export function makeBalloon(){
       lens.aspect=aspect;lens.fov=fov;lens.updateProjectionMatrix();
     }
     const d=chase*11.6+side*(portrait?11:9.5)+close*Math.max(6.9,3.46/aspect);
-    const theta=side*(portrait?.344:.48)+close*(postcard?.32:.33+.23*launch);
+    const theta=orbit*chase+side*(portrait?.344:.48)+close*(postcard?.32:.33+.23*launch);
     const pitch=.207*chase+.129*side+.054*close;
-    const h=chase*7.94+side*4.3+close*2.7;
+    const h=chase*(7.94-view.lift)+side*4.3+close*2.7;
     // The final approach starts clear of the last ring and finishes with
     // a soft touchdown on the wooden lookout, even after a boosted run.
     const descent=reduce?Number(f.done):smoothstep(Math.max(0,-119-f.z)+10*(f.landing||0),0,24);
@@ -345,7 +358,7 @@ export function makeBalloon(){
     const y=lerp(f.y-4*launch,floor,descent);
     root.position.set(f.x,y,f.z);
     lens.position.set(f.x+d*Math.sin(theta),y+h,f.z+d*Math.cos(theta));
-    lens.rotation.set(-pitch,theta-pan*chase-side*(portrait?.103:.21),0,'YXZ');
+    lens.rotation.set(-pitch,theta+view.yaw*chase-side*(portrait?.103:.21),0,'YXZ');
     return {skyDrop:chase*10+side*4,turn:close+side};
   }
   return {root,basket,animate,frameCamera};
