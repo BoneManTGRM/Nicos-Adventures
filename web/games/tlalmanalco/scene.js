@@ -177,6 +177,7 @@ export function stage(canvas,reduce) {
     });
     spray.instanceColor.needsUpdate=true;
   }
+  let nativeRatio,flightRatio,slowFrames=0;
   function resize(){
     camera.aspect=innerWidth/innerHeight;
     camera.fov=T.MathUtils.clamp(70-10*camera.aspect,55,65);
@@ -184,7 +185,9 @@ export function stage(canvas,reduce) {
     lookoutCam.aspect=camera.aspect;
     lookoutCam.fov=Math.max(30,Math.atan(.303/camera.aspect)*360/Math.PI);
     lookoutCam.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(devicePixelRatio,2,Math.sqrt(1900000/(innerWidth*innerHeight))));
+    nativeRatio=Math.min(devicePixelRatio,2,Math.sqrt(1900000/(innerWidth*innerHeight)));
+    flightRatio=nativeRatio;slowFrames=0;
+    renderer.setPixelRatio(nativeRatio);
     renderer.setSize(innerWidth,innerHeight,false);
   }
   resize(); window.addEventListener('resize',resize);
@@ -223,6 +226,8 @@ export function stage(canvas,reduce) {
   }
   function endRide(){
     if(!balloon?.root.visible)return;
+    if(renderer.getPixelRatio()!==nativeRatio)renderer.setPixelRatio(nativeRatio);
+    flightRatio=nativeRatio;slowFrames=0;
     ride(null,0,0);balloon.root.visible=false;
     scene.add(hero.root,dog.root,feet,pawShadow);
     feet.visible=true;
@@ -234,15 +239,21 @@ export function stage(canvas,reduce) {
       balloon=makeBalloon();scene.add(balloon.root);
       ride=skyRide(scene,reduce);
     }
+    // The elevated view draws most of the valley at once. Only step down
+    // on sustained slow frames, once per flight, and keep photos sharp.
+    if(!postcard&&flightRatio===nativeRatio&&nativeRatio>1){
+      slowFrames=Math.max(0,slowFrames+(dt>1/28?1:-2));
+      if(slowFrames>=15)flightRatio=Math.max(1,.75*nativeRatio);
+    }
+    const ratio=postcard?nativeRatio:flightRatio;
+    if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
     if(hero.root.parent!==balloon.basket)balloon.basket.add(hero.root,dog.root);
     balloon.root.visible=hero.root.visible=true;
-    balloon.root.position.set(f.x,f.y,f.z);
-    const wide=f.wide||f.intro>0||f.done||postcard;
-    balloon.setPilotView(!wide);
-    balloon.animate(t,dt,f.drive,f.lift,reduce);
+    const {skyDrop,turn}=balloon.frameCamera(f,lens,camera.aspect,dt,reduce,postcard);
+    balloon.animate(t,dt,f.drive,f.lift,reduce,f.boosting);
     hero.dress(s.style,!!s.best);
     hero.root.position.set(-.34,.01,0);
-    hero.root.rotation.y=wide?.28:Math.PI;
+    hero.root.rotation.y=T.MathUtils.lerp(Math.PI,.28,turn);
     hero.animate(t,dt,0,0,postcard||f.done);
     dog.root.visible=s.quest===2||(s.quest===3&&s.pet);
     dog.root.position.set(.71,.39,0);dog.root.rotation.y=.25;
@@ -251,27 +262,16 @@ export function stage(canvas,reduce) {
     drawCup(null,t,dt);
     for(const a of locals)a.root.visible=a.sh.visible=false;
     for(const item of items)item.group.visible=false;
-    const portrait=camera.aspect<.88;
-    if(wide){
-      setLens(portrait?58:54);
-      const d=Math.max(16,8/camera.aspect);
-      const theta=postcard?.32:reduce?.28:.26+.12*Math.min(f.intro||0,2.65);
-      lens.position.set(f.x+Math.sin(theta)*d,f.y+6.3,f.z+Math.cos(theta)*d);
-      lens.lookAt(f.x,f.y+5.4,f.z);
-    }else{
-      setLens(portrait?65:57);
-      lens.position.set(f.x,f.y+4.7,f.z+11.5);
-      lens.rotation.set(-.08,0,0,'YXZ');
-    }
     lighting(f,t,dt,s,celebrate);
     scene.fog.density=.0113;
     sky.position.copy(lens.position);
+    sky.position.y-=skyDrop;
     animateVolcano(t,reduce,0);
     reveal(f,lens.position,true);
     ridge??=buildRidge(scene);
-    ridge.update(f,lens,f.y,t,reduce,true);
+    ridge.update(f,lens,balloon.root.position.y,t,reduce,true);
     animateValley(reduce?0:t);water.offset.x=-t*.037;
-    ride(f,t,dt);
+    ride(f,t,postcard);
     renderer.render(scene,lens);
   }
   function grotto(c,t,dt,s){

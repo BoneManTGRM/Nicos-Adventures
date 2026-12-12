@@ -19,6 +19,11 @@ body:has(#churchControls:not([hidden]),#spot:not([hidden])) #skyTrip {display:no
 #panel[data-view="wardrobe"] #outfits button:last-child svg {width:42px;height:44px;margin:0;}
 #panel[data-view="flightIntro"] #choices button:not(:last-child) {display:grid;min-height:64px;padding:8px}
 #panel[data-view="flightIntro"] #choices small {font-weight:550}
+@media(max-width:345px),(max-height:610px) {
+ #panel[data-view="flightIntro"] #choices small {font-size:12px}
+ #panel[data-view="flightIntro"] #emblem {width:42px;height:42px}
+ #panel[data-view="flightIntro"] #intro {font-size:14px}
+}
 #panel[data-view="flightIntro"] #choices button:nth-child(2) {background:#702f66;color:#fff}
 .prize {font-size:14px;padding:9px 14px;border-radius:16px;background:#feebbd;color:#713516}
 body:is(.flying,.caving) :is(#corner,#atlas,#counter,#churchControls,#activity,#spot),
@@ -31,12 +36,24 @@ body.flying :is(.under,#actions),body.caving .air,body.opening :is(#actions,#sti
  padding:4px 13px 4px 7px;font-variant-numeric:tabular-nums;pointer-events:none}
 #tripReadout svg {width:27px;height:30px}
 #tripPoints {color:#ffdf8d;font-weight:700;font-size:14px;border-left:1px solid #ffffff54;padding-left:7px}
+#flightGoal {display:block;color:#ffe697;font-size:11px;line-height:1.1}
+#flightGoal.met {color:#76ffcb}
 #routeProgress {position:absolute;bottom:-7px;left:6%;width:88%;height:4px;border-radius:3px;background:#ffe374;transform-origin:left}
-#sight {top:calc(env(safe-area-inset-top) + 9%);left:50%;translate:-50% 0;width:58px;height:58px;
- border-radius:50%;background:#341e4099;border:2px solid #ffeac7;pointer-events:none;box-shadow:0 3px 8px #2515284d}
-#sight.onLine {background:#056861c9;border-color:#72ffcc}
-#sight:before,#compassDot {position:absolute;content:'';left:50%;top:50%;translate:-50% -50%;height:15px;width:15px;border-radius:50%;border:1.6px solid #fff}
+#sight {left:50%;translate:-50% 0;pointer-events:none;border-radius:40px;color:#ffedb5;
+ border:2px solid #ffe697;background:#192342eb;box-shadow:0 3px 8px #2515284d}
+#sight:not([hidden]) {display:flex;align-items:center;padding:2px 12px 2px 2px;gap:7px}
+#sight>div+div {min-width:86px}
+html[lang^=es] #sight>div+div {min-width:94px}
+#sight.onLine {background:#005953ed;border-color:#72ffcc;color:#8bffd6}
+#sight b {font-size:15px;line-height:1.2;display:block}
+#ringRange {font-size:12px;color:#fff;display:block;font-variant-numeric:tabular-nums}
+#dial {width:58px;height:58px;border-radius:50%;border:1px solid #fff9;background:#27153062;position:relative}
+#dial:before,#compassDot {position:absolute;content:'';left:50%;top:50%;translate:-50% -50%;height:15px;width:15px;border-radius:50%;border:1.6px solid #fff}
 #compassDot {height:13px;width:13px;background:#ffbe28;box-shadow:0 1px 4px #4411428c}
+body.tour #dial:after {content:'';position:absolute;left:8%;right:8%;top:50%;border-top:1px dashed #fff7;z-index:-1}
+body.tour #knob:after {content:'↔';font:bold 24px system-ui;color:#824326;display:grid;place-items:center;height:100%}
+body.landed :is(#burn,#stick,#perspective) {display:none}
+#perspective[aria-pressed=true] {background:#ffdf86}
 #message,#follow {position:absolute;top:auto;bottom:calc(env(safe-area-inset-bottom) + 15px);left:50%;translate:-50% 0;
  width:max-content;max-width:94vw;padding:9px 16px;min-height:42px;text-align:center}
 #message {pointer-events:none}
@@ -55,6 +72,7 @@ body.caving #toast {top:calc(env(safe-area-inset-top) + 112px);bottom:auto}
 @media(max-height:520px){body.caving #toast{top:calc(env(safe-area-inset-top) + 62px);max-width:48vw}}
 body.caving:has(.treasure) #toast{display:none}
 @media(max-width:570px) {
+ #sight {top:calc(env(safe-area-inset-top) + 73px)}
  #skyTrip {min-height:39px;font-size:13px;padding:3px 10px 3px 4px}
  #skyTrip svg {width:23px;height:26px}
  #message,#follow {font-size:14px;bottom:calc(7px + env(safe-area-inset-bottom))}
@@ -73,7 +91,7 @@ body.caving:has(.treasure) #toast{display:none}
 }
 @media(max-width:345px){
  #tripReadout {gap:4px;padding-inline:6px 10px}
- #sight {top:calc(59px + env(safe-area-inset-top))}
+ #sight {top:calc(66px + env(safe-area-inset-top))}
  #follow {bottom:calc(4px + env(safe-area-inset-bottom));min-height:39px;font-size:13px}
  #getaways small {display:none}
  #panel[data-view="journal"] #intro {font-size:12px;padding-top:3px;margin-bottom:6px}
@@ -83,6 +101,13 @@ body.caving:has(.treasure) #toast{display:none}
  #sight {top:calc(6px + env(safe-area-inset-top))}
  #message,#follow {bottom:calc(4px + env(safe-area-inset-bottom));font-size:13px;min-height:36px;padding-block:4px}
  #tripTools {display:flex}
+ #panel[data-view="flightIntro"] #emblem {display:none}
+ #panel[data-view="flightIntro"] #choices {grid-template-columns:repeat(2,1fr)}
+ #panel[data-view="flightIntro"] #choices button:last-child {grid-column:1/-1}
+ #panel[data-view="flightIntro"] .prize {margin:4px 0}
+}
+@media(max-width:540px) and (max-height:520px){
+ #sight {top:calc(67px + env(safe-area-inset-top))}
 }
 @media(min-width:540px) and (max-height:455px) {
  #panel[data-view="journal"] #intro {display:none}

@@ -112,10 +112,14 @@
     <div id="tripReadout">
       <svg class="air"><use href="#balloon"/></svg>
       <svg class="under"><use href="#gem"/></svg>
-      <b id="tripCount"></b><span id="tripPoints"></span>
+      <div><b id="tripCount"></b><small class="air" id="flightGoal"></small></div>
+      <span id="tripPoints"></span>
       <div class="air" id="routeProgress"></div>
     </div>
-    <div id="sight" class="air" aria-hidden="true"><span id="compassDot"></span></div>
+    <div id="sight" class="air" hidden>
+      <div id="dial" aria-hidden="true"><span id="compassDot"></span></div>
+      <div><b id="guide"></b><small id="ringRange"></small></div>
+    </div>
     <div id="message" hidden></div>
     <div id="tripTools">
       <button id="shutter" class="cream"><svg><use href="#camera"/></svg></button>

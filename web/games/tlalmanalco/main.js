@@ -58,7 +58,8 @@ function hud(){
   label('sound',sounding?'Mute':'Sound on',sounding?'Silenciar':'Activar sonido');
   label('pause','Pause (Esc)','Pausa (Esc)');label('close','Close','Cerrar');
   label('pose','Lucha pose (P)','Pose de lucha (P)');label('jump',s.pilot&&!adventure.cup?'Double jump (Space)':'Jump (Space)',s.pilot&&!adventure.cup?'Salto doble (Espacio)':'Saltar (Espacio)');
-  label('stick','Drag to move','Arrastra para caminar');
+  if(tours.flight)label('stick','Drag to steer','Arrastra para pilotar');
+  else label('stick','Drag to move','Arrastra para caminar');
   $('sound').querySelector('use').setAttribute('href',sounding?'#audio':'#mute');
   const count=flowers.filter((_,i)=>p.collected&(1<<i)).length;
   const progress=count+' / '+flowers.length;
@@ -296,7 +297,10 @@ const joystick=$('stick');
 function moveStick(e){
   if(e.pointerId!==stick)return;
   const b=joystick.getBoundingClientRect(),r=b.width*.3;
-  const x=(e.clientX-b.left-b.width/2)/r,y=(e.clientY-b.top-b.height/2)/r;
+  const origin=swipe?.id===stick?swipe:null;
+  const reach=origin?Math.max(46,r):r;
+  const x=(e.clientX-(origin?.x??b.left+b.width/2))/reach;
+  const y=tours.flight?.course==='tour'?0:(e.clientY-(origin?.y??b.top+b.height/2))/reach;
   const k=Math.max(1,Math.hypot(x,y));
   right=x/k;forward=-y/k;
   if(Math.hypot(x,y)<.09)right=forward=0;
@@ -307,17 +311,28 @@ joystick.onpointerdown=e=>{
   e.preventDefault();stick=e.pointerId;joystick.setPointerCapture(stick);moveStick(e);
 };
 joystick.onpointermove=moveStick;
-joystick.onlostpointercapture=joystick.onpointercancel=joystick.onpointerup=e=>{
+function stopStick(e){
   if(e.pointerId===stick){stick=null;right=forward=0;$('knob').style.transform=''}
-};
+}
+joystick.onlostpointercapture=joystick.onpointercancel=joystick.onpointerup=stopStick;
 canvas.onpointerdown=e=>{
-  if(swipe||paused||adventure.cup||tours.flight||tours.cave?.open)return;
+  if(swipe||paused||adventure.cup||tours.cave?.open)return;
+  if(tours.flight){
+    // One thumb can steer from anywhere on the sky. Boost retains its
+    // own pointer, so either thumb may lift or cancel independently.
+    if(stick!==null||tours.flight.done||e.button!==0)return;
+    e.preventDefault();
+    stick=e.pointerId;canvas.setPointerCapture(stick);
+    swipe={id:stick,x:e.clientX,y:e.clientY};
+    return;
+  }
   const q=tours.cave?.player??p;
   canvas.setPointerCapture(e.pointerId);
   swipe={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:q.yaw,pitch:q.pitch};
 };
 canvas.onpointermove=e=>{
   if(swipe?.id!==e.pointerId)return;
+  if(tours.flight){moveStick(e);return}
   const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;
   if(Math.hypot(dx,dy)>6){
     const q=tours.cave?.player??p;
@@ -329,7 +344,7 @@ canvas.onpointermove=e=>{
   }
 };
 canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
-  if(swipe?.id===e.pointerId)swipe=null;
+  if(swipe?.id===e.pointerId){stopStick(e);swipe=null}
 };
 canvas.oncontextmenu=e=>e.preventDefault();
 const movement=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft','KeyA','KeyW','KeyS','KeyD','KeyQ','KeyE'];
