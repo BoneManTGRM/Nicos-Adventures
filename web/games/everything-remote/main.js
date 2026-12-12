@@ -224,6 +224,7 @@ function change(n,shot,play){
 }
 function stations(){
   open(tr('Choose a channel','Elige un canal'));
+  const court=tag('a',content,tr('CH 07  ·  Play streetball in 3D','CH 07  ·  Juega básquet en 3D'));court.href='?ch=7&lang='+(es?'es-MX':'en');court.className='primary';
   stationsList.forEach((name,i)=>{
     if(i===0||i===3)tag('small',content,i===0?tr('DIRECT THE PLAZA','DIRIGE LA PLAZA'):live.title().toUpperCase());
     const b=button('CH '+two(i+1)+'  ·  '+name,()=>{close();change(i)},'play');
