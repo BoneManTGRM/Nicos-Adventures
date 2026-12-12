@@ -10,14 +10,16 @@ export function LocalWildlifeArt({
   displayName,
   language,
   motion = "idle",
+  frame,
 }: {
   animal: AnimalRecord;
   displayName: string;
   language: Language;
   motion?: WildlifeMotion;
+  frame?: number;
 }) {
   const style = {
-    ...animalForestArtStyle(animal.habitat),
+    ...animalForestArtStyle(animal.habitat,frame),
     "--wildlife-shadow": animal.habitat === "Ocean" ? "#082f49" : "#020617",
   } as CSSProperties;
   const sceneLabel = language === "es-MX" ? "Escena de hábitat ilustrada" : "Illustrated habitat scene";

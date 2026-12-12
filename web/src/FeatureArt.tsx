@@ -131,7 +131,12 @@ export function MonsterStage({ monster, action = "idle", language = "en" }: { mo
 
 export function mergeAnimalLibrary(saved: AnimalRecord[]): AnimalRecord[] {
   const byId = new Map(saved.map((animal) => [animal.id, animal]));
-  return ANIMAL_LIBRARY.map((animal) => ({ ...animal, ...(byId.get(animal.id) || {}) }));
+  // Early profiles stored abbreviated facts and incomplete habitat data.
+  // Keep player progress while always using the current field guide.
+  return ANIMAL_LIBRARY.map((animal) => {
+    const progress = byId.get(animal.id);
+    return { ...animal, discovered: !!progress?.discovered, favorite: !!progress?.favorite };
+  });
 }
 
 export function useMonsterMotion() {

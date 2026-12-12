@@ -1,139 +1,353 @@
-.animal-forest-trail {
+.af-world .animal-forest-trail {
+  --accent: #85efcf;
   display: grid;
-  gap: 14px;
-  margin-bottom: 22px;
-  padding: clamp(15px, 2.5vw, 27px);
-  overflow: hidden;
-  border: 1px solid rgba(110, 231, 183, .4);
-  border-radius: 30px;
-  background:
-    radial-gradient(circle at 90% 3%, rgba(253, 224, 71, .13), transparent 30%),
-    linear-gradient(145deg, #0c3b4a, #06251f 54%, #04130f);
-  box-shadow: 0 28px 90px rgba(0, 0, 0, .36);
-}
-
-.animal-forest-trail__intro small { color: #a7f3d0; font-weight: 900; letter-spacing: .15em; text-transform: uppercase; }
-.animal-forest-trail__intro h2 { margin: 6px 0 8px; font-size: clamp(31px, 5vw, 54px); line-height: 1; }
-.animal-forest-trail__intro p { max-width: 760px; margin: 0; color: #c5ddd3; line-height: 1.55; }
-
-.animal-forest-illustration {
-  position: relative;
+  gap: 12px;
   min-width: 0;
+}
+.af-world .safari-play {
+  display: grid;
   margin: 0;
+  border-radius: 24px;
   overflow: hidden;
-  border: 1px solid rgba(167, 243, 208, .48);
-  border-radius: 26px;
-  background: #0b2530;
-  box-shadow: inset 0 0 75px rgba(2, 8, 23, .28), 0 24px 65px rgba(0, 0, 0, .3);
+  box-shadow: 0 6px 25px #0511274a;
+  border: 1px solid #468576;
+  background: #103337;
 }
-.animal-forest-illustration__art {
+.af-world .animal-forest-illustration__art {
   position: relative;
-  min-height: clamp(390px, 44vw, 520px);
-  overflow: hidden;
-  background-repeat: no-repeat;
-  transition: background-position .7s cubic-bezier(.22, .8, .28, 1), filter .35s ease;
   isolation: isolate;
+  aspect-ratio: 1.26;
+  overflow: hidden;
+  background-color: #1a494c;
+  background-repeat: no-repeat;
 }
-.animal-forest-illustration__art::after {
+.safari-play .animal-forest-illustration__art:before {
   content: "";
   position: absolute;
-  z-index: 2;
   inset: 0;
-  background: linear-gradient(180deg, transparent 58%, rgba(2, 8, 23, .42));
+  background: linear-gradient(#041d2c94, transparent 27%, transparent 70%, #011f2680);
   pointer-events: none;
 }
-.animal-forest-illustration__light {
-  position: absolute;
-  z-index: 1;
-  top: -30%;
-  left: 34%;
-  width: 32%;
-  height: 125%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, .22), transparent 68%);
-  clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
-  mix-blend-mode: screen;
-  animation: habitat-light 7s ease-in-out infinite;
-}
-.animal-forest-illustration__spark {
-  position: absolute;
-  z-index: 3;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #fef08a;
-  box-shadow: 0 0 18px var(--habitat-accent, #a7f3d0);
-  animation: habitat-spark 4.8s ease-in-out infinite;
-}
-.animal-forest-illustration__spark--one { left: 18%; top: 48%; }
-.animal-forest-illustration__spark--two { left: 66%; top: 36%; animation-delay: 1.2s; }
-.animal-forest-illustration__spark--three { left: 82%; top: 58%; animation-delay: 2.5s; }
-.animal-forest-illustration figcaption {
-  position: absolute;
-  z-index: 5;
-  right: 18px;
-  bottom: 18px;
-  left: 18px;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 3px 14px;
+.af-world .safari-location {
+  display: flex;
   align-items: center;
-  padding: 13px 16px;
-  border: 1px solid rgba(167, 243, 208, .38);
-  border-radius: 17px;
-  background: rgba(2, 15, 23, .82);
-  color: #ecfdf5;
-  backdrop-filter: blur(10px);
+  justify-content: space-between;
+  gap: 10px;
+  color: #fff;
+  position: absolute;
+  inset: 11px 13px auto;
+  pointer-events: none;
 }
-.animal-forest-illustration figcaption strong { color: #fef08a; font-size: 13px; }
-.animal-forest-illustration figcaption span { justify-self: end; color: var(--habitat-accent, #a7f3d0); font-weight: 900; }
-.animal-forest-illustration figcaption small { grid-column: 1 / -1; color: #c5ddd3; line-height: 1.35; }
-
-@keyframes habitat-light {
-  0%, 100% { opacity: .44; transform: translateX(-3%); }
-  50% { opacity: .7; transform: translateX(4%); }
+.af-world .safari-location > span {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  background: #051728cf;
+  border: 1px solid #ffffff47;
+  border-radius: 100px;
+  padding: 6px 12px;
+  font-weight: 950;
+  font-size: 14px;
 }
-
-@keyframes habitat-spark {
-  0%, 100% { opacity: .22; transform: translateY(4px) scale(.8); }
-  50% { opacity: 1; transform: translateY(-8px) scale(1.25); }
+.safari-steps i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #bccbcf66;
 }
-
-.animal-forest-trail__habitats { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; }
-.animal-forest-trail__habitat {
+.safari-steps i.now {
+  border: 2px solid #fff3af;
+}
+.safari-steps i.done {
+  background: #ffda6d;
+}
+.af-world button.safari-target {
+  position: absolute;
   display: grid;
-  min-width: 0;
-  min-height: 64px;
+  place-items: stretch;
+  isolation: isolate;
+  min-height: 44px;
+  min-width: 44px;
+  aspect-ratio: 1;
+  border: 0;
+  background: none;
+  padding: 0;
+  box-shadow: none;
+  touch-action: manipulation;
+  border-radius: 40%;
+}
+.safari-target span {
+  display: block;
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 4px 3px #0b08117a);
+  background-repeat: no-repeat;
+  transition:
+    transform 0.22s ease,
+    filter 0.15s;
+}
+.af-world .safari-target.slot-0 {
+  width: 27%;
+  left: 6%;
+  top: 14%;
+}
+.af-world .safari-target.slot-1 {
+  width: 31%;
+  right: 5%;
+  top: 13%;
+}
+.af-world .safari-target.slot-2 {
+  width: 38%;
+  left: 13%;
+  bottom: 1%;
+}
+.af-world .safari-target.slot-3 {
+  width: 26%;
+  right: 12%;
+  bottom: 1%;
+}
+.af-world button[data-species="giraffe"],
+.af-world button[data-species="flamingo"] {
+  width: 30%;
+  top: 12%;
+  left: 4%;
+}
+.af-world button[data-species="poison-dart-frog"] {
+  width: 23%;
+  right: 12%;
+  bottom: 4%;
+}
+.af-world button[data-species="meerkat"] {
+  width: 22%;
+  right: 12%;
+}
+.af-world button[data-species="blue-whale"] {
+  width: 41%;
+  top: 6%;
+  left: 2%;
+}
+.af-world button[data-species="sloth"] {
+  top: 9%;
+  width: 34%;
+}
+.af-world button[data-species="giant-pacific-octopus"],
+.af-world button[data-species="yak"] {
+  width: 32%;
+  right: 5%;
+}
+.safari-target[data-answer="wrong"] span {
+  filter: grayscale(0.9) brightness(0.68);
+}
+.safari-target[data-answer="correct"] span {
+  transform: scale(1.09);
+  filter: drop-shadow(0 0 7px #ffe052);
+}
+.safari-target b,
+.animal-forest-trail__habitat i {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: #fbe77c;
+  border: 2px solid #fffad8;
+  width: 24px;
+  height: 24px;
+  display: grid;
   place-items: center;
-  gap: 3px;
-  padding: 8px 6px;
-  border: 1px solid rgba(167, 243, 208, .2);
+  font-size: 14px;
+  font-weight: 1000;
+  color: #0a3932;
+  border-radius: 50%;
+  font-style: normal;
+}
+@media (hover: hover) {
+  .safari-target:not([aria-disabled="true"]):hover span {
+    transform: translateY(-4px) scale(1.06);
+    filter: drop-shadow(0 0 4px #fff2a3);
+  }
+}
+.safari-stamp {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  top: 42%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-5deg);
+  border: 3px double #fff7b1;
+  padding: 10px 18px;
+  border-radius: 15px;
+  background: #073e39;
+  color: #ffe370;
+  white-space: nowrap;
+  font-weight: 1000;
+  font-size: 19px;
+  box-shadow: 0 8px 24px #07122588;
+}
+.af-world .safari-clue {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 18px;
+  background: linear-gradient(105deg, #174841, #0c343c);
+  border-top: 1px solid #4a7469;
+}
+.af-world .safari-clue small {
+  color: #ffe183;
+  font-size: 11px;
+  font-weight: 950;
+  letter-spacing: 0.105em;
+  display: block;
+  margin-bottom: 4px;
+}
+.af-world .safari-clue h3 {
+  font-size: clamp(17px, 2.2vw, 24px);
+  margin: 0;
+  color: #fffbe9;
+  line-height: 1.22;
+}
+.af-world .safari-clue p {
+  color: #dcf7e8;
+  font-size: 14px;
+  margin: 5px 0 0;
+  line-height: 1.32;
+}
+.af-world .safari-clue button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 7px 13px;
+  color: #dffff2;
+  background: #123235;
+  border: 1px solid #88c6ac;
+  font-weight: 900;
+  border-radius: 15px;
+}
+.af-world .af-next {
+  display: grid;
+  gap: 5px;
+}
+.af-world .af-next button:first-child {
+  background: #ffdf76;
+  color: #18302b;
+  border-color: #ffe69d;
+}
+.af-next svg {
+  width: 16px;
+}
+.af-world .af-trail-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 3px 0 0;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 900;
+}
+.af-trail-title span {
+  font-size: 13px;
+  color: #9cd8ce;
+  font-weight: 750;
+}
+.af-world .animal-forest-trail__habitats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+}
+.af-world .animal-forest-trail__habitat {
+  position: relative;
+  padding: 0;
+  display: grid;
+  overflow: hidden;
+  grid-template-rows: 1fr auto;
+  align-items: stretch;
+  min-height: 68px;
   border-radius: 14px;
-  background: rgba(4, 26, 25, .72);
-  color: #ecfdf5;
-  text-align: center;
+  border: 1px solid #40546b;
+  background: #0f2234;
 }
-
-.animal-forest-trail__habitat span { font-size: 23px; }
-.animal-forest-trail__habitat strong { overflow: hidden; max-width: 100%; font-size: 11px; line-height: 1.15; text-overflow: ellipsis; }
-.animal-forest-trail__habitat[aria-pressed="true"] { border-color: #fde047; background: linear-gradient(145deg, rgba(22, 101, 52, .9), rgba(8, 47, 73, .92)); box-shadow: inset 0 0 0 1px rgba(253, 224, 71, .22), 0 8px 24px rgba(0, 0, 0, .24); }
-.animal-forest-trail__habitat:focus-visible { outline: 3px solid #fef08a; outline-offset: 3px; }
-
-@media (max-width: 1000px) {
-  .animal-forest-trail__habitats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.animal-forest-trail__habitat > span {
+  display: grid;
+  place-items: center;
+  background-color: #265a56;
+  min-height: 37px;
 }
-
-@media (max-width: 620px) {
-  .animal-forest-trail { padding: 13px; border-radius: 23px; }
-  .animal-forest-illustration__art { min-height: 350px; }
-  .animal-forest-illustration figcaption { right: 10px; bottom: 10px; left: 10px; padding: 11px 12px; }
-  .animal-forest-illustration figcaption small { display: none; }
-  .animal-forest-trail__habitats { display: flex; margin-inline: -13px; padding: 2px 13px 8px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
-  .animal-forest-trail__habitats::-webkit-scrollbar { display: none; }
-  .animal-forest-trail__habitat { flex: 0 0 112px; scroll-snap-align: start; }
+.af-world .animal-forest-trail__habitat strong {
+  display: grid;
+  place-items: center;
+  font-size: clamp(11px, 1.3vw, 14px);
+  line-height: 1.06;
+  min-height: 30px;
+  color: #f4f9ff;
+  padding: 4px 1px;
+  overflow-wrap: anywhere;
 }
-
+.af-world .animal-forest-trail__habitat[aria-pressed="true"] {
+  outline: 2px solid #ffde7c;
+  outline-offset: -1px;
+  background: #ffde7c;
+}
+.af-world .animal-forest-trail__habitat[aria-pressed="true"] strong {
+  color: #152739;
+}
+.af-world .animal-forest-trail__habitat i {
+  width: 19px;
+  height: 19px;
+  font-size: 12px;
+  top: 3px;
+  right: 3px;
+}
+@media (min-width: 850px) {
+  .af-world .animal-forest-trail {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 12px 24px;
+  }
+  .af-world .animal-forest-trail > div:first-of-type {
+    grid-row: 1/-1;
+  }
+  .af-world .animal-forest-trail__habitats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .af-world .animal-forest-trail__habitat {
+    grid-template-rows: auto;
+    grid-template-columns: 42% minmax(0, 1fr);
+    text-align: left;
+  }
+  .af-world .animal-forest-trail__habitat strong {
+    font-size: 15px;
+    padding: 6px;
+    justify-items: start;
+  }
+  .af-world .af-trail-title {
+    font-size: 22px;
+  }
+  .af-world .safari-play {
+    height: 100%;
+    grid-template-rows: 1fr auto;
+  }
+  .af-world .animal-forest-illustration__art {
+    aspect-ratio: 1.55;
+  }
+  .af-world .safari-clue {
+    min-height: 102px;
+  }
+}
+@media (max-width: 510px) {
+  .af-world .animal-forest-trail__habitats {
+    column-gap: 5px;
+  }
+  .af-world .safari-clue {
+    padding: 13px;
+  }
+  .af-world .animal-forest-trail__habitat {
+    border-radius: 10px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .animal-forest-trail *,
-  .animal-forest-trail *::before,
-  .animal-forest-trail *::after { animation: none !important; transition: none !important; }
+  .safari-target span {
+    transition: none;
+  }
 }

@@ -1,0 +1,648 @@
+/* Animal Forest keeps the page scrollable in the space between the two app bars. */
+.fw-app[data-active-section="animal-forest"] {
+  --fern: #8ff1ca;
+  --bark: #0c182c;
+  --cream: #fff7d9;
+  background: radial-gradient(ellipse 740px 700px at 45% 170px, #16423e, transparent), #091629;
+}
+.fw-app[data-active-section="animal-forest"] #main-content {
+  width: min(calc(100% - 26px), 1140px);
+  max-width: none;
+  min-width: 0;
+  margin-inline: auto;
+  padding-bottom: 36px;
+}
+.fw-app[data-active-section="animal-forest"] .fw-page-header.atlas-arrival {
+  min-height: 100px;
+  border-radius: 23px;
+  margin: 0 0 10px;
+  background: #0c342f;
+  border: 1px solid #4a776d;
+  padding: 15px 22px;
+}
+.fw-app[data-active-section="animal-forest"] .atlas-arrival:before {
+  background: linear-gradient(90deg, #123832 15%, #123832fa 45%, #12383200 87%);
+}
+.fw-app[data-active-section="animal-forest"] .atlas-arrival img {
+  width: min(52%, 520px);
+  object-position: 50% 30%;
+}
+.fw-app[data-active-section="animal-forest"] .atlas-arrival h1 {
+  margin: 0;
+  font-size: clamp(25px, 3.8vw, 42px);
+  color: var(--cream);
+}
+.fw-app[data-active-section="animal-forest"] .atlas-arrival small {
+  display: none;
+}
+.fw-app[data-active-section="animal-forest"] .atlas-arrival p {
+  margin: 4px 0 0;
+  font-size: 16px;
+}
+.af-world {
+  min-width: 0;
+  scroll-margin-block-start: var(--forest-top, 74px);
+  color: #f1fcfb;
+}
+.af-world [hidden] {
+  display: none !important;
+}
+.af-world button {
+  cursor: pointer;
+  touch-action: manipulation;
+  font-family: inherit;
+}
+.af-world button:disabled {
+  cursor: default;
+}
+.af-world :is(button, input):focus-visible {
+  outline: 3px solid #ffdf77;
+  outline-offset: 2px;
+}
+.af-world .af-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  position: sticky;
+  top: var(--forest-top, 70px);
+  z-index: 15;
+  background: #0c1d2b;
+  box-shadow: 0 6px 12px #03101a45;
+  padding: 5px;
+  gap: 5px;
+  border: 1px solid #355065;
+  border-radius: 18px;
+  margin: 0 0 14px;
+}
+.af-tabs button {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  border: 0;
+  background: none;
+  color: #bcd7df;
+  min-height: 48px;
+  font-size: 16px;
+  font-weight: 900;
+  padding: 5px;
+  border-radius: 13px;
+}
+.af-tabs button[aria-pressed="true"] {
+  background: #a1f2ce;
+  color: #10372e;
+  box-shadow: inset 0 -3px 0 #52b992;
+}
+.af-tabs button b {
+  position: absolute;
+  right: 3px;
+  top: 2px;
+  font-size: 11px;
+  border: 1px solid #192535;
+  color: #202338;
+  background: #ffda66;
+  padding: 1px 5px;
+  border-radius: 100px;
+}
+.af-world .af-collection {
+  margin-top: 25px;
+  scroll-margin-top: 144px;
+}
+.af-collection > header,
+.af-world .af-tools,
+.af-world .af-filters {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
+}
+.af-world .af-collection h2,
+.af-world .af-passport h2 {
+  font-size: clamp(21px, 3vw, 31px);
+  line-height: 1.12;
+  margin: 0;
+  color: var(--cream);
+}
+.af-collection > header strong {
+  color: var(--fern);
+  font-size: 17px;
+}
+.af-world .af-tools {
+  margin: 14px 0 16px;
+}
+.af-tools input {
+  border: 1px solid #4a6478;
+  border-radius: 15px;
+  padding: 10px 15px;
+  min-width: 0;
+  width: 100%;
+  max-width: 550px;
+  font: inherit;
+  font-size: 16px;
+  color: white;
+  background: #111e33;
+  min-height: 46px;
+}
+.af-tools input::placeholder {
+  color: #bccbdd;
+}
+.af-world .af-filters {
+  gap: 6px;
+}
+.af-world .af-filters button,
+.af-world .af-reset {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1;
+  min-width: fit-content;
+  padding: 6px 16px;
+  min-height: 44px;
+  line-height: 1.15;
+  background: #112b3a;
+  color: #b3d7d7;
+  border: 1px solid #345467;
+  border-radius: 13px;
+  font-size: 15px;
+  font-weight: 850;
+}
+.af-world .af-filters [aria-pressed="true"],
+.af-world .af-reset {
+  border-color: var(--fern);
+  background: #224b43;
+  color: #afffd6;
+}
+.af-filters svg {
+  width: 17px;
+}
+.af-world .animal-field-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+.af-world article.animal-card-v2 {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: start;
+  grid-template-rows: auto 1fr;
+  border-radius: 21px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+  background: #122637;
+  border: 1px solid #3b586e;
+  overflow: hidden;
+  scroll-margin: 150px 0 18px;
+  box-shadow: 0 4px 12px #02122440;
+}
+.af-world article.animal-card-v2.is-discovered {
+  border-color: #55be98;
+}
+.af-world .animal-card-v2 .real-animal-photo,
+.af-world .animal-card-v2 .local-wildlife-art {
+  display: grid;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  place-items: center;
+  aspect-ratio: 1.17;
+  overflow: hidden;
+  border-radius: 0;
+}
+.af-world .animal-card-v2 .local-wildlife-art {
+  background-repeat: no-repeat;
+}
+.af-world .animal-card-v2 .local-wildlife-art__animal {
+  width: 83%;
+  max-width: 100%;
+  height: auto;
+  align-self: center;
+  margin: 0;
+  filter: drop-shadow(0 7px 4px #02081b66);
+  transform: translateY(5%);
+}
+.af-world .animal-card-v2 .local-wildlife-art__ground {
+  bottom: 5%;
+}
+.af-world .animal-card-v2 .local-wildlife-art__depth {
+  background: linear-gradient(transparent 75%, #122637a6);
+}
+.af-world .animal-card-v2 .af-name {
+  padding: 10px 13px 15px;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+}
+.af-name small {
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  color: var(--fern);
+  font-weight: 900;
+}
+.af-world .af-name h3 {
+  font-size: clamp(17px, 2.2vw, 23px);
+  line-height: 1.08;
+  margin: 0;
+  color: #fff9e5;
+}
+.af-name > span {
+  font-size: 14px;
+  line-height: 1.2;
+  color: #c5dbe4;
+}
+.af-world .animal-card-v2 .fw-action-row {
+  display: contents;
+}
+.af-world .animal-card-v2 .fw-action-row button {
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  margin: 0;
+  min-width: 0;
+  box-shadow: none;
+  position: absolute;
+}
+.af-world .animal-card-v2 button.animal-open-spotlight {
+  z-index: 5;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  display: block;
+  border-radius: inherit;
+  background: none;
+}
+.af-world .animal-card-v2 button.animal-open-spotlight span {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  color: #fff6cf;
+  font-size: 12px;
+  font-weight: 950;
+  display: grid;
+  place-items: center;
+  min-width: 29px;
+  min-height: 25px;
+  border: 1px solid #fff4;
+  border-radius: 9px;
+  background: #0b1728c9;
+}
+.af-world .animal-card-v2.is-discovered button.animal-open-spotlight span {
+  color: #0c302e;
+  background: var(--fern);
+  font-size: 17px;
+}
+.af-world .animal-card-v2 button.af-heart {
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  top: 4px;
+  right: 4px;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  background: radial-gradient(circle, #09162cca 57%, transparent 59%);
+  color: white;
+  border-radius: 50%;
+}
+.af-world .animal-card-v2 button.af-heart[aria-pressed="true"] svg {
+  color: #ff839d;
+  fill: currentColor;
+}
+.af-world .animal-card-v2:focus-within {
+  outline: 3px solid #ffd667;
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .af-world article.animal-card-v2:hover .local-wildlife-art__animal {
+    transform: scale(1.04);
+  }
+  .af-world button:not(:disabled):hover {
+    filter: brightness(1.13);
+  }
+}
+.af-world .af-dialog {
+  position: fixed;
+  margin: auto;
+  padding: 0;
+  width: min(95vw, 880px);
+  max-width: none;
+  max-height: 91dvh;
+  border-radius: 25px;
+  border: 1px solid #679388;
+  color: white;
+  background: #0d2535;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.af-dialog::backdrop {
+  background: #010916cb;
+  backdrop-filter: blur(6px);
+}
+.af-world .af-close {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  line-height: 1;
+  font-size: 28px;
+  color: white;
+  background: #04192ad9;
+  border: 1px solid #ffffff54;
+  border-radius: 50%;
+}
+.af-world .animal-field-station {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+}
+.af-world .animal-field-station__art,
+.af-world .animal-field-station__art .local-wildlife-art {
+  min-height: 0;
+  height: 100%;
+}
+.af-world .animal-field-station__art .local-wildlife-art__animal {
+  width: min(82%, 350px);
+  margin: 0;
+}
+.af-world .animal-field-station__art .local-wildlife-art > small,
+.af-world .animal-field-station__copy > small {
+  display: none;
+}
+.af-world .animal-field-station__copy {
+  display: grid;
+  padding: 24px;
+  gap: 13px;
+  align-content: center;
+}
+.af-world .animal-field-station__copy h2 {
+  font-size: clamp(25px, 3vw, 32px);
+  padding-right: 36px;
+  line-height: 1.07;
+  margin: 0;
+}
+.af-world .animal-field-station__copy p {
+  font-size: 16px;
+  line-height: 1.35;
+  margin: 0;
+}
+.af-world .animal-field-station__meta {
+  margin: 0;
+  gap: 4px;
+}
+.af-world .animal-field-station__meta span {
+  font-size: 12px;
+  padding: 4px 7px;
+}
+.af-world .animal-field-station__adaptation {
+  font-size: 14px;
+  padding: 10px;
+  gap: 4px;
+  margin: 0;
+}
+.af-world .animal-field-station__movements,
+.af-world .animal-field-station__actions {
+  margin: 0;
+  gap: 5px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.af-world .animal-field-station__movements button {
+  gap: 2px;
+  min-width: 0;
+  min-height: 50px;
+  padding: 5px 2px;
+  font-size: 12px;
+}
+.af-world .animal-field-station__actions {
+  grid-template-columns: 44px minmax(0, 1fr) 44px 44px;
+}
+.af-world .animal-field-station__actions button {
+  padding: 3px;
+  font-size: 16px;
+  min-width: 0;
+}
+.af-world .animal-field-station__actions .animal-field-station__discover {
+  font-size: 14px;
+}
+.af-world .animal-field-dashboard,
+.af-world .field-mission-panel,
+.af-world .animal-generator-game,
+.af-world .af-passport {
+  width: 100%;
+  margin: 12px 0 20px;
+  min-width: 0;
+}
+.af-world .af-passport > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.af-passport p {
+  font-size: 15px;
+  line-height: 1.4;
+  color: #cfe8e7;
+}
+.af-passport button {
+  display: grid;
+  gap: 5px;
+  align-content: center;
+  padding: 10px 4px;
+  background: #152d43;
+  border: 1px dashed #729396;
+  border-radius: 14px;
+  color: white;
+  font-size: 14px;
+  font-weight: 900;
+}
+.af-passport button[data-stamped="true"] {
+  background: #155145;
+  color: #ffeb97;
+  border-color: currentColor;
+  border-style: solid;
+}
+.af-passport button span {
+  font-size: 28px;
+}
+.af-world .animal-generator-game {
+  gap: 16px;
+}
+@media (max-width: 849px) {
+  .af-world .animal-field-guide-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 11px;
+  }
+  .af-world .animal-field-station {
+    grid-template-columns: 1fr;
+  }
+  .af-world .af-dialog {
+    max-width: 520px;
+  }
+  .af-world .animal-field-station__art,
+  .af-world .animal-field-station__art .local-wildlife-art {
+    height: clamp(140px, 33dvh, 310px);
+  }
+  .af-world .animal-field-station__art .local-wildlife-art__animal {
+    width: min(64vw, 31dvh);
+  }
+  .af-world .animal-field-station__copy {
+    padding: 15px;
+    gap: 10px;
+  }
+  .af-world .animal-field-station__copy h2 {
+    padding: 0;
+  }
+  .af-world .animal-field-station__actions {
+    position: sticky;
+    bottom: 0;
+    padding-block: 7px;
+    background: #0e2936;
+  }
+}
+@media (max-width: 690px) {
+  .fw-app[data-active-section="animal-forest"] .fw-page-header.atlas-arrival {
+    padding: 10px 14px;
+    min-height: 75px;
+    margin-bottom: 9px;
+    border-radius: 17px;
+  }
+  .fw-app[data-active-section="animal-forest"] .atlas-arrival p {
+    display: none;
+  }
+  .fw-app[data-active-section="animal-forest"] .atlas-arrival img {
+    width: 49%;
+  }
+  .af-world .af-tabs {
+    gap: 2px;
+    padding: 4px;
+    border-radius: 16px;
+    margin-bottom: 10px;
+  }
+  .af-tabs button {
+    flex-direction: column;
+    font-size: 12px;
+    line-height: 1;
+    gap: 4px;
+    min-height: 48px;
+    padding-inline: 2px;
+  }
+  .af-tabs button svg {
+    width: 19px;
+    height: 19px;
+  }
+  .af-world .animal-field-guide-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .af-world .af-tools {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin: 10px 0;
+  }
+  .af-world .af-filters button {
+    font-size: 13px;
+    padding: 6px 8px;
+  }
+  .af-world .af-collection {
+    margin-top: 18px;
+  }
+  .af-world .animal-card-v2 .real-animal-photo,
+  .af-world .animal-card-v2 .local-wildlife-art {
+    aspect-ratio: 1.07;
+  }
+  .af-world .animal-card-v2 .af-name {
+    padding: 7px 10px 12px;
+  }
+  .af-world .animal-card-v2 .af-name small {
+    font-size: 10px;
+  }
+  .af-world .animal-card-v2 .af-name > span {
+    font-size: 13px;
+  }
+  .af-world article.animal-card-v2 {
+    border-radius: 17px;
+  }
+  .af-world .animal-card-v2 .local-wildlife-art__animal {
+    width: 90%;
+  }
+}
+.af-world .animal-forest-trail:has(> div[hidden]) {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+@media (min-width: 850px) {
+  .af-world .animal-forest-trail:has(> div[hidden]) .animal-forest-trail__habitats {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+#root:has(> .fw-app[data-active-section="animal-forest"]) {
+  height: calc(100dvh - var(--forest-bottom, 0px));
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scroll-padding-top: calc(var(--forest-top, 60px) + 68px);
+}
+body:has(.af-dialog[open]) #root:has(> .fw-app[data-active-section="animal-forest"]) {
+  overflow: hidden;
+}
+html:has(.fw-app[data-active-section="animal-forest"]),
+body:has(.fw-app[data-active-section="animal-forest"]) {
+  height: 100dvh;
+  overflow: hidden;
+  padding-bottom: 0;
+}
+.af-world .animal-generator-game {
+  background: linear-gradient(140deg, #134540, #112538 76%);
+  border: 1px solid #467871;
+}
+.af-world .animal-quiz__answers button.is-right {
+  background: #85efcf;
+  color: #102f30;
+  opacity: 1;
+}
+@media (max-width: 690px) {
+  .af-world .animal-generator-game {
+    padding: 10px;
+  }
+  .af-world .animal-generator-game__copy > small,
+  .af-world .animal-quiz__clue,
+  .af-world .animal-quiz > p {
+    display: none;
+  }
+  .af-world .animal-generator-game__copy h2 {
+    font-size: 20px;
+    line-height: 1.16;
+  }
+  .af-world .animal-generator-game__copy > p {
+    font-size: 14px;
+    margin: 3px 0 9px;
+  }
+  .af-world .animal-quiz {
+    padding: 10px;
+    gap: 9px;
+  }
+  .af-world .animal-quiz__answers {
+    gap: 5px;
+  }
+  .af-world .animal-quiz__answers button {
+    padding: 6px;
+    min-height: 44px;
+    font-size: 14px;
+  }
+}

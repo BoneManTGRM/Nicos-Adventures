@@ -68,13 +68,14 @@ export function AnimalGeneratorGame({
 
   const generate = () => {
     if (tokens < 1) return;
-    const currentIndex = Math.max(-1, animals.findIndex((animal) => animal.id === generatedId));
+    const unseen = animals.filter((animal) => !animal.discovered);
+    const pool = unseen.length
+      ? unseen
+      : animals.filter((animal) => animals.length === 1 || animal.id !== generatedId);
     const randomValue = window.crypto?.getRandomValues
       ? window.crypto.getRandomValues(new Uint32Array(1))[0]
       : Math.floor(Math.random() * 2 ** 32);
-    let index = randomValue % animals.length;
-    if (animals.length > 1 && index === currentIndex) index = (index + 1) % animals.length;
-    const animal = animals[index];
+    const animal = pool[randomValue % pool.length];
     setTokens((current) => current - 1);
     setGeneratedId(animal.id);
     onGenerated(animal.id);
@@ -95,8 +96,8 @@ export function AnimalGeneratorGame({
         <small>{language === "es-MX" ? "JUEGO DE 32 ANIMALES" : "32-ANIMAL REWARD GAME"}</small>
         <h2 id="animal-generator-title">🎲 {language === "es-MX" ? "Generador de animales misteriosos" : "Mystery Animal Generator"}</h2>
         <p>{language === "es-MX"
-          ? "Responde una pregunta para ganar una ficha. Usa la ficha para revelar un animal de cuerpo completo al azar."
-          : "Answer one question to earn a token. Spend the token to reveal a random full-body animal."}</p>
+          ? "Acierta para ganar una ficha. Cámbiala por un animal sorpresa."
+          : "Solve a clue to earn a token. Trade it for a surprise animal."}</p>
 
         <div className="animal-quiz">
           <div className="animal-quiz__hud"><span>🧭 {language === "es-MX" ? "RONDA" : "ROUND"} {questionNumber}</span><span>🔥 {language === "es-MX" ? "RACHA" : "STREAK"} {streak}</span></div>
@@ -105,7 +106,7 @@ export function AnimalGeneratorGame({
           <p>{language === "es-MX" ? "¿Qué animal coincide con esta pista?" : "Which animal matches this clue?"}</p>
           <div className="animal-quiz__answers">
             {quiz.options.map((animal) => (
-              <button type="button" className={guessedIds.includes(animal.id) ? "is-wrong" : ""} key={animal.id} disabled={answered || guessedIds.includes(animal.id)} onClick={() => answer(animal.id)}>
+              <button type="button" className={answered && animal.id === quiz.animal.id ? "is-right" : guessedIds.includes(animal.id) ? "is-wrong" : ""} key={animal.id} disabled={answered || guessedIds.includes(animal.id)} onClick={() => answer(animal.id)}>
                 {localizeAnimalCompat(animal, language).name}
               </button>
             ))}
@@ -130,7 +131,7 @@ export function AnimalGeneratorGame({
         <button type="button" className="animal-generate-button" disabled={tokens < 1} onClick={generate}>
           {tokens < 1 ? `🔒 ${language === "es-MX" ? "Gana una ficha" : "Earn a token"}` : `🪙 ${language === "es-MX" ? "Usar ficha y generar" : "Spend token & generate"}`}
         </button>
-        <small>{language === "es-MX" ? "Cada animal del bosque puede aparecer." : "Every animal in the forest can appear."}</small>
+        <small>{language === "es-MX" ? "Primero aparecen los que faltan en tu guía." : "Animals missing from your guide appear first."}</small>
       </div>
     </section>
   );
