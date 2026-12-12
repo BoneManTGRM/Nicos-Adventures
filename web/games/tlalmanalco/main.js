@@ -1,3 +1,4 @@
+import {bindJump} from './controls.js';
 import {activities} from './activities.js';
 import {readJourney,writeJourney} from './journey.js';
 import {stops,trailhead} from './highlands.js';
@@ -252,7 +253,7 @@ function pose(){
   if(paused||p.win||adventure.cup)return;
   p.route=[];p.pose=2.15;p.firstPerson=false;hud();if(!p.inside)game.burst(p.x,p.z,false);music.pick(false);
 }
-$('jump').onclick=jump;$('pose').onclick=pose;
+bindJump($('jump'),jump);$('pose').onclick=pose;
 const joystick=$('stick');
 function moveStick(e){
   if(e.pointerId!==stick)return;
@@ -348,6 +349,7 @@ function frame(now){
     if(!adventure.cup?.done)step(p,seconds,input,pickup);
     if(adventure.cup)adventure.tick(seconds);
   }
+  $('jump').classList.toggle('airborne',p.jump>0);
   if(onTrail!==(p.z< -48))hud();
   if(at!==nearbyAnimal(p))refreshTrail();
   if(!p.inside&&!finish){
