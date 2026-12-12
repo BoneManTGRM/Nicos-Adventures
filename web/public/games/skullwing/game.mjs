@@ -600,9 +600,10 @@ function schedule(){if(!raf&&mode==='play'&&!dialog)raf=requestAnimationFrame(fr
 function frame(ts){
   raf=0;if(!city||dialog||mode!=='play')return;
   const dt=last?Math.min((ts-last)/1000,.075):0;last=ts;acc+=dt;
+  const scoreBefore=city.score;
   while(acc>=1/120&&!city.done){(city.hunt?huntStep:step)(city,input,1/120);acc-=1/120;}
   for(const e of city.events)receive(e);city.events.length=0;
-  render.render(city,dt);if(city.time>=nextHud||city.done){hud();nextHud=city.time+.075;}
+  render.render(city,dt);if(city.score!==scoreBefore||city.time>=nextHud||city.done){hud();nextHud=city.time+.075;}
   if(hintUntil&&city.time>hintUntil){hintUntil=0;el('hint').textContent='';}
   if(callUntil&&city.time>callUntil){callUntil=0;el('callout').textContent='';}
   schedule();
