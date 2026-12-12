@@ -1,8 +1,12 @@
 import * as T from 'three';
-import {trees,houses,stalls,blocks,overlaps,bridgeY,church,fountain} from './layout.js';
+import {trees,houses,stalls,blocks,overlaps,bridgeY,church,fountain,pines,roads,bridges,landmarks} from './layout.js';
 import {box,place,drum,stone,beam,bake,canvasMap} from './static.js';
 import {jacaranda,shadeTree,pine,nopal,agave,flowerBed} from './gardens.js';
 import {casa,chapel,puesto} from './buildings.js';
+import {kiosco} from './kiosco.js';
+import {arena} from './arena.js';
+import {falls} from './falls.js';
+import {mill} from './mill.js';
 import {valley} from './sky.js';
 
 const pi=Math.PI;
@@ -12,12 +16,12 @@ const sample=a=>a[Math.floor(random()*a.length)];
 const inks=[0xff457a,0xffc129,0x1ac5be,0xac5dd9,0xfa633c];
 const iron=0x343949, tile=0xb6583e, sandstone=0xffcb82;
 function ground(scene) {
-  const map=canvasMap(2048,2048,(c,w)=>{
-    c.scale(w/64,w/64); c.translate(32,27);
-    c.fillStyle='#9bc34c'; c.fillRect(-32,-27,64,64);
-    for(let i=0;i<14000;i++){
+  const map=canvasMap(2560,2560,(c,w)=>{
+    c.scale(w/124,w/124); c.translate(62,58);
+    c.fillStyle='#9bc34c'; c.fillRect(-62,-58,124,124);
+    for(let i=0;i<39000;i++){
       c.fillStyle=sample(['#c3dc59','#aed658','#86b653','#9fcb49']);
-      c.beginPath(); c.ellipse(random()*64-32,random()*64-27,random()*.53,random()*.26,random(),0,7);c.fill();
+      c.beginPath(); c.ellipse(random()*124-62,random()*124-58,random()*.53,random()*.26,random(),0,7);c.fill();
     }
     const street=new Path2D();
     street.roundRect(-3.2,-25,6.4,62,.9);
@@ -29,11 +33,25 @@ function ground(scene) {
     street.roundRect(-15.4,-11.4,23.4,3.1,1);
     street.roundRect(.8,-20.6,6.5,3.8,1);
     street.roundRect(-10,27,19,3,1);
+    for(const route of roads){
+      for(let j=1;j<route.length;j++){
+        const [x,z]=route[j-1],[u,v]=route[j];
+        street.roundRect(Math.min(x,u)-1.74,Math.min(z,v)-1.74,Math.abs(x-u)+3.48,Math.abs(z-v)+3.48,1.3);
+      }
+    }
+    for(const {x,z} of landmarks)street.roundRect(x-6.9,z-5,13.8,10,4);
+    street.roundRect(-9,-45,18,16,5);
+    street.roundRect(-8,37,16,17,5);
     c.strokeStyle='#ccce69'; c.lineWidth=.59; c.stroke(street);
     c.strokeStyle='#edcb8c'; c.lineWidth=.35; c.stroke(street);
     c.save(); c.clip(street);
-    c.fillStyle='#dda472'; c.fillRect(-32,-27,64,64);
-    for(let j=-60;j<83;j++) for(let i=-32;i<30;i++){
+    c.fillStyle='#dda472'; c.fillRect(-62,-58,124,124);
+    function streetBounds(x,z){
+      return Math.abs(x)<21&&z> -25&&z<36 || c.isPointInPath(street,(x+62.34)*w/124,(z+58.22)*w/124);
+    }
+    for(let j=-104;j<125;j++) for(let i=-75;i<75;i++){
+      const x=(i+(j%2)*.5)*.72,z=j*.46;
+      if(!streetBounds(x,z))continue;
       c.fillStyle=sample(['#f8cf94','#ffd99e','#efc38b','#f2c995','#f4c28c','#ffdcaa']);
       c.beginPath(); c.roundRect((i+(j%2)*.5)*.72,j*.46,.691,.43,.08);c.fill();
     }
@@ -55,13 +73,15 @@ function ground(scene) {
         c.fillRect(x+random()*5-2.5,z+random()*5-2.5,.09,.055);
       }
     }
+    for(const [x,z] of pines)shade(x,z,2.3,'#31533395');
+    for(const {site} of landmarks)shade(site.x,site.z,8,'#634430d0');
     for(const [x,z] of houses)shade(x,z,6,'#5c3036db');
     shade(fountain.x,fountain.z,3,'#603738cc');
   });
   map.anisotropy=4;
-  for(const [a,b] of [[-27,15.38],[25.62,37]]){
-    const g=new T.PlaneGeometry(64,b-a),uv=g.attributes.uv;
-    for(let i=0;i<4;i++)uv.setY(i,1-(27+(uv.getY(i)===1?a:b))/64);
+  for(const [a,b] of [[-58,15.38],[25.62,66]]){
+    const g=new T.PlaneGeometry(124,b-a),uv=g.attributes.uv;
+    for(let i=0;i<4;i++)uv.setY(i,1-(58+(uv.getY(i)===1?a:b))/124);
     const mesh=new T.Mesh(g,new T.MeshLambertMaterial({map}));
     mesh.receiveShadow=true; mesh.rotation.x=-pi/2;mesh.position.z=(a+b)/2;scene.add(mesh);
   }
@@ -158,14 +178,14 @@ function river(scene,p){
       c.beginPath();c.ellipse(random()*512,random()*512,random()*17,random()*2,0,0,7);c.fill();
     }
   });
-  map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(7,1);
-  const water=new T.Mesh(new T.PlaneGeometry(68,11),new T.MeshLambertMaterial({map}));
+  map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(13,1);
+  const water=new T.Mesh(new T.PlaneGeometry(128,11),new T.MeshLambertMaterial({map}));
   water.position.set(0,-.55,20.5);water.rotation.x=-pi/2;water.receiveShadow=true;scene.add(water);
   for(const z of [15.32,25.68]){
-    box(p,0x9f7554,0,-.59,z,64,1.11,.22);
-    for(let j=0;j<85;j++){
-      const x=random()*56-28;
-      if(Math.abs(x)>2.5)stone(p,sample([0x867879,0xa78163,0x7c8372]),x,-.38,z+random()-.5,.4+random()*.9,random()*.75,.81);
+    box(p,0x9f7554,0,-.59,z,124,1.11,.22);
+    for(let j=0;j<172;j++){
+      const x=random()*116-58;
+      if(bridges.every(b=>Math.abs(b-x)>2.5))stone(p,sample([0x867879,0xa78163,0x7c8372]),x,-.38,z+random()-.5,.4+random()*.9,random()*.75,.81);
     }
   }
   return map;
@@ -189,20 +209,36 @@ export function buildTown(scene) {
   const p=new T.Group();ground(scene);
   const sky=valley();scene.add(sky);
   const water=river(scene,p);
-  const crossing=new T.Group();bridge(crossing);crossing.scale.x=.84;p.add(crossing); makeFountain(p);
+  for(const x of bridges){
+    const crossing=new T.Group();bridge(crossing);
+    crossing.scale.x=.84;crossing.position.x=x;p.add(crossing);
+  }
+  makeFountain(p);
   const screens=[];
   function solid(model,x,z,scale=1,yaw=0){
     const temp=new T.Group(),batch=new T.Group();
     place(temp,model,x,0,z,scale,yaw); bake(temp,batch,true); scene.add(batch);
     screens.push({batch,block:blocks.find(b=>b.x===x&&b.z===z)});
   }
+  const wheel=mill(),cascade=falls();
+  for(const [i,object] of [[1,wheel],[2,cascade]]){
+    const block=landmarks[i].site;
+    place(scene,object.root,block.x,0,block.z);
+    screens.push({batch:object.root,block});
+  }
+  const park=landmarks[0].site,festival=landmarks[3].site;
+  solid(kiosco(),park.x,park.z);
+  place(p,arena(),festival.x,0,festival.z);
   solid(chapel(),church.x,church.z);
   houses.forEach(([x,z,c,a],i)=>solid(casa(c,i),x,z,1,a));
   stalls.forEach(([x,z,a],i)=>solid(puesto(inks[i],i),x,z,1,a));
   trees.forEach(([x,z,s],i)=>solid((i%3===1?shadeTree:jacaranda)(i+1),x,z,s,i));
+  pines.forEach(([x,z,s],i)=>solid(pine(i+2),x,z,s,i));
   function reveal(player,camera) {
     for (const {batch,block} of screens) {
-      batch.visible=true;
+      const d2=(player.x-block.x)**2+(player.z-block.z)**2;
+      batch.visible=d2<58**2;
+      if(d2>17**2)continue;
       for(let i=1;i<=14;i++) {
         const t=i/14;
         const x=player.x+(camera.x-player.x)*t, z=player.z+(camera.z-player.z)*t;
@@ -236,8 +272,31 @@ export function buildTown(scene) {
       place(p,(x>7?nopal:agave)(x+z+5),s*x,0,z,.78,x);
     }
   }
-  for(let i=0;i<174;i++){
-    const a=i*2*pi/174,r=34+random()*7;
+  flagLine(scene,p,-7.8,41,7.8,41,6.6,1.02);
+  flagLine(scene,p,-7.8,51,7.8,51,6.6,1.02);
+  flagLine(scene,p,-9,-34,9,-34,7.9,1.23);
+  flagLine(scene,p,-49,-13,-33,-13,6.2,.95);
+  for(const side of [-1,1]){
+    for(const z of [13.7,27.4]){
+      for(const off of [-2.9,2.9])lantern(p,side*30+off,0,z);
+    }
+    for(const [x,z] of [[7,41],[7,50],[9,-31],[9,-39],[30,7],[36,10],[27,37],[38,46],[35,-10]]){
+      lantern(p,side*x,0,z);
+    }
+    for(let j=0;j<6;j++){
+      place(p,flowerBed(43+j),side*6.3,0,40+j*2,1,pi/2);
+      place(p,flowerBed(63+j),side*6.1,0,-34-j*1.7,.94,pi/2);
+      place(p,flowerBed(81+j),side*(33.8+j*2.5),0,14,.89);
+      place(p,flowerBed(87+j),side*(33.8+j*2.5),0,26.8,.89);
+    }
+    for(let k=0;k<18;k++){
+      const a=k*2.4,x=side*(40+Math.sin(a)*7),z=-41+Math.cos(a)*4;
+      place(p,agave(k),x,0,z,.66,a);
+    }
+  }
+  // Keep the wooded rim beyond the playable rectangle on all four sides.
+  for(let i=0;i<220;i++){
+    const a=i*2*pi/220,r=(60+random()*6)/Math.max(Math.abs(Math.sin(a)),Math.abs(Math.cos(a)));
     const x=Math.sin(a)*r,z=Math.cos(a)*r+4;
     stone(p,sample([0x64aa6a,0x83b958,0x59a370]),x,-1.6,z,7,2+random()*4,7);
     place(p,pine(i+1),x,0,z,.55+random()*.95,a);
@@ -248,5 +307,9 @@ export function buildTown(scene) {
     for(let k=-1;k<=1;k++)drum(p,0x75af41,x+k*.06,.076,z,.003,.044,.17+random()*.22,3).rotation.z=-k*.44;
   }
   bake(p,scene);
-  return {sky,water,reveal};
+  const animateValley=t=>{
+    if(wheel.root.visible)wheel.animate(t);
+    if(cascade.root.visible)cascade.animate(t);
+  };
+  return {sky,water,reveal,animateValley};
 }

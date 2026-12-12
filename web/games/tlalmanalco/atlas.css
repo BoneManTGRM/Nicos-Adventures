@@ -1,0 +1,58 @@
+.board.valley {
+  aspect-ratio:1;
+  container-type:inline-size;
+  overflow:clip;
+  touch-action:none;
+  user-select:none;
+  background:#bad580;
+  border-color:#e4cc9f;
+  isolation:isolate;
+}
+.valley .terrain {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.valley:focus-visible {outline:3px solid #107377;}
+.valley[data-zoom] {cursor:grab}
+.valley.dragging {cursor:grabbing}
+.valley button {touch-action:none}
+.valley .pin {width:clamp(30px,12cqw,45px);height:clamp(30px,12cqw,45px)}
+.valley .pin svg,.valley .pin.done span {width:clamp(23px,9cqw,36px);height:auto;aspect-ratio:1}
+.valley .pin.done span {display:grid;place-items:center;font-size:18px;border:2px solid #fff;}
+.valley .place-pin {
+  position:absolute;translate:-50% -42%;display:grid;justify-items:center;
+  border-radius:20px;background:transparent;
+  filter:drop-shadow(0 1.5px 1px #1c505576);
+}
+.valley .place-pin[data-area="north"] {translate:-50% -88%}
+.valley .place-pin svg {
+  width:clamp(32px,11cqw,49px);height:auto;aspect-ratio:1;
+  border-radius:50%;background:#10686d;border:2px solid #fffcda;
+}
+.valley .place-pin span {
+  white-space:nowrap;margin-top:-5px;
+  background:#0c5558;color:#fffde8;line-height:1.2;font-size:clamp(10px,3.3cqw,15px);
+  font-weight:750;padding:3px 6px;border:1.5px solid #fffcda;border-radius:20px;
+}
+.valley .place-pin.stamped:after {
+  content:'✓';position:absolute;top:-3px;left:58%;
+  border:1.5px solid #fff;color:#164938;background:#ffe667;
+  border-radius:50%;line-height:1.3em;width:1.3em;font-size:14px;font-weight:900;
+}
+.valley .map-tools {
+  position:absolute;bottom:8px;left:8px;right:8px;
+  display:flex;align-items:center;gap:3px;pointer-events:none;
+}
+.valley .map-tools button {
+  border-radius:50%;width:clamp(34px,12cqw,46px);aspect-ratio:1;
+  background:#fffbee;color:#284441;box-shadow:0 1px 4px #263d4c55;
+  display:grid;place-items:center;pointer-events:auto;
+}
+.valley .map-tools svg {width:60%;height:60%}
+.valley .map-tools button:last-child {margin-left:auto;color:#1455ad}
+.valley .map-tools button:disabled {opacity:.65;cursor:default}
+.valley button:focus-visible {outline:3px solid #6540a4;outline-offset:1px}
+.valley .map-player {
+  position:absolute;translate:-50% -50%;width:clamp(17px,6cqw,26px);aspect-ratio:1;
+  pointer-events:none;filter:drop-shadow(0 1px 1.5px #1d284b99);
+}
+.valley .map-player svg{width:100%;height:100%}
+.valley .place-pin[data-area=west] {translate:-42% -42%}
+.valley .place-pin[data-area=west] span {max-width:27cqw;white-space:normal}
