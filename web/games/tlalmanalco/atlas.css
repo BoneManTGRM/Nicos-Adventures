@@ -56,3 +56,14 @@
 .valley .map-player svg{width:100%;height:100%}
 .valley .place-pin[data-area=west] {translate:-42% -42%}
 .valley .place-pin[data-area=west] span {max-width:27cqw;white-space:normal}
+.valley.highlands {background:#91cb8b;border-color:#c3d7db}
+.valley.highlands .place-pin svg {background:#275278;border-color:#fffef2}
+.valley.highlands .place-pin span {background:#1b4162;color:#fffef2;border-color:#fffef2}
+.valley.highlands .place-pin[data-area=trailhead] {translate:-50% -53%}
+.valley.highlands .place-pin[data-area=trailhead] svg,
+.valley.highlands .place-pin[data-area=trailhead] span {background:#195a46}
+.valley.highlands .place-pin[data-area=trailhead] span {max-width:32cqw;white-space:normal;text-wrap:balance}
+.valley.highlands .place-pin[data-area=sky] {translate:-50% -26%}
+@container (max-width:290px) {
+  .valley.highlands .map-tools {bottom:5px;left:5px;right:5px}
+}

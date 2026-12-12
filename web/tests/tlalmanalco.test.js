@@ -1,6 +1,7 @@
+import { stops, trailhead, groundLevel } from '../games/tlalmanalco/highlands.js';
 import { describe, expect, it } from 'vitest';
 import { flowers, start, walkable, insideNave, nearDoor, bridges, landmarks, ringHeight } from '../games/tlalmanalco/layout.js';
-import { all, findRoute, newPlayer, restore, step, visitChurch, travelTo } from '../games/tlalmanalco/play.js';
+import { all, findRoute, newPlayer, restore, step, visitChurch, travelTo, visitTrail, observe, nearbyAnimal } from '../games/tlalmanalco/play.js';
 
 const idle = {right:0,forward:0,pan:0};
 const tick=(p,input=idle,onPick=()=>{})=>step(p,1/60,input,onPick);
@@ -132,5 +133,47 @@ describe('the expanded valley',()=>{
     expect(restore(p).stamps).toBe(15);
     expect(restore({collected:9,stamps:256}).stamps).toBe(0);
     expect(restore({collected:9}).collected).toBe(9);
+  });
+});
+
+describe('mountain trails',()=>{
+  it('connects the town, trailhead, lake, cabin and deck without crossing the railings or the pond',()=>{
+    const p=newPlayer();
+    expect(walkable(-29,-91)).toBe(false);
+    expect(walkable(31,-91)).toBe(false);
+    expect(walkable(0,-136.72)).toBe(false);
+    for(const stop of [trailhead,...stops,flowers[0]]){
+      p.route=findRoute(p,stop);
+      expect(p.route.length).toBeGreaterThan(0);
+      let blocked=false;
+      for(let i=0;i<2900&&p.route.length;i++){
+        tick(p);blocked ||= !walkable(p.x,p.z);
+      }
+      expect(blocked).toBe(false);
+      expect(p.route).toHaveLength(0);
+      expect(Math.hypot(stop.x-p.x,stop.z-p.z)).toBeLessThan(1.5);
+    }
+    expect(groundLevel(0,-48)).toBe(0);
+    expect(groundLevel(0,-76)).toBe(5);
+    expect(groundLevel(0,-132)).toBeCloseTo(13.18);
+  });
+  it('awards each wildlife encounter once and preserves old progress during travel',()=>{
+    const p=restore({collected:3,stamps:15,x:0,z:21,minutes:667});
+    expect(p.sightings).toBe(0);
+    expect(observe(p)).toBe(-1);
+    for(const [i,stop] of stops.entries()){
+      visitTrail(p,stop);
+      expect(nearbyAnimal(p)).toBe(i);
+      expect(observe(p)).toBe(i);
+      expect(observe(p)).toBe(-1);
+      expect(p.sightings).toBe((1<<(i+1))-1);
+    }
+    p.companion=false;
+    visitChurch(p,true);
+    expect(nearbyAnimal(p)).toBe(-1);
+    travelTo(p,landmarks[1]);
+    expect(restore(p)).toMatchObject({sightings:7,companion:false,collected:3,stamps:15,minutes:667});
+    expect(restore({...p,sightings:8}).sightings).toBe(0);
+    expect(newPlayer().sightings).toBe(0);
   });
 });
