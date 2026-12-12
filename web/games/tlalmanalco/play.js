@@ -152,7 +152,7 @@ export function step(p,dt,input,onFlower) {
     p.angle=turn(p.angle,target,1-Math.exp(-17*dt));
     if(p.route.length&&!input.reduced){
       const destination=p.route.at(-1);
-      const arriving=stops.includes(destination)&&dist(p,destination)<4;
+      const arriving=(stops.includes(destination)||destination.faceNorth)&&dist(p,destination)<4.7;
       p.yaw=turn(p.yaw,arriving?0:target+Math.PI,1-Math.exp(-4*dt));
     }
   }

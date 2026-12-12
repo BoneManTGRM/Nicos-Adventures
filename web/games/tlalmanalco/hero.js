@@ -1,14 +1,23 @@
 import * as T from 'three'
 
-const teal = '#00c8c4', jade = '#007887', ice = '#a5fff4'
-const berry = '#ed164c', plum = '#9a0a38', ink = '#151331', gold = '#ffb521', light = '#fff189'
-const skin = '#db8954', tau = Math.PI * 2
+const palettes = {
+  rayo: {teal:'#00c8c4',jade:'#007887',ice:'#a5fff4',berry:'#ed164c',plum:'#9a0a38',gold:'#ffb521',light:'#fff189',dusk:'#00afbc',night:'#004574'},
+  lava: {teal:'#ff4022',jade:'#9c0e27',ice:'#ffbd36',berry:'#292236',plum:'#110f21',gold:'#ff9411',light:'#fff387',dusk:'#ea2423',night:'#660c29'},
+  cielo:{teal:'#39359f',jade:'#18175b',ice:'#93efff',berry:'#883ede',plum:'#411484',gold:'#afdaff',light:'#f7fbff',dusk:'#292076',night:'#140f42'},
+  oro:  {teal:'#ffae0e',jade:'#b8540f',ice:'#fff396',berry:'#cd1233',plum:'#67091f',gold:'#ffd94c',light:'#fff9c2',dusk:'#f18d11',night:'#8b3514'},
+}
+const {teal,jade,ice,berry,plum,gold,light} = palettes.rayo
+const swatches = new Map(Object.entries(palettes.rayo).map(([key,color])=>[color,key]))
+const ink = '#151331', skin = '#db8954', tau = Math.PI * 2
 
-function painted(w,h,draw){
-  const canvas = document.createElement('canvas')
-  canvas.width = w
-  canvas.height = h
+function painted(w,h,draw,texture){
+  const canvas = texture?.image ?? document.createElement('canvas')
+  if(!texture){
+    canvas.width = w
+    canvas.height = h
+  }
   const c = canvas.getContext('2d')
+  c.save()
   c.lineJoin = c.lineCap = 'round'
   const path = (d,color,line,width) => {
     const p = new Path2D(d)
@@ -30,21 +39,27 @@ function painted(w,h,draw){
     path(d+'Z',color,border,width)
   }
   draw(c,path,oval,star)
-  const texture = new T.CanvasTexture(canvas)
+  c.restore()
+  if(texture){
+    texture.needsUpdate=true
+    return texture
+  }
+  texture = new T.CanvasTexture(canvas)
   texture.colorSpace = T.SRGBColorSpace
   texture.anisotropy = 2
   return texture
 }
 
 // Longitude zero faces forward. The crossed cords at the seam face the chase camera.
-function mask(closed){
+function mask(closed,style='rayo',texture){
+  const {teal,jade,ice,berry,plum,gold,light,dusk,night}=palettes[style]
   return painted(1536,768,(c,path,oval,star)=>{
     c.scale(.75,.75)
     const base = c.createLinearGradient(0,0,0,1024)
     base.addColorStop(0,jade)
     base.addColorStop(.43,teal)
-    base.addColorStop(.62,'#00afbc')
-    base.addColorStop(1,'#004574')
+    base.addColorStop(.62,dusk)
+    base.addColorStop(1,night)
     c.fillStyle=base
     c.fillRect(0,0,2048,1024)
     for(const s of [-1,1]){
@@ -116,10 +131,11 @@ function mask(closed){
       star(0,246,57,light,plum,10)
       c.restore()
     }
-  })
+  },texture)
 }
 
-function cloak(){
+function cloak(style='rayo',belt=false,texture){
+  const {teal,jade,ice,berry,plum,gold,light}=palettes[style]
   return painted(512,512,(c,path,oval,star)=>{
     c.translate(256,0)
     c.fillStyle=berry
@@ -128,6 +144,17 @@ function cloak(){
       c.save()
       c.scale(s,1)
       path('M 128 0 L 217 312 L 167 230 L 224 445 L 256 458 V 0Z',plum)
+      if(style==='lava'){
+        path('M 0 488 L 49 387 58 444 Q 117 413 94 341 L 126 373 119 298 Q 206 345 182 425 L 228 292 244 484Z',teal)
+        path('M 75 486 Q 157 440 148 377 L 194 450 225 397 236 486Z',gold)
+      }else if(style==='cielo'){
+        path('M 66 0 L 96 83 193 51 214 118 M 172 283 L 201 353 169 423 91 398',null,ice,3)
+        for(const [x,y] of [[96,83],[193,51],[214,118],[172,283],[201,353],[169,423],[91,398]])
+          star(x,y,11,light)
+      }else if(style==='oro'){
+        path('M 139 0 L 181 119 220 97 188 283 232 252 197 456 251 490 255 0Z',ink)
+        path('M 177 0 L 197 66 245 41 M 83 456 L 197 434 210 349',null,gold,8)
+      }
       path('M 244 0 V 486 H -1',null,gold,24)
       path('M 229 0 V 465 H -1',null,light,5)
       path('M 60 224 L 204 136 150 226 208 210 90 325Z',teal,ink,14)
@@ -139,12 +166,19 @@ function cloak(){
     oval(0,236,134,135,ink)
     oval(0,236,119,121,teal)
     oval(0,236,105,107,jade)
+    c.save()
+    if(belt) c.translate(0,-28)
     const flash='M 8 76 L -88 264 -5 250 -65 404 102 193 24 209 98 76Z'
     path(flash,gold,ink,27)
     path(flash,gold,light,9)
     path('M 24 104 L -56 239 -14 230 71 104Z',light)
-    star(0,441,21,light)
-  })
+    c.restore()
+    if(belt){
+      path('M -75 398 L -25 426 0 373 25 426 75 398 55 457 H -55Z','#ffb510',ink,9)
+      path('M -44 446 H 44',null,'#fff8b7',8)
+      oval(0,427,10,10,'#d80e24')
+    }else star(0,441,21,light)
+  },texture)
 }
 
 // Bake the rigid details on each animated joint into a single vertex-coloured mesh.
@@ -152,13 +186,14 @@ function joint(parent,x,y,z){
   const node=new T.Group()
   parent.add(node)
   node.position.set(x,y,z)
-  const positions=[],normals=[],colors=[]
+  const positions=[],normals=[],colors=[],dyes=[]
   function add(geometry,color,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0){
     const g=geometry.index ? geometry.toNonIndexed() : geometry
     g.scale(sx,sy,sz).rotateX(rx).rotateY(ry).rotateZ(rz).translate(x,y,z)
     const {position,normal}=g.attributes
     positions.push(...position.array)
     normals.push(...normal.array)
+    if(swatches.has(color)) dyes.push([swatches.get(color),colors.length/3,position.count])
     const {r,g:green,b}=new T.Color(color)
     for(let i=0;i<position.count;i++) colors.push(r,green,b)
   }
@@ -187,6 +222,7 @@ function joint(parent,x,y,z){
   }
   function finish(){
     const g=new T.BufferGeometry()
+    g.userData.dyes=dyes
     for(const [name,array] of [['position',positions],['normal',normals],['color',colors]])
       g.setAttribute(name,new T.Float32BufferAttribute(array,3))
     node.add(new T.Mesh(g,new T.MeshPhongMaterial({vertexColors:true,shininess:23,specular:0x17101a})))
@@ -195,9 +231,10 @@ function joint(parent,x,y,z){
   return {node,orb,band,badge,bolt,finish}
 }
 
-function makeCape(parent){
+function makeCape(parent,wardrobe){
   const geometry=new T.PlaneGeometry(1,1,20,16)
   const material=new T.MeshLambertMaterial({map:cloak(),side:T.DoubleSide})
+  wardrobe.cloak=(style,belt)=>cloak(style,belt,material.map)
   const cape=new T.Mesh(geometry,material)
   parent.add(cape)
   const {uv,position}=geometry.attributes
@@ -215,9 +252,13 @@ function makeCape(parent){
   }
 }
 
-function makeHead(parent){
+function makeHead(parent,wardrobe){
   const head=joint(parent,0,.822,.01)
   const open=mask(false), shut=mask(true)
+  wardrobe.mask=style=>{
+    mask(false,style,open)
+    mask(true,style,shut)
+  }
   const sphere=new T.SphereGeometry(1,52,36)
   sphere.rotateY(-Math.PI/2).scale(.41,.402,.38)
   const {position}=sphere.attributes
@@ -299,6 +340,27 @@ function makeArm(parent,s){
   }
 }
 
+function makeBelt(parent){
+  const belt=joint(parent,0,.095,0)
+  const leather='#24152d', bronze='#aa4710', rim='#ffb620', shine='#fff394', enamel='#990e29'
+  belt.band(leather,0,.245,.251,.15,.86)
+  for(const s of [-1,1]){
+    belt.band(rim,s*.068,.253,.253,.016,.86)
+    belt.orb(bronze,s*.172,0,.168,.071,.063,.021,0,s*.63)
+    belt.orb(rim,s*.179,0,.179,.06,.055,.015,0,s*.63)
+    belt.orb(enamel,s*.185,0,.187,.034,.034,.014,0,s*.63)
+    belt.orb(shine,s*.186,.009,.199,.014,.014,.008,0,s*.63)
+  }
+  belt.orb(bronze,0,0,.224,.154,.113,.036)
+  belt.orb(rim,0,.004,.239,.15,.106,.03)
+  belt.orb(shine,0,.005,.253,.131,.094,.021)
+  belt.orb(leather,0,.005,.261,.116,.082,.016)
+  belt.badge(rim,0,.004,.278,.077)
+  belt.badge(shine,0,.004,.292,.045)
+  for(const x of [-.092,.092]) belt.orb(rim,x,.004,.277,.014,.014,.009)
+  return belt.finish()
+}
+
 export function makeHero(){
   const root=new T.Group()
   root.name='El Rayo'
@@ -320,9 +382,37 @@ export function makeHero(){
   body.bolt(gold,0,.321,.221,.111)
   body.bolt(light,0,.321,.239,.074)
   body.finish()
-  const face=makeHead(body.node)
-  const cape=makeCape(body.node)
+  const wardrobe={}
+  const face=makeHead(body.node,wardrobe)
+  const cape=makeCape(body.node,wardrobe)
   const limbs=[-1,1].map(s=>({s,leg:makeLeg(hips,s),arm:makeArm(body.node,s)}))
+
+  // Reuse the two blink frames, cape and baked meshes across every outfit.
+  const fabrics=[]
+  root.traverse(({geometry})=>{
+    if(geometry?.userData.dyes?.length) fabrics.push(geometry)
+  })
+  let current='rayo',belt
+  function dress(style,champion=false){
+    if(!Object.hasOwn(palettes,style)) style='rayo'
+    if(style===current && (belt?.visible ?? false)===champion) return
+    if(style!==current){
+      const color=new T.Color()
+      for(const g of fabrics){
+        const attr=g.attributes.color
+        for(const [key,start,count] of g.userData.dyes){
+          color.set(palettes[style][key])
+          for(let i=start;i<start+count;i++) attr.setXYZ(i,color.r,color.g,color.b)
+        }
+        attr.needsUpdate=true
+      }
+      wardrobe.mask(style)
+      current=style
+    }
+    if(champion) belt??=makeBelt(body.node)
+    if(belt) belt.visible=champion
+    wardrobe.cloak(style,champion)
+  }
 
   let pace=0,run=0,air=0,cheer=0
   function animate(time,dt,speed,jump,win){
@@ -345,5 +435,5 @@ export function makeHero(){
     }
   }
   animate(0,0,0,0,false)
-  return {root,animate}
+  return {root,animate,dress}
 }

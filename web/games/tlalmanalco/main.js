@@ -1,7 +1,9 @@
+import {activities} from './activities.js';
+import {readJourney,writeJourney} from './journey.js';
 import {stops,trailhead} from './highlands.js';
 import {stage} from './scene.js';
 import {flowers,nearDoor,churchDoor,landmarks} from './layout.js';
-import {newPlayer,restore,findRoute,step,all,visitChurch,travelTo,visitTrail,nearbyAnimal,observe,relocate} from './play.js';
+import {findRoute,step,all,visitChurch,travelTo,visitTrail,nearbyAnimal,observe,relocate} from './play.js';
 import {villageMap} from './map.js';
 import {song} from './sound.js';
 
@@ -9,19 +11,24 @@ const $=id=>document.getElementById(id);
 const canvas=$('world'),panel=$('panel'),music=song();
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
-const storageKey='nicos-world:tlalmanalco:v1';
+const {p,s}=readJourney();
 let es=(new URLSearchParams(location.search).get('lang')||navigator.language).startsWith('es');
 const tr=(en,mx)=>es?mx:en;
-let game,p=newPlayer(),sounding=false,t=0,finish=0,last=0,paused=false;
+let game,sounding=false,t=0,finish=0,last=0,paused=false;
 let lookout=false,eruption=0;
 const markers=document.querySelectorAll('#summits span');
 let stick=null,swipe=null,right=0,forward=0,timer,stamp='';
 const keys=new Set();
-try{p=restore(JSON.parse(sessionStorage.getItem(storageKey)))}catch{}
-function save(){
-  const {x,z,yaw,minutes,collected,stamps,sightings,companion,inside}=p;
-  try{sessionStorage.setItem(storageKey,JSON.stringify({x,z,yaw,minutes,collected,stamps,sightings,companion,inside}))}catch{}
-}
+let nextSave=5;
+const adventure=activities(p,s,{
+  tr,save,close,choice,hud,dialog,toast,music,openMap,release,spanish:()=>es,sounding:()=>sounding,
+  burst:win=>game.burst(p.x,p.z,win),
+  freeze(){
+    panel.close();release();paused=true;music.toggle(false);
+    game.draw(p,t,1/60,s);
+  }
+});
+function save(){return writeJourney(p,s)}
 function toast(text,ms=2600) {
   clearTimeout(timer);
   $('toast').textContent=text;$('toast').classList.add('on');
@@ -31,9 +38,10 @@ function label(id,en,mx){
   $(id).title=tr(en,mx);$(id).setAttribute('aria-label',tr(en,mx));
 }
 function hud(){
+  adventure.refresh();
   document.documentElement.lang=es?'es-MX':'en';
   $('location').querySelector('strong').textContent=p.inside?'San Luis':p.z< -48?tr('Highlands','Sierra'):'Tlalmanalco';
-  $('season').textContent=p.inside?tr('Church','Iglesia'):p.z< -48?countSeen()+' / 3':tr('Spring','Primavera');
+  $('season').textContent=p.inside?tr('Church','Iglesia'):p.z< -48?countSeen()+' / 3':s.night?tr('Night','Noche'):tr('Spring','Primavera');
   refreshTrail();
   $('door').textContent=p.inside?tr('Exit church','Salir de la iglesia'):tr('Enter church','Entrar a la iglesia');
   $('eyes').hidden=!p.inside;
@@ -50,7 +58,7 @@ function hud(){
   label('counter',progress+' flowers · Show map',progress+' flores · Ver mapa');
 }
 function clock(){
-  const h=Math.floor(p.minutes/60);
+  const h=(Math.floor(p.minutes/60)+(s.night?12:0))%24;
   const time=(h%12||12)+':'+String(Math.floor(p.minutes%60)).padStart(2,'0')+(h<12?' AM':' PM');
   if(stamp!==time){$('clock').textContent=time;stamp=time}
 }
@@ -64,7 +72,7 @@ function close(){
   canvas.focus({preventScroll:true});
 }
 function choice(text,doIt){
-  const b=document.createElement('button');b.textContent=text;b.onclick=doIt;$('choices').append(b);
+  const b=document.createElement('button');b.textContent=text;b.onclick=doIt;$('choices').append(b);return b;
 }
 function arcade(){
   const a=document.createElement('a');a.href='/?play=arcade';a.textContent=tr('Nico’s World Arcade','Sala de juegos de Nico');$('choices').append(a);
@@ -81,25 +89,31 @@ function dialog(view,title,intro){
   panel.scrollTop=0;
 }
 function restart(){
-  dialog('reset',tr('Play again?','¿Volver a jugar?'),tr('Start at the bridge with an empty flower basket.','Vuelve al puente con la canasta vacía.'));
-  choice(tr('Start over','Empezar de nuevo'),()=>{p=newPlayer();save();finish=0;hud();close()});
+  dialog('reset',tr('Play again?','¿Volver a jugar?'),tr('Restart the flower hunt at the bridge. Keep outfits, friends, and your best time.','Reinicia la búsqueda de flores en el puente. Conserva tus trajes, amigos y récord.'));
+  choice(tr('Start over','Empezar de nuevo'),()=>{relocate(p,{collected:0});finish=0;hud();save();close()});
   choice(tr('Cancel','Cancelar'),pause);
 }
 function pause(){
-  if(!game)return;
-  dialog('pause',tr('Game paused','Juego en pausa'),tr('Help El Rayo collect five glowing flowers in Tlalmanalco.','Juega como El Rayo y reúne cinco flores brillantes en Tlalmanalco.'));
+  if(!game||adventure.bells)return;
+  if(adventure.cup){adventure.pauseCup();return}
+  dialog('pause',tr('Game paused','Juego en pausa'),tr('Help El Rayo earn six medals and light up the sky.','Ayuda a El Rayo a ganar seis medallas e iluminar el cielo.'));
   const hints=document.createElement('div');hints.className='keys';
   const lines=mobile?
     [['◉',tr('Move with the joystick','Usa la palanca para caminar')],['↔',tr('Drag the view to look around','Desliza para mirar alrededor')],['map',tr('Tap the map to find flowers','Toca el mapa para buscar flores')]]:
-    [['WASD',tr('Move or use the arrow keys','Camina o usa las flechas')],['Q / E',tr('Turn or drag the view','Gira o arrastra la vista')],['Space',tr('Jump','Salta')],['P / M',tr('Strike a pose / open map','Posa / abre el mapa')]];
+    [['WASD',tr('Move or use the arrow keys','Camina o usa las flechas')],['Q / E',tr('Turn or drag the view','Gira o arrastra la vista')],['Space',tr('Jump','Salta')],['P / M',tr('Strike a pose / open map','Posa / abre el mapa')],['J / F',tr('Adventures / interact','Aventuras / interactuar')]];
   for(const [k,v] of lines){
     const row=document.createElement('span'),key=document.createElement('b');
     if(k==='map')key.innerHTML='<svg><use href="#map"/></svg>';
     else key.textContent=k;
     row.append(key,v);hints.append(row);
   }
-  $('page').append(hints);
+  const info=document.createElement('small'),saved=save();
+  info.textContent=saved==='localStorage'?tr('Progress saved in this browser.','Progreso guardado en este navegador.'):
+    saved?tr('Progress lasts for this tab only.','El progreso se guarda solo en esta pestaña.'):
+    tr('Saving is unavailable here.','No se puede guardar aquí.');
+  hints.append(info);$('page').append(hints);
   choice(tr('Resume','Continuar'),close);
+  choice(tr('Adventures','Aventuras'),adventure.journal);
   if(p.sightings===7)choice(p.companion?tr('Let the butterfly rest','Dar descanso a la mariposa'):tr('Call the butterfly','Llamar a la mariposa'),()=>{
     p.companion=!p.companion;save();close();
   });
@@ -114,13 +128,15 @@ function pause(){
 function win(){
   dialog('win',tr('¡Bravo, Rayo!','¡Bravo, Rayo!'),tr('All five flowers are yours. Tlalmanalco has a new champion!','¡Reuniste las cinco flores! Tlalmanalco tiene un nuevo campeón.'));
   choice(tr('Keep exploring','Seguir explorando'),close);
-  choice(tr('Play again','Volver a jugar'),()=>{p=newPlayer();finish=0;hud();save();close()});arcade();
+  choice(tr('Adventures','Aventuras'),adventure.journal);
+  choice(tr('Play again','Volver a jugar'),restart);arcade();
 }
 function markVisit(place,already){
   const count=landmarks.filter((_,i)=>p.stamps&(1<<i)).length;
   const name=es?place.es:place.en;
   toast(already?name:name+' · '+count+' / 4 '+tr('stamps','sellos'));
   if(!already){
+    hud();
     music.pick(count===4);
     if(count===4)game.burst(p.x,p.z,true);
   }
@@ -149,7 +165,7 @@ function spotAnimal(){
 }
 $('spot').onclick=spotAnimal;
 function openMap(sheet){
-  if(!game||finish)return;
+  if(!game||finish||adventure.cup||adventure.bells)return;
   const high=sheet==='trails'||(sheet!=='town'&&p.z< -48);
   const complete=p.collected===all;
   const count=landmarks.filter((_,i)=>p.stamps&(1<<i)).length;
@@ -229,11 +245,11 @@ $('sound').onclick=()=>{
   hud();
 };
 function jump(){
-  if(paused||p.jump||p.vy||p.win)return;
+  if(paused||p.jump||p.vy||p.win||adventure.locked)return;
   p.pose=0;p.vy=6.75;music.jump();
 }
 function pose(){
-  if(paused||p.win)return;
+  if(paused||p.win||adventure.cup)return;
   p.route=[];p.pose=2.15;p.firstPerson=false;hud();if(!p.inside)game.burst(p.x,p.z,false);music.pick(false);
 }
 $('jump').onclick=jump;$('pose').onclick=pose;
@@ -256,7 +272,7 @@ joystick.onlostpointercapture=joystick.onpointercancel=joystick.onpointerup=e=>{
   if(e.pointerId===stick){stick=null;right=forward=0;$('knob').style.transform=''}
 };
 canvas.onpointerdown=e=>{
-  if(swipe||paused)return;
+  if(swipe||paused||adventure.cup)return;
   canvas.setPointerCapture(e.pointerId);
   swipe={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:p.yaw,pitch:p.pitch};
 };
@@ -276,9 +292,9 @@ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
 canvas.oncontextmenu=e=>e.preventDefault();
 const movement=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft','KeyA','KeyW','KeyS','KeyD','KeyQ','KeyE'];
 window.addEventListener('keydown',e=>{
-  if(e.metaKey||e.altKey||e.ctrlKey||!game)return;
+  if(e.metaKey||e.altKey||e.ctrlKey||!game||adventure.bells)return;
   if(panel.open){
-    if(e.code==='KeyM'&&panel.dataset.view==='map'&&!e.repeat)close();
+    if(!e.repeat&&((e.code==='KeyM'&&panel.dataset.view==='map')||(e.code==='KeyJ'&&panel.dataset.view==='journal')))close();
     return;
   }
   if(lookout){
@@ -288,8 +304,10 @@ window.addEventListener('keydown',e=>{
   if(movement.includes(e.code)){keys.add(e.code);e.preventDefault();return}
   if(e.repeat)return;
   if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();jump()}
+  if(adventure.cup){if(e.code==='Escape')pause();return}
+  if(e.code==='KeyJ'&&!finish)adventure.journal();
   if(e.code==='KeyM')openMap();
-  if(e.code==='KeyF'){if(nearbyAnimal(p)>=0)spotAnimal();else enterOrLeave()}
+  if(e.code==='KeyF'){if(nearbyAnimal(p)>=0)spotAnimal();else if(!p.inside&&!$('activity').hidden&&!nearDoor(p))$('activity').click();else enterOrLeave()}
   if(e.code==='KeyV'&&p.inside)$('eyes').click();
   if(e.code==='KeyP')pose();
   if(e.code==='Escape')pause();
@@ -303,6 +321,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 function pickup(i){
   const f=flowers[i];
+  if(p.win)s.bouquet=true;
   hud();save();game.burst(p.x,p.z,p.win);music.pick(p.win);
   if(p.win){finish=2.25;release()}
   else toast((es?f.es:f.en)+' · '+tr('Flower found!','¡Encontraste una flor!'));
@@ -314,17 +333,21 @@ function frame(now){
   last=now;t+=dt;
   if(lookout){
     eruption=Math.max(0,eruption-dt);
-    game.outlook(t,1.65*Math.sin(eruption*Math.PI/3.3),markers);
+    game.outlook(t,1.65*Math.sin(eruption*Math.PI/3.3),markers,p,dt,s,adventure.party);
     return;
   }
   const press=(...codes)=>Number(codes.some(k=>keys.has(k)));
-  const input=finish?{right:0,forward:0,pan:0}:{
+  const input=finish||adventure.locked?{right:0,forward:0,pan:0}:{
     right:right+press('KeyD','ArrowRight')-press('KeyA','ArrowLeft'),
     forward:forward+press('KeyW','ArrowUp')-press('KeyS','ArrowDown'),
-    pan:press('KeyQ')-press('KeyE'),reduced
+    pan:adventure.cup?0:press('KeyQ')-press('KeyE'),reduced
   };
   const at=nearbyAnimal(p),onTrail=p.z< -48;
-  for(let left=dt;left>0;left-=1/60)step(p,Math.min(left,1/60),input,pickup);
+  for(let left=dt;left>0;left-=1/60){
+    const seconds=Math.min(left,1/60);
+    if(!adventure.cup?.done)step(p,seconds,input,pickup);
+    if(adventure.cup)adventure.tick(seconds);
+  }
   if(onTrail!==(p.z< -48))hud();
   if(at!==nearbyAnimal(p))refreshTrail();
   if(!p.inside&&!finish){
@@ -334,8 +357,13 @@ function frame(now){
       }
     });
   }
-  $('churchControls').hidden=!!finish||(!p.inside&&!nearDoor(p));
-  clock();game.draw(p,t,dt);
+  const hideChurch=!!finish||(!p.inside&&!nearDoor(p));
+  if($('churchControls').hidden!==hideChurch)$('churchControls').hidden=hideChurch;
+  if($('journal').disabled!==!!finish)$('journal').disabled=$('location').disabled=!!finish;
+  if(!finish)adventure.update();
+  else $('activity').hidden=true;
+  if(t>=nextSave&&!adventure.cup){save();nextSave=t+5}
+  clock();game.draw(p,t,dt,s,adventure.cup,adventure.party);
   if(finish>0){
     finish-=dt;
     if(finish<=0){finish=0;p.win=false;win()}

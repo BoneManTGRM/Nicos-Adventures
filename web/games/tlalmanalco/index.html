@@ -6,9 +6,38 @@
   <meta name="theme-color" content="#70cafb">
   <title>Tlalmanalco · Nico’s World</title>
   <link rel="stylesheet" href="./game.css">
+  <link rel="stylesheet" href="./fiesta.css">
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="medal" viewBox="0 0 40 40">
+      <path d="M10 22 6 38l8-4 5 5 3-15 5 15 3-5 8 2-7-17Z" fill="#f24354" stroke="#8e2634" stroke-width="1.6"/>
+      <circle cx="20" cy="16" r="14.4" fill="#ffcb38" stroke="#a9511a" stroke-width="2"/><circle cx="20" cy="16" r="11.2" fill="#ff9218" stroke="#fff8af" stroke-width="2"/>
+      <path fill="#fffaab" d="M20 6.5l3.1 6.3 6.9.8-5 4.8 1.1 6.7-6.1-3.3-6.1 3.3 1.1-6.7-5-4.8 6.9-.8z"/>
+    </symbol>
+    <symbol id="moon" viewBox="0 0 24 24">
+      <path d="M11 2q-5 12 11 13A10.3 10.3 0 1 1 11 2" fill="#7767c9" stroke="#432d78" stroke-width="1.4"/>
+      <path d="M17 0l1.6 4.5L23 6l-4.4 1.5L17 12l-1.6-4.5L11 6l4.4-1.5Z" fill="#ffa91f"/>
+    </symbol>
+    <symbol id="trophy" viewBox="0 0 40 40" stroke="#8e421e" stroke-width="2.2" stroke-linejoin="round">
+      <path d="M11 8H3Q3 21 14 21M29 8h8q0 13-11 13" fill="none"/>
+      <path d="M10 4h20q.5 18-8 20v5l6 2v4H12v-4l6-2v-5Q9.5 22 10 4Z" fill="#ffd450"/><path d="M10 32h20v5H10z" fill="#b75b38"/>
+      <path d="m20 7 2 4.6 5 .6-3.8 3.6.9 5-4.1-2.3-4.1 2.3.9-5-3.8-3.6 5-.6Z" fill="#eb7514" stroke="none"/>
+    </symbol>
+    <symbol id="chime" viewBox="0 0 40 40" stroke="#7b3411" stroke-width="2">
+      <circle cx="20" cy="6" r="4" fill="#ffca3a"/><circle cx="20" cy="30" r="6" fill="#ffac1e"/>
+      <path fill="#ffc348" d="M4 30Q10 24 9 18C9 3 31 3 31 18Q30 24 36 30Z"/>
+      <path d="M8 25H32" stroke="#de3424" stroke-width="3"/><path d="M14 19Q14 14 18 13" stroke="white" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="paw" viewBox="0 0 40 40" fill="#a44424" stroke="#713426">
+      <path d="M20 16C11 16 2 31 10 35C13 37 17 34 20 34C24 34 27 37 31 35C39 31 29 16 20 16Z"/>
+      <ellipse cx="6" cy="17" rx="4" ry="5.3" transform="rotate(-20 6 17)"/><ellipse cx="14.5" cy="9" rx="4" ry="5.5"/>
+      <ellipse cx="34" cy="17" rx="4" ry="5.3" transform="rotate(20 34 17)"/><ellipse cx="25.5" cy="9" rx="4" ry="5.5"/>
+    </symbol>
+    <symbol id="butterfly" viewBox="0 0 40 40" stroke="#4e222c" stroke-width="2.4" stroke-linejoin="round">
+      <path d="M20 19C6 -3 -5 8 9 22C4 35 16 40 20 24C24 40 36 35 31 22C45 8 34 -3 20 19Z" fill="#ff9032"/>
+      <path d="m14 5 6 11 6-11m-6 11v14m-11-8 11-2 11 2M7 11l13 9 13-9" fill="none"/>
+    </symbol>
     <symbol id="flower" viewBox="0 0 32 32">
       <g fill="#f45780">
         <ellipse cx="16" cy="16" rx="5.4" ry="15.5"/><ellipse cx="16" cy="16" rx="15.5" ry="5.4"/>
@@ -33,8 +62,8 @@
       <use href="#speaker"/><path d="M16 8q4 4 0 8M19 5q6 7 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
     </symbol>
     <symbol id="mask" viewBox="0 0 44 44">
-      <path d="M22 3Q4 3 5 26Q6 39 22 42Q38 39 39 26Q40 3 22 3Z" fill="#009da6" stroke="#43223f" stroke-width="2"/>
-      <path d="M21 21 3 10l4 13 3 8 10-2Zm2 0 18-11-4 13-3 8-10-2Z" fill="#ed164c" stroke="#42213f" stroke-width="2"/>
+      <path d="M22 3Q4 3 5 26Q6 39 22 42Q38 39 39 26Q40 3 22 3Z" fill="var(--mask,#009da6)" stroke="#43223f" stroke-width="2"/>
+      <path d="M21 21 3 10l4 13 3 8 10-2Zm2 0 18-11-4 13-3 8-10-2Z" fill="var(--trim,#ed164c)" stroke="#42213f" stroke-width="2"/>
       <path d="M9 20q10 1 9 7-9 2-9-7Zm26 0q-10 1-9 7 9 2 9-7Z" fill="#fffdeb" stroke="#43223f" stroke-width="2"/>
       <path d="M21 3h8l-6 7h5l-9 10 2-7h-5Z" fill="#ffda53" stroke="#43223f" stroke-width="1.4"/>
       <path d="M17 34q5 4 10 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
@@ -42,9 +71,12 @@
   </svg>
   <canvas id="world" tabindex="0" aria-label="Tlalmanalco"></canvas>
   <header>
-    <div id="location" class="cream">
+    <div id="corner">
+    <button id="location" class="cream">
       <strong>Tlalmanalco</strong>
-      <div><svg><use href="#sun"/></svg><span id="clock">8:00 AM</span><i></i><span id="season">Spring</span></div>
+      <span class="skyTime"><svg><use href="#sun"/></svg><span id="clock">8:00 AM</span><i></i><span id="season">Spring</span></span>
+    </button>
+    <button id="journal"><svg><use href="#medal"/></svg><span>Adventures</span><b>0/6</b></button>
     </div>
     <nav>
       <button id="atlas" class="cream"><svg><use href="#map"/></svg></button>
@@ -62,6 +94,13 @@
       </svg>
     </button>
   </div>
+  <div id="score" hidden>
+    <strong><svg><use href="#trophy"/></svg><span></span></strong>
+    <span id="remaining"></span>
+    <b id="cue"></b>
+  </div>
+  <button id="activity" hidden><svg><use href="#paw"/></svg><span></span></button>
+  <div id="bellStage"></div>
   <button id="spot" hidden></button>
   <div id="churchControls" hidden>
     <button id="door"></button>

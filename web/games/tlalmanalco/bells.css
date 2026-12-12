@@ -1,0 +1,139 @@
+.bells-game {
+  position:fixed;
+  inset:0;
+  display:grid;
+  justify-items:center;
+  align-items:end;
+  padding:max(8px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) max(6dvh,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));
+  background:linear-gradient(#28132b21,#34133163 72%,#29142c91);
+  color:#184646;
+  overflow:auto;
+  text-align:center;
+}
+.bells-board {
+  width:min(100%,540px);
+  padding:clamp(10px,3vw,21px);
+  border-radius:26px;
+  background:linear-gradient(#fffbed,#ffefcd);
+  border:2px solid #fff3cb;
+  box-shadow:inset 0 0 0 2px #d4a454,0 5px #ad7139,0 14px 32px #33142459;
+}
+.bells-head,.bells-actions,.bells-dots,.bells-start,.bells-round {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+.bells-head {justify-content:space-between}
+.bells-head button {
+  width:44px;height:44px;
+  flex:none;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:#f3e7c8;
+}
+.bells-head svg {width:23px;height:23px}
+.bells-round {
+  color:#9c5119;
+  font-weight:800;
+  font-size:clamp(11px,2.9vw,13px);
+  letter-spacing:.11em;
+  text-transform:uppercase;
+  gap:.7em;
+}
+.bells-round:before,.bells-round:after {
+  content:'';
+  width:6px;height:6px;
+  transform:rotate(45deg);
+  background:#d98b18;
+  box-shadow:0 0 0 1px ivory,0 0 0 2px #edba53;
+}
+#chime-title {margin:4px 0 0;font:700 clamp(17px,5vw,30px)/1.05 Georgia,serif;letter-spacing:-.02em}
+.bells-hint {margin:12px 0 15px;font-size:clamp(13px,3.5vw,17px);color:#5b4237}
+.bells-keys {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:clamp(4px,1.5vw,10px);
+}
+.bells-key {
+  position:relative;
+  display:grid;
+  justify-items:center;
+  align-content:start;
+  background:linear-gradient(#133e41,#1e6661);
+  border:2px solid #d49b42;
+  box-shadow:inset 0 0 0 3px #133e41,0 3px #965a2f;
+  border-radius:70px 70px 16px 16px;
+  color:#fff7d9;
+  padding:0 0 9px;
+  overflow:hidden;
+}
+.bells-key:before,.bells-key:after {
+  content:'';
+  position:absolute;
+  height:5px;width:5px;
+  bottom:18px;
+  left:11%;
+  background:#ecca7a;
+  transform:rotate(45deg);
+}
+.bells-key:after {left:auto;right:11%}
+.bells-art {width:100%;height:auto;max-height:120px}
+.bells-key b,.bells-dots span {
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  color:#fffbed;
+  background:var(--deep);
+  border:2px solid #ffe197;
+  width:clamp(24px,6.8vw,32px);
+  height:clamp(24px,6.8vw,32px);
+  font-size:clamp(14px,4vw,18px);
+  font-weight:850;
+}
+.bells-spark {opacity:0}
+.bells-swing {transform-origin:50px 12px}
+.bells-key.is-ringing {background:linear-gradient(#ffb223,#ffdc5e);box-shadow:0 0 0 3px #ff8628,0 0 16px #ffc83e}
+.bells-key.is-ringing b {border-color:white}
+.bells-key.is-ringing .bells-spark {opacity:1}
+.bells-key.is-ringing .bells-swing {animation:bells-rock .49s ease-out}
+.bells-key.is-missed {background:#9d3038;animation:bells-wobble .26s ease}
+.bells-key:disabled {cursor:default;opacity:1}
+.bells-actions {margin-top:19px;gap:clamp(10px,4vw,25px)}
+.bells-start {
+  min-height:46px;
+  background:linear-gradient(#0a897f,#026c6a);
+  color:#fffbed;
+  gap:7px;
+  border-radius:32px;
+  padding:0 clamp(14px,3vw,25px);
+  font-size:clamp(14px,3.6vw,18px);
+  box-shadow:0 3px #054b49;
+  font-weight:800;
+}
+.bells-dots:empty {display:none}
+.bells-dots:empty+.bells-start {min-width:54%}
+.bells-dots {gap:clamp(3px,1vw,7px)}
+.bells-dots span:empty {background:#e4d0a8;border-color:#f8e9c9;box-shadow:inset 0 0 0 2px #c7a878}
+.bells-start svg {width:19px;height:19px}
+.bells-start:disabled {background:#dfcca5;color:#684f36;box-shadow:0 3px #ba9864;cursor:default}
+.bells-game button:focus-visible {outline:3px solid #068bb8;outline-offset:2px}
+@media(hover:hover) {
+  .bells-game button:enabled:hover {filter:brightness(1.12);transform:translateY(-2px)}
+}
+@media(max-height:500px) {
+  .bells-game {padding-bottom:max(14px,env(safe-area-inset-bottom));align-items:center}
+  .bells-board {width:min(100%,465px);padding:10px 17px 13px}
+  #chime-title {font-size:21px}
+  .bells-art {max-height:clamp(50px,23dvh,93px)}
+  .bells-key {padding-bottom:5px}
+  .bells-key b {width:25px;height:25px;font-size:15px}
+  .bells-hint {font-size:14px;margin:5px 0 8px}
+  .bells-actions {margin-top:12px}
+  .bells-start {min-height:43px;font-size:16px}
+}
+@keyframes bells-rock {20%{transform:rotate(18deg)}55%{transform:rotate(-15deg)}80%{transform:rotate(7deg)}}
+@keyframes bells-wobble {25%,75%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
+@media(prefers-reduced-motion:reduce) {
+  .bells-game button,.bells-key.is-missed,.bells-key.is-ringing .bells-swing {transition:none;animation:none;transform:none}
+}

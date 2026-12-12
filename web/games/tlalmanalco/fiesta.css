@@ -1,0 +1,112 @@
+#location {pointer-events:auto}
+#corner {display:grid;min-width:0;justify-items:start;gap:8px}
+#journal,#activity {
+ display:flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(#127e83,#00606c);
+ color:#fffae3;border:2px solid #ffedb9;box-shadow:0 3px 0 #094352a1,0 5px 9px #3a1c4133;
+ border-radius:26px;padding:4px 10px 4px 6px;min-height:42px;font-size:14px;pointer-events:auto;
+}
+#journal svg,#activity svg {width:27px;height:27px}
+#journal b {color:#ffdc7c;font-variant-numeric:tabular-nums}
+#activity {position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;translate:-50% 0;
+ width:max-content;max-width:94vw;font-size:15px;background:#ffefbf;color:#52263a;border-color:#fffbee;padding:6px 16px 6px 10px}
+#activity[hidden],.lookout #activity,#activity:has(~ #toast.on):not(.ready) {display:none}
+#activity.ready~#toast {visibility:hidden}
+body:has(#churchControls:not([hidden]),#spot:not([hidden])) #journal span {display:none}
+.cup #corner,.cup #atlas,.cup #counter,.cup #actions #pose,.cup #activity,.cup #churchControls,
+.bellMode :is(header,#stick,#actions,#toast,#churchControls,#spot,#activity) {display:none!important}
+.cup header {justify-content:flex-end}
+#score {
+ position:absolute;top:calc(var(--pad) + env(safe-area-inset-top));left:calc(var(--pad) + env(safe-area-inset-left));
+ display:flex;gap:7px;pointer-events:none;font-size:clamp(16px,2vw,21px);font-variant-numeric:tabular-nums;
+}
+#score[hidden], #cue:empty {display:none}
+#score strong,#remaining,#cue {display:flex;align-items:center;padding:0 14px;border:2px solid #ffe299;
+ box-shadow:0 3px 6px #2f14384a;border-radius:24px;color:#fff9e7;background:#42223cf7;min-height:var(--unit);gap:7px}
+#score strong {padding-left:7px}
+#score svg {width:30px;height:30px}
+#remaining {background:#0a666e}
+#remaining.urgent {background:#b32232}
+#cue {position:fixed;top:calc(12% + env(safe-area-inset-top));left:50%;translate:-50% 0;
+ text-align:center;display:grid;font-size:clamp(15px,2.2vw,22px);min-height:40px;padding:5px 14px;white-space:nowrap}
+#panel[data-view="journal"] {padding:19px 14px;width:min(96vw,438px);max-height:96dvh;}
+#panel[data-view="journal"] h1 {font-size:27px;}
+#panel[data-view="journal"] #intro {font-size:14px;margin:6px auto 11px;}
+#panel[data-view="journal"] #emblem {display:none}
+#panel[data-view="journal"] #close {top:9px;right:9px;width:40px;height:40px}
+#quests {display:grid;gap:7px;margin-bottom:13px;}
+#quests button {display:flex;text-align:left;align-items:center;gap:11px;border-radius:17px;color:#50322e;padding:7px 12px 7px 8px;
+ border:1px solid #ead6b8;background:linear-gradient(110deg,#fff6dc,#fffdf8);box-shadow:0 2px 0 #b97b491e}
+#quests button>svg:first-child {width:43px;height:43px;padding:5px;border-radius:14px;background:#ffdf97}
+#quests button:nth-child(2)>svg:first-child {background:#ffd3bb}
+#quests button:nth-child(3)>svg:first-child {background:#e0ddfb}
+#quests button:nth-child(4)>svg:first-child {background:#ffe1ea}
+#quests button:nth-child(5)>svg:first-child {background:#b6e5d2;color:#125d5d;padding:7px}
+#quests button:nth-child(6)>svg:first-child {background:#d8ecb9}
+#quests strong {flex:1;font-size:16px;line-height:1.25}
+#quests small {display:block;margin-top:2px;font-weight:550;font-size:13px;color:#805546}
+#quests button>svg:last-child {width:29px;height:29px}
+#quests button>span {font-size:24px;color:#b17e4e}
+#panel[data-view="journal"] #choices {grid-template-columns:1fr 1fr;}
+#panel[data-view="journal"] #choices button {font-size:14px;padding:6px;gap:5px;}
+#choices button svg {width:24px;height:24px;}
+#panel[data-view="journal"] #choices button:nth-child(3) {grid-column:1/-1;background:#46295e;color:#fff3bb}
+#outfits {display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:13px 0;}
+#outfits button {border:2px solid #efdfc5;border-radius:16px;background:#fff3dc;display:grid;justify-items:center;padding:9px}
+#outfits button:disabled {filter:saturate(.48);color:#7e6455}
+#outfits button[aria-pressed=true] {background:#d9ede0;border-color:#197873;color:#115854}
+#outfits svg {height:64px;width:64px;margin-bottom:5px;}
+#outfits small {font-size:12px}
+@media(max-width:570px) {
+ #journal {font-size:13px;min-height:39px;gap:4px;padding:3px 8px 3px 4px}
+ #journal svg {width:24px;height:24px}
+ body:has(#churchControls:not([hidden]),#spot:not([hidden])) #journal b {display:none}
+ body:has(#churchControls:not([hidden]),#spot:not([hidden])) #journal {width:39px;padding:0}
+ #churchControls:not([hidden]) {left:auto;right:10px;transform:none;}
+ #churchControls button {font-size:13px;padding:7px 11px}
+ #location svg,:lang(es) #location svg {display:block}
+ #spot {top:calc(76px + env(safe-area-inset-top));max-width:calc(100vw - 100px);font-size:14px;padding:8px 12px}
+ #activity {font-size:14px;min-height:40px;padding-block:4px}
+}
+@media(max-width:376px){
+ #churchControls button {padding:5px 8px;font-size:12px}
+ #journal {font-size:12px}
+ #panel[data-view="journal"] {padding:14px 9px}
+ #panel[data-view="journal"] h1 {font-size:23px}
+ #panel[data-view="journal"] #intro {padding:4px 17px 0;}
+ #panel[data-view="journal"] #close {top:6px;right:7px}
+ #activity {bottom:calc(5px + env(safe-area-inset-bottom))}
+ #quests button {padding:5px 7px;gap:7px}
+ #quests strong {font-size:14px}
+ #quests small {font-size:12px}
+}
+@media (max-height:520px){
+ #journal {min-height:36px;font-size:13px;}
+ #activity {bottom:calc(env(safe-area-inset-bottom) + 8px);font-size:13px;max-width:42vw}
+ #cue {top:calc(8px + env(safe-area-inset-top));font-size:14px;left:57%}
+ #churchControls:not([hidden]) {top:calc(113px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));right:auto;gap:4px}
+ #churchControls button {min-height:35px;font-size:12px;padding:5px 9px;}
+}
+@media (min-width:540px) and (max-height:620px){
+ #panel[data-view="journal"] {width:min(96vw,760px);padding:12px 16px;}
+ #panel[data-view="journal"] #intro {margin:4px auto 6px}
+ #quests {grid-template-columns:1fr 1fr;margin-bottom:8px;gap:6px}
+ #quests button {padding:4px 8px}
+ #quests strong {font-size:15px}
+ #quests small {font-size:12px}
+ #panel[data-view="journal"] #choices button {min-height:39px}
+}
+@media (min-width:540px) and (max-height:350px) {
+ #panel[data-view="journal"] {padding:9px 12px}
+ #panel[data-view="journal"] h1 {font-size:22px;}
+ #panel[data-view="journal"] #intro {font-size:12px}
+ #panel[data-view="journal"] #close {top:5px;right:6px;width:34px;height:34px}
+ #quests button {padding:4px 6px;gap:6px}
+ #quests button>svg:first-child {width:36px;height:36px}
+ #quests button>svg:last-child {width:23px;height:23px}
+ #quests strong {font-size:14px}
+ #quests small {font-size:11.5px;letter-spacing:-.18px}
+ #panel[data-view="journal"] #choices:has(#fiesta){grid-template-columns:1fr 1fr 1.7fr;gap:5px}
+ #panel[data-view="journal"] #choices #fiesta {grid-column:auto}
+ #panel[data-view="journal"] #choices button {font-size:13px;}
+ #activity {min-height:36px;bottom:calc(4px + env(safe-area-inset-bottom));padding-block:2px}
+}
