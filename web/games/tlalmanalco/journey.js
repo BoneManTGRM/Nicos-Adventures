@@ -6,7 +6,7 @@ export const market={x:-12.8,z:3.65};
 // Stop a step to one side, facing the puppy or vendor instead of obscuring them.
 export const waypoints=[null,{x:40.15,z:3.83,faceNorth:true},{x:-11.52,z:5.1,faceNorth:true}];
 export const ring={x:0,z:46};
-export const suits=['rayo','lava','cielo','oro'];
+export const suits=['rayo','lava','cielo','oro','quetzal'];
 export const thresholds=[0,1,3,6];
 export const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export const countBits=n=>n.toString(2).split('1').length-1;
@@ -17,6 +17,11 @@ export function earned(p,s){
   return badges(p,s).filter(Boolean).length;
 }
 
+export function canWear(p,s,style){
+  if(style==='quetzal')return s.quetzal;
+  return thresholds[suits.indexOf(style)]<=earned(p,s);
+}
+const validScore=v=>Number.isInteger(v)&&v>=0&&v<=1800?v:0;
 export function loadJourney(data){
   const p=restore(data);
   const d=data?.story;
@@ -24,10 +29,13 @@ export function loadJourney(data){
     quest:Number.isInteger(d?.quest)&&d.quest>=0&&d.quest<=3?d.quest:0,
     best:Number.isFinite(d?.best)&&d.best>0&&d.best<=45?d.best:0,
     bouquet:p.collected===all||d?.bouquet===true,bells:d?.bells===true,pet:d?.pet!==false,night:d?.night===true,
-    style:'rayo',perfect:false
+    style:'rayo',perfect:false,
+    tour:validScore(d?.tour),ace:validScore(d?.ace),pilot:d?.pilot===true,
+    stones:Number.isInteger(d?.stones)&&d.stones>=0&&d.stones<=7?d.stones:0,
+    quetzal:d?.quetzal===true
   };
   s.perfect=!!s.best&&d?.perfect===true;
-  if(thresholds[suits.indexOf(d?.style)]<=earned(p,s))s.style=d.style;
+  if(canWear(p,s,d?.style))s.style=d.style;
   return {p,s};
 }
 export function readJourney(){

@@ -1,3 +1,4 @@
+import {pineBatches} from './trees.js';
 import * as T from 'three';
 import {altitude,forest,stops,trails,groundLevel} from './highlands.js';
 import {bake,box,canvasMap,drum,place,stone} from './static.js';
@@ -123,10 +124,7 @@ export function buildRidge(scene){
     });
     bake(pineTree,g,true);return g.children[0];
   });
-  const grove=forest.map(({x,z,scale},i)=>{
-    const tree=conifers[i%3+(z< -116?3:0)].clone();
-    return place(group,tree,x,altitude(z)-.1,z,scale,i);
-  });
+  const showTrees=pineBatches(group,conifers);
   const animals=stops.map(({target,animal})=>{
     const actor=wildlife(animal),{x,z}=target;
     place(group,actor.root,x,groundLevel(x,z),z);
@@ -137,7 +135,7 @@ export function buildRidge(scene){
   const flakes=Array.from({length:180},()=>[rnd()*22-11,rnd()*11,rnd()*22-11]);
   const temp=new T.Object3D();
   group.add(snow);snow.frustumCulled=false;
-  function update(p,camera,y,t,reduced){
+  function update(p,camera,y,t,reduced,airborne=false){
     const clock=reduced?0:t;
     buddy.root.visible=p.sightings===7&&p.companion&&Math.hypot(p.x+29,p.z+76)>5;
     if(buddy.root.visible){
@@ -145,23 +143,19 @@ export function buildRidge(scene){
       buddy.root.position.set(p.x+u*c+s*.22,y+.96+.14*Math.sin(clock*2.7),p.z-u*s+c*.22);
       buddy.root.rotation.y=p.yaw-.23;buddy.animate(clock);
     }
-    group.visible=p.z<7;
+    group.visible=airborne||p.z<7;
     if(!group.visible)return;
-    const dx=camera.x-p.x,dz=camera.z-p.z,len=dx*dx+dz*dz;
-    for(const tree of grove){
-      const x=tree.position.x-p.x,z=tree.position.z-p.z;
-      const u=Math.min(1,Math.max(0,(x*dx+z*dz)/len));
-      tree.visible=x*x+z*z<52**2&&((x-dx*u)**2+(z-dz*u)**2>(.46+tree.scale.x*u*1.37)**2);
-    }
+    showTrees(p,camera,airborne);
+    const dx=camera.position.x-p.x,dz=camera.position.z-p.z;
     let crossesLodge=false;
     for(let i=1;i<=10;i++){
       if(Math.abs(p.x+i*dx/10-31)<6.01&&Math.abs(p.z+i*dz/10+91)<4.55){
         crossesLodge=true;break;
       }
     }
-    lodge.root.visible=!crossesLodge&&Math.hypot(p.x-31,p.z+91)<60;
+    lodge.root.visible=(airborne||!crossesLodge)&&Math.hypot(p.x-31,p.z+91)<(airborne?97:60);
     if(lodge.root.visible)lodge.animate(clock);
-    pond.root.visible=Math.hypot(p.x+29,p.z+91)<65;
+    pond.root.visible=Math.hypot(p.x+29,p.z+91)<(airborne?100:65);
     if(pond.root.visible)pond.animate(clock);
     animals.forEach((animal,i)=>{
       const {x,z}=stops[i].target;

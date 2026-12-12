@@ -14,7 +14,7 @@ const tune=[
   ['Bm',66,0,71,69,66,0], ['G',67,0,0,62,0,67],
   ['A',69,0,64,67,66,64], ['D',62,0,0,0,0,0],
 ];
-const stepLength={town:.248,trails:.308,church:.357,fiesta:.194,cup:.155};
+const stepLength={town:.248,trails:.308,church:.357,fiesta:.194,cup:.155,flight:.205,grotto:.384};
 const hz=key=>440*2**((key-69)/12);
 
 export function song(){
@@ -63,6 +63,23 @@ export function song(){
     const strum=(length,strength)=>{
       for(let j=2;j<=4;j++)tone(at+.014*(j-2),c[j],strength,length);
     };
+    if(place==='grotto'){
+      if(!i)tone(at,c[0],.077,3.2,null,0,.19);
+      if(i%2===0){
+        const k=c[2+i/2]+12;
+        tone(at,k,.06,1.8,null,0,.005);
+        tone(at+.28,k+12,.018,1.2,null,0,.005);
+        tone(at+.56,k,.009,1,null,0,.005);
+      }
+      return;
+    }
+    if(place==='flight'){
+      if(!i)tone(at,c[1],.08,1.5,bass);
+      if(note)tone(at,note+12,.051,.9,null,0,.049);
+      tone(at,c[[2,3,4,2,4,3][i]],.038,.81);
+      if(i===3)shake(at,.04);
+      return;
+    }
     if(place==='church'){
       if(!i){
         tone(at,c[0]+12,.064,3.1,bass,0,.16);
@@ -146,6 +163,8 @@ export function song(){
     mode(name){if(Object.hasOwn(stepLength,name))place=name},
     jump:()=>chime([69,76],.071),
     pick:win=>chime(win?[74,78,81,86,81,83,86]:[74,78,81]),
+    crystal:i=>chime([[74,81,86],[76,83,88],[78,85,90]][i],.12),
+    ring:count=>chime([69+count%7,76+count%7],.074),
     hit:()=>chime([66,62,57],.073),
     medal(){
       if(!master)return;

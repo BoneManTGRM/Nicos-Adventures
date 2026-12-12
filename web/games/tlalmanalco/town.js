@@ -234,10 +234,11 @@ export function buildTown(scene) {
   stalls.forEach(([x,z,a],i)=>solid(puesto(inks[i],i),x,z,1,a));
   trees.forEach(([x,z,s],i)=>solid((i%3===1?shadeTree:jacaranda)(i+1),x,z,s,i));
   pines.forEach(([x,z,s],i)=>solid(pine(i+2),x,z,s,i));
-  function reveal(player,camera) {
+  function reveal(player,camera,airborne=false) {
     for (const {batch,block} of screens) {
       const d2=(player.x-block.x)**2+(player.z-block.z)**2;
-      batch.visible=d2<58**2;
+      batch.visible=d2<(airborne?87:58)**2;
+      if(airborne)continue;
       if(d2>17**2)continue;
       for(let i=1;i<=14;i++) {
         const t=i/14;

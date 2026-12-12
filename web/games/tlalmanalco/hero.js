@@ -4,6 +4,7 @@ const palettes = {
   rayo: {teal:'#00c8c4',jade:'#007887',ice:'#a5fff4',berry:'#ed164c',plum:'#9a0a38',gold:'#ffb521',light:'#fff189',dusk:'#00afbc',night:'#004574'},
   lava: {teal:'#ff4022',jade:'#9c0e27',ice:'#ffbd36',berry:'#292236',plum:'#110f21',gold:'#ff9411',light:'#fff387',dusk:'#ea2423',night:'#660c29'},
   cielo:{teal:'#39359f',jade:'#18175b',ice:'#93efff',berry:'#883ede',plum:'#411484',gold:'#afdaff',light:'#f7fbff',dusk:'#292076',night:'#140f42'},
+  quetzal:{teal:'#00ad77',jade:'#00565c',ice:'#85ffed',berry:'#d51a36',plum:'#76082c',gold:'#ffca35',light:'#fff6a1',dusk:'#009e80',night:'#003b57'},
   oro:  {teal:'#ffae0e',jade:'#b8540f',ice:'#fff396',berry:'#cd1233',plum:'#67091f',gold:'#ffd94c',light:'#fff9c2',dusk:'#f18d11',night:'#8b3514'},
 }
 const {teal,jade,ice,berry,plum,gold,light} = palettes.rayo
@@ -97,6 +98,15 @@ function mask(closed,style='rayo',texture){
       star(549,65,54,gold,ink,11)
       star(549,65,25,light)
       star(790,199,57,ice,jade,8)
+      if(style==='quetzal'){
+        // Scalloped gilt cheek pieces and the feathers sewn into the back.
+        path('M 156 154 L 332 112 269 158 414 136 215 253 257 188 167 207Z',gold,ink,9)
+        path('M 183 167 L 292 138 250 175 350 159 243 214 266 177Z',light)
+        path('M 410 -407 Q 621 -241 679 -181 L 752 -308 805 -202 874 -290 899 -160 Q 570 -86 410 -407Z',teal,ink,12)
+        path('M 497 -318 L 670 -152 750 -266 792 -165 857 -253 864 -144 Q 646 -96 497 -318Z',gold)
+        path('M 881 -39 L 771 1 874 45 949 3Z',ice,ink,10)
+        path('M 881 -15 L 832 1 876 24 918 3Z',jade)
+      }
       c.restore()
     }
     c.save()
@@ -134,10 +144,47 @@ function mask(closed,style='rayo',texture){
   },texture)
 }
 
+// A quetzal with two long tail plumes. The folds and the crest move together.
+function quetzalCape(c,path,oval,star,belt){
+  const {teal,jade,ice,berry,plum,gold,light}=palettes.quetzal
+  const silk=c.createLinearGradient(0,0,0,485)
+  silk.addColorStop(0,jade);silk.addColorStop(.6,'#053548');silk.addColorStop(1,teal)
+  c.fillStyle=silk
+  c.fillRect(-256,0,512,512)
+  oval(0,203,155,155,ink)
+  oval(0,203,141,141,gold)
+  oval(0,203,125,125,plum)
+  oval(0,203,110,110,berry)
+  for(const sign of [-1,1]){
+    c.save()
+    c.scale(sign,1)
+    path('M 217 0 Q 170 233 234 467 L 256 504 V 0Z',jade)
+    path('M 244 0 V 487 H -1',null,gold,24)
+    path('M 224 0 V 464 H -1',null,light,5)
+    path('M 0 249 Q 29 340 132 321 Q 241 319 130 443 Q 157 374 87 377 Q -5 368 0 249Z',teal,ink,15)
+    path('M 6 260 Q 52 353 125 338 Q 192 333 145 407 Q 168 368 97 362 Q 42 361 6 260Z',ice)
+    path('M 30 184 Q 115 179 202 46 L 179 176 214 151 160 243 185 243 Q 136 313 39 253Z',gold,ink,19)
+    path('M 47 202 Q 126 172 185 99 L 151 184 181 174 128 232 154 234 Q 86 283 52 238Z',teal)
+    path('M 68 210 L 154 144 114 196 152 191 99 220 127 224 72 238Z',ice)
+    star(48,72,23,light,ink,7)
+    c.restore()
+  }
+  path('M 0 324 Q -96 258 -64 152 L -33 103 2 145 38 100 64 156 Q 92 258 0 324Z',teal,ink,16)
+  path('M 0 303 Q -46 262 -49 215 H 49 Q 47 262 0 303Z',berry,ink,10)
+  path('M -42 182 L 0 202 42 182 0 250Z',light,ink,11)
+  for(const sign of [-1,1])oval(33*sign,171,15,17,ink)
+  if(belt){
+    path('M -70 388 L -24 409 0 365 24 409 70 388 51 455 H -51Z',gold,ink,12)
+    path('M -38 442 H 38',null,light,8)
+    oval(0,421,10,11,berry)
+  }else star(0,412,37,light,ink,9)
+  path('M -256 504 H 256',null,jade,14)
+}
 function cloak(style='rayo',belt=false,texture){
   const {teal,jade,ice,berry,plum,gold,light}=palettes[style]
   return painted(512,512,(c,path,oval,star)=>{
     c.translate(256,0)
+    if(style==='quetzal')return quetzalCape(c,path,oval,star,belt)
     c.fillStyle=berry
     c.fillRect(-256,0,512,512)
     for(const s of [-1,1]){
@@ -228,7 +275,7 @@ function joint(parent,x,y,z){
     node.add(new T.Mesh(g,new T.MeshPhongMaterial({vertexColors:true,shininess:23,specular:0x17101a})))
     return node
   }
-  return {node,orb,band,badge,bolt,finish}
+  return {node,orb,band,badge,bolt,add,finish}
 }
 
 function makeCape(parent,wardrobe){
@@ -252,8 +299,80 @@ function makeCape(parent,wardrobe){
   }
 }
 
+// Each folded feather is a closed, two-faced blade with a brass spine.
+// Both sides share an outline, so the chase view carries the same ornament.
+function plume(joint,origin,tip,width,tint){
+  const a=new T.Vector3(...origin),axis=new T.Vector3(...tip).sub(a)
+  const cross=new T.Vector3(-axis.y,axis.x,0).normalize().multiplyScalar(width)
+  const front=new T.Vector3().crossVectors(axis,cross).normalize().multiplyScalar(.018)
+  function at(u,v,w){return a.clone().addScaledVector(axis,u).addScaledVector(cross,v).addScaledVector(front,w)}
+  const panels=new Map()
+  function face(color,x,y,z){
+    if(!panels.has(color))panels.set(color,[])
+    panels.get(color).push(...x.toArray(),...y.toArray(),...z.toArray())
+  }
+  for(const side of [-1,1])for(const sign of [-1,1]){
+    const ridge=at(.39,0,side)
+    const points=[[0,0],[.29,1],[.61,.94],[.57,.56],[.71,.78],[1,0]].map(([u,v])=>at(u,v*sign,0))
+    if(sign===side)points.reverse()
+    for(let i=1;i<points.length;i++){
+      const x=points[i-1],y=points[i]
+      const xi=ridge.clone().lerp(x,.76),yi=ridge.clone().lerp(y,.76)
+      face('#ffb723',x,y,xi)
+      face('#fff287',xi,y,yi)
+      face(sign===side?tint[0]:tint[1],xi,yi,ridge)
+    }
+  }
+  for(const [color,points] of panels){
+    const g=new T.BufferGeometry()
+    g.setAttribute('position',new T.Float32BufferAttribute(points,3))
+    g.computeVertexNormals()
+    joint.add(g,color,0,0,0,1,1,1)
+  }
+}
+
+function makePlumes(head,parent){
+  const crown=joint(head,0,0,0)
+  const mantle=joint(parent,0,0,0)
+  const green=['#00ce87','#00604c'],aqua=['#52fff0','#0095bb'],red=['#ff3751','#970024']
+  const brass='#ffbf26',shine='#fff796',copper='#8e3618'
+  crown.band(copper,.257,.323,.352,.05,.925)
+  crown.band(brass,.264,.323,.352,.05,.935)
+  crown.band(shine,.283,.325,.332,.013,.946)
+  for(const sign of [-1,1]){
+    // A short central crest, then longer swept feathers over each ear.
+    plume(crown,[.04*sign,.28,.168],[.232*sign,.464,-.075],.052,green)
+    const pivot=[.353*sign,.092,.034]
+    plume(crown,pivot,[.61*sign,.079,-.24],.062,red)
+    plume(crown,pivot,[.703*sign,.242,-.199],.07,aqua)
+    plume(crown,pivot,[.646*sign,.419,-.114],.073,green)
+    crown.orb(ink,sign*.383,.112,.018,.102,.116,.106)
+    crown.orb(brass,sign*.396,.118,.005,.101,.102,.114)
+    crown.orb(shine,sign*.411,.12,.008,.093,.084,.107)
+    crown.orb('#b00d2d',sign*.428,.12,.013,.085,.07,.095)
+    crown.orb('#ff6e76',sign*.469,.149,.061,.026,.021,.026)
+    const anchor=[sign*.256,.413,-.075]
+    plume(mantle,anchor,[sign*.513,.383,-.203],.055,green)
+    plume(mantle,anchor,[sign*.458,.47,-.106],.058,aqua)
+    mantle.orb(brass,sign*.306,.428,-.099,.111,.06,.088)
+    mantle.orb('#ad1036',sign*.322,.442,-.13,.075,.043,.069)
+  }
+  plume(crown,[0,.298,.239],[0,.526,-.021],.073,red)
+  crown.orb(copper,0,.288,.273,.103,.093,.032)
+  crown.orb(brass,0,.294,.29,.093,.088,.028)
+  crown.orb('#cc0e37',0,.302,.311,.057,.062,.025)
+  crown.orb('#fff7bd',-.018,.323,.331,.016,.016,.008)
+  const pieces=[crown.finish(),mantle.finish()]
+  return show=>{for(const part of pieces)part.visible=show}
+}
+
 function makeHead(parent,wardrobe){
   const head=joint(parent,0,.822,.01)
+  let plumes
+  wardrobe.plumes=active=>{
+    if(active)plumes??=makePlumes(head.node,parent)
+    plumes?.(active)
+  }
   const open=mask(false), shut=mask(true)
   wardrobe.mask=style=>{
     mask(false,style,open)
@@ -407,6 +526,7 @@ export function makeHero(){
         attr.needsUpdate=true
       }
       wardrobe.mask(style)
+      wardrobe.plumes(style==='quetzal')
       current=style
     }
     if(champion) belt??=makeBelt(body.node)

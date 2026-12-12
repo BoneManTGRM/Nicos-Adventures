@@ -289,6 +289,6 @@ export function twilight(scene,sky,sun,hemi,reduce) {
     u.show.value=reduce?2:((celebrating||u.fade.value)?u.show.value+dt:0);
     u.fade.value=reduce?+celebrating:T.MathUtils.clamp(u.fade.value+(celebrating?dt:-dt)*1.6,0,1);
     const {x,z,yaw=0}=player;
-    main.position.set(x+Math.sin(yaw-.48)*1.8,groundLevel(x,z)+bridgeY(z)+2.8,z+Math.cos(yaw-.48)*1.8);
+    main.position.set(x+Math.sin(yaw-.48)*1.8,(player.y??(groundLevel(x,z)+bridgeY(z)))+2.8,z+Math.cos(yaw-.48)*1.8);
   };
 }

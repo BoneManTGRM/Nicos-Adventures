@@ -1,4 +1,6 @@
-import {bindJump} from './controls.js';
+import {trips} from './trips.js';
+import {postcard} from './postcard.js';
+import {bindJump,leap} from './controls.js';
 import {activities} from './activities.js';
 import {readJourney,writeJourney} from './journey.js';
 import {stops,trailhead} from './highlands.js';
@@ -21,7 +23,12 @@ const markers=document.querySelectorAll('#summits span');
 let stick=null,swipe=null,right=0,forward=0,timer,stamp='';
 const keys=new Set();
 let nextSave=5;
+const tours=trips(p,s,{
+  music,tr,dialog,save,close,choice,hud,release,toast,mobile,reduce:reduced,photo,
+  journal:()=>adventure.journal(),waterfall:()=>travelTo(p,landmarks[2])
+});
 const adventure=activities(p,s,{
+  tours,
   tr,save,close,choice,hud,dialog,toast,music,openMap,release,spanish:()=>es,sounding:()=>sounding,
   burst:win=>game.burst(p.x,p.z,win),
   freeze(){
@@ -39,7 +46,7 @@ function label(id,en,mx){
   $(id).title=tr(en,mx);$(id).setAttribute('aria-label',tr(en,mx));
 }
 function hud(){
-  adventure.refresh();
+  adventure.refresh();tours.titles();
   document.documentElement.lang=es?'es-MX':'en';
   $('location').querySelector('strong').textContent=p.inside?'San Luis':p.z< -48?tr('Highlands','Sierra'):'Tlalmanalco';
   $('season').textContent=p.inside?tr('Church','Iglesia'):p.z< -48?countSeen()+' / 3':s.night?tr('Night','Noche'):tr('Spring','Primavera');
@@ -50,7 +57,7 @@ function hud(){
   label('atlas','Village map (M)','Mapa del pueblo (M)');
   label('sound',sounding?'Mute':'Sound on',sounding?'Silenciar':'Activar sonido');
   label('pause','Pause (Esc)','Pausa (Esc)');label('close','Close','Cerrar');
-  label('pose','Lucha pose (P)','Pose de lucha (P)');label('jump','Jump (Space)','Saltar (Espacio)');
+  label('pose','Lucha pose (P)','Pose de lucha (P)');label('jump',s.pilot&&!adventure.cup?'Double jump (Space)':'Jump (Space)',s.pilot&&!adventure.cup?'Salto doble (Espacio)':'Saltar (Espacio)');
   label('stick','Drag to move','Arrastra para caminar');
   $('sound').querySelector('use').setAttribute('href',sounding?'#audio':'#mute');
   const count=flowers.filter((_,i)=>p.collected&(1<<i)).length;
@@ -64,7 +71,7 @@ function clock(){
   if(stamp!==time){$('clock').textContent=time;stamp=time}
 }
 function release(){
-  keys.clear();stick=swipe=null;right=forward=0;
+  tours.resetInputs();keys.clear();stick=swipe=null;right=forward=0;
   $('knob').style.transform='';canvas.style.cursor='';
 }
 function close(){
@@ -85,9 +92,27 @@ function dialog(view,title,intro){
   $('maps').hidden=view!=='map';
   $('title').textContent=title;$('intro').textContent=intro;
   $('page').replaceChildren();$('choices').replaceChildren();
+  $('emblem').style.removeProperty('--mask');
   $('emblem').querySelector('use').setAttribute('href',view==='win'?'#flower':'#mask');
   if(!panel.open)panel.showModal();
   panel.scrollTop=0;
+}
+function photo(){
+  if(!game||adventure.bells||adventure.cup||finish)return;
+  const subject=tours.flight?tr('Above the valley','Sobre el valle'):tours.cave?tr('Crystal grotto','Gruta de cristal'):
+    p.inside?'San Luis Obispo':p.z< -48?tr('Mountain trails','Senderos'):s.night?tr('Lantern night','Noche de faroles'):tr('Valley of the volcanoes','Valle de los volcanes');
+  const title=tr('My postcard','Mi postal');
+  dialog('postcard',title,tr('Save this view or hold the photo to copy it.','Guarda la vista o mantén pulsada la foto para copiarla.'));
+  if(tours.flight)game.flight(tours.flight,t,1/60,s,adventure.party,true);
+  else if(tours.cave)game.grotto(tours.cave,t,1/60,s);
+  else game.draw(p,t,1/60,s,null,adventure.party);
+  const card=postcard(canvas,subject);
+  card.alt=subject+' · Tlalmanalco';
+  $('page').append(card);
+  const download=document.createElement('a');
+  download.href=card.src;download.download='Tlalmanalco.png';
+  download.textContent=tr('Save photo','Guardar foto');$('choices').append(download);
+  choice(tr('Continue','Continuar'),close);
 }
 function restart(){
   dialog('reset',tr('Play again?','¿Volver a jugar?'),tr('Restart the flower hunt at the bridge. Keep outfits, friends, and your best time.','Reinicia la búsqueda de flores en el puente. Conserva tus trajes, amigos y récord.'));
@@ -96,6 +121,7 @@ function restart(){
 }
 function pause(){
   if(!game||adventure.bells)return;
+  if(tours.active){tours.pause();return}
   if(adventure.cup){adventure.pauseCup();return}
   dialog('pause',tr('Game paused','Juego en pausa'),tr('Help El Rayo earn six medals and light up the sky.','Ayuda a El Rayo a ganar seis medallas e iluminar el cielo.'));
   const hints=document.createElement('div');hints.className='keys';
@@ -115,6 +141,7 @@ function pause(){
   hints.append(info);$('page').append(hints);
   choice(tr('Resume','Continuar'),close);
   choice(tr('Adventures','Aventuras'),adventure.journal);
+  if(!finish)choice(tr('Take a postcard','Tomar una postal'),photo);
   if(p.sightings===7)choice(p.companion?tr('Let the butterfly rest','Dar descanso a la mariposa'):tr('Call the butterfly','Llamar a la mariposa'),()=>{
     p.companion=!p.companion;save();close();
   });
@@ -238,19 +265,30 @@ function viewPeaks(value){
 }
 $('return').onclick=()=>viewPeaks(false);
 $('erupt').onclick=()=>{eruption=3.3};
-$('close').onclick=close;
-panel.oncancel=e=>{e.preventDefault();if(game)close()};
+function dismiss(){
+  if(['flightEnd','treasure'].includes(panel.dataset.view)){tours.leave();return}
+  close();
+}
+$('close').onclick=dismiss;
+panel.oncancel=e=>{e.preventDefault();if(game)dismiss()};
 $('atlas').onclick=$('counter').onclick=openMap;$('pause').onclick=pause;
 $('sound').onclick=()=>{
   try{sounding=music.toggle(!sounding)}catch{sounding=false}
   hud();
 };
 function jump(){
-  if(paused||p.jump||p.vy||p.win||adventure.locked)return;
-  p.pose=0;p.vy=6.75;music.jump();
+  if(paused||p.win||adventure.locked)return;
+  if(tours.active){tours.jump();return}
+  if(!leap(p,s.pilot&&!adventure.cup&&!p.inside))return;
+  if(p.skyJump){music.ring(3);game.burst(p.x,p.z,false)}
+  else music.jump();
 }
 function pose(){
   if(paused||p.win||adventure.cup)return;
+  if(tours.active){
+    if(tours.cave){tours.cave.following=false;tours.cave.player.pose=2.15;music.pick(false)}
+    return;
+  }
   p.route=[];p.pose=2.15;p.firstPerson=false;hud();if(!p.inside)game.burst(p.x,p.z,false);music.pick(false);
 }
 bindJump($('jump'),jump);$('pose').onclick=pose;
@@ -273,17 +311,20 @@ joystick.onlostpointercapture=joystick.onpointercancel=joystick.onpointerup=e=>{
   if(e.pointerId===stick){stick=null;right=forward=0;$('knob').style.transform=''}
 };
 canvas.onpointerdown=e=>{
-  if(swipe||paused||adventure.cup)return;
+  if(swipe||paused||adventure.cup||tours.flight||tours.cave?.open)return;
+  const q=tours.cave?.player??p;
   canvas.setPointerCapture(e.pointerId);
-  swipe={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:p.yaw,pitch:p.pitch};
+  swipe={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:q.yaw,pitch:q.pitch};
 };
 canvas.onpointermove=e=>{
   if(swipe?.id!==e.pointerId)return;
   const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;
   if(Math.hypot(dx,dy)>6){
-    p.route=[];
-    p.yaw=swipe.yaw-dx*4.2/innerWidth;
-    p.pitch=p.inside?Math.max(-1.18,Math.min(.65,swipe.pitch-2*dy/innerHeight)):
+    const q=tours.cave?.player??p;
+    if(tours.cave)tours.cave.following=false;
+    q.route=[];
+    q.yaw=swipe.yaw-dx*4.2/innerWidth;
+    q.pitch=q.inside||tours.cave?Math.max(-1.18,Math.min(.65,swipe.pitch-2*dy/innerHeight)):
       Math.max(-.06,Math.min(.23,swipe.pitch-dy/innerHeight));
   }
 };
@@ -303,9 +344,18 @@ window.addEventListener('keydown',e=>{
     return;
   }
   if(movement.includes(e.code)){keys.add(e.code);e.preventDefault();return}
+  if(tours.flight&&e.code==='Space'){keys.add(e.code);e.preventDefault();return}
   if(e.repeat)return;
   if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();jump()}
   if(adventure.cup){if(e.code==='Escape')pause();return}
+  if(e.code==='KeyC'&&!tours.cave?.open){photo();return}
+  if(tours.active){
+    if(e.code==='Escape')pause();
+    if(e.code==='KeyF')tours.caveAction();
+    if(e.code==='KeyP')pose();
+    if(e.code==='KeyV'&&tours.flight)$('perspective').click();
+    return;
+  }
   if(e.code==='KeyJ'&&!finish)adventure.journal();
   if(e.code==='KeyM')openMap();
   if(e.code==='KeyF'){if(nearbyAnimal(p)>=0)spotAnimal();else if(!p.inside&&!$('activity').hidden&&!nearDoor(p))$('activity').click();else enterOrLeave()}
@@ -343,6 +393,13 @@ function frame(now){
     forward:forward+press('KeyW','ArrowUp')-press('KeyS','ArrowDown'),
     pan:adventure.cup?0:press('KeyQ')-press('KeyE'),reduced
   };
+  if(tours.active){
+    input.boost=keys.has('Space');
+    tours.step(dt,input);
+    if(tours.flight)game.flight(tours.flight,t,dt,s,adventure.party);
+    else game.grotto(tours.cave,t,dt,s);
+    tours.afterDraw();return;
+  }
   const at=nearbyAnimal(p),onTrail=p.z< -48;
   for(let left=dt;left>0;left-=1/60){
     const seconds=Math.min(left,1/60);
@@ -362,6 +419,7 @@ function frame(now){
   const hideChurch=!!finish||(!p.inside&&!nearDoor(p));
   if($('churchControls').hidden!==hideChurch)$('churchControls').hidden=hideChurch;
   if($('journal').disabled!==!!finish)$('journal').disabled=$('location').disabled=!!finish;
+  $('skyTrip').disabled=!!finish;
   if(!finish)adventure.update();
   else $('activity').hidden=true;
   if(t>=nextSave&&!adventure.cup){save();nextSave=t+5}
