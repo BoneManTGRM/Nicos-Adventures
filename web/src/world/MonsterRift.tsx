@@ -7,6 +7,7 @@ import { createRift, pauseRift, powerKind, RIFT_SAMPLE, stepRift } from '../game
 import type { Charm, RiftInput, RiftState } from '../game/monsterRift';
 import { drawRift, releaseRiftArt } from '../game/monsterRiftRenderer';
 import rivals from '../assets/atlas/rift-enemies.webp';
+import hatchlings from '../assets/atlas/rift-hatchlings.webp';
 import './monster-rift.css';
 import './monster-clean-stage.css';
 const empty = (): RiftInput => ({ x: 0, y: 0, fire: false, power: false });
@@ -16,6 +17,7 @@ const stateView = (s: RiftState) => ({
   level: s.level,
   score: s.score,
   rescued: s.rescued,
+  waiting: s.pickups.flatMap((p) => (p.kind === 'baby' ? [p.frame] : [])),
   enemies: s.enemies.length,
   cooldown: Math.ceil(s.powerCooldown),
   portal: s.portal,
@@ -136,7 +138,8 @@ export function MonsterRift({
       c = canvas.current!,
       ctx = c.getContext('2d', { alpha: false });
     if (!ctx) return;
-    const atlas = new Image();
+    const atlas = new Image(),
+      babies = new Image();
     const cancel = () => {
       clearTimeout(timer);
       cancelAnimationFrame(frame);
@@ -145,7 +148,7 @@ export function MonsterRift({
     const paint = () => {
       if (!active) return;
       const s = sim.current,
-        view = drawRift(ctx, s, w, h, reduced.matches, atlas),
+        view = drawRift(ctx, s, w, h, reduced.matches, atlas, babies),
         rect = stage.current!.getBoundingClientRect();
       const sx = rect.width / w,
         sy = rect.height / h;
@@ -233,6 +236,8 @@ export function MonsterRift({
     atlas.onload = () => {
       if (active) paint();
     };
+    babies.onload = atlas.onload;
+    babies.src = hatchlings;
     atlas.src = rivals;
     const observer = new ResizeObserver(resize);
     observer.observe(stage.current!);
@@ -274,7 +279,7 @@ export function MonsterRift({
       cancel();
       observer.disconnect();
       clear();
-      atlas.onload = null;
+      atlas.onload = babies.onload = null;
       releaseRiftArt();
       window.removeEventListener('keydown', down);
       window.removeEventListener('keyup', up);
@@ -318,6 +323,10 @@ export function MonsterRift({
   };
 
   const finished = view.status === 'won' || view.status === 'rest';
+  const firstBaby = (view.level - 1) * 3;
+  const portraits = finished
+    ? Array.from({ length: 9 }, (_, i) => i).filter((i) => i < firstBaby + 3 && !view.waiting.includes(i))
+    : [firstBaby, firstBaby + 1, firstBaby + 2];
   const objective = view.portal
     ? es
       ? '¡Portal abierto! Ve hacia arriba.'
@@ -458,6 +467,33 @@ export function MonsterRift({
                         ? '¡Abre el portal!'
                         : 'Open the rift!'}
               </h2>
+              {portraits.length > 0 && (
+                <div className="rift-nursery" data-finished={finished}>
+                  <div className="rift-babies" aria-hidden="true">
+                    {portraits.map((frame) => (
+                      <span
+                        key={frame}
+                        data-saved={!view.waiting.includes(frame)}
+                        style={{
+                          backgroundImage: 'url(' + hatchlings + ')',
+                          backgroundPosition: (frame % 3) * 50 + '% ' + Math.floor(frame / 3) * 50 + '%',
+                        }}
+                      />
+                    ))}
+                  </div>
+                  {!finished && (
+                    <strong>
+                      {view.waiting.length
+                        ? es
+                          ? '♥ Acércate a cada cría para rescatarla.'
+                          : '♥ Move close to each baby to rescue it.'
+                        : es
+                          ? '¡Las tres crías están a salvo!'
+                          : 'All three babies are safe!'}
+                    </strong>
+                  )}
+                </div>
+              )}
               {finished ? (
                 <p>
                   ★ {view.score} · {view.rescued}/9 {es ? 'rescates' : 'rescued'} ·{' '}
@@ -466,8 +502,8 @@ export function MonsterRift({
               ) : (
                 <p>
                   {es
-                    ? 'Arrastra para moverte y lanzar destellos. Salva a las tres crías y vence a los rivales para abrir el portal. Cada rescate recarga tu poder.'
-                    : 'Drag to move and fire. Save three hatchlings and defeat the enemies to open the portal. Each rescue recharges your power.'}
+                    ? 'Arrastra para moverte y lanzar destellos. Rescata a las tres crías y vence a los rivales para abrir el portal.'
+                    : 'Drag to move and fire. Rescue all three and defeat the enemies to open the portal.'}
                 </p>
               )}
               {view.status !== 'paused' && (

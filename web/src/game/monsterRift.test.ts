@@ -91,10 +91,12 @@ describe('Monster Rift Rescue', () => {
   it.each([false, true])('rescues all nine through ordinary inputs (eclipse %s)', (eclipse) => {
     const s = createRift('prism', eclipse);
     s.status = 'playing';
+    const seen = new Set<number>();
     let path: { x: number; y: number }[] = [],
       ticks = 0,
       goalKey = '';
     while (s.status === 'playing' && ticks++ < 24000) {
+      for (const p of s.pickups) if (p.kind === 'baby') seen.add(p.frame);
       // A deterministic playtest agent uses only direction/fire/power controls.
       const target =
         s.pickups.find((p) => p.kind === 'baby') ?? (s.portal ? RIFT_EXIT : (s.enemies[0] ?? RIFT_EXIT));
@@ -121,6 +123,7 @@ describe('Monster Rift Rescue', () => {
       remaining: s.enemies.length,
       ticks,
     }).toMatchObject({ status: 'won', level: 3, rescued: 9 });
+    expect([...seen]).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
     expect(s.score).toBeGreaterThan(1000);
     const terminal = JSON.stringify(s);
     stepRift(s, { ...none(), fire: true }, 0.05, '');

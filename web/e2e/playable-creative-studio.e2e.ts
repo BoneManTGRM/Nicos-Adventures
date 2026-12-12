@@ -154,3 +154,22 @@ test('Monster Rift link offers Eclipse and drag-to-fire with a clean release',as
  await page.waitForTimeout(300);
  expect(Number(await canvas.getAttribute('data-traveled'))).toBe(dist);
 });
+
+test('Monster Rift marks the rescued baby even when the middle hatchling is saved first',async({page})=>{
+ const atlas=page.waitForResponse(r=>r.url().includes('rift-hatchlings')&&r.url().includes('.webp'));
+ await page.goto('/?play=monster-rift');
+ expect((await atlas).ok()).toBeTruthy();
+ const portraits=page.locator('.rift-babies span');
+ await expect(portraits).toHaveCount(3);
+ await expect(portraits.last()).toHaveCSS('background-image',/rift-hatchlings/);
+ await page.getByTestId('rift-start').click();
+ await page.keyboard.down('ArrowUp');
+ await expect(page.locator('.monster-rift__hud')).toContainText('1/9');
+ await page.keyboard.up('ArrowUp');
+ await page.locator('.monster-rift__header button').last().click();
+ await expect(portraits).toHaveCount(3);
+ await expect(portraits.last()).toHaveAttribute('data-saved','true');
+ await expect(page.locator('.rift-babies [data-saved="true"]')).toHaveCount(1);
+ await page.locator('.rift-panel .monster-rift__start + button').click();
+ await expect(page.locator('.monster-rift__hud')).toContainText('0/9');
+});

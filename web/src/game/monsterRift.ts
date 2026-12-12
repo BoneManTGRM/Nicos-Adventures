@@ -29,7 +29,7 @@ export function attackDirections(e: Enemy): readonly number[] {
   return e.style === 'fan' ? spread : single;
 }
 export type Bolt = Point & { id: number; vx: number; vy: number; life: number; friendly: boolean };
-export type Pickup = Point & { id: number; kind: 'baby' | 'heart' | 'gem' };
+export type Pickup = Point & { id: number } & ({ kind: 'baby'; frame: number } | { kind: 'heart' | 'gem' });
 export type RiftState = {
   eclipse: boolean;
   charm: Charm;
@@ -190,7 +190,13 @@ function stage(s: RiftState) {
       ]
     : routes[s.level - 1];
   s.pickups = [
-    ...route.map(([x, y]) => ({ id: s.nextId++, x, y, kind: 'baby' as const })),
+    ...route.map(([x, y], i) => ({
+      id: s.nextId++,
+      x,
+      y,
+      kind: 'baby' as const,
+      frame: (s.level - 1) * 3 + i,
+    })),
     { id: s.nextId++, x: 125, y: 540, kind: 'heart' },
     { id: s.nextId++, x: 835, y: 540, kind: 'heart' },
   ];

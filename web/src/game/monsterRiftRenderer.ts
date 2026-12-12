@@ -7,7 +7,7 @@ import {
   RIFT_HEIGHT,
   RIFT_WIDTH,
 } from './monsterRift';
-import type { Enemy, RiftState } from './monsterRift';
+import type { Enemy, Point, RiftState } from './monsterRift';
 const THEMES = [
   ['#122b46', '#28415a', '#77dccc'],
   ['#2e244a', '#4b375c', '#dcc480'],
@@ -144,24 +144,66 @@ function diamond(c: C, x: number, y: number, r: number, color: string) {
   c.lineTo(x - r * 0.55, y);
   c.fill();
 }
-function hatchling(c: C, x: number, y: number, t: number) {
+// The same heart marks an unrescued hatchling and its off-screen indicator.
+function rescueHeart(c: C, x: number, y: number, size: number) {
   c.save();
   c.translate(x, y);
-  circle(c, 0, 0, 35, '#ffd66626');
-  ring(c, 0, 0, 31 + Math.sin(t * 4) * 2, '#ffdc76', 2);
-  c.translate(0, Math.sin(t * 4) * 3);
-  for (const side of [-1, 1]) {
-    circle(c, side * 14, -14, 8, '#ffb555');
-    circle(c, side * 20, 7, 7, '#fffbea');
+  c.scale(size, size);
+  c.beginPath();
+  c.moveTo(0, 0.85);
+  c.bezierCurveTo(-0.16, 0.62, -1, 0.19, -1, -0.35);
+  c.bezierCurveTo(-1, -0.96, -0.35, -1.12, 0, -0.63);
+  c.bezierCurveTo(0.35, -1.12, 1, -0.96, 1, -0.35);
+  c.bezierCurveTo(1, 0.19, 0.16, 0.62, 0, 0.85);
+  c.closePath();
+  c.lineWidth = 0.32;
+  c.strokeStyle = '#093441';
+  c.stroke();
+  c.fillStyle = '#73ffcc';
+  c.fill();
+  circle(c, -0.52, -0.53, 0.15, '#f0ffff');
+  c.restore();
+}
+function hatchling(
+  c: C,
+  p: Point & { frame: number },
+  t: number,
+  reduced: boolean,
+  sprites?: HTMLImageElement,
+) {
+  const phase = t * 3 + p.frame * 2;
+  const bob = reduced ? 0 : Math.sin(phase) * 2.3;
+  c.save();
+  c.translate(p.x, p.y);
+  const halo = c.createRadialGradient(0, 5, 6, 0, 5, 48);
+  halo.addColorStop(0, '#85ffd59c');
+  halo.addColorStop(1, '#4affca00');
+  circle(c, 0, 5, 48, halo);
+  c.beginPath();
+  c.ellipse(0, 24, 26, 8, 0, 0, 2 * Math.PI);
+  c.fillStyle = '#062e3fac';
+  c.fill();
+  c.lineWidth = 2;
+  c.strokeStyle = '#75f8cd';
+  c.stroke();
+  c.translate(0, bob);
+  if (sprites?.naturalWidth) {
+    const cell = sprites.naturalWidth / 3;
+    c.drawImage(sprites, (p.frame % 3) * cell, Math.floor(p.frame / 3) * cell, cell, cell, -35, -40, 70, 70);
+  } else {
+    // Keep the rescue objective visible on slow connections.
+    c.beginPath();
+    c.ellipse(0, 0, 20, 25, 0, 0, Math.PI * 2);
+    c.fillStyle = '#fff4d1';
+    c.fill();
+    circle(c, -9, 6, 5, '#ffbf5d');
+    circle(c, 6, -8, 6, '#ffbf5d');
   }
-  circle(c, 0, 0, 21, '#ffbc4e');
-  circle(c, 0, -3, 19, '#fff092');
-  for (const side of [-1, 1]) {
-    circle(c, side * 8, -4, 3.5, '#142340');
-    circle(c, side * 12, 3, 3, '#ff997a');
+  rescueHeart(c, 0, -47, 10);
+  for (const d of [-1, 1]) {
+    const pulse = reduced ? 0 : Math.sin(phase + d);
+    diamond(c, 32 * d, 10 + d * 7, 5 + pulse * 1.8, '#ffefb1');
   }
-  diamond(c, 0, 3, 6, '#e36f2f');
-  diamond(c, 0, -42, 8, '#fff7ae');
   c.restore();
 }
 // The top row is the four single-shot rivals. The bottom row holds both
@@ -268,6 +310,7 @@ export function drawRift(
   h: number,
   reduced = false,
   atlas?: HTMLImageElement,
+  babiesAtlas?: HTMLImageElement,
 ) {
   const t = reduced ? 0 : s.time;
   const scale = Math.min(1.2, Math.max(0.68, Math.min(Math.max(w / 960, 0.88), h / 660))),
@@ -302,7 +345,7 @@ export function drawRift(
   for (let i = 0; i < 3; i++)
     diamond(c, exit.x + (i - 1) * 19, exit.y, 11, s.rescued > (s.level - 1) * 3 + i ? '#fff081' : '#526692');
   for (const p of s.pickups) {
-    if (p.kind === 'baby') hatchling(c, p.x, p.y, t + p.id);
+    if (p.kind === 'baby') hatchling(c, p, t, reduced, babiesAtlas);
     else if (p.kind === 'heart') {
       circle(c, p.x, p.y, 23, '#69ffc620');
       ring(c, p.x, p.y, 20, '#69ffc680', 2);
@@ -365,7 +408,18 @@ export function drawRift(
     c.translate(px, py);
     c.rotate(Math.atan2(p.y - py, p.x - px));
     circle(c, 0, 0, 18, '#071731da');
-    c.fillStyle = s.portal ? '#80ffec' : babies.length ? '#ffe580' : '#ef9cff';
+    if (!s.portal && babies.length) {
+      c.fillStyle = '#75f8cd';
+      c.beginPath();
+      c.moveTo(21, 0);
+      c.lineTo(11, -7);
+      c.lineTo(11, 7);
+      c.fill();
+      c.restore();
+      rescueHeart(c, px, py, 9);
+      continue;
+    }
+    c.fillStyle = s.portal ? '#80ffec' : '#ef9cff';
     c.beginPath();
     c.moveTo(12, 0);
     c.lineTo(-8, -10);
