@@ -10,8 +10,8 @@ export function EverythingRemoteEntry({ es }: { es: boolean }) {
       <div className="starfall-entry__copy">
         <h2 id="everything-remote-title">{title}</h2>
         <p>{es
-          ? "Congela toda la plaza o haz que la patineta vaya en reversa. Agranda el balón, graba movimientos y cambia de canal."
-          : "Freeze the whole plaza or send a skater backward. Grow the ball, record moves and switch channels."}</p>
+          ? "Controla a personas reales con el dedo. Congela un pase, rebobina un giro en patineta o dirige a todos en la plaza."
+          : "Move real performers with your finger. Freeze a pass, rewind a skateboard flip or direct the whole plaza."}</p>
         <a data-testid="open-everything-remote" href={es ? "/games/everything-remote/?lang=es-MX" : "/games/everything-remote/?lang=en"}>
           {es ? "Jugar" : "Play"} {title}
         </a>
