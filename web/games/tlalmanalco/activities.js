@@ -2,12 +2,12 @@ import {landmarks} from './layout.js';
 import {visitChurch,travelTo,findRoute,relocate} from './play.js';
 import {newCup,tickCup} from './cup.js';
 import {bellGame} from './bells.js';
-import {badges,countBits,dogSpot,distance,earned,market,waypoints,recordCup,ring,suits,thresholds} from './journey.js';
+import {badges,countBits,dogSpot,distance,earned,market,waypoints,recordCup,ring,suits,thresholds,canWear} from './journey.js';
 
 const $=id=>document.getElementById(id);
 const svg=name=>'<svg aria-hidden="true"><use href="#'+name+'"/></svg>';
-const masks=['Rayo','Lava','Cielo','Oro'];
-const colors=[['#009da6','#ed164c'],['#ff4022','#292236'],['#39359f','#883ede'],['#ffae0e','#cd1233']];
+const masks=['Rayo','Lava','Cielo','Oro','Quetzal'];
+const colors=[['#009da6','#ed164c'],['#ff4022','#292236'],['#39359f','#883ede'],['#ffae0e','#cd1233'],['#00aa70','#d51a36']];
 
 const secs=value=>value.toFixed(2)+' s';
 
@@ -84,23 +84,22 @@ export function activities(p,s,ui){
     row('gardenWalk','flower',tr('Flower hunt','Busca las flores'),countBits(p.collected)+' / 5 · '+tr('Follow the petals','Sigue los pétalos'),()=>openMap('town'));
     row('passport','map',tr('Village passport','Pasaporte del pueblo'),countBits(p.stamps)+' / 4 · '+tr('Visit the landmarks','Visita los lugares'),()=>openMap('town'));
     row('safari','butterfly',tr('Mountain wildlife','Fauna de la sierra'),countBits(p.sightings)+' / 3 · '+tr('Spot the animals','Observa a los animales'),()=>openMap('trails'));
-    $('page').append(list);
+    $('page').append(list);ui.tours.list();
     addIcon('wardrobe','mask',wardrobeName(),wardrobe);
     addIcon('toggleNight',s.night?'sun':'moon',nightText(),toggleNight);
     if(n===6)addIcon('fiesta','medal',tr('Celebrate on the bridge','Festejar en el puente'),fiesta);
     notice='';
   }
   function wardrobe(){
-    const n=medals();
     dialog('wardrobe',wardrobeName(),s.best?tr('Your champion’s belt goes with every outfit.','Tu cinturón de campeón combina con todos los trajes.'):
       tr('Win the Volcano Cup to add a champion’s belt.','Gana la Copa del Volcán para lucir el cinturón de campeón.'));
     const list=document.createElement('div');list.id='outfits';
     suits.forEach((style,i)=>{
       const b=document.createElement('button'),selected=s.style===style;
-      b.id='wear-'+style;b.disabled=thresholds[i]>n;
+      b.id='wear-'+style;b.disabled=!canWear(p,s,style);
       b.setAttribute('aria-pressed',String(selected));
       b.style.setProperty('--mask',colors[i][0]);b.style.setProperty('--trim',colors[i][1]);
-      const hint=b.disabled?thresholds[i]+' '+(i===1?tr('medal','medalla'):tr('medals','medallas')):selected?tr('Wearing','En uso'):tr('Wear','Usar');
+      const hint=b.disabled?style==='quetzal'?tr('Find in the grotto','Busca en la gruta'):thresholds[i]+' '+(i===1?tr('medal','medalla'):tr('medals','medallas')):selected?tr('Wearing','En uso'):tr('Wear','Usar');
       b.innerHTML=svg('mask')+masks[i]+'<small>'+hint+'</small>';
       b.onclick=()=>{
         if(p.inside&&p.z>11)visitChurch(p,true);
@@ -186,6 +185,8 @@ export function activities(p,s,ui){
         available=meet;ready=true;
       }else if(!s.quest&&nearMarket){
         text=tr('Talk to the vendor','Hablar con la vendedora');available=dogStory;
+      }else if(distance(p,landmarks[2])<4.4){
+        text=tr('Crystal grotto','Gruta de cristal');icon='gem';available=ui.tours.caveMenu;
       }else if(distance(p,ring)<5.45){
         text=titleCup();icon='trophy';available=cupIntro;
       }else if(s.quest===1||s.quest===2){

@@ -1,3 +1,8 @@
+import {makeBalloon} from './balloon.js';
+import {skyRide} from './skyride.js';
+import {buildGrotto} from './grotto.js';
+import {addRelics} from './relics.js';
+import {nextGem} from './spelunk.js';
 import {puppy} from './chispa.js';
 import {twilight} from './twilight.js';
 import {cupArt} from './cup.js';
@@ -209,7 +214,111 @@ export function stage(canvas,reduce) {
     nave.animate(t);
     renderer.render(nave.scene,indoorCamera);
   }
+  // Reuse the same renderer, hero and companion across scenes.
+  let cave,drawRelics,ride,balloon;
+  const lens=new T.PerspectiveCamera(65,1,.08,175);
+  function setLens(fov){
+    if(lens.fov===fov&&lens.aspect===camera.aspect)return;
+    lens.aspect=camera.aspect;lens.fov=fov;lens.updateProjectionMatrix();
+  }
+  function endRide(){
+    if(!balloon?.root.visible)return;
+    ride(null,0,0);balloon.root.visible=false;
+    scene.add(hero.root,dog.root,feet,pawShadow);
+    feet.visible=true;
+    scene.fog.density=.0145;
+    lastDogMode=null;
+  }
+  function flight(f,t,dt,s,celebrate,postcard=false){
+    if(!balloon){
+      balloon=makeBalloon();scene.add(balloon.root);
+      ride=skyRide(scene,reduce);
+    }
+    if(hero.root.parent!==balloon.basket)balloon.basket.add(hero.root,dog.root);
+    balloon.root.visible=hero.root.visible=true;
+    balloon.root.position.set(f.x,f.y,f.z);
+    const wide=f.wide||f.intro>0||f.done||postcard;
+    balloon.setPilotView(!wide);
+    balloon.animate(t,dt,f.drive,f.lift,reduce);
+    hero.dress(s.style,!!s.best);
+    hero.root.position.set(-.34,.01,0);
+    hero.root.rotation.y=wide?.28:Math.PI;
+    hero.animate(t,dt,0,0,postcard||f.done);
+    dog.root.visible=s.quest===2||(s.quest===3&&s.pet);
+    dog.root.position.set(.71,.39,0);dog.root.rotation.y=.25;
+    if(dog.root.visible)dog.animate(t,dt,0,f.done);
+    pawShadow.visible=paw.visible=feet.visible=dust.visible=spray.visible=false;
+    drawCup(null,t,dt);
+    for(const a of locals)a.root.visible=a.sh.visible=false;
+    for(const item of items)item.group.visible=false;
+    const portrait=camera.aspect<.88;
+    if(wide){
+      setLens(portrait?58:54);
+      const d=Math.max(16,8/camera.aspect);
+      const theta=postcard?.32:reduce?.28:.26+.12*Math.min(f.intro||0,2.65);
+      lens.position.set(f.x+Math.sin(theta)*d,f.y+6.3,f.z+Math.cos(theta)*d);
+      lens.lookAt(f.x,f.y+5.4,f.z);
+    }else{
+      setLens(portrait?65:57);
+      lens.position.set(f.x,f.y+4.7,f.z+11.5);
+      lens.rotation.set(-.08,0,0,'YXZ');
+    }
+    lighting(f,t,dt,s,celebrate);
+    scene.fog.density=.0113;
+    sky.position.copy(lens.position);
+    animateVolcano(t,reduce,0);
+    reveal(f,lens.position,true);
+    ridge??=buildRidge(scene);
+    ridge.update(f,lens,f.y,t,reduce,true);
+    animateValley(reduce?0:t);water.offset.x=-t*.037;
+    ride(f,t,dt);
+    renderer.render(scene,lens);
+  }
+  function grotto(c,t,dt,s){
+    endRide();
+    if(!cave){
+      cave=buildGrotto(reduce);drawRelics=addRelics(cave.scene,reduce);
+    }
+    const q=c.player,{x,z,yaw,pitch,jump}=q;
+    if(hero.root.parent!==cave.scene){
+      cave.scene.add(hero.root,feet,dog.root,pawShadow);
+      dog.root.position.set(x+1,0,z);lastDogMode=null;
+    }
+    hero.dress(s.style,!!s.best);
+    cave.update(t,dt,c.lit);drawRelics(t,dt,c);
+    const sn=Math.sin(yaw),cs=Math.cos(yaw);
+    const side=(sn>=0?11.4:-11.4)-x,depth=(cs>=0?17.8:-14.1)-z;
+    const d=Math.min(5.7,side/sn,depth/cs);
+    const near=d<3;
+    setLens(camera.aspect<.75?69:63);
+    if(c.open){
+      lens.position.set(0,2.48,-6.95);lens.lookAt(0,1.66,-12);
+    }else{
+      lens.position.set(x+(near?0:sn*d),near?1.7+jump:1.75+d*.24+jump*.3,z+(near?0:cs*d));
+      lens.rotation.set((near?0:-.14)-pitch,yaw,0,'YXZ');
+    }
+    feet.visible=hero.root.visible=!c.open&&!near;
+    feet.position.set(x,.044,z);feet.rotation.x=-Math.PI/2;feet.material.opacity=.54;
+    hero.root.position.set(x,jump,z);hero.root.rotation.y=q.angle;
+    hero.animate(t,dt,q.speed,jump,q.pose>0);
+    dog.root.visible=pawShadow.visible=c.buddy&&!c.open;
+    if(dog.root.visible){
+      const v=dog.root.position,target=nextGem(c);
+      const lead=c.following?Math.min(2.2,distance(target,q))/Math.max(.1,distance(target,q)):0;
+      const a=x+(target.x-x)*lead+(lead?.93:.99)*cs;
+      const b=z+(target.z-z)*lead-(lead?.93:.99)*sn;
+      const dx=a-v.x,dz=b-v.z,k=1-Math.exp(-7*dt);
+      v.set(T.MathUtils.clamp(v.x+k*dx,-11.4,11.4),0,Math.max(-14.45,v.z+k*dz));
+      pawShadow.position.set(v.x,.048,v.z);
+      dog.root.rotation.y=Math.hypot(dx,dz)>.21?Math.atan2(dx,dz):yaw-.26;
+      dog.animate(t,dt,Math.min(1,Math.hypot(dx,dz)),q.pose>0);
+    }
+    renderer.render(cave.scene,lens);
+  }
   function draw(p,t,dt,story={},cup=null,celebrate=false) {
+    endRide();
+    if(dog.root.parent!==scene){scene.add(dog.root,pawShadow);lastDogMode=null}
+    spray.visible=true;
     hero.dress(story.style||'rayo',!!story.best);
     if(p.inside){drawNave(p,t,dt);return}
     if(hero.root.parent!==scene)scene.add(hero.root,feet);
@@ -311,5 +420,5 @@ export function stage(canvas,reduce) {
       markers[i].style.top=(1-screen.y)*50+'%';
     });
   }
-  return {draw,burst,outlook};
+  return {draw,burst,outlook,flight,grotto};
 }

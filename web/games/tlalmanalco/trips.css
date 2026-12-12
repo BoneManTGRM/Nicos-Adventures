@@ -1,0 +1,110 @@
+#shortcuts {display:flex;gap:7px;align-items:center;pointer-events:auto}
+#skyTrip,#follow {
+ display:flex;align-items:center;gap:3px;justify-content:center;border-radius:26px;min-height:42px;
+ background:linear-gradient(#fffbea,#ffe2a8);border:2px solid #fffbe5;
+ padding:4px 12px 4px 6px;color:#683447;font-weight:800;font-size:14px;
+ box-shadow:0 3px 0 #6a394385,0 5px 9px #3a1c4133;
+}
+#skyTrip svg,#follow svg {width:27px;height:27px}
+body:has(#churchControls:not([hidden]),#spot:not([hidden])) #skyTrip {display:none}
+#getaways {display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#getaways button {padding:7px 6px 7px 9px;border:1.5px solid #f7e185;background:linear-gradient(145deg,#157c96,#1f4668);
+ box-shadow:0 2px 0 #a6764c55;border-radius:18px;color:#fffbea;display:flex;gap:7px;align-items:center;text-align:left}
+#getaways button+button {background:linear-gradient(145deg,#774f9c,#432864)}
+#getaways button svg {width:36px;height:43px;filter:drop-shadow(0 2px 1px #37203666)}
+#getaways span {font-weight:770;font-size:16px;line-height:1.15}
+#getaways small {display:block;font-size:12px;font-weight:600;color:#fce6bb;margin-top:3px}
+#panel[data-view="journal"] #quests {margin:10px 0;}
+#panel[data-view="wardrobe"] #outfits button:last-child {grid-column:1/-1;display:flex;justify-content:center;gap:9px;align-items:center}
+#panel[data-view="wardrobe"] #outfits button:last-child svg {width:42px;height:44px;margin:0;}
+#panel[data-view="flightIntro"] #choices button:not(:last-child) {display:grid;min-height:64px;padding:8px}
+#panel[data-view="flightIntro"] #choices small {font-weight:550}
+#panel[data-view="flightIntro"] #choices button:nth-child(2) {background:#702f66;color:#fff}
+.prize {font-size:14px;padding:9px 14px;border-radius:16px;background:#feebbd;color:#713516}
+body:is(.flying,.caving) :is(#corner,#atlas,#counter,#churchControls,#activity,#spot),
+body.flying :is(.under,#actions),body.caving .air,body.opening :is(#actions,#stick,#tripTools,#follow) {display:none!important}
+:is(.flying,.caving) header {justify-content:flex-end}
+#tripReadout,#sight,#message,#tripTools {position:absolute;top:calc(var(--pad) + env(safe-area-inset-top))}
+#tripReadout,#follow,#message {background:#162341ee;border:2px solid #ffe697;color:#fffbee;border-radius:26px;
+ font-weight:700;box-shadow:0 3px 7px #20122b45;min-height:var(--unit);font-size:16px;}
+#tripReadout {display:flex;align-items:center;gap:7px;left:calc(var(--pad) + env(safe-area-inset-left));
+ padding:4px 13px 4px 7px;font-variant-numeric:tabular-nums;pointer-events:none}
+#tripReadout svg {width:27px;height:30px}
+#tripPoints {color:#ffdf8d;font-weight:700;font-size:14px;border-left:1px solid #ffffff54;padding-left:7px}
+#routeProgress {position:absolute;bottom:-7px;left:6%;width:88%;height:4px;border-radius:3px;background:#ffe374;transform-origin:left}
+#sight {top:calc(env(safe-area-inset-top) + 9%);left:50%;translate:-50% 0;width:58px;height:58px;
+ border-radius:50%;background:#341e4099;border:2px solid #ffeac7;pointer-events:none;box-shadow:0 3px 8px #2515284d}
+#sight.onLine {background:#056861c9;border-color:#72ffcc}
+#sight:before,#compassDot {position:absolute;content:'';left:50%;top:50%;translate:-50% -50%;height:15px;width:15px;border-radius:50%;border:1.6px solid #fff}
+#compassDot {height:13px;width:13px;background:#ffbe28;box-shadow:0 1px 4px #4411428c}
+#message,#follow {position:absolute;top:auto;bottom:calc(env(safe-area-inset-bottom) + 15px);left:50%;translate:-50% 0;
+ width:max-content;max-width:94vw;padding:9px 16px;min-height:42px;text-align:center}
+#message {pointer-events:none}
+#tripTools {right:calc(var(--pad) + env(safe-area-inset-right));display:grid;gap:9px;top:calc(var(--pad) + var(--unit) + 10px + env(safe-area-inset-top))}
+#tripTools button {width:var(--unit);height:var(--unit);display:grid;place-items:center}
+#burn {display:grid;align-content:center;justify-items:center;position:absolute;right:calc(env(safe-area-inset-right) + clamp(21px,6vw,82px));bottom:calc(env(safe-area-inset-bottom) + clamp(34px,8.5vh,82px));color:#fffdf0;
+ border:3px solid #fffae3;border-radius:50%;width:clamp(76px,12vmin,96px);aspect-ratio:1;background:linear-gradient(#f89122,#c93822);
+ box-shadow:0 4px 0 #6e2932,0 6px 10px #511a2f45;touch-action:none;font-size:14px}
+#burn svg {width:34px;height:34px}
+#burn.boosting {background:#01887e;box-shadow:0 0 12px #fff5ae}
+#follow {background:#14384d;gap:8px;padding:5px 13px 5px 9px;min-height:45px}
+#follow svg:first-child {background:#ffedcf;border-radius:50%;padding:3px;}
+#follow svg[hidden],#follow[hidden] {display:none}
+#follow.treasure {background:#7b2b5c}
+body.caving #toast {top:calc(env(safe-area-inset-top) + 112px);bottom:auto}
+@media(max-height:520px){body.caving #toast{top:calc(env(safe-area-inset-top) + 62px);max-width:48vw}}
+body.caving:has(.treasure) #toast{display:none}
+@media(max-width:570px) {
+ #skyTrip {min-height:39px;font-size:13px;padding:3px 10px 3px 4px}
+ #skyTrip svg {width:23px;height:26px}
+ #message,#follow {font-size:14px;bottom:calc(7px + env(safe-area-inset-bottom))}
+ #tripReadout {gap:5px;font-size:14px;}
+ #tripPoints {font-size:12px}
+}
+@media(max-width:375px),(max-height:715px){
+ #skyTrip {min-height:36px}
+ #getaways button {padding:4px 6px;gap:4px}
+ #getaways button svg {width:27px;height:31px}
+ #getaways small {font-size:11px;}
+ #getaways span {font-size:14px}
+ #panel[data-view="journal"] #quests {gap:5px}
+ #panel[data-view="journal"] #quests button {padding:4px 6px;}
+ #panel[data-view="journal"] #quests button>svg:first-child {width:35px;height:35px}
+}
+@media(max-width:345px){
+ #tripReadout {gap:4px;padding-inline:6px 10px}
+ #sight {top:calc(59px + env(safe-area-inset-top))}
+ #follow {bottom:calc(4px + env(safe-area-inset-bottom));min-height:39px;font-size:13px}
+ #getaways small {display:none}
+ #panel[data-view="journal"] #intro {font-size:12px;padding-top:3px;margin-bottom:6px}
+}
+@media(max-height:520px){
+ #burn {bottom:calc(14px + env(safe-area-inset-bottom));right:calc(16px + env(safe-area-inset-right));width:69px}
+ #sight {top:calc(6px + env(safe-area-inset-top))}
+ #message,#follow {bottom:calc(4px + env(safe-area-inset-bottom));font-size:13px;min-height:36px;padding-block:4px}
+ #tripTools {display:flex}
+}
+@media(min-width:540px) and (max-height:455px) {
+ #panel[data-view="journal"] #intro {display:none}
+ #panel[data-view="journal"] h1 {font-size:21px;margin:0 auto 8px}
+ #panel[data-view="journal"] #close {top:4px;width:34px;height:34px}
+ #panel[data-view="journal"] #choices:has(#fiesta){grid-template-columns:1fr 1fr 1.8fr;gap:5px}
+ #panel[data-view="journal"] #choices #fiesta {grid-column:auto}
+ #panel[data-view="journal"] #quests {margin:5px auto}
+ #getaways button {padding:3px 9px}
+ #getaways button svg {width:24px;height:28px}
+ #getaways span small {display:inline;margin-left:6px}
+ #panel[data-view="journal"] #quests button>svg:first-child {width:32px;height:32px}
+}
+#panel[data-view="postcard"] #emblem {display:none}
+#panel[data-view="postcard"] #intro {font-size:14px}
+#panel[data-view="postcard"] #title {font-size:23px;padding-inline:28px}
+#panel[data-view="postcard"] img {display:block;max-width:95%;max-height:49dvh;width:auto;height:auto;margin:0 auto 15px;
+ box-shadow:0 5px 16px #2d152433;transform:rotate(-1.5deg);-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
+#panel[data-view="postcard"] #choices a {color:white;text-decoration:none}
+#panel[data-view="postcard"] #choices {grid-template-columns:1fr 1fr}
+@media(max-width:539px) and (max-height:605px) {
+ #panel[data-view="journal"]:has(#fiesta) #intro {display:none}
+ #panel[data-view="journal"]:has(#fiesta) h1 {margin:0 0 10px}
+ #panel[data-view="journal"]:has(#fiesta) #choices {gap:6px}
+}
