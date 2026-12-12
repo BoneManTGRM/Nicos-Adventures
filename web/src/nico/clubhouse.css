@@ -1,0 +1,305 @@
+/* One compact toolbar leaves room to see the stage and its controls together. */
+.nico-hub.clubhouse {
+  --club-edge: #424b72;
+  --club-panel: #1c2446;
+  --club-muted: #c6cee9;
+  --club-mint: #8beacc;
+  --club-gold: #ffda78;
+  --club-lilac: #cab9ff;
+  --club-ink: #0b1026;
+  --club-stars:
+    radial-gradient(circle at 14% 18%, #fff3ad 1.5px, transparent 2px),
+    radial-gradient(circle at 83% 33%, #fdecff 1px, transparent 1.8px),
+    radial-gradient(circle at 74% 10%, #f6ebff 1.25px, transparent 1.75px),
+    radial-gradient(circle at 25% 36%, #fff 1px, transparent 1.5px),
+    radial-gradient(circle at 90% 69%, #ffe49b 1.5px, transparent 2px),
+    radial-gradient(ellipse at 50% 55%, #57499d, #272e5b 68%, #192246);
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  color: #fffbf2;
+  background: var(--club-ink);
+  border-color: var(--club-edge);
+  accent-color: var(--club-lilac);
+  color-scheme: dark;
+  scrollbar-color: #565d88 transparent;
+}
+.clubhouse :is(h1, h2, h3, .nico-hub__tabs strong) {
+  font-family: var(--display, ui-rounded), system-ui, sans-serif;
+  font-weight: 800;
+}
+.clubhouse .nico-hub__header {
+  grid-area: 1 / 1;
+  padding: 15px 22px;
+  background: var(--club-panel);
+  border-color: var(--club-edge);
+}
+.clubhouse .nico-hub__brand .nico-costume { flex-basis: 50px; width: 50px; }
+.clubhouse .nico-hub__brand .nico-costume__frame {
+  border: 2px solid var(--club-lilac);
+  border-radius: 50%;
+  box-shadow: none;
+  background: #fde49f;
+}
+.clubhouse .nico-hub__brand small { color: var(--club-mint); font-size: .68rem; }
+.clubhouse .nico-hub__brand h1 { font-size: 1.5rem; letter-spacing: -.025em; }
+.clubhouse .nico-hub__close {
+  background: var(--club-ink);
+  border-color: var(--club-edge);
+  width: 44px;
+  height: 44px;
+  flex-basis: 44px;
+}
+.clubhouse .nico-hub__tabs {
+  grid-area: 2 / 1;
+  background: var(--club-panel);
+  border-color: var(--club-edge);
+}
+.clubhouse .nico-hub__tabs button {
+  gap: 7px;
+  min-height: 44px;
+  color: var(--club-muted);
+  font-size: 1rem;
+}
+.clubhouse .nico-hub__tabs button.active {
+  border-color: transparent;
+  color: var(--club-ink);
+  background: var(--club-lilac);
+}
+.clubhouse .nico-hub__content { grid-area: 4 / 1; padding: clamp(16px, 2vw, 28px); }
+.clubhouse .nico-hub__notice { grid-area: 3 / 1; }
+.clubhouse .nico-feature-heading { margin-bottom: 20px; }
+.clubhouse .nico-feature-heading small { display: none; }
+.clubhouse .nico-feature-heading h2 {
+  margin: 0 0 8px;
+  font-size: clamp(1.7rem, 3vw, 2.2rem);
+  letter-spacing: -.02em;
+}
+.clubhouse .nico-feature-heading p {
+  color: var(--club-muted);
+  max-width: 100%;
+  line-height: 1.45;
+}
+.clubhouse :is(.director-editor, .director-screen, .nico-movie-card, .nico-chat-log, .nico-narration) {
+  background: var(--club-panel);
+  border-color: var(--club-edge);
+}
+.clubhouse :is(input:not([type="checkbox"], [type="range"]), select, textarea) {
+  min-width: 0;
+  border: 1px solid #59638f;
+  border-radius: 12px;
+  background: var(--club-ink);
+  color: #fff;
+  font-size: 1rem;
+}
+.clubhouse input::placeholder { color: #aeb9d8; }
+.clubhouse :is(.director-studio, .closet-studio, .nico-ask) button,
+.clubhouse .nico-secondary-action {
+  border: 1px solid #505982;
+  border-radius: 12px;
+  background: #273157;
+  color: #faf7ff;
+  font-weight: 650;
+  font-size: .875rem;
+}
+.clubhouse :is(.director-studio, .closet-studio, .nico-ask) button[aria-pressed="true"] {
+  color: #f7f4ff;
+  background: #493d79;
+  border-color: var(--club-lilac);
+}
+.clubhouse .nico-primary-action,
+.clubhouse .nico-ask .nico-primary-action,
+.clubhouse .nico-ask .discovery-actions button:first-child,
+.clubhouse .closet-count button {
+  color: var(--club-ink);
+  background: var(--club-gold);
+  border: 0;
+  box-shadow: none;
+  font-weight: 800;
+}
+.clubhouse .nico-primary-action:disabled { opacity: .66; }
+.clubhouse .director-transport button:enabled,
+.clubhouse .director-export button[data-testid="movie-save"],
+.clubhouse .closet-studio [data-testid="outfit-portrait"] {
+  color: var(--club-ink);
+  background: var(--club-mint);
+  border: 0;
+  font-weight: 800;
+}
+.clubhouse button:enabled:hover { filter: brightness(1.16); }
+.clubhouse .nico-hub__tabs button:not(.active):hover { background: #31395e; }
+.clubhouse :is(button, input, select, summary, textarea):focus-visible { outline: 3px solid var(--club-gold); outline-offset: 2px; }
+
+/* Ask Nico */
+.clubhouse .nico-ask-hero {
+  margin: 0;
+  padding: 16px;
+  border: 1px solid #615393;
+  background: var(--club-stars);
+  text-align: center;
+  border-radius: 22px;
+}
+.clubhouse .nico-ask-hero__art,
+.clubhouse .nico-ask-hero__art .nico-costume__frame,
+.clubhouse .closet-stage .nico-costume__frame {
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.clubhouse .nico-ask-hero h3 { font-size: 1.3rem; color: #fff4d5; margin: 4px 0; }
+.clubhouse .nico-ask-hero p, .clubhouse .discovery-actions small { color: var(--club-muted); }
+.clubhouse .nico-ask-hero small { display: block; margin-top: 7px; color: var(--club-mint); }
+.clubhouse .discovery-topics { margin: 0; gap: 8px; }
+.clubhouse .discovery-actions { margin: 0; gap: 10px; }
+.clubhouse .discovery-actions small { font-size: .83rem; }
+.clubhouse .discovery-quiz { margin: 0; }
+.clubhouse .nico-ask { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.clubhouse .nico-ask .nico-feature-heading { margin: 0; }
+.clubhouse .nico-ask > * { min-width: 0; }
+.clubhouse .nico-chat-log { min-height: 90px; max-height: 42dvh; }
+.clubhouse .nico-chat-empty { min-height: 56px; }
+.clubhouse .nico-chat-question { background: #5944a1; }
+.clubhouse .nico-chat-answer { color: #fffbf2; border-color: var(--club-edge); background: var(--club-ink); }
+.clubhouse .nico-question-form { grid-template-columns: minmax(0, 1fr) auto; }
+.clubhouse .nico-question-form button { min-width: 80px; font-size: 1rem; }
+.clubhouse .discovery-help summary { cursor: pointer; color: var(--club-lilac); font-weight: bold; }
+.clubhouse .nico-ask .nico-secondary-action { margin: 0; justify-self: start; }
+.clubhouse .nico-narration { margin: 0; border-radius: 15px; }
+
+/* The portrait and each outfit retain the 3:4 source aspect ratio. */
+.clubhouse .closet-studio .nico-dress-preview {
+  padding: 14px;
+  gap: 10px;
+  border-color: var(--club-edge);
+  top: 0;
+}
+.clubhouse .closet-studio [data-closet-backdrop="night"] { background: var(--club-stars); }
+.clubhouse .closet-stage .nico-costume {
+  width: auto;
+  height: clamp(175px, 32dvh, 320px);
+  max-width: 100%;
+  aspect-ratio: 3/4;
+}
+.clubhouse .closet-studio .nico-dress-readout {
+  margin: 0;
+  padding: 10px 12px;
+  font-size: .95rem;
+  background: #0b1026db;
+  border-color: transparent;
+}
+.clubhouse :is(.closet-quick, .closet-backdrops, .closet-categories, .closet-count, .closet-message) { margin: 0; }
+.clubhouse .closet-quick button { flex: 1 1 auto; }
+.clubhouse .closet-studio .closet-backdrops button { font-size: .8rem; padding: 6px; }
+.clubhouse .closet-message:empty { display: none; }
+.clubhouse .nico-premium-wardrobe__controls { align-content: start; }
+.clubhouse .nico-premium-wardrobe .nico-profession-grid button {
+  grid-template-rows: auto auto 1fr;
+  min-height: 0;
+  background: var(--club-panel);
+  border-color: var(--club-edge);
+  font-size: 1rem;
+}
+.clubhouse .nico-premium-wardrobe .nico-profession-grid button.selected {
+  background: #243f4e;
+  border-color: var(--club-mint);
+  box-shadow: 0 0 0 1px var(--club-mint);
+}
+.clubhouse .nico-profession-grid button > .nico-profession-grid__art {
+  display: grid !important;
+  place-items: center;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  background: radial-gradient(ellipse at 50% 32%, #eee7ff, #b6b3e8);
+  border: 0;
+}
+.clubhouse .nico-profession-grid__art .nico-costume {
+  width: 75%;
+  height: auto;
+  aspect-ratio: 3/4;
+}
+.clubhouse .nico-profession-grid__art .nico-costume__frame { background: transparent; }
+.clubhouse .nico-profession-grid button > small { font-weight: 500; color: var(--club-muted); }
+
+/* Movie studio and saved projects */
+.clubhouse .director-editor legend { color: var(--club-gold); }
+.clubhouse .director-cast summary { color: var(--club-mint); }
+.clubhouse .director-screen canvas { max-height: 45dvh; }
+.clubhouse .director-private { color: var(--club-muted); font-size: .85rem; }
+.clubhouse .director-screen:has(video) { position: static; }
+.clubhouse .clubhouse-search { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.clubhouse .clubhouse-search input { flex: 1; padding: 12px; }
+.clubhouse .clubhouse-search span { font-size: .875rem; color: var(--club-muted); }
+.clubhouse .nico-movie-empty, .clubhouse .nico-movie-card__poster {
+  background: var(--club-stars);
+  border: 0;
+  border-radius: 18px;
+  color: #fff;
+}
+.clubhouse .nico-movie-empty p { color: #fff; font-size: 1.2rem; font-weight: bold; }
+.clubhouse .nico-movie-library .nico-feature-heading button { flex-shrink: 0; }
+
+@media (min-width: 1001px) {
+  .clubhouse .nico-hub__tabs {
+    grid-area: 1 / 1;
+    align-self: center;
+    justify-self: end;
+    margin-right: 84px;
+    border: 0;
+    padding: 0;
+    gap: 4px;
+    grid-template-columns: repeat(4, auto);
+  }
+  .clubhouse .nico-hub__tabs button { padding-inline: clamp(7px, 10vw - 93px, 16px); }
+  .clubhouse .nico-ask { grid-template-columns: 33% minmax(0, 1fr); }
+  .clubhouse .nico-ask > * { grid-column: 1 / -1; }
+  .clubhouse .nico-ask :is(.nico-feature-heading, .discovery-topics, .discovery-actions) { grid-column: 2; }
+  .clubhouse .nico-ask .nico-ask-hero { grid-area: 1 / 1 / 4 / 2; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+  .clubhouse .nico-ask .nico-ask-hero__art { height: 150px; }
+}
+@media (max-height: 830px) {
+  .clubhouse :is(.director-screen, .nico-dress-preview) { position: static; }
+}
+@media (max-width: 1000px) {
+  .clubhouse .nico-hub__header { border: 0; padding: 12px 16px 4px; }
+  .clubhouse .nico-hub__tabs { padding: 10px; }
+  .clubhouse .nico-ask-hero { display: flex; align-items: center; gap: 12px; text-align: start; }
+  .clubhouse .nico-ask-hero__art { flex: 0 0 100px; }
+}
+@media (max-width: 620px) {
+  .clubhouse .nico-hub__brand { gap: 9px; }
+  .clubhouse .nico-hub__brand .nico-costume { width: 42px; flex-basis: 42px; }
+  .clubhouse .nico-hub__brand h1 { font-size: 1.17rem; }
+  .clubhouse .nico-hub__brand small { font-size: .6rem; }
+  .clubhouse .nico-hub__tabs { padding: 8px 5px; }
+  .clubhouse .nico-hub__tabs button { gap: 4px; padding: 4px 0; justify-items: center; }
+  .clubhouse .nico-hub__tabs button strong { font-size: clamp(.68rem, 3.2vw, .85rem); }
+  .clubhouse .nico-hub__content { padding: 18px 12px max(20px, env(safe-area-inset-bottom)); }
+  .clubhouse .nico-ask { gap: 12px; }
+  .clubhouse .nico-ask .nico-feature-heading h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .clubhouse .nico-chat-log:has(.nico-chat-empty) { display: none; }
+  .clubhouse .closet-studio .nico-dress-preview {
+    display: grid;
+    grid-template-columns: 35% minmax(0, 1fr);
+    padding: 12px;
+  }
+  .clubhouse .closet-stage { align-self: center; }
+  .clubhouse .closet-stage .nico-costume { height: auto; width: 100%; }
+  .clubhouse .closet-studio .nico-dress-readout { min-height: 0; overflow-wrap: anywhere; }
+  .clubhouse .nico-dress-readout > span { display: none; }
+  .clubhouse .nico-dress-preview > :is(.closet-quick, .closet-backdrops, .closet-message) { grid-column: 1 / -1; }
+  .clubhouse .nico-feature-heading p { font-size: .9rem; }
+  .clubhouse .nico-ask-hero { padding: 12px; gap: 8px; }
+  .clubhouse .nico-ask-hero h3 { font-size: 1.1rem; }
+  .clubhouse .nico-ask-hero p { font-size: .875rem; }
+  .clubhouse .nico-ask-hero__art { flex-basis: 75px; }
+  .clubhouse .discovery-topics { gap: 6px; }
+  .clubhouse .discovery-topics button { padding: 6px; font-size: .8rem; }
+  .clubhouse .nico-question-form button { min-width: 70px; }
+  .clubhouse .clubhouse-search { flex-wrap: wrap; gap: 8px; }
+  .clubhouse .clubhouse-search input { flex-basis: 100%; }
+}

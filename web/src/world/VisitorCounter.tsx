@@ -60,8 +60,8 @@ export function VisitorCounter({ language }: { language: Language }) {
   return (
     <div className="visitor-counter" aria-label={count === null ? copy.private : `${count.toLocaleString()} ${copy.label}`}>
       <span aria-hidden="true">🚀</span>
-      <div>
-        <strong>{count === null ? "—" : count.toLocaleString()}</strong>
+      <div hidden={count === null}>
+        <strong>{count?.toLocaleString()}</strong>
         <span>{copy.label}</span>
       </div>
       <small>🔒 {copy.private}</small>

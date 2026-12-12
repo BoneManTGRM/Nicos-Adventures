@@ -2,10 +2,12 @@
 const Dive = (() => {
  const depthY=y=>.18+(y-.55)*1.72;
  const surfaceY=y=>Math.min(.92,Math.max(.55,.55+(y-.18)/1.72));
- function school(place,time,conditions){
+ function school(place,time,conditions,records){
   const pool=Waters.pools[place];
   // Alternate established and new swimmers down the water column.
   const lineup=[pool[0],pool[4],pool[1],pool[5],pool[2],...pool.slice(6)].filter(f=>f.tier!==3);
+  // Caught legends join the shoal independently, including both legends in each water.
+  if(records)lineup.push(...Waters.legends(place).filter(f=>records[f.id]));
   return lineup.map((f,lane)=>{
    const u=time*(.25-.015*lane)+lane*2.20+place*.8;
    let y=.22+lane*.58/(lineup.length-1)+Math.cos(1.31*u)*.04;
@@ -35,7 +37,7 @@ const Dive = (() => {
    const x=w*((i*.618+0.12)%1)+Math.sin(t*.65+i)*3,y=h*(1-((i*.283+t*(i%3+1)*.023)%1));
    circle(x,y,i%4===0?2.2:1,"#ceffed7f");
   }
-  const list=school(place,t,v.conditions);
+  const list=school(place,t,v.conditions,v.records);
   for(const s of list)swim(ctx,sprite(s.f.id),w*s.x,h*s.y,w*s.size,s.flip,s.angle,t+s.f.tier,.84);
   const gx=hot.x*w,gy=depthY(hot.y)*h;
   for(let i=0;i<5;i++){

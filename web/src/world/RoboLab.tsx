@@ -87,9 +87,10 @@ export function RoboLab({
       ) : null}
 
       <div className="robo-lab-workbench robo-lab-workbench--simple">
-        <section className="robo-lab-stage" aria-label={tr(ui.robotPreview, language)}>
+        <section className="robo-lab-stage" data-pose={pose} aria-label={tr(ui.robotPreview, language)}>
           <RobotStage
-            robot={robot}
+            robot={{ ...robot, personality: optionLabel(robot.personality, language) }}
+            ariaLabel={tr(ui.robotPreview, language)}
             pose={pose}
             motionSequence={motionSequence}
             statusLabel={optionLabel(selectedJob, language)}
@@ -97,6 +98,7 @@ export function RoboLab({
           />
           <details className="robo-lab-disclosure robo-lab-motion" open>
             <summary>{language === "es-MX" ? "Movimientos de BoltBot" : "BoltBot movements"}</summary>
+            <p>{language === "es-MX" ? "Elige un movimiento y observa a tu robot." : "Choose a move and watch your robot try it."}</p>
             <div className="robot-action-grid" role="group" aria-label={language === "es-MX" ? "Movimientos del robot" : "Robot movements"}>
               {ROBOT_MOVEMENTS.map((action) => (
                 <button

@@ -1,133 +1,183 @@
-.robo-lab-workbench { align-items: start; }
-.robo-lab-stage,
-.robo-lab-controls { min-width: 0; }
-
+.robo-lab-workbench--simple {
+  max-width:1080px;
+  margin:12px auto;
+  --lab-light:#85eaff;
+  --lab-edge:#47537e;
+}
 .robo-lab-stage {
-  position: sticky;
-  top: 96px;
-  display: grid;
-  gap: 12px;
-  padding: 14px;
-  border: 1px solid rgba(103, 232, 249, .3);
-  border-radius: 28px;
-  background:
-    radial-gradient(circle at 50% 34%, rgba(34, 211, 238, .12), transparent 42%),
-    linear-gradient(160deg, rgba(11, 35, 74, .97), rgba(2, 8, 23, .98));
-  box-shadow: 0 26px 80px rgba(0, 0, 0, .35);
+  display:grid;
+  grid-template-columns:minmax(0,1.35fr) minmax(310px,1fr);
+  align-items:center;
+  gap:clamp(16px,2.4vw,32px);
+  padding:14px clamp(16px,2.4vw,32px) 14px 14px;
+  border:1px solid #424d76;
+  border-radius:26px;
+  background:linear-gradient(130deg,#262e56,#191f42);
+  color:#fff9ed;
+  box-shadow:0 15px 40px #05072244;
 }
+.robo-lab-stage[data-pose=launch], .robo-lab-stage[data-pose=lights] { --lab-light:#ffcf50; }
+.robo-lab-stage[data-pose=celebrate], .robo-lab-stage[data-pose=wave] { --lab-light:#c69aff; }
+.robo-lab-stage[data-pose=repair], .robo-lab-stage[data-pose=scan] { --lab-light:#7dffe1; }
 
-.robo-lab-stage .hangar { border-color: rgba(103, 232, 249, .42); box-shadow: inset 0 0 70px rgba(34, 211, 238, .06); }
-.robo-lab-controls { display: grid; gap: 16px; }
-
-.robo-lab-identity,
-.robo-lab-saved,
-.robo-lab-disclosure {
-  padding: 18px;
-  border: 1px solid rgba(103, 232, 249, .26);
-  border-radius: 20px;
-  background: linear-gradient(145deg, rgba(14, 36, 78, .94), rgba(3, 12, 34, .96));
-  box-shadow: 0 18px 55px rgba(0, 0, 0, .24);
-}
-
-.robo-lab-identity label,
-.robo-lab-precise-controls label {
-  display: grid;
-  gap: 7px;
-  color: #b8c8e8;
-  font-weight: 750;
-}
-
-.robo-lab-identity input,
-.robo-lab-precise-controls select {
-  width: 100%;
-  min-height: 44px;
-  padding: 12px;
-  border: 1px solid rgba(103, 232, 249, .3);
-  border-radius: 12px;
-  background: #07142e;
-  color: #fff;
-}
-
-.robo-lab-identity .fw-action-row { display: grid; grid-template-columns: minmax(0, .72fr) minmax(0, 1fr); }
-.robo-lab-identity .fw-action-row button { width: 100%; }
-
-.robo-lab-disclosure { padding: 0; overflow: clip; }
-.robo-lab-disclosure > summary {
-  display: flex;
-  min-height: 54px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 13px 17px;
-  color: #e8f7ff;
-  cursor: pointer;
-  font-weight: 850;
-  list-style: none;
-}
-
-.robo-lab-disclosure > summary::-webkit-details-marker { display: none; }
-.robo-lab-disclosure > summary::after { color: #67e8f9; content: "+"; font-size: 22px; line-height: 1; }
-.robo-lab-disclosure[open] > summary { border-bottom: 1px solid rgba(103, 232, 249, .22); background: rgba(14, 116, 144, .12); }
-.robo-lab-disclosure[open] > summary::after { content: "−"; }
-.robo-lab-disclosure > summary:focus-visible { outline: 3px solid #facc15; outline-offset: -4px; }
-
-.robo-lab-precise-controls fieldset,
-.robo-lab-certifications fieldset { padding: 16px; }
-.robo-lab-precise-controls .fw-form-grid { margin: 0; }
-.robo-lab-certifications .monster-form-section { margin: 0; border-top: 0; }
-.robo-lab-certifications .monster-form-section > legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.robo-lab-certifications .job-grid { margin-bottom: 12px; }
-.robo-lab-saved .fw-subheading { margin-top: 0; }
-
-.robo-lab-motion { background: rgba(2, 8, 23, .72); box-shadow: none; }
-.robo-lab-motion .robot-action-grid { padding: 12px; margin: 0; }
-
-@media (max-width: 900px) {
-  .robo-lab-stage { position: static; }
-}
-
-@media (max-width: 620px) {
-  .robo-lab-stage { padding: 10px; border-radius: 22px; }
-  .robo-lab-stage .hangar { min-height: 390px; }
-  .robo-lab-stage .mecha { width: min(74%, 300px); }
-  .robo-lab-stage .robot-readout { left: 10px; right: 10px; bottom: 10px; }
-  .robo-lab-identity,
-  .robo-lab-saved { padding: 14px; }
-  .robo-lab-identity .fw-action-row { grid-template-columns: 1fr; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .robo-lab-disclosure > summary { transition: none; }
-}
-
-/* The public Robo Lab is intentionally focused on the premium robot and its authored movement poses. */
-.robo-lab-workbench--simple{display:block;max-width:760px;margin-inline:auto}
-.robo-lab-workbench--simple .robo-lab-stage{position:static}
-.robo-lab-workbench--simple .robo-lab-motion[open]>summary{border-bottom:1px solid rgba(103,232,249,.22)}
-.robo-lab-workbench--simple .robot-action-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-.robo-lab-workbench--simple .robot-action-grid button.active{border-color:#67e8f9;background:linear-gradient(135deg,rgba(8,145,178,.72),rgba(37,99,235,.72));box-shadow:0 0 0 2px rgba(103,232,249,.16)}
-.robo-lab-test-button{width:calc(100% - 24px);margin:0 12px 14px}
-@media(max-width:620px){.robo-lab-workbench--simple .robot-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
-.robo-lab-stage .hangar .boltbot-motion { animation: none; }
-.boltbot-motion canvas { display: block; width: 100%; height: 100%; }
-
-/* Keep the feet and landing visible above the nameplate on narrow screens. */
+/* Keep BoltBot's full 3:4 sprite above the readout, even during launch. */
 .robo-lab-stage .hangar {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  justify-items: center;
-  align-items: center;
-  min-height: 0;
-  padding: 0;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto auto;
+  justify-items:center;
+  align-items:center;
+  min-width:0;
+  min-height:0;
+  border-radius:18px;
+  background:
+    linear-gradient(transparent 94%, #a8b7ff0a 94%) center / 100% 28px,
+    linear-gradient(90deg, transparent 94%, #a8b7ff0a 94%) center / 28px 100%,
+    radial-gradient(ellipse at 50% 42%,#534289 0,#242959 43%,#0d1537 78%);
+  border-color:var(--lab-edge);
+  box-shadow:inset 0 0 52px #090d2c99;
 }
-.robo-lab-stage .hangar .boltbot-motion { width: min(84%, 340px); grid-row: 1; }
+.robo-lab-stage .hangar::before {
+  inset:0;
+  clip-path:polygon(37% 0,63% 0,88% 88%,12% 88%);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--lab-light) 26%,transparent),transparent);
+}
+.robo-lab-stage .hangar::after {
+  grid-area:1/1;
+  position:relative;
+  align-self:end;
+  width:66%;
+  height:15%;
+  bottom:11%;
+  border:1px solid var(--lab-light);
+  filter:none;
+  background:radial-gradient(ellipse,#a8e4ff66,#4d60bf80 52%,#83dbff7a 54%,#243a7a 56%);
+  box-shadow:0 5px 0 #243057,0 7px 0 #6479ac,0 0 30px #90ccff54;
+}
+.robo-lab-stage .hangar__light {
+  grid-area:1/1;
+  position:relative;
+  width:76%;
+  height:84%;
+  top:auto;
+  clip-path:none;
+  border:1px solid #c5cfff38;
+  border-radius:50%;
+  background:radial-gradient(ellipse, transparent 59%,#ccbcff23 59.4%,transparent 60%);
+}
+.robo-lab-stage .hangar__light::before,.robo-lab-stage .hangar__light::after {
+  content:'';
+  position:absolute;
+  top:45%;
+  width:8px; height:8px;
+  border-radius:50%;
+  background:var(--lab-light);
+  box-shadow:0 0 12px var(--lab-light);
+}
+.robo-lab-stage .hangar__light::before { left:-4px; }
+.robo-lab-stage .hangar__light::after { right:-4px; }
+.robo-lab-stage .hangar .boltbot-motion {
+  grid-area:1/1;
+  width:min(88%,clamp(245px,45dvh,339px));
+  min-width:0;
+  animation:none;
+}
+.robo-lab-stage .boltbot-motion canvas { display:block; width:100%; height:100%; }
 .robo-lab-stage .hangar .robot-readout {
-  position: relative;
-  inset: auto;
-  grid-row: 2;
-  justify-self: stretch;
-  margin: 0 10px 10px;
-  min-width: 0;
+  grid-area:2/1;
+  position:relative;
+  inset:auto;
+  justify-self:stretch;
+  min-width:0;
+  margin:0 12px 12px;
+  padding:12px 15px;
+  background:#0e1533db;
+  border-color:#43527b;
+  grid-template-columns:minmax(0,1fr) minmax(0,auto);
+  overflow-wrap:anywhere;
 }
-.robo-lab-stage .hangar::after { bottom: 23%; }
+.robo-lab-stage .robot-readout strong { grid-area:1/1; font:800 1.35rem/1.15 var(--display); text-transform:none; }
+.robo-lab-stage .robot-readout small { grid-area:2/1; color:#c6cce9; font-size:.9rem; }
+.robo-lab-stage .robot-readout__status {
+  grid-area:1/2/3/3;
+  color:#9ff3e2;
+  border-color:#7fddce66;
+  background:#184145;
+  font:800 .85rem/1.3 Nunito,system-ui,sans-serif;
+  letter-spacing:0;
+  border-radius:10px;
+  padding:7px 10px;
+}
+.robo-lab-motion { min-width:0; }
+.robo-lab-motion summary {
+  min-height:44px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  font:800 clamp(1.6rem,2.3vw,2rem)/1.12 var(--display);
+  cursor:pointer;
+  list-style:none;
+}
+.robo-lab-motion summary::-webkit-details-marker { display:none; }
+.robo-lab-motion summary::after {
+  content:'';
+  width:10px; height:10px;
+  flex:none;
+  border-right:3px solid var(--lilac);
+  border-bottom:3px solid var(--lilac);
+  transform:rotate(45deg);
+  margin-right:7px;
+}
+.robo-lab-motion[open] summary::after { transform:rotate(225deg); }
+.robo-lab-motion p { margin:4px 0 16px; color:#ced4ef; line-height:1.4; }
+.robo-lab-motion .robot-action-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:0; }
+.robo-lab-motion .robot-action-grid button, .robo-lab-motion button.robo-lab-test-button {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  gap:6px;
+  padding:14px 8px;
+  font:800 1rem/1.2 Nunito,system-ui,sans-serif;
+  cursor:pointer;
+  color:#faf9ff;
+  background:linear-gradient(150deg,#343e71,#29335b);
+  border:1px solid #525f94;
+  border-radius:16px;
+  box-shadow:inset 0 1px #ffffff0e,0 3px 0 #101631;
+  transition:border-color .18s,background-color .18s;
+  scroll-margin-block:96px;
+}
+.robo-lab-motion .robot-action-grid button span { font-size:1.65rem; }
+.robo-lab-motion .robot-action-grid button:hover { border-color:var(--lilac); background:#414882; }
+.robo-lab-motion .robot-action-grid button.active { background:#403e77; border-color:var(--lab-light); box-shadow:inset 0 0 18px #95e4ff15; }
+.robo-lab-motion button.robo-lab-test-button {
+  flex-direction:row;
+  width:100%;
+  min-height:50px;
+  margin:20px 0 0;
+  background:#ffda7d;
+  border-color:#ffe8b8;
+  color:#241938;
+  box-shadow:0 3px 0 #c68737;
+}
+.robo-lab-motion button.robo-lab-test-button:hover { background:#ffe7ad; }
+@media(max-width:760px) {
+  .robo-lab-workbench--simple { margin:6px auto; max-width:560px; }
+  .robo-lab-stage { grid-template-columns:minmax(0,1fr); gap:8px; padding:8px 8px 12px; border-radius:20px; }
+  .robo-lab-stage .hangar .boltbot-motion { width:min(76%,clamp(154px,27dvh,228px)); }
+  .robo-lab-stage .hangar .robot-readout { margin:0 7px 7px; padding:8px 10px; }
+  .robo-lab-stage .robot-readout strong { font-size:1.13rem; }
+  .robo-lab-stage .robot-readout small { font-size:.825rem; }
+  .robo-lab-stage .robot-readout__status { font-size:.78rem; max-width:125px; padding:5px 8px; }
+  .robo-lab-motion summary { font-size:1.25rem; }
+  .robo-lab-motion p { display:none; }
+  .robo-lab-motion .robot-action-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+  .robo-lab-motion .robot-action-grid button { font-size:.875rem; padding:8px 2px; gap:3px; border-radius:12px; }
+  .robo-lab-motion .robot-action-grid button span { font-size:1.3rem; }
+  .robo-lab-motion button.robo-lab-test-button { padding:9px; margin-top:12px; font-size:.92rem; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .robo-lab-motion button { transition:none; }
+}

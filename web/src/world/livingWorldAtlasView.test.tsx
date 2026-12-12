@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { LivingWorldAtlas } from "./LivingWorldAtlas";
 import { IllustratedWorldMap } from "./IllustratedWorldMap";
 
 describe("Illustrated World Map", () => {
@@ -30,5 +31,24 @@ describe("Illustrated World Map", () => {
     expect(markup).toContain('data-valley-status="open"');
     expect(markup).toContain("nicos-world-map-restored-1672.webp");
     expect(markup).toContain("Mapa ilustrado viviente del Mundo de Nico");
+  });
+});
+
+describe("Living world navigation", () => {
+  it.each([
+    ["en", false, "Dinosaur Valley", "Repair the Star Bridge"],
+    ["es-MX", true, "Valle de dinosaurios", "Puente Estelar restaurado"],
+  ] as const)("uses one button per pin and reflects route access in %s", (language, available, valley, route) => {
+    const markup = renderToStaticMarkup(
+      <LivingWorldAtlas language={language} dinosaurValleyAvailable={available} open={() => {}} />,
+    );
+
+    expect(markup.match(/<button /g)).toHaveLength(6);
+    expect(markup.match(/class="world-atlas__pin"/g)).toHaveLength(6);
+    expect(markup).toContain('href="#star-bridge"');
+    expect(markup).toContain(route);
+    const locked = markup.match(/<button [^>]*disabled[^>]*>/g) ?? [];
+    expect(locked).toHaveLength(available ? 0 : 1);
+    if (!available) expect(locked[0]).toContain(valley);
   });
 });

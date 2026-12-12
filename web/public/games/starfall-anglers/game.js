@@ -72,6 +72,15 @@
   captain:["Captain Nico’s boat","La lancha del capitán Nico"],takeHelm:["Take the helm","Tomar el timón"],wildLog:["Wildlife journal","Cuaderno de fauna"],sighting:["Follow the legend","Seguir a la leyenda"],
   atAnchor:["At anchor","Anclado"],sailFrom:["Set sail from","Zarpar desde"],wildHint:["Steer toward a sign at sea. When an animal comes into view, open the wildlife camera and take a photo.","Navega hacia una señal en el mar. Cuando veas un animal, abre la cámara de fauna y toma una foto."]
  });
+ Object.assign(strings,{
+  travelTab:["Travel","Viajar"],boat:["Nico’s boat","Lancha de Nico"],
+  level:["Level","Nivel"],log:["Angler log","Diario de pesca"],
+  caps:["Nico’s caps","Gorras de Nico"],biggest:["Biggest catch","Mayor captura"],
+  wide:["Focus mode","Vista ampliada"],normal:["Exit focus mode","Salir de la vista ampliada"],
+  newCap:["New cap unlocked","Gorra desbloqueada"],nextSpot:["Next destination","Próximo destino"]
+ });
+ let progress=Angler.progress(save);
+ save.cap=Angler.caps.find(c=>c.id===raw?.cap&&progress.level>=c.level)?.id||"nico";
  save.voyage=Voyage.clean(raw?.voyage,Waters);
  save.cup=Lantern.restore(raw?.cup,Waters);
  let cupGentle=save.calm,cupPlaying=false,cupIndex=-1,challenge=null,powerLevel=0,powerOverride=null,shownSide="";
@@ -89,15 +98,55 @@
  const layerKeys=["surfaceRig","midRig","deepRig"],tideKeys=["flood","slack","ebb"];
  const lastWater={fresh:0,salt:places.findIndex(p=>p.id==="faro")};
  let seaPass=null,castSea=null;
- function ports(){
-  const list=places.map((p,i)=>({p,i})).filter(({p})=>!!p.salt===!!here().salt);
-  return list.sort((a,b)=>a.p.unlock-b.p.unlock);
+ function renderRank(){
+  progress=Angler.progress(save);
+  showText("rank",tr("level")+" "+progress.level);
+  $("xp").style.width=(progress.xp%50)*2+"%";
+  $("profile").title=tr("log")+" · "+progress.xp+" XP";
+  $("profile").setAttribute("aria-label",tr("log")+" · "+$("rank").textContent);
  }
- function renderRoute(){
-  lastWater[here().salt?"salt":"fresh"]=save.place;
-  $("freshRoute").setAttribute("aria-pressed",String(!here().salt));$("saltRoute").setAttribute("aria-pressed",String(!!here().salt));
-  $("waterTypes").setAttribute("aria-label",tr("watersLabel"));
-  $("spotPicker").replaceChildren(...ports().map(({p,i})=>{const o=el("option","",pick(p.name)+(total()<p.unlock?" · "+lockedText(p.unlock):""));o.value=i;o.selected=i===save.place;return o;}));
+ function showProfile(){
+  openModal("profile");renderRank();
+  heading(content,tr("log"),"★ "+$("rank").textContent+" · "+progress.xp+" XP");
+  const meter=el("progress","guide-progress");meter.max=50;meter.value=progress.xp%50;
+  meter.setAttribute("aria-label","XP");content.append(meter);
+  content.append(el("p","",pick([
+   "Every catch earns 10 XP, a new discovery earns 15, and a first photo adds 5. Land a new legend for 25 bonus XP.",
+   "Cada captura da 10 XP, un descubrimiento da 15 y la primera foto suma 5. Cada nueva leyenda da 25 XP extra."
+  ])));
+  content.append(chips([total()+" "+tr("caught"),discoveries().length+"/"+fish.length+" "+tr("species"),progress.legends+"/"+Object.keys(AnglerLog.gifts).length+" "+pick(["legends","leyendas"])]));
+  if(progress.best){
+   const {f,kg}=progress.best;
+   const record=actButton("",()=>showEntry(f,showProfile,tr("log")),"rig-choice record");
+   const im=el("img");im.src="assets/"+f.id+".png";im.alt="";
+   const words=el("span");words.append(el("small","",tr("biggest")),el("strong","",pick(f.name)+" · "+weight(kg)));
+   record.append(im,words);content.append(record);
+  }
+  content.append(el("h3","guide-group",tr("caps")));
+  const choices=el("div","caps");
+  for(const cap of Angler.caps){
+   const b=actButton("",()=>{
+    save.cap=cap.id;persist();renderRank();draw();beep([440,660]);
+    for(const other of choices.children)other.setAttribute("aria-pressed",String(other===b));
+   },"cap");
+   const im=el("img");im.src="assets/"+cap.id+".png";im.alt="";
+   b.disabled=cap.level>progress.level;b.setAttribute("aria-pressed",String(save.cap===cap.id));
+   b.append(im,el("span","",pick(cap.name)),el("small","",tr("level")+" "+cap.level));choices.append(b);
+  }
+  content.append(choices,el("p","",pick(["Nico wears your cap on freshwater docks.","Nico usa tu gorra en los muelles de agua dulce."])));
+  nextSpot();
+ }
+ function nextSpot(){
+  const p=places.filter(p=>p.unlock>total()).sort((a,b)=>a.unlock-b.unlock)[0];
+  if(p)content.append(el("p","unlock",tr("nextSpot")+" · "+pick(p.name)+" · "+total()+"/"+p.unlock+" "+tr("caught")));
+ }
+ function updateExpand(){
+  const wide=document.body.classList.contains("wide"),label=tr(wide?"normal":"wide");
+  $("expand").title=label;$("expand").setAttribute("aria-label",label);$("expand").setAttribute("aria-pressed",String(wide));
+ }
+ function toggleWide(){
+  document.body.classList.toggle("wide");updateExpand();fit();
+  if(document.body.classList.contains("wide"))window.scrollTo(0,0);
  }
  function currentGround(){
   return here().grounds?.[save.grounds[here().id]||0];
@@ -143,7 +192,7 @@
  function actButton(word,fn,cls="primary"){const b=el("button",cls,word);b.type="button";b.addEventListener("click",fn);return b;}
  function showText(id,value){$(id).textContent=value;}
  const dialog=$("modal"),content=$("dialogContent"),scene=$("scene"),canvas=$("water"),action=$("action");
- let ctx=canvas.getContext("2d"),phase="ready",phaseTime=0,target={x:.49,y:.74},hot=coastalRing({x:.43,y:.72}),runningFish=null,fight=null,held=false,latched=false,pressStarted=null,catchInfo=null,loss="escMiss",modalKind="",returnedFocus=null,soundCtx=null,saveOK=true;
+ let ctx=canvas.getContext("2d"),phase="ready",phaseTime=0,target={x:.56,y:.77},hot=coastalRing({x:.438,y:.70}),runningFish=null,fight=null,held=false,latched=false,pressStarted=null,catchInfo=null,loss="escMiss",modalKind="",returnedFocus=null,soundCtx=null,saveOK=true;
  let t=0,lastFrame=0,lastPaint=0,viewport={w:1,h:1,rodW:0,rodH:0,scale:1},announcement="",lastUi="",biteAfter=2.6,castAccuracy=1,renderedFight="",reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  let spool=0;
  let diving=false,castLure=save.lure,legendOn=false,replayLegend=false,toastTime=0;
@@ -213,7 +262,7 @@
    lastUi=signature;renderSea();showText("statusTitle",tr(title));showText("statusText",tr(desc));showText("actionText",tr(button));iconSet($("statusIcon"),ic);
    iconSet(action.querySelector(".ico"),phase==="fight"?"fish":phase==="bite"?"bobber":"lure");
    action.disabled=phase==="flight"||phase==="wait";if(phase==="fight")action.setAttribute("aria-pressed",String(held));else action.removeAttribute("aria-pressed");action.classList.toggle("held",held);
-   $("aimHint").hidden=phase!=="ready"&&phase!=="escape";$("aimPad").disabled=$("aimHint").hidden;
+   $("aimHint").hidden=!["ready","escape","released"].includes(phase);
    $("shutter").hidden=!diving||$("aimHint").hidden;
    $("fightHud").hidden=phase!=="fight";$("signal").hidden=phase!=="bite";
    if(phase==="bite")showText("signal",tr("bite"));
@@ -226,15 +275,32 @@
    if(renderedFight!==key){renderedFight=key;showText("progressText",a+"%");showText("tensionText",b+"%");$("progressBar").style.width=a+"%";$("tensionBar").style.width=b+"%";$("tensionBar").style.background=b>68?"#ff987b":"#ffd477";}
   }
  }
- function redrawMap(){
-  const root=$("mapCards");root.replaceChildren();
-  const destinations=ports();destinations.forEach(({p,i})=>{
-   const active=i===save.place,locked=p.unlock>total(),b=actButton("",()=>selectSpot(i),"spotcard"+(active?" current":""));
-   if(active)b.setAttribute("aria-current","location");b.classList.toggle("locked",locked);
-   const img=el("img","thumb");img.src="assets/map-"+p.id+".png";img.loading="lazy";img.decoding="async";img.alt="";
-   const txt=el("span"),label=el("span","cardline");label.append(icon(active?"pin":locked?"lock":"wave"),document.createTextNode(active?tr("here"):locked?lockedText(p.unlock):tr("visit")));
-   txt.append(el("strong","",pick(p.name)),label);if(!locked){const complete=Waters.clues(save,i).count===3&&Waters.legends(i).every(f=>save.records[f.id]);txt.append(el("small","map-progress",complete?"★ "+tr("completed"):discoveries().filter(f=>f.place===i).length+"/"+Waters.pools[i].length+" "+tr("found")));}b.append(img,txt);root.append(b);
-  });showText("spotsTitle",tr(here().salt?"seaSpots":"inlandSpots"));showText("openCount",destinations.filter(({p})=>p.unlock<=total()).length+(save.lang?" de ":" of ")+destinations.length+(save.lang?" abiertos":" open"));
+ function travel(){
+  if(cupPlaying){showCup();return;}
+  openModal("travel");heading(content,tr("spots"),places.filter(p=>total()>=p.unlock).length+"/10 "+tr("opened"));
+  nextSpot();
+  const routes=el("div","routes"),root=el("div","destinations");
+  routes.setAttribute("role","group");routes.setAttribute("aria-label",tr("watersLabel"));
+  for(const salt of [false,true]){
+   const btn=actButton(tr(salt?"oceanFishing":"freshRoute"),()=>list(salt),"route");
+   routes.append(btn);
+  }
+  content.append(routes,root);list(!!here().salt);
+  function list(salt){
+   Array.from(routes.children).forEach((b,i)=>b.setAttribute("aria-pressed",String(!!i===salt)));
+   root.replaceChildren();
+   const ordered=places.map((p,i)=>({p,i})).filter(({p})=>!!p.salt===salt).sort((a,b)=>a.p.unlock-b.p.unlock);
+   for(const {p,i} of ordered){
+    const hereNow=save.place===i,locked=p.unlock>total();
+    const btn=actButton("",()=>hereNow?dismiss():selectSpot(i),"destination"+(locked?" locked":""));
+    if(hereNow)btn.setAttribute("aria-current","location");
+    const im=el("img");im.alt="";im.src="assets/map-"+p.id+".png";
+    const words=el("span");words.append(el("strong","",pick(p.name)));
+    const found=discoveries().filter(f=>f.place===i).length;
+    words.append(el("small","",locked?lockedText(p.unlock):(hereNow?tr("here")+" · ":"")+found+"/"+Waters.pools[i].length+" "+tr("found")));
+    btn.append(im,words,icon(hereNow?"pin":locked?"lock":"wave"));root.append(btn);
+   }
+  }
  }
  function renderCharm(){
   const active=AnglerLog.equipped(save),badge=$("activeCharm");
@@ -242,6 +308,11 @@
  }
  function renderAll(){
   renderCharm();
+  $("spotPicker").setAttribute("aria-label",tr("chooseSpot"));
+  $("spotPicker").replaceChildren(...places.map((p,i)=>{
+   const item=el("option","",pick(p.name)+(p.unlock>total()?" · "+lockedText(p.unlock):""));
+   item.value=i;item.selected=save.place===i;return item;
+  }));
   document.documentElement.lang=save.lang?"es-MX":"en";document.querySelectorAll("[data-msg]").forEach(v=>v.textContent=tr(v.dataset.msg));
   document.querySelectorAll(".ico[data-i]").forEach(v=>iconSet(v,v.dataset.i));
   const title=pick(here().name);showText("locationName",title);showText("weather",pick(here().weather));iconSet($("weatherIcon"),here().icon);
@@ -253,24 +324,28 @@
    showText("weather",pick(Voyage.times[c.time])+" · "+pick(Voyage.weather[+c.rain]));
    iconSet($("weatherIcon"),c.rain?"wave":c.time===2?"moon":"sun");
   }else delete scene.dataset.light;
-  const port=here().salt?here():places[lastWater.salt];
-  const mooring=save.voyage.anchors[port.id],mark=Voyage.nearest(port.id,mooring);
-  showText("portReport",(mooring?tr("atAnchor"):tr("sailFrom"))+" · "+pick(port.name)+(mark?" · "+pick(mark.sign):""));
+  lastWater[here().salt?"salt":"fresh"]=save.place;
+  const port=places[lastWater.salt],mooring=save.voyage.anchors[port.id],mark=Voyage.nearest(port.id,mooring);
+  $("openHelm").title=(mooring?tr("atAnchor"):tr("sailFrom"))+" · "+pick(port.name)+(mark?" · "+pick(mark.sign):"");
+  showText("waterKind",tr(diving?"beneath":here().salt?"saltRoute":"freshRoute"));
+  $("changeSpot").title=tr("spots");
+  $("changeSpot").setAttribute("aria-label",title+" · "+$("weather").textContent+" · "+tr("spots"));
+  renderRank();updateExpand();
   $("lang").textContent=save.lang?"EN":"ES";$("lang").setAttribute("aria-label",save.lang?"Switch to English":"Cambiar a español");
   $("statTotal").nextElementSibling.textContent=save.lang&&total()===1?"captura":tr("caught");document.querySelector("nav.tabs").setAttribute("aria-label",save.lang?"Juego":"Game");
   const soundLabel=tr(save.sound?"soundOff":"soundOn");$("sound").title=soundLabel;$("sound").setAttribute("aria-label",soundLabel);$("sound").setAttribute("aria-pressed",String(save.sound));iconSet($("sound").firstElementChild,save.sound?"sound":"mute");
-  $("help").title=tr("help");$("help").setAttribute("aria-label",tr("help"));$("closeModal").setAttribute("aria-label",tr("close"));$("tabGuide").setAttribute("aria-label",tr("guide"));$("aimPad").setAttribute("aria-label",tr("swapAim"));$("game").setAttribute("aria-label",tr("fishing"));
+  $("help").title=tr("help");$("help").setAttribute("aria-label",tr("help"));$("closeModal").setAttribute("aria-label",tr("close"));$("tabGuide").setAttribute("aria-label",tr("guide"));$("aimHint").title=tr("swapAim");$("game").setAttribute("aria-label",tr("fishing"));
   const lure=equippedLure();$("powerMeter").setAttribute("aria-label",tr("powerCast"));
-  showText("rigName",pick(getLure(lure).name));$("rigImg").src="assets/"+lure+".png";$("legendIcon").src="assets/"+currentLegend().id+".png";
-  showText("expName",pick(currentLegend().name));showText("expCount",surveyed().count+"/3 "+tr("clues"));
+  showText("rigName",pick(getLure(lure).name));$("legendIcon").src="assets/"+currentLegend().id+".png";
+  $("expOpen").title=pick(currentLegend().name);showText("expCount",surveyed().count+"/3 "+tr("clues"));
   $("dive").setAttribute("aria-pressed",String(diving));$("dive").lastElementChild.textContent=tr(diving?"surface":"diveCam");
-  $("aimHint").lastElementChild.textContent=tr(diving?"diveAim":"aim");scene.querySelector(".loc-label span").textContent=tr(diving?"beneath":"nowFishing");
-  renderRoute();renderCupHud();$("tabTank").setAttribute("aria-label",tr("aquarium"));redrawMap();lastUi="";renderState();
+  $("aimHint").lastElementChild.textContent=tr(diving?"diveAim":"aim");
+  renderCupHud();$("tabTank").setAttribute("aria-label",tr("aquarium"));lastUi="";renderState();
 
  }
  function openModal(kind){
   if(!isOpen()){returnedFocus=document.activeElement;dialog.showModal();}
-  clearHold();modalFrame=null;dialog.classList.remove("tank-expanded");dialog.classList.toggle("gallery-dialog",["tank","helm","wildlife","legend"].includes(kind));modalKind=kind;content.replaceChildren();dialog.scrollTop=0;
+  clearHold();modalFrame=null;dialog.classList.remove("tank-expanded");dialog.classList.toggle("gallery-dialog",["tank","helm","wildlife","legend","travel"].includes(kind));modalKind=kind;dialog.dataset.view=kind;content.replaceChildren();dialog.scrollTop=0;
   $("tabGuide").classList.toggle("active",["guide","entry","album"].includes(kind));
   $("tabTank").classList.toggle("active",kind==="tank");$("tabFish").classList.toggle("active",!["guide","entry","album","tank"].includes(kind));
   $("closeModal").focus({preventScroll:true});
@@ -361,24 +436,122 @@
   for(const f of earned){const card=giftCard(f,false);card.prepend(el("small","",pick(f.name)));content.append(card);}
   if(typeof focusId==="string")content.querySelector('[data-gift="'+focusId+'"]')?.focus({preventScroll:true});
  }
- function openGuide(){
-  openModal("guide");const n=discoveries().length;
-  heading(content,tr("guide"),n+"/"+fish.length+" "+tr("found"));content.append(el("p","",tr(n===fish.length?"guideDone":"journalIntro")));
-  content.append(actButton(tr("recordBook"),()=>openBook(false),"display-button"),actButton(tr("sharkBook"),()=>openBook(true),"display-button"));
-  content.append(actButton(tr("wildLog")+" · "+Object.keys(save.voyage.album).length+"/3",()=>showWildlife(openGuide),"display-button"));
-  content.append(actButton(tr("album")+" · "+Object.keys(save.album).length,showAlbum,"display-button"));
-  places.forEach((place,idx)=>{content.append(el("h3","guide-group",pick(place.name)));const grid=el("div","entries");
-   fish.filter(f=>f.place===idx).forEach(f=>{const r=save.records[f.id],seen=r||save.photos[f.id],btn=actButton("",()=>showEntry(f),"entry"+(seen?"":" unknown"));
-    const img=el("img");img.src="assets/"+f.id+".png";img.alt="";
-    btn.append(img,el("span","",seen?pick(f.name):tr("unknown")),el("small","",r?weight(r.best):seen?tr("photographed"):rank(f.tier)));grid.append(btn);
-   });content.append(grid);
-  });
+ // Returning to the exact set of cards keeps filter state, focus and scroll together.
+ function returnToList(button){
+  const kind=modalKind,items=Array.from(content.children),scroll=dialog.scrollTop;
+  return ()=>{
+   openModal(kind);content.append(...items);
+   dialog.scrollTop=scroll;button.focus({preventScroll:true});
+  };
  }
- function showEntry(f){
-  openModal("entry");const row=el("div","catch"),r=save.records[f.id],seen=r||save.photos[f.id];heading(row,seen?pick(f.name):tr("mystery"),pick(places[f.place].name));
-  row.append(r&&f.tier===3?catchFilm(f):portrait(f,!seen),chips(r?[rank(f.tier),r.n+" "+(save.lang&&r.n===1?"captura":tr("caught")),pick(["Personal best","Récord personal"])+" · "+weight(r.best)]:seen?[rank(f.tier),tr("photographed")]:[rank(f.tier)]),el("p","",seen?pick(f.note):pick(hintTier[f.tier])));if(places[f.place].salt)row.append(chips([tr("saltRoute"),tr(layerKeys[Waters.layerOf(f.id)])]));if(save.album[f.id]){const image=el("img","journal-photo");image.src=save.album[f.id];image.alt=pick(f.name)+" · "+pick(places[f.place].name);row.append(image);}
-  if(f.tier===3&&r)row.append(giftCard(f,false));
-  if(seen)row.append(displayButton(f));if(r)row.append(postcardButton(f,r.best));row.append(actButton(tr("backGuide"),openGuide));content.append(row);
+ function openGuide(){
+  openModal("guide");
+  const found=discoveries(),n=found.length;
+  heading(content,tr("guide"),n+"/"+fish.length+" "+tr("found"));
+  const progress=el("progress","guide-progress");
+  progress.max=fish.length;progress.value=n;progress.setAttribute("aria-label",tr("progress"));
+  const links=el("div","guide-links");
+  const wild=actButton("",()=>showWildlife(returnToList(wild)),"guide-link");
+  const album=actButton("",()=>showAlbum(returnToList(album)),"guide-link");
+  wild.append(icon("wave"),el("span","",tr("wildLog")),el("b","",Object.keys(save.voyage.album).length+"/"+Voyage.wildlife.length));
+  album.append(icon("aim"),el("span","",tr("album")),el("b","",Object.keys(save.album).length+"/"+fish.length));
+  links.append(album,wild,actButton(tr("recordBook"),()=>openBook(false),"guide-link"),actButton(tr("sharkBook"),()=>openBook(true),"guide-link"));
+  const filters=el("div","guide-filters"),groups=el("div","guide-groups");
+  filters.setAttribute("role","group");filters.setAttribute("aria-label",pick(["Filter fish","Filtrar peces"]));
+  const hint=pick(["Select a fish for field notes and fishing tips.","Elige un pez para ver sus notas y consejos de pesca."]);
+  content.append(progress,links,el("p","guide-hint",n===fish.length?tr("guideDone"):hint),filters,groups);
+  const options=[
+   [pick(["All","Todos"]),()=>true],
+   [pick(["Here","Aquí"]),f=>f.place===save.place],
+   [pick(["Found","Descubiertos"]),f=>found.includes(f)],
+   [pick(["Missing","Por descubrir"]),f=>!found.includes(f)]
+  ];
+  options.forEach(([label],index)=>filters.append(actButton(label,()=>applyFilter(index),"guide-filter")));
+  applyFilter(0);
+  function applyFilter(index){
+   const matches=options[index][1],button=filters.children[index];
+   dialog.scrollTop=0;
+   for(const b of filters.children)b.setAttribute("aria-pressed",String(b===button));
+   groups.replaceChildren();
+   // Keep open destinations ahead of locked ones and the current spot first.
+   const order=i=>i===save.place?-1:places[i].unlock;
+   const indices=places.map((_,i)=>i).sort((a,b)=>order(a)-order(b));
+   for(const i of indices){
+    const pool=Waters.pools[i],visible=pool.filter(matches);
+    if(!visible.length)continue;
+    const p=places[i],title=el("h3","guide-group"),im=el("img");
+    im.alt="";im.src="assets/map-"+p.id+".png";
+    const names=el("span");
+    names.append(el("strong","",pick(p.name)));
+    if(i===save.place||total()<p.unlock)
+     names.append(el("small","",i===save.place?tr("current"):lockedText(p.unlock)));
+    const fraction=pool.filter(f=>found.includes(f)).length+"/"+pool.length;
+    const count=el("span","guide-count",fraction);
+    count.append(el("span","sr"," "+tr("found")));
+    title.append(im,names,count);
+    const grid=el("div","entries");
+    for(const f of visible){
+     const r=save.records[f.id],seen=found.includes(f);
+     const card=actButton("",()=>showEntry(f,returnToList(card)),"entry"+(seen?"":" unknown"));
+     const img=el("img");img.src="assets/"+f.id+".png";img.alt="";
+     card.dataset.tier=f.tier;
+     card.append(img,el("span","",seen?pick(f.name):tr("unknown")),
+      el("small","",r?weight(r.best):seen?tr("photographed"):rank(f.tier)));
+     grid.append(card);
+    }
+    groups.append(title,grid);
+   }
+   if(!groups.children.length){
+    const hint=n===fish.length?tr("guideDone"):pick(["Catch or photograph a fish to add it here.","Atrapa o fotografía un pez para agregarlo aquí."]);
+    groups.append(el("p","guide-empty",hint));
+   }
+  }
+ }
+ function showEntry(f,back=openGuide,backLabel=tr("backGuide")){
+  openModal("entry");
+  const row=el("div","catch guide-note"),r=save.records[f.id],seen=r||save.photos[f.id];
+  const place=places[f.place],local=f.place===save.place;
+  heading(row,seen?pick(f.name):tr("mystery"),pick(place.name));
+  const stats=[rank(f.tier)];
+  if(r)stats.push(r.n+" "+(save.lang&&r.n===1?"captura":tr("caught")),tr("best")+" · "+weight(r.best));
+  else if(seen)stats.push(tr("photographed"));
+  row.append(r&&f.tier===3?catchFilm(f):portrait(f,!seen),chips(stats));
+  if(seen)row.append(el("p","",pick(f.note)));
+  const tips=el("div","guide-tips");
+  if(place.salt){
+   const c=Voyage.conditions(save.voyage,place.id),depth=Voyage.layer(f,Waters.layerOf(f.id),c);
+   const ground=place.grounds?.find(g=>g.fish.includes(f.id));
+   tips.append(el("strong","",tr("depthLabel")+" · "+tr(layerKeys[depth])),
+    el("span","",[pick(Voyage.times[c.time]),pick(Voyage.weather[+c.rain]),...(ground?[pick(ground.name)]:[])].join(" · ")));
+  }else if(f.tier!==3){
+   const lure=getLure(["fly","float","spinner"][f.tier]);
+   tips.append(el("strong","",pick(lure.name)),el("span","",pick(hintTier[f.tier])));
+  }
+  if(f.tier===3){
+   if(!r)tips.append(el("span","",pick(["Land this legend to see it swim in Dive cam.","Atrapa a la leyenda para verla nadar en la cámara submarina."])));
+   const clue=Waters.clues(save,f.place);
+   tips.append(el("strong","",tr("expedition")+" · "+clue.count+"/3 "+tr("clues")));
+  }
+  if(total()<place.unlock)tips.append(el("span","",lockedText(place.unlock)));
+  else if(!cupPlaying){
+   if(!local)tips.append(actButton(tr("visit"),()=>selectSpot(f.place),"display-button"));
+   else if(["ready","released","escape"].includes(phase)){
+    if(f.tier===3)tips.append(actButton(tr("sighting"),()=>{
+     save.voyage.hunts[here().id]=f.id;replayLegend=false;persist();renderAll();showHunt();
+    },"display-button"));
+    if(!save.album[f.id]&&(f.tier!==3||r))tips.append(actButton(tr("startDiving"),()=>{
+     if(!diving)toggleCam();
+     dismiss();
+    },"display-button"));
+   }
+  }
+  row.append(tips);if(f.tier===3&&r)row.append(giftCard(f,false));
+  if(save.album[f.id]){
+   const image=el("img","journal-photo");image.src=save.album[f.id];image.alt=pick(f.name)+" · "+pick(place.name);row.append(image);
+  }
+  if(seen)row.append(displayButton(f));
+  if(r)row.append(postcardButton(f,r.best));
+  row.append(actButton(backLabel,back));content.append(row);
  }
  function showHelp(){
   openModal("help");heading(content,tr("help"),"Starfall Anglers");const ol=el("ol","help-steps");
@@ -403,6 +576,9 @@
   setPhase("ready");
  }
  function startCast(power=null,troll=false){
+  const dockBottom=document.querySelector(".controls").getBoundingClientRect().bottom;
+  if(window.innerHeight<dockBottom+145&&document.documentElement.scrollHeight>window.innerHeight)
+   window.scrollBy({top:dockBottom+145-window.innerHeight,behavior:"instant"});
   castPower=livePower();netResult=null;scanSpent=false;
   castSea=here().salt&&!cupPlaying?Waters.seaRig(save.seaDepth,Waters.seaTide(save.records),troll,currentGround()):null;
   Voyage.applyRig(castSea,save.voyage,here());
@@ -426,17 +602,22 @@
  }
  function landed(){
   const f=runningFish,old=save.records[f.id],before=total(),kg=Math.round((f.min+(cupPlaying?challenge.size:AnglerLog.sizeRoll(Math.random(),castPower))*(f.max-f.min))*100)/100;
-  const clueBefore=surveyed().count;
+  const clueBefore=surveyed().count,oldRank=progress;
   const flags=save.surveys[here().id]||{ring:false,gear:false};
   if(castSkills.ring)flags.ring=true;if(castLure===Waters.rigs[save.place])flags.gear=true;save.surveys[here().id]=flags;
   const cupResult=cupTurnResult(true);
   const personal=AnglerLog.updateRecord(save.records,f,kg);persist();clearHold();setPhase("catch");renderAll();
-  catchInfo={f,kg,personal,newFish:!old&&!save.photos[f.id],clue:surveyed().count>clueBefore,record:old&&kg>old.best,unlock:places.find(p=>p.unlock>before&&p.unlock<=before+1)};
+  catchInfo={f,kg,personal,oldRank,newFish:!old&&!save.photos[f.id],clue:surveyed().count>clueBefore,record:old&&kg>old.best,unlock:places.find(p=>p.unlock>before&&p.unlock<=before+1)};
   if(cupResult)showTurnResult(cupResult);else if(upgrades.crew.length===2)netGame();else showCatch();beep(f.tier===3?[392,494,587,740,784,988]:[392,494,587,784],.095);vibrate([20,35,35]);
  }
  function showCatch(){
   const {f,kg,newFish,record,unlock}=catchInfo;openModal("catch");const box=el("div","catch"+(f.tier===3?" legendary-catch":""));
   heading(box,pick(f.name),f.tier===3?tr("legend")+" · "+pick(here().name):tr(newFish?"newSpecies":"repeat"));box.append(f.tier===3?catchFilm(f,true):portrait(f,false),chips([rank(f.tier),weight(kg),pick(here().name),...(castSea?[tr("saltRoute"),tr(layerKeys[castSea.depth])]:[])]),el("p","",pick(f.note)));
+  const oldRank=catchInfo.oldRank,bonus=progress.xp-oldRank.xp;
+  box.append(el("p","reward","+"+bonus+" XP"+(progress.level>oldRank.level?" · ★ "+tr("level")+" "+progress.level:"")));
+  const cap=Angler.caps.find(c=>c.level>oldRank.level&&c.level<=progress.level);
+  if(cap)box.append(el("p","reward",tr("newCap")+" · "+pick(cap.name)+pick(["! Tap your level to wear it."," ¡Toca tu nivel para usarla!"])));
+  if(f.tier===3&&newFish)box.append(el("p","reward",pick(["Now swimming in Dive cam!","¡Ya puedes verlo en la cámara submarina!"])));
   if(catchInfo.clue)box.append(el("p","reward",tr("clueEarn")+" · "+surveyed().count+"/3"));
   if(catchInfo.personal.first)box.append(el("p","reward",pick(["First personal best","Primer récord personal"])+" · "+weight(kg)));
   if(record)box.append(el("p","reward",pick(["New personal best","Nuevo récord personal"])+" · "+weight(catchInfo.personal.previous)+" → "+weight(kg)));
@@ -445,20 +626,22 @@
   if(unlock)box.append(el("p","reward",(save.lang?"¡Nuevo sitio · ":"New fishing spot · ")+pick(unlock.name)+"!"));
   if(newFish&&discoveries().length===fish.length)box.append(el("p","reward",tr("allGuide")));
   if(!saveOK)box.append(el("p","",tr("notSaved")));
-  box.append(displayButton(f),postcardButton(f,kg),actButton(tr("releaseFish"),dismiss));content.append(box);
+  box.append(actButton(tr("releaseFish"),dismiss),displayButton(f),postcardButton(f,kg));
+  if(unlock)box.append(actButton(tr("visit")+" · "+pick(unlock.name),()=>{modalKind="travel";moveSpot(places.indexOf(unlock));},"display-button"));
+  content.append(box);
  }
  function toast(message){showText("castGrade",message);$("castGrade").hidden=false;toastTime=2.1;say(message);}
  function nearestFish(x,y){
-  const list=Dive.school(save.place,reduced?0:t,here().salt?Voyage.conditions(save.voyage,here().id):null).map(s=>({s,distance:Math.hypot((s.x-x)/(s.size*.55), (s.y-y)/(s.size*.8))}));
+  const list=Dive.school(save.place,reduced?0:t,here().salt?Voyage.conditions(save.voyage,here().id):null,save.records).map(s=>({s,distance:Math.hypot((s.x-x)/(s.size*.55), (s.y-y)/(s.size*.8))}));
   return list.sort((a,b)=>a.distance-b.distance)[0];
  }
- function showAlbum(){
+ function showAlbum(back=openGuide){
   openModal("album");const items=fish.filter(f=>save.album[f.id]);heading(content,tr("album"),items.length+" "+tr(items.length===1?"photoSingular":"photos"));
   if(!items.length)content.append(el("p","",tr("noPhotos")));
   const cards=el("div","album-grid");for(const f of items){
-   const card=actButton("",()=>showEntry(f),"album-card");const img=el("img");img.src=save.album[f.id];img.alt="";
+   const card=actButton("",()=>showEntry(f,returnToList(card),pick(["Back to album","Volver al álbum"])),"album-card");const img=el("img");img.src=save.album[f.id];img.alt="";
    card.append(img,el("strong","",pick(f.name)),el("small","",pick(places[f.place].name)));cards.append(card);
-  }content.append(cards,actButton(tr("backGuide"),openGuide));
+  }content.append(cards,actButton(tr("backGuide"),back));
  }
  function captureFrame(s){
   const back=$("panorama");if(!back.complete||!back.naturalWidth||!sprite(s.f.id).naturalWidth||back.getAttribute("src")!=="assets/dive-"+Waters.habitats[save.place]+".png")return null;
@@ -469,11 +652,11 @@
   c.drawImage(back,x/w*back.naturalWidth,y/h*back.naturalHeight,width/w*back.naturalWidth,height/h*back.naturalHeight,0,0,256,144);
   // Paint at the exact shutter time so the journal keeps the fish that was framed.
   const layer=document.createElement("canvas");layer.width=w;layer.height=h;const pen=layer.getContext("2d");pen.imageSmoothingEnabled=false;
-  Dive.paint(pen,{w,h,t:reduced?0:t,phase:"ready",place:save.place,target,hot,sprite,clock:0,conditions:here().salt?Voyage.conditions(save.voyage,here().id):null});
+  Dive.paint(pen,{w,h,t:reduced?0:t,phase:"ready",place:save.place,target,hot,sprite,clock:0,records:save.records,conditions:here().salt?Voyage.conditions(save.voyage,here().id):null});
   c.drawImage(layer,x,y,width,height,0,0,256,144);return result.toDataURL("image/jpeg",.76);
  }
  function takePhoto(s){
-  if(!diving||!["ready","escape"].includes(phase))return;
+  if(!diving||!["ready","escape","released"].includes(phase))return;
   const photo=captureFrame(s);if(!photo){toast(tr("focusing"));return;}
   target={x:s.x,y:Dive.surfaceY(s.y)};
   const marked=save.photos[s.f.id];save.photos[s.f.id]=true;
@@ -589,7 +772,7 @@
    setMoving:value=>{tankMoving=value;},setLit:value=>{tankLit=value;}});
  }
  $("dive").onclick=toggleCam;$("shutter").onclick=()=>takePhoto(nearestFish(target.x,Dive.depthY(target.y)).s);
- $("tabTank").onclick=$("exhibitOpen").onclick=showTank;$("rigOpen").onclick=showTackle;$("expOpen").onclick=showHunt;
+ $("tabTank").onclick=showTank;$("rigOpen").onclick=showTackle;$("expOpen").onclick=showHunt;
 
  function teamName(i){return tr(i===0?"otter":"heron");}
  function token(i){const im=el("img","cup-token");im.src="assets/"+(i===0?"otter":"heron")+".png";im.alt="";return im;}
@@ -676,7 +859,10 @@
   const info=activeCounter(),available=info&&fight.usedCounter!==info.window;
   $("counterDock").hidden=phase!=="fight";
   $("steerLeft").disabled=!available;$("steerRight").disabled=!available;
-  if(available){const key=info.side+save.lang;if(key!==shownSide){shownSide=key;const cue=tr(info.side==="left"?"cueLeft":"cueRight");showText("counterCue",cue);say(cue);}}
+  $("direction").hidden=!available;
+  $("steerLeft").classList.toggle("cue",!!available&&info.side==="left");
+  $("steerRight").classList.toggle("cue",!!available&&info.side==="right");
+  if(available){const key=info.side+save.lang;if(key!==shownSide){shownSide=key;const cue=tr(info.side==="left"?"cueLeft":"cueRight");showText("counterCue",cue);showText("direction",cue);say(cue);}}
   else{shownSide="";if(phase==="fight")showText("counterCue",tr(fight.turnAge!=null&&fight.age-fight.turnAge<.75?"turned":"waitRun"));}
  }
  function activeCounter(){
@@ -707,8 +893,9 @@
   btn.setAttribute("aria-expanded","false");wrap.append(btn,panel);return wrap;
  }
  $("openHelm").onclick=()=>showHelm();
- $("freshRoute").onclick=()=>selectSpot(lastWater.fresh);
- $("saltRoute").onclick=()=>selectSpot(lastWater.salt);
+ $("changeSpot").onclick=$("travel").onclick=travel;
+ $("log").onclick=$("profile").onclick=showProfile;
+ $("expand").onclick=toggleWide;
  $("spotPicker").onchange=e=>{const i=Number(e.target.value);e.target.value=String(save.place);selectSpot(i);};
  for(const b of $("seaDepths").children)b.onclick=()=>{if(!here().salt||cupPlaying||isOpen()||!["ready","escape","released"].includes(phase))return;save.seaDepth=Number(b.dataset.layer);persist();renderSea();};
  for(const [i,b] of Array.from($("groundOptions").children).entries()){
@@ -731,9 +918,9 @@
  function beginReel(){if(phase!=="fight")return;pressStarted=performance.now();held=!latched;action.classList.toggle("held",held);if(held)beep([275],.04);}
  function endReel(cancel=false){if(pressStarted===null)return;const quick=!cancel&&performance.now()-pressStarted<230;latched=quick?held:false;held=latched;pressStarted=null;renderState();}
  let suppressClick=false;
- action.addEventListener("pointerdown",e=>{if(phase==="fight"&&e.button===0){e.preventDefault();action.setPointerCapture?.(e.pointerId);suppressClick=true;beginReel();}});
- action.addEventListener("pointerup",()=>endReel());action.addEventListener("pointercancel",()=>{endReel(true);clearHold();});
- action.addEventListener("click",e=>{if(suppressClick){suppressClick=false;return;}if(phase==="fight"){latched=!latched;held=latched;renderState();}else pressAction();});
+ action.addEventListener("pointerdown",e=>{suppressClick=false;if(phase==="fight"&&e.button===0){e.preventDefault();action.setPointerCapture?.(e.pointerId);suppressClick=true;beginReel();}});
+ action.addEventListener("pointerup",()=>endReel());action.addEventListener("pointercancel",()=>{suppressClick=false;endReel(true);clearHold();});
+ action.addEventListener("click",e=>{if(suppressClick&&e.detail){suppressClick=false;return;}if(phase==="fight"){latched=!latched;held=latched;renderState();}else pressAction();});
  action.addEventListener("lostpointercapture",()=>{if(pressStarted!==null)endReel(true);});
  let rodTouch=null;
  scene.addEventListener("pointerdown",e=>{
@@ -748,10 +935,18 @@
   else if(phase==="fight"&&Math.abs(dx)>22&&Math.abs(dx)>Math.abs(dy)*.85)steer(dx<0?"left":"right");
  });
  scene.addEventListener("lostpointercapture",()=>{rodTouch=null;});
- scene.addEventListener("pointerdown",e=>{if(e.target.closest("button")||!["ready","escape"].includes(phase))return;const r=scene.getBoundingClientRect();const screenY=(e.clientY-r.top)/r.height;
+ scene.addEventListener("pointerdown",e=>{if(e.target.closest("button")||!e.isPrimary||e.button!==0||!["ready","escape","released"].includes(phase))return;const r=scene.getBoundingClientRect();const screenY=(e.clientY-r.top)/r.height;
   if(diving){const hit=nearestFish((e.clientX-r.left)/r.width,screenY);if(hit.distance<1){takePhoto(hit.s);return;}}
-  const y=diving?Dive.surfaceY(screenY):screenY;if(y<.55)return;target={x:Math.max(.07,Math.min(.93,(e.clientX-r.left)/r.width)),y:Math.min(.92,y)};beep([560],.04);});
- $("aimPad").onclick=()=>{target={...hot};say(tr("aim")+" ✓");};
+  const y=diving?Dive.surfaceY(screenY):screenY;
+  const dx=e.clientX-r.left-hot.x*r.width,dy=r.height*(screenY-(diving?Dive.depthY(hot.y):hot.y));
+  if(Math.hypot(dx/Math.max(23,r.width*.045),dy/Math.max(22,r.height*.033))<=ringScale()){aimRing();return;}
+  if(y<.55)return;
+  target={x:Math.max(.07,Math.min(.93,(e.clientX-r.left)/r.width)),y:Math.min(.92,y)};
+  if($("castGrade").textContent===tr("perfect"))$("castGrade").hidden=true;
+  beep([560],.04);
+ });
+ function aimRing(){target={...hot};toast(tr("perfect"));beep([660,880],.06);}
+ $("aimHint").onclick=()=>{aimRing();action.focus({preventScroll:true});};
  $("recordOpen").onclick=()=>openBook(false);$("sharkOpen").onclick=()=>openBook(true);$("giftOpen").onclick=showGifts;
  function openFishingFromOldLink(){
   if(!["#hunting","#expedition"].includes(location.hash))return;
@@ -765,9 +960,10 @@
  let spaceHeld=false;
  window.addEventListener("keydown",e=>{
   if(isOpen()||e.ctrlKey||e.metaKey||e.altKey||e.target.closest("input,select,textarea"))return;
+  if(e.key==="Escape"&&document.body.classList.contains("wide")){toggleWide();return;}
   if(phase==="fight"&&["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();if(!e.repeat)steer(e.key==="ArrowLeft"?"left":"right");return;}
   if(phase==="charge"&&["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();powerOverride=Math.max(0,Math.min(1,powerLevel+(e.key==="ArrowLeft"?-.05:.05)));setPower(powerOverride);return;}
-  if(e.code==="Space"&&(e.target===action||e.target===document.body||e.target===scene||e.target===$("aimPad"))){
+  if(e.code==="Space"&&(e.target===action||e.target===document.body||e.target===scene)){
    e.preventDefault();if(spaceHeld||e.repeat)return;spaceHeld=true;suppressClick=false;if(phase==="fight")beginReel();else pressAction();
   }else if(["ready","escape"].includes(phase)&&e.key.startsWith("Arrow")){
    e.preventDefault();if(e.key==="ArrowLeft")target.x=Math.max(.07,target.x-.035);if(e.key==="ArrowRight")target.x=Math.min(.93,target.x+.035);if(e.key==="ArrowUp")target.y=Math.max(.56,target.y-.025);if(e.key==="ArrowDown")target.y=Math.min(.92,target.y+.025);
@@ -813,9 +1009,9 @@
   canvas.width=viewport.w;canvas.height=viewport.h;ctx.imageSmoothingEnabled=false;draw();
  }
  function draw(){
-  const {w,h,rodW,rodH}=viewport;ctx.clearRect(0,0,w,h);
+  const {w,h,rodH}=viewport;ctx.clearRect(0,0,w,h);
   const tm=reduced?0:t,osc=Math.sin(tm*2.2);
-  if(diving){Dive.paint(ctx,{w,h,t:tm,phase,place:save.place,target,hot,fight,active:runningFish,catchInfo,lure:castLure,sprite,clock:phaseTime,biteAfter,conditions:here().salt?Voyage.conditions(save.voyage,here().id):null,seaLayer:castSea?.depth,trolling:!!seaPass});return;}
+  if(diving){Dive.paint(ctx,{w,h,t:tm,records:save.records,phase,place:save.place,target,hot,fight,active:runningFish,catchInfo,lure:castLure,sprite,clock:phaseTime,biteAfter,conditions:here().salt?Voyage.conditions(save.voyage,here().id):null,seaLayer:castSea?.depth,trolling:!!seaPass});return;}
   const dots=(color,x,y,ww,hh)=>{ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(ww)),Math.max(1,Math.round(hh)));};
   function ring(x,y,r,color){ctx.strokeStyle=color;ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(Math.round(x),Math.round(y),Math.max(1,r),Math.max(1,r*.27),0,0,Math.PI*2);ctx.stroke();}
   if(here().salt){
@@ -836,6 +1032,7 @@
    }
    ctx.restore();
   }
+  Angler.atmosphere(ctx,w,h,tm,here().id==="pineglass"||here().id==="ember");
   // Slow glints stay on the water, and the feeding ring is distinct from the aim marker.
   for(let i=0;i<14;i++){const f=(i*.618034+.04)%1,s=(i*.381967+.21)%1,bright=Math.sin(tm*1.2+i*3);if(bright>.4)dots("rgba(224,251,218,.55)",w*(.12+.76*f),h*(.56+.38*s),2+3*bright,1);}
   function drawFish(f,x,y,length,alpha,angle,flip=false){
@@ -851,9 +1048,18 @@
     if(u>.75)ring(x,hot.y*h,2+12*(u-.75)*4,"#d5fae0");
    }
   }
-  const hx=hot.x*w,hy=hot.y*h,rx=Math.max(9,Math.min(w*.037,20))*ringScale();
+  const hx=hot.x*w,hy=hot.y*h,rx=Math.max(9,Math.min(w*.046,32))*ringScale();
+  ctx.save();
+  ctx.shadowColor="#bc4a08";ctx.shadowBlur=3;
+  ring(hx,hy+1,rx*(1.05+.12*osc),"#803e07");
+  ring(hx,hy,rx*(1.05+.12*osc),"#ffcf28");
+  for(let i=0;i<12;i++){
+   const a=i*.524+tm*.35,k=Math.round(hx+rx*1.15*Math.cos(a)),l=Math.round(hy+rx*.33*Math.sin(a));
+   dots(i%2?"#fffabb":"#ffce4a",k,l,2,1);
+  }
   ring(hx,hy,rx*(1.05+.12*osc),"#ffe49a");ring(hx+1,hy,rx*(.59+.13*osc),"#ffe8a4");
-  for(let i=0;i<2;i++){const xx=hx+(i?1:-1)*(rx+3),yy=hy-3-(i?1:4);dots("#ffe39b",xx-2,yy,5,1);dots("#fff3c9",xx,yy-2,1,5);}
+  for(let i=0;i<2;i++){const xx=hx+(i?1:-1)*(rx+3),yy=hy-3-(i?1:4);dots("#fbb520",xx-1,yy-1,3,3);dots("#fff3ad",xx-3,yy,7,1);dots("#fffce3",xx,yy-4,1,9);}
+  ctx.restore();
   if(phase==="ready"||phase==="escape"){
    // A school circles beneath the feeding rings.
    for(let i=0;i<2;i++){const cycle=tm*.54+i*2.2,fx=hx+Math.sin(cycle)*rx*1.8,fy=hy+7+i*5+Math.cos(cycle)*2;
@@ -871,12 +1077,14 @@
    ctx.beginPath();ctx.moveTo(w*.68,h);ctx.quadraticCurveTo(w*.88,h*.973,w+2,h*.878);ctx.strokeStyle="#203f48";ctx.lineWidth=5;ctx.stroke();
    ctx.strokeStyle="#efd5a4";ctx.lineWidth=2.2;ctx.stroke();ctx.restore();
   }
-  const tip=FishingRod.draw(ctx,$("rod"),viewport,{phase,clock:phaseTime,time:tm,power:powerLevel,fight,held,reduced,biteAfter},spool);
+  const pose={phase,clock:phaseTime,time:tm,power:powerLevel,fight,held,reduced,biteAfter};
+  const tip=here().salt?FishingRod.draw(ctx,$("rod"),viewport,pose,spool):Angler.pier(ctx,viewport,sprite,save.cap,pose);
   const tipX=tip.x,tipY=tip.y;
   let bx=target.x*w,by=target.y*h,size=Math.max(1,Math.round(w/430));
   if(phase==="ready"||phase==="escape"||phase==="charge"){
-   const a=bx,b=by,rr=Math.max(7,w*.017);ring(a,b,rr,"#f6f5ce");dots("#faf5d3",a-2,b,5,1);dots("#faf5d3",a,b-2,1,5);
-   bx=tipX+4+osc*1.4;by=tipY+20+rodH*.13;
+   const a=bx,b=by,rr=Math.max(7,w*.017);ring(a,b,rr,"#f6f5ce");
+   if(here().salt||phase==="charge"){dots("#faf5d3",a-2,b,5,1);dots("#faf5d3",a,b-2,1,5);bx=tipX+4+osc*1.4;by=tipY+20+rodH*.13;}
+   else {by+=osc*1.2;size=Math.max(1.25,w/385);ring(bx,by+2,rr*(1.25+.23*osc),"#f4f9dccc");}
   }else if(phase==="flight"){
    const u=Math.min(1,phaseTime/.68);bx=tipX+(bx-tipX)*u;by=tipY+(by-tipY)*u-Math.sin(Math.PI*u)*h*.34;
   }else if(phase==="fight"){
@@ -906,7 +1114,12 @@
    ctx.strokeStyle=here().id==="moon"?"#e5e0c8bd":"#f9edd0da";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(tipX,tipY);ctx.quadraticCurveTo((tipX+bx)/2,(tipY+by)/2+slack,bx,by);ctx.stroke();
    const artLure=["ready","charge","escape","released"].includes(phase)?equippedLure():castLure;
    if(artLure!=="float"){const img=sprite(artLure);if(img.naturalWidth)ctx.drawImage(img,bx-7*size,by-5*size,14*size,14*size);return;}
-   const k=size;dots("#283b3d",bx-1*k,by-7*k,2*k,10*k);dots("#394247",bx-3*k,by-3*k,6*k,6*k);dots("#ffae6a",bx-1*k,by-7*k,2*k,3*k);dots("#fff2d2",bx-2*k,by-3*k,4*k,3*k);dots("#f16d53",bx-2*k,by,4*k,2*k);
+   const k=size;
+   dots("#291b38",bx-k,by-8*k,2*k,11*k);dots("#241934",bx-3*k,by-4*k,6*k,7*k);
+   dots("#241934",bx-4*k,by-3*k,8*k,5*k);dots("#ffa345",bx-k,by-7*k,2*k,3*k);
+   dots("#ff4534",bx-2*k,by-4*k,4*k,2*k);dots("#ed3328",bx-3*k,by-3*k,6*k,3*k);
+   dots("#ffd781",bx-2*k,by-3*k,2*k,1*k);
+   dots("#fff7d9",bx-3*k,by,6*k,1.5*k);dots("#bce8e6",bx-2*k,by+k,4*k,k);
   }
  }
  function frame(now){
@@ -958,13 +1171,14 @@
   const hang=actButton(bwText("Hang record plaque","Colgar placa del récord"),()=>{upgrades.plaques[f.id]={kg,at:save.records[f.id].bestAt||Date.now(),lure:castLure,crew:netResult||[]};persist();hang.replaceWith(trophyEntry(f,upgrades.plaques[f.id]));},"secondary");box.append(hang);
  }
  function bwControls(){
+  $("lureMode").parentElement.hidden=phase==="fight"||phase==="bite"||cupPlaying;
   $("boathouse").textContent=bwText("Boathouse","Casa del pescador");$("boathouse").disabled=cupPlaying||!["ready","escape","released"].includes(phase);
   $("lureWork").textContent=pick(Bluewater.styles[upgrades.gear])+" · "+bwText("work lure","mover señuelo");
   $("lureWork").disabled=cupPlaying||!["ready","wait","released","escape"].includes(phase);
   $("lureMode").disabled=$("lureWork").disabled;$("lureMode").textContent=bwText("Change retrieve","Cambiar movimiento");
   $("lanternScan").hidden=save.charm!=="eclipseangler"||cupPlaying;$("lanternScan").disabled=scanSpent;
   $("lanternScan").textContent=bwText("Light the Eclipse Lantern","Encender la Linterna del Eclipse");
-  const mark=Bluewater.sites[upgrades.active];if(!cupPlaying&&mark&&mark.port===save.place){$("locationName").textContent=pick(mark.name);scene.classList.toggle("bw-night",upgrades.active===2);}
+  const mark=Bluewater.sites[upgrades.active];if(!cupPlaying&&mark&&mark.port===save.place){$("locationName").textContent=pick(mark.name);$("changeSpot").setAttribute("aria-label",pick(mark.name)+" · "+tr("spots"));scene.classList.toggle("bw-night",upgrades.active===2);}
  }
  function charmEffect(symbol){flare={symbol,until:t+2};}
  function workLure(){if($("lureWork").disabled)return;lureWorked=true;workedAt=t;

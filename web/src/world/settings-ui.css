@@ -1,0 +1,126 @@
+.fw-app .settings-system {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.settings-system :is(.settings-language, .learning-parent, .settings-privacy-card, .settings-status) {
+  grid-column: 1 / -1;
+}
+.settings-system .settings-card {
+  background: #1c2446;
+  border: 1px solid #414971;
+  color: #fffbf2;
+  box-shadow: none;
+  padding: clamp(18px, 2vw, 26px);
+}
+.settings-system .settings-language {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.settings-system .settings-card > header {
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.settings-system .settings-card > header > span {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 16px;
+  background: #40336e;
+  color: #d6c4ff;
+}
+.settings-system header svg { width: 26px; height: 26px; }
+.settings-system :is(.settings-language, .settings-privacy-card) header > span {
+  background: #154453;
+  color: var(--ice);
+}
+.settings-system .settings-backup header > span {
+  background: #533e35;
+  color: var(--golden);
+}
+.settings-system .settings-language header { margin: 0; }
+.settings-system .settings-card h2 { margin: 3px 0 0; }
+.settings-system .settings-card small { color: var(--ice); font-size: .8rem; }
+.settings-system .settings-card p { line-height: 1.5; color: var(--fw-muted); }
+.settings-system .settings-card label { margin: 0; min-width: 0; color: #e8eafe; }
+.settings-system .settings-language label {
+  grid-template-columns: auto minmax(210px, 25vw);
+  gap: 16px;
+  align-items: center;
+}
+.fw-app .settings-system .settings-card :is(select, input:not([hidden])) {
+  background: #0b1026;
+  color: #fff;
+  height: 46px;
+  min-width: 0;
+  width: 100%;
+  border: 1px solid #535d87;
+  border-radius: 12px;
+  padding: 0 14px;
+  font: inherit;
+  font-weight: 650;
+}
+.settings-system .settings-inline-form { gap: 12px; margin-top: 14px; }
+.fw-app .settings-system .settings-card button {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 15px;
+  min-height: 46px;
+  color: #f7f3ff;
+  font-weight: 800;
+  cursor: pointer;
+  border: 1px solid #635895;
+  border-radius: 13px;
+  background: #453b73;
+  box-shadow: none;
+}
+.settings-system .settings-inline-form button { min-width: 145px; }
+.fw-app .settings-system .settings-card .danger {
+  border-color: #914661;
+  color: #ffbbca;
+  background: #44223d;
+}
+.fw-app .settings-system .settings-card button:disabled {
+  cursor: default;
+  opacity: .65;
+}
+.fw-app .settings-system .settings-card button:enabled:hover { filter: brightness(1.17); }
+.settings-system .storage-meter { padding: 16px; background: #101734; gap: 10px; }
+.settings-system .storage-meter small { color: var(--fw-muted); }
+.settings-system .storage-meter progress { accent-color: var(--ice); }
+.settings-system .settings-backup { display: flex; flex-direction: column; }
+.settings-system .settings-backup p { margin: 0 0 10px; }
+.settings-system .settings-backup .fw-action-row { margin-top: auto; gap: 10px; padding-top: 10px; }
+.fw-app .settings-system .settings-backup button { flex: 1 1 auto; }
+.fw-app .settings-system .settings-backup button:first-child {
+  color: #17152d;
+  background: var(--golden);
+  border-color: transparent;
+}
+.settings-system .privacy-grid { gap: 14px; }
+.settings-system .privacy-grid article { background: #101734; align-content: start; }
+.settings-system .privacy-grid article p { margin: 0; }
+@media (max-width: 920px) {
+  .fw-app .settings-system { grid-template-columns: minmax(0, 1fr); }
+  .settings-system .privacy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .settings-system .settings-language { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .settings-system .settings-language label { grid-template-columns: minmax(0, 1fr); gap: 7px; }
+}
+@media (max-width: 520px) {
+  .settings-system .privacy-grid,
+  .settings-system .settings-inline-form { grid-template-columns: minmax(0, 1fr); }
+  .settings-system .settings-card .danger { width: 100%; }
+  .settings-system .settings-card h2 { font-size: 1.3rem; }
+}
+.settings-system .learning-parent ul { margin: 12px 0; list-style: none; padding: 0; }
+.settings-system .learning-parent li { padding: 10px 0; border-bottom: 1px solid #414971; }
+.settings-system .learning-parent li span { display: inline-block; margin-inline-end: 12px; color: var(--fw-muted); }
+.settings-system .learning-parent li strong { color: var(--ice); }
