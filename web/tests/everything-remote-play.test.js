@@ -127,6 +127,22 @@ describe('The Everything Remote · basketball controls',()=>{
     expect(mate.x).toBeGreaterThan(caught);
   });
 
+  it.each([1/30,.05,.1])('keeps a tapped route through %s second frames',frame=>{
+    const s=newCourt(),mate=s.players[1];
+    directMate(s,{x:-1.6,z:-.85});
+    for(let i=0;i<1.4/frame;i++){
+      let left=frame;
+      while(left>0){
+        const step=Math.min(dt,left);
+        tickCourt(s,step,still);
+        left-=step;
+      }
+    }
+    expect(mate.x).toBeCloseTo(-1.6,1);
+    expect(mate.z).toBeCloseTo(-.85,1);
+    expect(s.target).toBeNull();
+  });
+
   it('routes the teammate around a stationary ball handler and restores a cut on rewind',()=>{
     const s=newCourt(),history=timeMachine(),[p,mate]=s.players;
     Object.assign(p,{x:0,z:0});Object.assign(mate,{x:3,z:0});

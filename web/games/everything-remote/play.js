@@ -67,7 +67,9 @@ export function directMate(s,spot){
 }
 function followRoute(s,p,mate,dt){
   const dest=s.target;
-  if(!dest)return;
+  // A frame split into 120 Hz steps can end in a rounding remainder.
+  // It cannot move the runner enough to evaluate a collision reliably.
+  if(!dest||dt<1e-9)return;
   const left=distance(mate,dest),gap=distance(mate,p);
   if(left<.05||(gap<.95&&distance(p,dest)<.9)){
     s.target=null;return;

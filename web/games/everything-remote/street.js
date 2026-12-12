@@ -329,7 +329,7 @@ export async function start(es){
         const norm=Math.max(1,Math.hypot(x,z));
         const move=world.project({x:x/norm,z:z/norm});
         let remaining=dt*(slow?.35:1);
-        while(remaining>0){
+        while(remaining>1e-9){
           const step=Math.min(1/120,remaining);
           history.remember(s,step);tickCourt(s,step,move,fx);remaining-=step;
         }
