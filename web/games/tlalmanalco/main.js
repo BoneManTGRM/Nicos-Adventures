@@ -350,6 +350,9 @@ canvas.oncontextmenu=e=>e.preventDefault();
 const movement=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft','KeyA','KeyW','KeyS','KeyD','KeyQ','KeyE'];
 window.addEventListener('keydown',e=>{
   if(e.metaKey||e.altKey||e.ctrlKey||!game||adventure.bells)return;
+  // Opening a dialog on Escape must consume that key. Otherwise the
+  // browser sends 'cancel' to the new pause menu in the very same press.
+  if(e.code==='Escape'&&(!panel.open||e.repeat))e.preventDefault();
   if(panel.open){
     if(!e.repeat&&((e.code==='KeyM'&&panel.dataset.view==='map')||(e.code==='KeyJ'&&panel.dataset.view==='journal')))close();
     return;
