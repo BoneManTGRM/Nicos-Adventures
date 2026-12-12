@@ -15,9 +15,10 @@ export function trips(p,s,ui){
   const flying=()=>tr('Balloon rally','Rally en globo');
   const grotto=()=>tr('Crystal grotto','Gruta de cristal');
   const buddy=()=>s.quest===2||s.quest===3&&s.pet;
-  const steerHelp=()=>ui.mobile?tr('Drag anywhere to steer.','Arrastra en la pantalla para pilotar.'):
-    tr('Use the arrows or drag to steer.','Usa las flechas o arrastra para pilotar.');
-  const courseHelp=route=>route==='tour'?tr('Left & right','Izquierda y derecha'):tr('All directions','Todas las direcciones');
+  const steerHelp=()=>ui.mobile?tr('Drag the sky to move. Lift to stop.','Arrastra el cielo para moverte. Suelta para parar.'):
+    tr('Drag to move or use the arrow keys.','Arrastra para moverte o usa las flechas.');
+  const tapHelp=()=>tr('Tap a gold ring to line up','Toca un aro dorado para alinearte');
+  const courseHelp=route=>route==='tour'?tr('Tap or drag','Toca o arrastra'):tr('All directions','Todas las direcciones');
   function cameraLabel(){
     const b=$('perspective');
     b.setAttribute('aria-pressed',String(!!f?.wide));
@@ -47,7 +48,7 @@ export function trips(p,s,ui){
     $('page').prepend(wrap);
   }
   function skyMenu(){
-    dialog('flightIntro',flying(),steerHelp()+' '+tr('Follow the gold dot. Let go when the dial turns green.','Sigue el punto dorado. Suelta cuando el indicador cambie a verde.'));
+    dialog('flightIntro',flying(),steerHelp()+' '+tr('On Valley Tour, tap a gold ring to fly toward it.','En el paseo por el valle, toca un aro dorado para volar hacia él.'));
     setIcon('balloon');
     const note=document.createElement('p');note.className='prize';
     note.textContent=s.pilot?tr('Double jump earned! Tap jump twice in town.','¡Ganaste el salto doble! Toca dos veces para saltar en el pueblo.'):
@@ -124,12 +125,13 @@ export function trips(p,s,ui){
       const horizontal=Math.abs(dx)>=Math.abs(dy);
       const direction=horizontal?(dx>0?tr('Right →','Derecha →'):tr('← Left','← Izquierda')):
         (dy>0?tr('↑ Climb','↑ Sube'):tr('↓ Dive','↓ Baja'));
-      say($('guide'),f.onLine?(gap<=f.radius/2?tr('Centered','Al centro'):tr('On course','En ruta')):direction);
+      const aligned=gap<=f.radius/2?tr('Centered','Al centro'):tr('On course','En ruta');
+      say($('guide'),f.seeking?(gap<.01?tr('✓ Aligned','✓ En ruta'):tr('Lining up','Alineando')):f.onLine?aligned:direction);
       say($('ringRange'),tr('Ring ','Aro ')+(f.index+1)+' · '+Math.ceil(f.z-g.z)+' m');
     }
     const cue=f.intro>0?tr('Get ready','Prepárate')+' · '+Math.ceil(f.intro):
       flash>0?feedback:!g?(f.passed>=f.target?'¡Bravo!':tr('Sky deck','Mirador')):
-      f.time<1.85?courseHelp(f.course):'';
+      f.course==='tour'&&!f.seeking&&f.index<2?tapHelp():f.time<1.85?courseHelp(f.course):'';
     $('message').hidden=!cue;say($('message'),cue);
   }
   function airTick(dt,input){
@@ -220,7 +222,7 @@ export function trips(p,s,ui){
     if(f?.done){flightEnd();return}
     if(c?.open){treasure();return}
     dialog('tripPause',f?flying():grotto(),f?
-      courseHelp(f.course)+' · '+tr('Let go on green. Hold Boost or Space for speed.','Suelta al ver el verde. Mantén Turbo o Espacio para acelerar.'):
+      (f.course==='tour'?tapHelp():steerHelp())+' · '+tr('Hold Boost or Space for speed.','Mantén Turbo o Espacio para acelerar.'):
       tr('Follow the arrow to the next crystal or call for a guide.','Sigue la flecha al próximo cristal o pide ayuda.'));
     setIcon(f?'balloon':'gem');
     choice(tr('Resume','Continuar'),close);

@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {flightAim,newFlight,tickFlight} from '../games/tlalmanalco/flight.js';
+import {current,dragFlight,flightAim,newFlight,targetRing,tickFlight} from '../games/tlalmanalco/flight.js';
 import {altitude} from '../games/tlalmanalco/highlands.js';
 
 const axis=d=>Math.abs(d)>.52?Math.sign(d):0;
@@ -56,9 +56,81 @@ describe('Tlalmanalco balloon flight',()=>{
       tickFlight(up,dt,{forward:1,right:.01});
       tickFlight(down,dt,{forward:-1,right:.01});
       expect(up.y).toBeCloseTo(gate.y);
-      expect(up.x).toBeCloseTo(8.7*(.01*up.time-up.drive/9));
+      expect(up.x).toBeCloseTo(8.7*.01*up.time);
       expect(down).toEqual(up);
     }
+  });
+
+  it('stops and reverses on the first frame, with no drift after release',()=>{
+    for(const course of ['tour','ace'])for(const rate of [8,30,60,120]){
+      const f=newFlight(course);
+      tickFlight(f,.45,{right:1,forward:1});
+      const x=f.x,y=f.y-current(f.z);
+      tickFlight(f,1/rate,{right:-1,forward:-1});
+      expect(f.x).toBeLessThan(x);
+      if(course==='ace')expect(f.y-current(f.z)).toBeLessThan(y);
+      const hold=flightAim(f);
+      tickFlight(f,.4,{boost:true});
+      expect(flightAim(f).dx).toBe(hold.dx);
+      expect(flightAim(f).dy).toBeCloseTo(hold.dy);
+    }
+  });
+
+  it('uses the displacement of a quick swipe and holds the new lane while the thumb is still',()=>{
+    const f=newFlight();
+    dragFlight(f,28,45,390);
+    expect(f.x).toBeCloseTo(28/390*20);
+    expect(f.y).toBe(11.5);
+    const lane=f.x;
+    tickFlight(f,.4);
+    expect(f.x).toBe(lane);
+    dragFlight(f,-36,0,390);
+    const left=f.x;
+    tickFlight(f,.4);
+    expect(f.x).toBe(left);
+    dragFlight(f,30,0,390);
+    expect(f.x).toBeCloseTo(22/390*20);
+    const ace=newFlight('ace');
+    dragFlight(ace,600,-600,390);
+    expect(ace.x).toBe(10);
+    expect(ace.y).toBe(16.5);
+    dragFlight(ace,-10,10,390);
+    expect(ace.x).toBeLessThan(10);
+    expect(ace.y).toBeLessThan(16.5);
+  });
+
+  it('steers toward a single tapped ring without awarding points before the crossing',()=>{
+    const f=newFlight();
+    for(let i=0;i<f.gates.length;i++){
+      targetRing(f,i);
+      tickFlight(f,1,{boost:true});
+      expect(f.x).toBeCloseTo(f.gates[i].x);
+      expect(f.passed).toBe(i);
+      while(f.index===i)tickFlight(f,.05,{boost:true});
+      expect(f.seeking).toBe(false);
+      targetRing(f,i);
+      expect(f.seeking).toBe(false);
+    }
+    tickFlight(f,5);
+    expect(f).toMatchObject({won:true,passed:8,centers:8});
+    const before=structuredClone(f);
+    dragFlight(f,50,-15,320);
+    expect(f).toEqual(before);
+  });
+
+  it('allows immediate manual override and keeps Ace fully manual',()=>{
+    const f=newFlight();
+    targetRing(f,0);
+    dragFlight(f,-40,0,390);
+    expect(f.seeking).toBe(false);
+    targetRing(f,0);
+    const x=f.x;
+    tickFlight(f,.05,{right:-1});
+    expect(f.x).toBeLessThan(x);
+    expect(f.seeking).toBe(false);
+    const ace=newFlight('ace');
+    targetRing(ace,0);
+    expect(ace.seeking).toBe(false);
   });
 
   it('lets a young pilot win the tour with left and right alone, while ace needs altitude control',()=>{

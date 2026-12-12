@@ -1,4 +1,5 @@
 import {trips} from './trips.js';
+import {dragFlight,targetRing} from './flight.js';
 import {postcard} from './postcard.js';
 import {bindJump,leap} from './controls.js';
 import {activities} from './activities.js';
@@ -297,13 +298,18 @@ const joystick=$('stick');
 function moveStick(e){
   if(e.pointerId!==stick)return;
   const b=joystick.getBoundingClientRect(),r=b.width*.3;
-  const origin=swipe?.id===stick?swipe:null;
-  const reach=origin?Math.max(46,r):r;
-  const x=(e.clientX-(origin?.x??b.left+b.width/2))/reach;
-  const y=tours.flight?.course==='tour'?0:(e.clientY-(origin?.y??b.top+b.height/2))/reach;
+  const x=(e.clientX-b.left-b.width/2)/r;
+  const y=tours.flight?.course==='tour'?0:(e.clientY-b.top-b.height/2)/r;
   const k=Math.max(1,Math.hypot(x,y));
   right=x/k;forward=-y/k;
-  if(Math.hypot(x,y)<.09)right=forward=0;
+  const amount=Math.hypot(right,forward);
+  if(amount<.09)right=forward=0;
+  else if(tours.flight){
+    // Use the whole stick for fine adjustments, including the area just
+    // past the dead zone. Full deflection still gives full speed.
+    const gain=((amount-.09)/.91)**1.25/amount;
+    right*=gain;forward*=gain;
+  }
   $('knob').style.transform='translate('+(right*r)+'px,'+(-forward*r)+'px)';
 }
 joystick.onpointerdown=e=>{
@@ -315,6 +321,14 @@ function stopStick(e){
   if(e.pointerId===stick){stick=null;right=forward=0;$('knob').style.transform=''}
 }
 joystick.onlostpointercapture=joystick.onpointercancel=joystick.onpointerup=stopStick;
+function moveBalloon(e){
+  const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;
+  if(!swipe.moved&&Math.hypot(dx,dy)<5)return;
+  if(!dx&&!dy)return;
+  swipe.moved=true;
+  swipe.x=e.clientX;swipe.y=e.clientY;
+  dragFlight(tours.flight,dx,dy,Math.min(innerWidth,innerHeight));
+}
 canvas.onpointerdown=e=>{
   if(swipe||paused||adventure.cup||tours.cave?.open)return;
   if(tours.flight){
@@ -323,7 +337,8 @@ canvas.onpointerdown=e=>{
     if(stick!==null||tours.flight.done||e.button!==0)return;
     e.preventDefault();
     stick=e.pointerId;canvas.setPointerCapture(stick);
-    swipe={id:stick,x:e.clientX,y:e.clientY};
+    swipe={id:stick,x:e.clientX,y:e.clientY,moved:false,
+      ring:game.ringAt(tours.flight,e.clientX,e.clientY)};
     return;
   }
   const q=tours.cave?.player??p;
@@ -332,7 +347,7 @@ canvas.onpointerdown=e=>{
 };
 canvas.onpointermove=e=>{
   if(swipe?.id!==e.pointerId)return;
-  if(tours.flight){moveStick(e);return}
+  if(tours.flight){moveBalloon(e);return}
   const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;
   if(Math.hypot(dx,dy)>6){
     const q=tours.cave?.player??p;
@@ -344,7 +359,12 @@ canvas.onpointermove=e=>{
   }
 };
 canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
-  if(swipe?.id===e.pointerId){stopStick(e);swipe=null}
+  if(swipe?.id!==e.pointerId)return;
+  if(tours.flight&&e.type==='pointerup'){
+    moveBalloon(e);
+    if(!swipe.moved)targetRing(tours.flight,swipe.ring);
+  }
+  stopStick(e);swipe=null;
 };
 canvas.oncontextmenu=e=>e.preventDefault();
 const movement=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft','KeyA','KeyW','KeyS','KeyD','KeyQ','KeyE'];

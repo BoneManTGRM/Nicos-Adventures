@@ -1,4 +1,4 @@
-import {makeBalloon} from './balloon.js';
+import {balloonCenter,makeBalloon} from './balloon.js';
 import {skyRide} from './skyride.js';
 import {buildGrotto} from './grotto.js';
 import {addRelics} from './relics.js';
@@ -220,6 +220,18 @@ export function stage(canvas,reduce) {
   // Reuse the same renderer, hero and companion across scenes.
   let cave,drawRelics,ride,balloon;
   const lens=new T.PerspectiveCamera(65,1,.08,175);
+  function ringAt(f,x,y){
+    const g=f.gates[f.index];
+    if(!g||f.course!=='tour'||f.intro>0)return null;
+    // Pick on the actual plane of the visible hoop, in either camera.
+    // Include the gold rays and a little margin for small hands.
+    const rect=canvas.getBoundingClientRect();
+    const ray=new T.Vector3((x-rect.left)*2/rect.width-1,1-(y-rect.top)*2/rect.height,.5)
+      .unproject(lens).sub(lens.position);
+    if(ray.z>=0)return null;
+    const hit=ray.multiplyScalar((g.z-lens.position.z)/ray.z).add(lens.position);
+    return Math.hypot(hit.x-g.x,hit.y-g.y-balloonCenter)<=f.radius*1.34+.32?f.index:null;
+  }
   function setLens(fov){
     if(lens.fov===fov&&lens.aspect===camera.aspect)return;
     lens.aspect=camera.aspect;lens.fov=fov;lens.updateProjectionMatrix();
@@ -420,5 +432,5 @@ export function stage(canvas,reduce) {
       markers[i].style.top=(1-screen.y)*50+'%';
     });
   }
-  return {draw,burst,outlook,flight,grotto};
+  return {draw,burst,outlook,flight,grotto,ringAt};
 }
