@@ -66,9 +66,13 @@ const moonpawFiles = readdirSync(path.join(dist, moonpaw), { recursive: true, wi
   .map(entry => "/" + path.relative(dist, path.join(entry.parentPath, entry.name)).split(path.sep).join("/"));
 const orchard = "/games/apple-hollow/";
 const orchardFiles = readdirSync(path.join(dist, orchard), {recursive:true, withFileTypes:true}).filter(entry => entry.isFile() && entry.name !== "index.html").map(entry => "/" + path.relative(dist, path.join(entry.parentPath, entry.name)).split(path.sep).join("/"));
+const remote = "/games/everything-remote/";
+const remotePhotos = readdirSync(path.join(dist, remote), { recursive: true, withFileTypes: true })
+  .filter(entry => entry.isFile() && entry.name.endsWith(".webp"))
+  .map(entry => "/" + path.relative(dist, path.join(entry.parentPath, entry.name)).split(path.sep).join("/"));
 const manifest = {
   version: 1,
-  assets: [...new Set([...bundleUrls, "/orbit.svg", "/orbit-192.png", "/orbit-512.png", orchard, ...orchardFiles, ...canonicalAssets, "/games/tlalmanalco/", "/games/tlalmanalco/cover.webp", "/" + fishingRoot + "/", ...fishingFiles, ...huntAssets, lagoon, ...lagoonFiles, skullwing, ...skullwingFiles, mascaras, ...mascarasFiles, moonpaw, ...moonpawFiles])].sort(),
+  assets: [...new Set([...bundleUrls, "/orbit.svg", "/orbit-192.png", "/orbit-512.png", orchard, ...orchardFiles, ...canonicalAssets, "/games/tlalmanalco/", "/games/tlalmanalco/cover.webp", remote, ...remotePhotos, "/" + fishingRoot + "/", ...fishingFiles, ...huntAssets, lagoon, ...lagoonFiles, skullwing, ...skullwingFiles, mascaras, ...mascarasFiles, moonpaw, ...moonpawFiles])].sort(),
 };
 writeFileSync(path.join(dist, "offline-assets.json"), `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
 console.log(`Generated offline-assets.json with ${manifest.assets.length} Golden Adventure assets.`);

@@ -4,12 +4,12 @@ import { createProfile } from '../storage';
 import { ArcadeCollection, type ArcadeView } from './ArcadeCollection';
 
 vi.mock('./ArcadeFavorites', () => ({
-  useArcadeFavorites: () => ({ favorites: ['starfall-anglers', 'Animal Clue'], toggle: vi.fn() }),
+  useArcadeFavorites: () => ({ favorites: ['starfall-anglers', 'Animal Clue', 'everything-remote'], toggle: vi.fn() }),
 }));
 
-function render(patch: Partial<ArcadeView> = {}) {
+function render(patch: Partial<ArcadeView> = {}, language: 'en' | 'es-MX' = 'es-MX') {
   const profile = createProfile('Nico');
-  profile.language = 'es-MX';
+  profile.language = language;
   const view: ArcadeView = { query: '', filter: 'all', detailed: false, classicOpen: false, ...patch };
   return renderToStaticMarkup(<ArcadeCollection profile={profile} open={vi.fn()} view={view} updateView={vi.fn()} />);
 }
@@ -29,6 +29,16 @@ describe('arcade library', () => {
     expect(render({ query: 'NUMBER DASH' })).toContain('Carrera de números');
     expect(render({ query: 'laguna' })).toContain('open-luma-lagoon');
     expect(render({ query: 'fishing', filter: 'create' })).toContain('Ver todos los juegos');
+  });
+
+  it('keeps the remote searchable across languages and launches it in the selected language', () => {
+    const english = render({ query: 'control remoto', filter: 'create' }, 'en');
+    expect(english).toContain('The Everything Remote');
+    expect(english).toContain('href="/games/everything-remote/?lang=en"');
+    const saved = render({ query: 'everything remote', filter: 'saved' });
+    expect(saved).toContain('Favorito · El control de todo');
+    expect(saved).toContain('href="/games/everything-remote/?lang=es-MX"');
+    expect(saved).toContain('src="/games/everything-remote/cover.webp"');
   });
 
   it('shows favorite games and saved classic challenges together', () => {
