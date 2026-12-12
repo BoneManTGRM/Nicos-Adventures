@@ -1,0 +1,203 @@
+/* The field guide uses three cards per row so each water fills two rows. */
+.guide-progress {
+  display: block;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  margin: 0 0 16px;
+  border: 0;
+  border-radius: 2px;
+  overflow: hidden;
+  background: #09132b;
+  color: var(--mint);
+}
+.guide-progress::-webkit-progress-bar {
+  background: #09132b;
+}
+.guide-progress::-webkit-progress-value {
+  background: var(--mint);
+}
+.guide-progress::-moz-progress-bar {
+  background: var(--mint);
+}
+.guide-links,
+.guide-filters {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.guide-link,
+.guide-filter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #f6f1de;
+  border: 1px solid #475e86;
+  border-radius: 6px;
+  background: #203459;
+  padding: 8px;
+}
+.guide-link .ico {
+  color: var(--mint);
+  width: 18px;
+  height: 18px;
+}
+.guide-link b {
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+.guide-filters {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin: 8px 0 0;
+  padding: 8px 0;
+  background: #111b35;
+  box-shadow: 0 4px 8px -4px #0a1029;
+}
+.guide-filter {
+  background: transparent;
+  border-color: transparent;
+  color: #b7c9e8;
+  padding-inline: 3px;
+}
+.guide-filter[aria-pressed="true"] {
+  background: var(--gold);
+  color: #192239;
+}
+.guide-filter:hover,
+.guide-link:hover,
+.guide-groups .entry:hover {
+  border-color: var(--gold);
+}
+.guide-groups .guide-group {
+  margin: 20px 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--cream);
+  font: 1.5rem/1.15 var(--pixel);
+}
+.guide-group img {
+  width: 58px;
+  height: 40px;
+  object-fit: cover;
+  image-rendering: pixelated;
+  border-radius: 4px;
+}
+.guide-group strong {
+  font: inherit;
+}
+.guide-group small {
+  display: block;
+  color: #c7d8f7;
+  font: 600 0.8125rem/1.4 var(--sans);
+}
+.guide-group .guide-count {
+  margin-left: auto;
+  color: var(--mint);
+  white-space: nowrap;
+}
+.guide-groups .entries {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.guide-groups .entry {
+  background: linear-gradient(#233d61, #182d50);
+  border-color: #435f8a;
+  box-shadow:
+    inset 0 2px #ffffff0b,
+    0 2px #091125;
+  color: var(--cream);
+  scroll-margin-top: 70px;
+}
+.guide-groups .entry[data-tier="3"] {
+  background: linear-gradient(#3f3758, #20294d);
+}
+.guide-groups .entry[data-tier="3"] small {
+  color: var(--gold);
+}
+.guide-groups .entry span {
+  font-size: 0.875rem;
+}
+.guide-groups .entry small {
+  font-size: 0.8125rem;
+  color: var(--mint);
+}
+.guide-groups .entry.unknown img {
+  filter: brightness(0) invert(79%) sepia(11%) saturate(830%) hue-rotate(175deg);
+  opacity: 0.72;
+}
+.guide-groups .entry.unknown span {
+  color: #c7d8f7;
+}
+.guide-empty,
+.guide-tips {
+  padding: 14px;
+  margin: 14px 0;
+  background: #111b35;
+  border: 1px solid #384f78;
+  border-radius: 6px;
+  line-height: 1.45;
+}
+.guide-tips strong,
+.guide-tips span {
+  display: block;
+}
+.guide-tips strong {
+  color: var(--mint);
+}
+.guide-tips .display-button,
+.guide-tips span + strong {
+  margin: 8px 4px 0;
+}
+.guide-note .primary {
+  white-space: normal;
+}
+@media (max-width: 560px) {
+  .guide-groups .entries {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .guide-links {
+    gap: 5px;
+  }
+  .guide-link {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .guide-link .ico {
+    display: none;
+  }
+  .guide-link span {
+    flex-basis: 100%;
+  }
+  .guide-group img {
+    width: 46px;
+  }
+  .guide-groups .guide-group {
+    font-size: 1.25rem;
+    gap: 6px;
+  }
+  .guide-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    position: static;
+  }
+}
+.guide-hint {
+  font-size: 0.875rem;
+  margin: 10px 0 0;
+}
+@media (min-width: 365px) and (max-width: 560px) {
+  .guide-filters {
+    display: flex;
+    position: sticky;
+  }
+  .guide-filter {
+    flex: auto;
+  }
+}

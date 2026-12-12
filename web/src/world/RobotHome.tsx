@@ -13,6 +13,9 @@ import { awardHomecoming } from "../game/goldenAdventureProfile";
 import { LivingHome } from "./LivingHome";
 import { DASH_UPGRADES, upgradeRobot } from './companionEvolution';
 import './companion-evolution.css';
+import { RoomIcon } from './RoomIcon';
+import { HomeDecoration } from './HomeDecoration';
+import './room.css';
 
 const HomeTheater = lazy(() => import("./HomeTheater").then(module => ({ default: module.HomeTheater })));
 
@@ -29,6 +32,9 @@ export const ROOM_DECORATION_VISUALS: Record<string, { icon: string; className: 
 };
 export function RobotHome({ profile, update, announce, open, beginStarBridge, continueAdventure, openArtwork, openStory }: { profile: LocalProfile; update: UpdateProfile; announce: Announce; open?: (id: SectionId) => void; beginStarBridge?: () => void; continueAdventure?: () => void; openArtwork?: (id:string)=>void; openStory?: (id:string)=>void }) {
   const language = profile.language;
+  const es = language === 'es-MX';
+  const stagesCleared = Array.from({ length: 12 }, (_, index) => profile.completedMissions.includes(`arcade:signal-run:${index}`)).filter(Boolean).length;
+
   const next = nextAdventure(profile.adventures.starBridge.step,language);
   const [theater, setTheater] = useState(false);
   const activePet = profile.pets.find(pet => pet.id === profile.activePetId) ?? profile.pets[0];
@@ -55,20 +61,38 @@ export function RobotHome({ profile, update, announce, open, beginStarBridge, co
     announce(language === "es-MX" ? `Meta de la Casa Robot completada: ${goal.title[language]}. Ganaste ${goal.reward} estrellas.` : `Robot Home goal completed: ${goal.title[language]}. You earned ${goal.reward} stars.`);
   };
   return <div className="robot-home-system">
-    <section className="world-continue"><div><strong>{language === 'es-MX' ? 'La aventura empieza en casa' : 'Adventure starts at home'}</strong></div>
+    <section className="world-continue"><strong><RoomIcon name="home" />{es ? 'Casa Robot' : 'Robot Home'}</strong>
       {profile.adventures.starBridge.step === 'complete' ? <>
         {!profile.completedMissions.includes('homecoming:star-bridge') && <button onClick={() => update(awardHomecoming(profile))}>{language === 'es-MX' ? 'Traer mi recuerdo a casa' : 'Bring my keepsake home'}</button>}
         <button onClick={() => open?.('story-castle')}>{language === 'es-MX' ? 'Crear otra historia' : 'Make another story'}</button>
-      </> : <button onClick={() => continueAdventure ? continueAdventure() : next.action==='begin' ? beginStarBridge?.() : open?.(next.action==='bridge'?'world-map':'robo-lab')}>{next.label} →</button>}
+      </> : <button onClick={() => continueAdventure ? continueAdventure() : next.action==='begin' ? beginStarBridge?.() : open?.(next.action==='bridge'?'world-map':'robo-lab')}>{next.label}</button>}
     </section>
     <LivingHome profile={profile} update={update} announce={announce} />
+    <section className="robot-home-controls" aria-labelledby="robot-home-decor-heading">
+      <header>
+        <div><h2 id="robot-home-decor-heading">{es ? "Decorar la habitación" : "Decorate the room"}</h2>
+        <p>{es ? 'Agrega un objeto y tócalo en tu habitación para moverlo.' : 'Add an item, then tap it in your room to move it.'}</p></div>
+        <button type="button" className="room-return" onClick={() => {
+          const room = document.querySelector<HTMLElement>('.living-home__room');
+          room?.focus({ preventScroll: true });
+          room?.scrollIntoView({ block: 'center' });
+        }}>{es ? 'Ver habitación' : 'View room'}</button>
+      </header>
+      <div className="robot-home-decoration-grid">{ROOM_DECORATIONS.map(item => {
+        const active = profile.decorations.includes(item);
+        return <button type="button" className={active ? "active" : ""} aria-pressed={active} key={item} onClick={() => toggleDecoration(item)}>
+          <HomeDecoration item={item} /><span aria-hidden="true">{active ? "✓ " : "＋ "}</span>{optionLabel(item, language)}
+        </button>;
+      })}</div>
+    </section>
     <section className="evolution-panel" aria-label={language === 'es-MX' ? 'Mejoras de BoltBot' : 'BoltBot upgrades'}>
       <h2>⚡ {language === 'es-MX' ? 'Mejora a BoltBot' : 'Upgrade BoltBot'}</h2>
       <p>{language === 'es-MX' ? 'Supera etapas en Carrera de números para mejorar a tu robot activo.' : 'Clear Number Dash stages to upgrade your active robot.'}</p>
+      {open && stagesCleared < 3 && <button type="button" className="room-arcade" onClick={() => open('game-arcade')}>{es ? 'Ir a la sala de juegos' : 'Visit the arcade'}</button>}
       <div className="evolution-panel__choices">{DASH_UPGRADES.map(item => {
-        const unlocked = Array.from({ length: 12 }, (_, index) => profile.completedMissions.includes(`arcade:signal-run:${index}`)).filter(Boolean).length >= item.checkpoints;
+        const unlocked = stagesCleared >= item.checkpoints;
         const installed = profile.robot.upgrades?.includes(item.id);
-        return <div key={item.id}><strong>{language === 'es-MX' ? item.es : item.en}</strong><button type="button" disabled={!unlocked || installed} onClick={() => { update(upgradeRobot(profile, profile.robot.id, item.id)); announce(language === 'es-MX' ? '¡Mejora instalada!' : 'Upgrade installed!'); }}>{installed ? (language === 'es-MX' ? 'Instalada' : 'Installed') : unlocked ? (language === 'es-MX' ? 'Instalar' : 'Install') : `${language === 'es-MX' ? 'Supera' : 'Clear'} ${item.checkpoints} ${language === 'es-MX' ? 'etapas' : 'stages'}`}</button></div>;
+        return <div key={item.id}><strong>{language === 'es-MX' ? item.es : item.en}</strong><button type="button" disabled={!unlocked || installed} onClick={() => { update(upgradeRobot(profile, profile.robot.id, item.id)); announce(language === 'es-MX' ? '¡Mejora instalada!' : 'Upgrade installed!'); }}>{installed ? (language === 'es-MX' ? 'Instalada' : 'Installed') : unlocked ? (language === 'es-MX' ? 'Instalar' : 'Install') : `${stagesCleared}/${item.checkpoints} ${es ? (item.checkpoints === 1 ? 'etapa' : 'etapas') : (item.checkpoints === 1 ? 'stage' : 'stages')}`}</button></div>;
       })}</div>
     </section>
     <section className="home-creation-shelf" aria-labelledby="home-creations-title">
@@ -87,7 +111,6 @@ export function RobotHome({ profile, update, announce, open, beginStarBridge, co
         <article><h3>{language === "es-MX" ? "Arte en exhibición" : "Artwork on display"}</h3>{!profile.artwork.length ? <div><EmptyState emoji="🎨">{language === "es-MX" ? "Crea una obra en el Estudio de arte." : "Create artwork in Art Studio."}</EmptyState>{open&&<button type="button" data-testid="home-create-art" onClick={()=>open('art-studio')}>{language==='es-MX'?'Crear arte para mi habitación':'Make art for my room'} →</button>}</div> : <div className="robot-home-choice-list">{profile.artwork.map(artwork => <button type="button" className={displayedArtwork?.id === artwork.id ? "active" : ""} aria-pressed={displayedArtwork?.id === artwork.id} key={artwork.id} onClick={() => displayArtwork(artwork)}>🖼️ {artwork.title}</button>)}</div>}</article>
       </div>
     </section>
-    <section className="robot-home-controls" aria-labelledby="robot-home-decor-heading"><header><div><small>{profile.decorations.length}/{ROOM_DECORATIONS.length}</small><h2 id="robot-home-decor-heading">{language === "es-MX" ? "Decorar la habitación" : "Decorate the room"}</h2></div></header><div className="robot-home-decoration-grid">{ROOM_DECORATIONS.map(item => <button type="button" className={profile.decorations.includes(item) ? "active" : ""} aria-pressed={profile.decorations.includes(item)} key={item} onClick={() => toggleDecoration(item)}>{profile.decorations.includes(item) ? "✓ " : "＋ "}{optionLabel(item, language)}</button>)}</div></section>
     <section className="room-goal-panel" aria-labelledby="room-goals-heading"><header><div><small>{language === "es-MX" ? "Recompensas únicas" : "One-time rewards"}</small><h2 id="room-goals-heading">{language === "es-MX" ? "Metas de la Casa Robot" : "Robot Home goals"}</h2></div></header><div className="room-goal-grid">{roomGoals.map(goal => {
       const completed = hasCompleted(profile, roomGoalId(goal.id));
       return <article className={`${goal.ready ? "ready" : ""} ${completed ? "completed" : ""}`.trim()} key={goal.id}><span aria-hidden="true">{goal.emoji}</span><div><h3>{goal.title[language]}</h3><small>⭐ {goal.reward}</small></div><button type="button" disabled={!goal.ready || completed} onClick={() => claimGoal(goal)}>{completed ? (language === "es-MX" ? "Completada" : "Completed") : goal.ready ? (language === "es-MX" ? "Reclamar" : "Claim") : (language === "es-MX" ? "En progreso" : "In progress")}</button></article>;

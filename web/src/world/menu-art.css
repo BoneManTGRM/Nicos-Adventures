@@ -1,0 +1,15 @@
+.fw-app .journey-dialog{background:linear-gradient(140deg,#24214c,#141b38 66%);border:1px solid #5b5d91}
+.fw-app .journey-dialog h2{font-size:2.1rem}
+.fw-app .journey-dialog header small{color:var(--ice);font-weight:800}
+.fw-app .journey-dialog button{background:#242e54;border-color:#454e79}
+.fw-app .journey-menu-grid button{position:relative;overflow:hidden;gap:4px;padding:12px}
+.fw-app .journey-menu-grid img{width:calc(100% + 24px);height:85px;object-fit:cover;margin:-12px -12px 8px}
+.fw-app .journey-menu-grid img[src="/orbit.svg"]{object-fit:contain;background:#393678;padding:10px}
+.journey-menu-grid strong{font:800 1.42rem/1.05 var(--display)}
+.fw-app .journey-menu-grid small{font-size:.875rem;line-height:1.3}
+.fw-app .journey-dialog .journey-clubhouse{font-weight:800;background:#6345bc;color:white;text-align:center}
+.fw-app .journey-dialog button:hover{border-color:#ceadff;background-color:#373468}
+@media(max-width:660px){
+ .fw-app .journey-menu-grid strong{font-size:1.14rem}
+ .fw-app .journey-menu-grid img{height:62px}
+}

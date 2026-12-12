@@ -20,8 +20,8 @@ import { Museum } from "./world/Museum";
 const MonsterLab = lazy(() => import("./world/MonsterWorld").then(module => ({ default: module.MonsterLab })));
 const MonsterHabitats = lazy(() => import("./world/MonsterWorld").then(module => ({ default: module.MonsterHabitats })));
 const PetWorkshop = lazy(() => import("./world/PetWorkshop").then(module => ({ default: module.PetWorkshop })));
-import { RoboLab } from "./world/RoboLab";
-import { Settings } from "./world/Settings";
+const RoboLab = lazy(() => import("./world/RoboLab").then(module => ({ default: module.RoboLab })));
+const Settings = lazy(() => import("./world/Settings").then(module => ({ default: module.Settings })));
 import { StoryCastle } from "./world/StoryCastle";
 const WorldMap = lazy(() => import("./world/WorldMap").then(module => ({ default: module.WorldMap })));
 import { VisitorCounter } from "./world/VisitorCounter";
@@ -104,7 +104,7 @@ export default function FullApp() {
   window.scrollTo({ top: 0, left: 0, behavior: "auto" });
  };
  const open = (sectionId: SectionId) => {
-  if (sectionId !== "game-arcade" && ["arcade", "friends-map", "number-dash", "monster-garage", "rainbow-kingdom"].includes(new URLSearchParams(window.location.search).get("play") ?? "")) {
+  if ((sectionId !== "game-arcade" || profile.selectedSection === sectionId) && ["arcade", "friends-map", "number-dash", "monster-garage", "rainbow-kingdom"].includes(new URLSearchParams(window.location.search).get("play") ?? "")) {
    const url = new URL(window.location.href); url.searchParams.delete("play"); window.history.replaceState(null, "", url);
   }
   setBridgeRequested(false); setCreationIntent(null); setMenu(null);
@@ -140,7 +140,7 @@ export default function FullApp() {
   const props = { profile, update: updateProfile, announce };
   switch (profile.selectedSection) {
    case "learning-lab": return learningLabEnabled ? <LearningLab key={profile.id} /> : <WorldMap profile={profile} open={open} beginStarBridge={beginStarBridge} advanceStarBridge={advanceStarBridge} />;
-   case "world-map": return <WorldMap profile={profile} open={open} beginStarBridge={beginStarBridge} advanceStarBridge={advanceStarBridge} onCreate={()=>setMenu('create')} initialBridgeOpen={bridgeRequested} />;
+   case "world-map": return <WorldMap key={profile.sectionVisits["world-map"]} profile={profile} open={open} beginStarBridge={beginStarBridge} advanceStarBridge={advanceStarBridge} onCreate={()=>setMenu('create')} initialBridgeOpen={bridgeRequested} />;
    case "robo-lab": return <RoboLab {...props} open={open} />;
    case "animal-forest": return <Suspense fallback={<div className="fw-empty" role="status">{profile.language === "es-MX" ? "Preparando la expedición animal…" : "Preparing the wildlife expedition…"}</div>}><AnimalForest {...props} /></Suspense>;
    case "becca-corner": return <Suspense fallback={<div className="fw-empty" role="status">{profile.language === "es-MX" ? "Abriendo el taller mágico…" : "Opening the magic workshop…"}</div>}><BeccaCorner language={profile.language} /></Suspense>;
@@ -149,7 +149,7 @@ export default function FullApp() {
    case "monster-habitats": return <MonsterHabitats {...props} openLab={() => open("monster-lab")} />;
    case "art-studio": return <ArtStudio {...props} initialArtworkId={creationIntent?.kind==='art'?creationIntent.id:undefined} openHome={()=>open('robot-home')} />;
    case "story-castle": return <StoryCastle {...props} initialStoryId={creationIntent?.kind==='story'?creationIntent.id:undefined} openHome={()=>open('robot-home')} />;
-   case "game-arcade": return <Arcade {...props} />;
+   case "game-arcade": return <Arcade key={profile.sectionVisits["game-arcade"]} {...props} />;
    case "dinosaur-valley": return <DinosaurValley {...props} />;
    case "pet-workshop": return <PetWorkshop {...props} />;
    case "robot-home": return <RobotHome {...props} open={open} beginStarBridge={beginStarBridge} continueAdventure={continueAdventure} openArtwork={id=>openCreation('art',id)} openStory={id=>openCreation('story',id)} />;

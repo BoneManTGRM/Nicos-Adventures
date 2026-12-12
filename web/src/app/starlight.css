@@ -1,0 +1,129 @@
+@font-face{font-family:Baloo;src:url(../assets/type/baloo.woff) format("woff");font-weight:700 1000;font-display:swap}
+@font-face{font-family:Nunito;src:url(../assets/type/nunito.woff) format("woff");font-weight:200 1000;font-display:swap}
+:root{
+ --display:Baloo,Nunito,system-ui,sans-serif;
+ --shell:min(1320px,91vw);
+ --golden:#ffcf50;--lilac:#bda2ff;--ice:#64eadf;
+ --fw-panel:#171f40;--fw-line:#364264;--fw-muted:#c2cbea;--fw-text:#fff;
+ font-family:Nunito,system-ui,sans-serif;background:#0b1026;
+}
+body{background:#0b1026}
+.fw-app{
+ --journey-surface:#1c2446;--journey-edge:#4d5682;--journey-gold:var(--golden);
+ background:radial-gradient(ellipse 90% 640px at 45% 0,#252052,transparent),#0b1026;
+}
+.fw-app[data-play-layout=false] main,.fw-app .fw-site-footer{width:var(--shell)}
+.fw-app :where(h1,h2,h3),.journey-dialog h2{font-family:var(--display);font-weight:800;line-height:1.12}
+.fw-app :where(button,a,input,select,textarea):focus-visible{outline:3px solid var(--golden);outline-offset:3px}
+.fw-app .fw-topbar{
+ min-height:78px;background:#0c1028f7;border-color:#333758;
+ padding:9px max(calc((100% - var(--shell))/2),12px);
+ display:grid;grid-template-columns:1fr auto 1fr;gap:16px;
+}
+.fw-topbar svg,.journey-nav svg{flex:none}
+.fw-app .fw-topbar button{padding:0;background:transparent;border:0;display:inline-flex;align-items:center;justify-content:center;min-height:44px;color:#d5d9f4;font-weight:850;gap:9px}
+.fw-app .fw-topbar .fw-brand{gap:8px;white-space:nowrap;color:#fff}
+.fw-app .fw-topbar .fw-brand strong{font:800 clamp(1.5rem,2.25vw,2.25rem)/1 var(--display);letter-spacing:-.04em;transform:translateY(2px)}
+.fw-app .fw-brand b{font-weight:inherit;color:var(--golden)}
+.fw-app .fw-brand:hover img{transform:rotate(-14deg)}
+.fw-brand img{transition:transform .24s}
+.world-links,.world-account{display:flex;align-items:center;gap:12px}
+.world-links{gap:clamp(8px,1.4vw,25px)}
+.fw-app .world-links button{padding:0 14px;font-size:1.05rem;border-radius:16px}
+.fw-app .world-links button[aria-current=page]{background:#332666;color:#d7c0ff;box-shadow:inset 0 0 0 1px #ad8fff4d}
+.world-links button:first-child svg{color:var(--lilac)}
+.world-links button:nth-child(2) svg{color:var(--ice)}
+.world-links button:nth-child(3) svg{color:#ffaf82}
+.world-account{justify-self:end;min-width:0}
+.fw-app .world-account button{gap:7px;font-weight:850;min-width:44px}
+.fw-app .world-account .world-profile{order:3;color:white;min-width:0;max-width:150px}
+.world-profile span{min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.world-profile i{flex:none;width:42px;height:42px;border:2px solid #ad8ffb;background:#8b78f3 url(../assets/nico/nico-explorer-atlas.webp) 9% 6%/940% auto;border-radius:50%}
+.fw-app .world-account .world-score{padding:0 13px;border:1px solid #4b4062;background:#26223e;color:#ffe591;border-radius:24px;order:2}
+.world-score svg{color:var(--golden);width:20px}
+.world-lang svg{width:20px}
+.fw-app .world-account .world-lang{padding:0 6px;order:1;font-size:.94rem}
+.fw-app .world-links button:hover,.fw-app .world-account button:hover{background:#343460;color:white}
+.fw-app .fw-page-header[data-section-id=world-map]{display:block;position:absolute;clip-path:inset(50%);width:1px;height:1px;margin:0;padding:0;overflow:hidden;white-space:nowrap}
+.fw-app .atlas-arrival:before{background:linear-gradient(90deg,#211d4a 22%,#211d4af5 47%,transparent 84%)}
+.fw-app:not([data-play-layout=true]) .fw-page-header.atlas-arrival{border-color:#424870;background:#211d4a}
+.fw-app .fw-page-header.atlas-arrival h1{font-size:clamp(2rem,4.3vw,3.65rem);letter-spacing:-.025em;color:#fff7e9}
+.fw-app .fw-page-header.atlas-arrival small{color:var(--ice);font-weight:900}
+.fw-app .fw-page-header.atlas-arrival p{font-size:1.08rem;margin:6px 0}
+.fw-app .fw-bottom-nav.journey-nav{width:min(calc(100% - 24px),510px);border-radius:24px;background:#161c39f5;border:1px solid #424871;padding:6px;box-shadow:0 8px 25px #05062080}
+.fw-app .journey-nav button{color:#bfc7e6;background:none;border:none;font-weight:800}
+.fw-app .journey-nav button>span{display:flex}
+.fw-app .journey-nav button[aria-current=page]{background:#39306d;color:#dfcfff}
+.fw-app .journey-nav button:hover{background:#333859;color:white}
+.fw-app .journey-nav button>small{font-size:.85rem;font-weight:850}
+.fw-app .journey-nav button:nth-child(2) svg{color:#ffab97}
+.fw-app .journey-nav button:nth-child(3) svg{color:#6be1d5}
+.fw-app .journey-nav button:nth-child(4) svg{color:#ffc96c}
+.fw-app[data-play-layout=true] .fw-topbar{min-height:58px;padding:5px max(14px,calc((100% - 1380px)/2))}
+.fw-app[data-play-layout=true] .fw-brand img{width:40px;height:40px}
+.fw-app[data-play-layout=true] .fw-brand strong{font-size:1.6rem}
+.fw-app[data-play-layout=true] .fw-topbar .fw-profile-pill{display:none}
+.fw-app .fw-site-footer{border:0;border-top:1px solid #383456;background:transparent;box-shadow:none;border-radius:0;padding:24px 0}
+.fw-app .fw-site-footer__promise strong{color:var(--ice)}
+.fw-app .fw-empty{background:#171e3b;border-color:#424c72}
+@media(max-width:1150px){
+ :root{--shell:94vw}
+ .fw-app .fw-topbar{gap:8px}
+ .world-account,.world-links{gap:6px}
+ .fw-app .world-links button{font-size:.96rem;padding:0 10px;gap:6px}
+ .world-profile span{position:absolute;clip-path:inset(50%);width:1px;height:1px}
+}
+@media(max-width:950px){
+ .fw-app .fw-topbar,.fw-app[data-play-layout=true] .fw-topbar{grid-template-columns:1fr auto;min-height:65px}
+ .world-links{display:none}
+ .fw-app .fw-topbar .fw-brand strong{font-size:1.8rem}
+ .world-profile i{width:38px;height:38px}
+ .fw-brand img{width:42px;height:42px}
+}
+@media(max-width:660px){
+ :root{--shell:calc(100% - 28px)}
+ .fw-app .fw-topbar{padding:7px 12px;min-height:60px;gap:4px}
+ .fw-app .fw-topbar .fw-brand{gap:4px}
+ .fw-app .fw-topbar .fw-brand strong{font-size:clamp(1.25rem,5.8vw,1.65rem)}
+ .fw-app .fw-topbar .fw-brand img{width:34px;height:34px}
+ .world-account{gap:5px}
+ .fw-app .world-account .world-score{padding:0 9px;gap:4px;min-height:38px;min-width:40px}
+ .world-score svg{width:16px}
+ .world-account .world-lang svg{width:17px}
+ .fw-app .world-account .world-lang{gap:4px;font-size:.86rem;padding:0 2px}
+ .fw-app .world-account .world-profile{min-width:36px}
+ .world-profile i{width:35px;height:35px}
+ .fw-app .fw-page-header.atlas-arrival p{font-size:.93rem}
+ .fw-app .fw-page-header.atlas-arrival h1{font-size:1.85rem}
+ .fw-app .fw-page-header.atlas-arrival small{display:none}
+ .fw-app .journey-nav button{gap:4px}
+ .fw-app .world-travel.journey-nav button{gap:4px;padding-inline:3px}
+ .fw-app .world-travel.journey-nav button svg{width:17px}
+}
+@media(max-width:460px){
+ .fw-app .world-travel.journey-nav button{flex-direction:column;gap:1px}
+ .fw-app .world-travel.journey-nav button small{font-size:.77rem}
+}
+@media(max-width:375px){
+ .world-account .world-lang svg{display:none}
+ .fw-app .world-account .world-lang{min-width:34px}
+ .fw-app .fw-topbar .fw-brand strong{font-size:1.15rem}
+}
+.fw-app[data-play-layout=false] main{padding:0 0 1.5rem}
+@media(min-width:800px){
+ .fw-app .fw-bottom-nav.journey-nav{width:min(530px,95vw);border-radius:20px}
+ .fw-app .fw-bottom-nav.journey-nav button{flex-direction:row;min-height:44px;gap:9px}
+ .fw-app .fw-bottom-nav.journey-nav small{font-size:.96rem}
+}
+/* Keep the guide beside the dock, clear of the game's touch targets. */
+body .nico-guide{bottom:calc(12px + env(safe-area-inset-bottom));right:max(14px,env(safe-area-inset-right))}
+body .nico-guide .nico-guide__launcher{width:56px;height:56px}
+body .nico-guide__launcher .nico-costume{width:50px;height:50px}
+body .nico-guide__launcher>span:last-child{right:47px}
+@media(max-width:775px){
+ .fw-app[data-play-layout=false] .fw-bottom-nav.journey-nav{left:calc(50% - 32px);width:min(510px,calc(100% - 84px));padding:5px}
+ .fw-app .fw-bottom-nav.journey-nav button{padding:4px 0;min-width:0}
+ body .nico-guide__launcher>span:last-child{display:none}
+ body .nico-guide{right:10px}
+}
+.fw-app .visitor-counter [hidden]{display:none}

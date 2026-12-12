@@ -1,7 +1,7 @@
 const LEGACY_CACHE_MARKER = "nicos-world-static-v22";
-const CACHE = "nicos-world-static-v87";
+const CACHE = "nicos-world-static-v88";
 const FISHING_DOCUMENT = "/games/starfall-anglers/";
-const GAME_DOCUMENTS = [FISHING_DOCUMENT, "/games/tlalmanalco/", "/games/timberline-hunt/", "/games/luma-lagoon/", "/games/skullwing/", "/games/mascaras-del-volcan/", "/games/moonpaw/"];
+const GAME_DOCUMENTS = [FISHING_DOCUMENT, "/games/apple-hollow/", "/games/tlalmanalco/", "/games/timberline-hunt/", "/games/luma-lagoon/", "/games/skullwing/", "/games/mascaras-del-volcan/", "/games/moonpaw/"];
 const OFFLINE_ASSET_MANIFEST = "/offline-assets.json";
 const NICO_ART = "/assets/nico/nico-guide-art.b64";
 const APPROVED_NICO_ART = [
@@ -44,7 +44,7 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+    caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith("nicos-world-static-") && key !== CACHE).map((key) => caches.delete(key))))
   );
   self.clients.claim();
 });

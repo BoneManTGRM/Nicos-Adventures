@@ -1,3 +1,4 @@
+import "./nico-about.css";
 import { lazy, Suspense } from 'react';
 import type { Language,NicoProfessionId,NicoWardrobe } from '../types';
 const Club=lazy(()=>import('./AskNicoClub').then(module=>({default:module.AskNico})));

@@ -1,0 +1,166 @@
+.fw-app .fw-grid--map{
+ display:grid; grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;
+ padding-top:clamp(18px,1.9vw,30px)
+}
+.fw-grid--map>.quest,.world-game-shelf,.world-jumps,.fw-app .fw-grid--map>.world-atlas{grid-column:1/-1;min-width:0}
+.fw-grid--map>.quest{
+ position:relative;isolation:isolate;overflow:hidden;
+ border:1px solid #524a83;border-radius:30px;min-height:min(31vw,450px);
+ background:#181b4b;box-shadow:0 14px 34px #06091d52;
+ display:flex;align-items:center;padding:clamp(30px,3vw,50px) 4.4%;
+}
+.quest .quest-art,.quest:before{position:absolute;inset:0;width:100%;height:100%;z-index:-2;object-fit:cover;object-position:75% center}
+.quest:before{content:"";z-index:-1;background:linear-gradient(90deg,#0b103aac 0%,#16174d7d 30%,transparent 57%)}
+.quest-copy{max-width:55%}
+.quest .quest-status{
+ text-decoration:none;color:#ffe185;text-transform:uppercase;font-size:.84rem;font-weight:1000;letter-spacing:.13em;display:inline-flex;align-items:center;gap:8px;
+}
+.quest-status svg{width:18px;color:#ffce4e;filter:drop-shadow(0 0 6px #ffcc3980)}
+.quest-status:hover{text-decoration:underline;text-underline-offset:5px}
+.quest-copy h2{margin:14px 0;color:white;font:800 clamp(3.9rem,6.3vw,6.2rem)/.9 var(--display);letter-spacing:-.04em;text-shadow:0 .055em #2c2459,0 .08em .25em #11153850}
+.quest-copy em{display:block;font-style:normal;color:#ffd15b;text-shadow:0 .045em #b45a33,0 .08em .25em #11153880}
+.quest-copy p{font-size:clamp(1rem,1.35vw,1.26rem);font-weight:750;text-shadow:0 2px 3px #121736;color:#f5f4ff;margin:18px 0 24px;max-width:38ch;line-height:1.36;text-wrap:pretty}
+.quest-buttons{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}
+.quest-buttons button{
+ display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;
+ border-radius:16px;padding:9px 18px;font-size:1rem;font-weight:900;background:#222450d9;
+ color:white;border:1.5px solid #8e91c7;box-shadow:0 4px #1115378c;backdrop-filter:blur(8px)
+}
+.quest-buttons button:first-child{
+ background:linear-gradient(#ffdf65,#ffc045);color:#32203b;
+ border-color:#ffe68b;box-shadow:0 4px #d97e30,0 8px 22px #0b093e63;font-size:1.12rem;padding-inline:21px
+}
+.quest-buttons button:hover{transform:translateY(-2px);filter:brightness(1.15)}
+.quest-buttons button:nth-child(2) svg{color:#97fdf2}
+.quest-buttons button:nth-child(3) svg{color:#ffb8b2}
+.shelf-heading,.shelf-heading h2,.world-jumps,.world-jumps a,.shelf-turn,.save-game,.shelf-play{display:flex;align-items:center}
+.shelf-heading{gap:10px;margin:3px 0 10px}
+.shelf-heading h2{font-size:clamp(1.8rem,2.65vw,2.55rem);margin:0 auto 0 0;letter-spacing:-.035em;gap:13px}
+.shelf-heading h2 svg{color:var(--ice);width:1em;height:1em;transform:rotate(-8deg)}
+.shelf-heading button{font-weight:900;color:#e5ddff;background:#1c2344;border:1px solid #42486d;border-radius:50%;width:44px;height:44px;justify-content:center}
+.shelf-heading .shelf-all{width:auto;background:none;border:0;color:#c7b2ff;font-size:1rem;margin-right:7px}
+.shelf-all:hover{text-decoration:underline;text-underline-offset:5px}
+.shelf-turn:disabled{opacity:.4}
+.shelf-turn.prev svg{transform:rotate(180deg)}
+.shelf-turn:not(:disabled):hover{background:#51417e}
+.shelf-track{--space:20px;--count:4;position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - (var(--count) - 1) * var(--space))/var(--count));gap:var(--space);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;padding:8px 0}
+.shelf-track::-webkit-scrollbar{display:none}
+.game-box{position:relative;isolation:isolate;scroll-snap-align:start;min-width:0;border-radius:22px;border:1px solid #44496f;background:#1d2345;box-shadow:0 5px #060b20;transition:.18s}
+.game-box:hover{transform:translateY(-4px);border-color:var(--lilac)}
+.game-box:focus-within{border-color:var(--golden);box-shadow:0 0 0 2px var(--golden) inset}
+.game-box .starfall-entry{display:block;overflow:visible;background:none;color:#fff;border:0}
+.game-box .starfall-entry__coast{display:block;width:100%;height:auto;min-height:0;aspect-ratio:1.65;object-fit:cover;border-radius:21px 21px 0 0}
+.game-box .starfall-entry__copy{display:flex;align-items:center;min-height:74px;padding:10px 58px 10px 18px}
+.game-box .starfall-entry__copy h2{font-size:clamp(1.35rem,1.75vw,1.7rem);color:#fff;line-height:1.04;letter-spacing:-.02em}
+.game-box .starfall-entry__copy p{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.game-box .starfall-entry__copy a{position:absolute;inset:0;border-radius:22px;font-size:0;background:none;z-index:1}
+.game-box .starfall-entry__copy a:focus-visible{outline-offset:-4px}
+.save-game,.shelf-play{position:absolute;width:40px;height:40px;border-radius:50%;justify-content:center}
+.save-game{right:12px;top:12px;background:#0d112aca;color:white;border:1px solid #ffffff59;z-index:2;backdrop-filter:blur(10px)}
+.save-game:hover{transform:scale(1.1)}
+.save-game[aria-pressed=true]{color:#ff7399}
+.save-game[aria-pressed=true] svg{fill:currentColor}
+.shelf-play{bottom:17px;right:13px;background:#373762;color:#d9caff;pointer-events:none}
+.game-box:hover .shelf-play,.game-box:focus-within .shelf-play{background:var(--golden);color:#292144}
+.shelf-play svg{width:19px}
+.world-jumps{justify-content:center;gap:22px;flex-wrap:wrap}
+.world-jumps a{gap:10px;font-weight:850;color:#c4cdec;min-height:44px;text-decoration:none}
+.world-jumps svg{color:var(--lilac)}
+.world-jumps a:hover{color:var(--golden)}
+.fw-app .fw-grid--map>.nico-video-card,.fw-app .fw-grid--map>.fw-hero-card{background:#171f40;border:1px solid var(--fw-line);border-radius:22px}
+#nico-tv{scroll-margin:95px}
+@media(max-width:1150px){
+ .quest-buttons{gap:9px}.quest-buttons button,.quest-buttons button:first-child{padding-inline:13px;font-size:.97rem;min-height:48px}
+ .quest-copy h2{font-size:6.35vw}.quest-copy p{margin:12px 0 16px}
+ .shelf-track{--space:14px}.game-box .starfall-entry__copy{padding-left:12px}
+}
+@media(max-width:980px){
+ .fw-app .fw-grid--map{grid-template-columns:minmax(0,1fr);gap:18px}
+ .fw-grid--map>.quest{padding:28px 3%}
+ .quest .quest-art{object-position:84% center}
+ .quest-copy{max-width:60%}
+ .quest-copy p{max-width:29ch;margin-top:12px}
+ .quest-buttons button,.quest-buttons button:first-child{font-size:.93rem;padding-inline:11px;gap:6px}
+ .shelf-track{--count:3}
+}
+@media(max-width:800px){
+ .quest-copy{max-width:55%}
+ .quest-copy h2{font-size:7vw}
+ .quest-buttons button:first-child{flex-basis:100%}.quest-buttons button:not(:first-child){flex:1}
+ .quest-buttons{max-width:290px}
+ .quest .quest-art{object-position:74% center}
+ .quest:before{background:linear-gradient(90deg,#10143ee0 0%,#151743a0 34%,transparent 66%)}
+ .shelf-track{grid-auto-columns:39%}
+}
+@media(max-width:620px){
+ .fw-app .fw-grid--map{padding-top:12px;gap:18px}
+ .fw-grid--map>.quest{border-radius:22px;padding:0;align-items:end}
+ .quest .quest-art{top:0;height:auto;aspect-ratio:1.73;object-position:97% top}
+ .quest:before{background:linear-gradient(0deg,#171940 0%,#171940 48%,transparent 72%)}
+ .quest-copy{max-width:100%;width:100%;text-align:left;padding:43% 17px 20px}
+ .quest-copy h2{font-size:clamp(2.05rem,7.7vw,3rem);line-height:1;margin:5px 0}
+ .quest-copy em{display:inline}
+ .quest-copy p{margin:6px 0 14px;font-size:.95rem;max-width:34ch}
+ .quest .quest-status{font-size:.75rem}
+ .quest-buttons{max-width:none;gap:9px;display:grid;grid-template-columns:1fr 1fr}
+ .quest-buttons button:first-child{grid-column:1/-1;font-size:1.05rem}
+ .quest-buttons button:not(:first-child){min-height:44px}
+ .shelf-heading{gap:6px;margin:0}
+ .shelf-heading h2{gap:7px;font-size:1.65rem}
+ .shelf-heading .shelf-all{margin:0;padding:0;font-size:.9rem;white-space:nowrap}
+ .shelf-heading .shelf-turn{display:none}
+ .shelf-track{grid-auto-columns:57%;--space:12px}
+ .game-box .starfall-entry__copy{min-height:64px;padding:9px 48px 9px 12px}
+ .game-box .starfall-entry__copy h2{font-size:1.25rem}
+ .game-box,.game-box .starfall-entry__copy a{border-radius:16px}
+ .game-box .starfall-entry__coast{border-radius:15px 15px 0 0}
+ .shelf-play{width:32px;height:32px;bottom:16px;right:10px}
+ .save-game{top:7px;right:7px;width:36px;height:36px}
+ .world-jumps{gap:4px 15px}.world-jumps a{font-size:.9rem;gap:5px}
+}
+@media(max-width:370px){
+ .quest-copy{padding-inline:12px}
+ .quest-copy h2{font-size:1.8rem}
+ .quest-buttons button{padding-inline:5px}
+ .shelf-heading h2{font-size:1.38rem}
+ .shelf-heading h2 svg{display:none}
+}
+@media(prefers-reduced-motion:reduce){.game-box,.fw-brand img{transition:none}.game-box:hover,.quest-buttons button:hover{transform:none}}
+.world-game-shelf .game-box .starfall-entry__copy a{background:transparent}
+@media(min-width:981px){
+ .fw-grid--map>.quest{min-height:min(30.25vw,42vh,440px);padding-block:min(2.45vw,3.25vh)}
+ .game-box .starfall-entry__coast{aspect-ratio:1.95}
+ .game-box .starfall-entry__copy{min-height:64px}
+ .shelf-play{bottom:12px}
+}
+@media(min-width:981px) and (max-height:825px){
+ .fw-grid--map>.quest{padding-block:22px;min-height:min(29vw,46vh)}
+ .quest-copy h2{font-size:clamp(3.6rem,9.6vh,5rem)}
+ .quest-copy p{margin:12px 0 18px}
+ .fw-app .fw-grid--map{gap:16px;padding-top:18px}
+ .shelf-heading{margin-bottom:4px}
+}
+@media(max-width:620px){
+ .quest:before{background:linear-gradient(to top,#171940 0%,#171940 calc(100% - 47vw),transparent calc(100% - 32vw))}
+ .quest-copy h2{font-size:clamp(1.7rem,7.6vw,3rem)}
+}
+@media(min-width:1051px) and (max-height:889px) {
+ .fw-grid--map>.quest{min-height:0;padding-block:clamp(17px,2.9vh,26px)}
+ .quest-copy h2{font-size:clamp(3.45rem,9vh,5.4rem);margin:10px 0}
+ .quest-copy p{margin:10px 0 17px}
+ .fw-app .fw-grid--map{gap:16px;padding-top:16px}
+ .shelf-heading{margin:0 0 4px}
+ .quest-buttons button{min-height:50px}
+ .game-box .starfall-entry__coast{aspect-ratio:2.1}
+}
+@media(min-width:1051px) and (min-height:890px) and (max-height:960px) {
+ .fw-app .fw-grid--map{gap:18px;padding-top:20px}
+ .shelf-heading{margin:0 0 4px}
+ .quest-copy h2{font-size:min(6.3vw,9.5vh)}
+}
+@media(max-width:455px) and (max-height:810px){
+ .quest-copy{padding-block:41% 15px}
+ .quest-copy p{margin-block:4px 10px}
+ .quest-buttons button:first-child{min-height:49px}
+ .fw-app .fw-grid--map{gap:13px}
+}

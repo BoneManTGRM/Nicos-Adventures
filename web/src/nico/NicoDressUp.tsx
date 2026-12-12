@@ -1,3 +1,4 @@
+import "./nico-drag-studio.css";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import professionData from "../catalogs/nico-professions.json";
 import professionPhase2Extra from "../catalogs/nico-professions-phase2-extra.json";

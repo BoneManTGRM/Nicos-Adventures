@@ -1,3 +1,4 @@
+import "./showtime.css";
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {mergeAnimalLibrary} from '../FeatureArt';
 import {localizeAnimalCompat} from '../i18n/animalsCompat';

@@ -1,3 +1,5 @@
+import { WorldIcon } from "./WorldIcon";
+import { openNicoWorld } from "../nico/NicoWorldExperience";
 import { JourneyNavigation, type JourneyMenuKind } from "./JourneyNavigation";
 import type { ReactNode } from "react";
 import type { Language, LocalProfile, SectionId } from "../types";
@@ -29,24 +31,28 @@ export function AppHeader({
     announce(tr(ui.changedLanguage, nextLanguage));
   };
 
+  const es = language === "es-MX";
+  const current = profile.selectedSection;
   return (
     <header className="fw-topbar">
       <button type="button" className="fw-brand" onClick={() => open("world-map")} aria-label={tr(WORLD_SECTIONS[0].name, language)}>
-        <span aria-hidden="true">⚡</span>
-        <div>
-          <small>{language === "es-MX" ? "EL MUNDO DE" : "NICO'S"}</small>
-          <strong>{language === "es-MX" ? "NICO" : "WORLD"}</strong>
-        </div>
+        <img src="/orbit.svg" width="50" height="50" alt=""/>
+        <strong>{es ? "El Mundo de " : "Nico’s "}<b>{es ? "Nico" : "World"}</b></strong>
       </button>
-      <div className="fw-profile-pill" aria-label={`${tr(ui.profile, language)}: ${profile.playerName}`}>👤 {profile.playerName}</div>
-      <div className="fw-profile-pill" aria-label={`${profile.stars} ${tr(ui.stars, language)}`}>⭐ {profile.stars}</div>
-      <button
-        type="button"
-        onClick={switchLanguage}
-        aria-label={language === "en" ? "Cambiar a español de México" : "Switch to English"}
-      >
-        {language === "en" ? "🇲🇽 Español" : "🇺🇸 English"}
-      </button>
+      <nav className="world-links" aria-label={es ? "Accesos rápidos" : "Quick links"}>
+        <button type="button" aria-current={current==="world-map"?"page":undefined} onClick={()=>open("world-map")}><WorldIcon name="explore"/>{es?"Descubre":"Discover"}</button>
+        <button type="button" aria-current={current==="game-arcade"?"page":undefined} onClick={()=>open("game-arcade")}><WorldIcon name="game"/>{es?"Juegos":"Arcade"}</button>
+        <button type="button" onClick={()=>{window.dispatchEvent(new Event("blur"));openNicoWorld("ask");}}><WorldIcon name="club"/>{es?"Casa Club":"Clubhouse"}</button>
+      </nav>
+      <div className="world-account">
+        <button type="button" className="fw-profile-pill world-profile" onClick={()=>open("parent-settings")} aria-label={`${tr(ui.profile, language)}: ${profile.playerName}. ${tr(ui.openDestination,language)}: ${es ? "Adultos y ajustes" : "Parent & Settings"}`}>
+         <i aria-hidden="true"/><span>{profile.playerName}</span>
+        </button>
+        <button type="button" className="fw-profile-pill world-score" onClick={()=>open("badge-book")} aria-label={`${profile.stars} ${tr(ui.stars, language)}`}><WorldIcon name="star"/>{profile.stars}</button>
+        <button className="world-lang" type="button" onClick={switchLanguage} aria-label={es ? "Switch to English" : "Cambiar a español de México"}>
+          <WorldIcon name="language"/>{es ? "EN" : "ES"}
+        </button>
+      </div>
     </header>
   );
 }

@@ -1,0 +1,289 @@
+/* The room and its controls share one play surface. Avoid stretching the
+   illustrated room to the full screen width on landscape displays. */
+.fw-app .robot-home-system {
+  --room-surface:#1c2446;
+  --room-ink:#fff9ef;
+  --room-quiet:#c6c9e8;
+  --room-edge:#424e78;
+  --room-lilac:#c7baff;
+  --room-gold:#ffda7d;
+  --room-mint:#83f1cf;
+  max-width:1150px;
+  margin:auto;
+  gap:16px;
+  grid-template-columns:minmax(0,1fr);
+  color:var(--room-ink);
+}
+.robot-home-system>.world-continue {
+  border:none;
+  background:none;
+  padding:4px 0 0;
+  margin:0;
+  gap:10px;
+}
+.robot-home-system>.world-continue strong {
+  font-family:var(--display,inherit);
+  font-weight:800;
+  font-size:clamp(1.7rem, 3vw, 2.4rem);
+  line-height:1.12;
+  display:flex;
+  align-items:center;
+  gap:.4em;
+  color:var(--room-ink);
+  margin-right:auto;
+}
+.room-icon { width:1.25em; height:1.25em; flex:none; }
+.robot-home-system>.world-continue .room-icon { color:var(--room-lilac); width:1em; height:1em; }
+.robot-home-system>.world-continue button, .robot-home-system .room-return {
+  border:1px solid var(--room-edge);
+  border-radius:14px;
+  font:inherit;
+  font-size:.94rem;
+  font-weight:800;
+  min-height:44px;
+  background:var(--room-gold);
+  color:#241938;
+  padding:.5em 1em;
+  cursor:pointer;
+}
+.robot-home-system .living-home.robot-home-stage {
+  max-width:none;
+  background:linear-gradient(140deg,#272f59,var(--room-surface) 45%,#181f40);
+  border-color:var(--room-edge);
+  color:var(--room-ink);
+  display:grid;
+  grid-template-columns:minmax(0,1fr) clamp(326px,31%,370px);
+  align-items:start;
+  padding:10px;
+  gap:10px 16px;
+}
+.robot-home-system .living-home > * { min-width:0; grid-column:1/-1; }
+.robot-home-system .living-home .living-home__room {
+  grid-area:1/1/3/2;
+  align-self:stretch;
+  min-height:clamp(520px, 61dvh, 665px);
+  height:auto;
+  max-height:none;
+  border:1px solid #766180;
+  border-radius:18px;
+}
+@media(min-width:950px) {
+  .living-home .hideaway-scenery { inset:-6% 0 -8%; }
+  .living-home .hideaway-lantern { top:9%; }
+}
+.robot-home-system .living-home__room:focus-visible { outline-offset:-4px; }
+.robot-home-system .living-home .living-home__art { top:11%; left:9%; width:15.5%; height:auto; }
+.robot-home-system .living-home .living-home__actor>small { font-size:clamp(.68rem,1.2vw,.85rem); background:#0d132ddd; }
+.robot-home-system .living-home__actor.is-selected>small { background:var(--room-mint); color:#0c2b3a; }
+.living-home .hideaway-station > span {
+  width:34px; height:34px; background:#13142aeb; border:2px solid #fee1a4;
+  box-shadow:0 0 0 3px #442e3155,0 4px 10px #170e24b8;
+  transition:transform .2s;
+}
+.living-home .hideaway-station:is([data-walking=true],:hover,:focus-visible)>span {
+  transform:scale(1.12); border-color:var(--room-mint); outline:2px solid #1b2948;
+}
+.living-home .hideaway-station[data-walking=true]>span { box-shadow:0 0 22px var(--room-mint); }
+.living-home .home-object { border-radius:4px; background:transparent; border-bottom-color:#916238; }
+.living-home .home-object:hover { outline:2px dashed var(--room-gold); }
+.room-spark {
+  position:absolute; left:76%; top:19%; height:10px; width:10px;
+  background:#fff7d3;
+  clip-path:polygon(50% 0,62% 40%,100% 50%,62% 60%,50% 100%,38% 60%,0 50%,38% 40%);
+  animation:room-twinkle 3.6s ease-in-out infinite alternate;
+}
+.room-spark:nth-child(2) { left:88%; top:11%; animation-delay:-1.4s; }
+.room-spark:nth-child(3) { left:79%; top:30%; animation-delay:-2.4s; }
+[data-theme=forest] .room-spark { background:var(--room-mint); border-radius:50%; clip-path:none; height:4px; width:4px; box-shadow:0 0 8px #91fbb3; }
+[data-theme=sunrise] .room-spark { display:none; }
+@keyframes room-twinkle { from { transform:scale(.3); opacity:.2; } to { transform:scale(1.2); opacity:1; } }
+
+.robot-home-system .living-home .living-home__select {
+  grid-area:1/2;
+  gap:6px;
+  align-items:center;
+  padding:6px 6px 0 0;
+}
+.robot-home-system .living-home__select>span {
+  color:var(--room-quiet);
+  display:block;
+  width:100%;
+  font-size:.91rem;
+  font-weight:700;
+}
+.robot-home-system :is(.living-home__select,.room-console,.home-themes,.home-workshop,.home-placement) button,
+.robot-home-system :is(.robot-home-controls,.home-creation-shelf,.room-goal-grid,.evolution-panel) button {
+  background:#28325a;
+  border:1px solid var(--room-edge);
+  border-radius:13px;
+  padding:.5em .85em;
+  color:var(--room-ink);
+  font:inherit;
+  font-size:.95rem;
+  font-weight:700;
+  min-height:44px;
+  overflow-wrap:anywhere;
+  cursor:pointer;
+  transition:background-color .15s,border-color .15s;
+}
+.robot-home-system :is(.living-home__select,.room-console,.home-themes,.home-workshop,.home-placement,.robot-home-controls,.room-goal-grid,.home-creation-shelf,.evolution-panel) button:enabled:is(:hover,:focus-visible) {
+  background:#344172;
+  border-color:var(--room-lilac);
+  color:white;
+}
+.robot-home-system .living-home__select button { flex:1 1 auto; padding-inline:9px; }
+.robot-home-system :is(.living-home__select,.home-themes,.robot-home-controls) button[aria-pressed=true] {
+  background:#173f49;
+  color:#c8fff0;
+  border-color:var(--room-mint);
+}
+.robot-home-system .living-home .room-console { grid-area:2/2/4/3; padding:5px 6px 0 0; }
+.robot-home-system .room-console header,.living-home .home-placement header {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+}
+.robot-home-system h2, .robot-home-system summary { font-family:var(--display,inherit); }
+.robot-home-system .room-console h2 { margin:0; font-size:1.45rem; }
+.room-console header strong { color:var(--room-gold); display:flex; align-items:center; gap:6px; font-size:1.1rem; }
+.robot-home-system .room-console .living-home__activities {
+  grid-template-columns:1fr;
+  padding:12px 0;
+  gap:7px;
+}
+.robot-home-system .room-console .living-home__activities button {
+  flex-flow:row;
+  justify-content:flex-start;
+  gap:12px;
+  padding:10px 14px;
+  background:#283158;
+  font-size:1rem;
+}
+.robot-home-system .room-console .living-home__activities button:hover,
+.robot-home-system .room-console .living-home__activities button[data-walking=true] {
+  background:#403c76;
+  border-color:var(--room-lilac);
+}
+.robot-home-system .living-home__activities button>.room-icon { width:24px; height:24px; }
+.robot-home-system .living-home__activities button>:is(small,span) {
+  margin-left:auto;
+  position:static;
+  display:grid;
+  place-items:center;
+  color:var(--room-mint);
+  font-size:1.12rem;
+}
+.robot-home-system .living-home__activities button>span .room-icon { width:16px; height:16px; color:var(--room-gold); }
+.robot-home-system .room-console .living-home__command-bar {
+  display:grid;
+  grid-template-columns:138px minmax(0,1fr);
+  gap:8px 14px;
+  background:#111834;
+  padding:13px;
+  border-radius:16px;
+}
+.robot-home-system .room-console .living-home__command-bar p {
+  font-size:.95rem;
+  line-height:1.35;
+  color:var(--room-quiet);
+  overflow-wrap:anywhere;
+  grid-column:1/-1;
+  grid-row:1;
+}
+.robot-home-system .living-home__command-bar > button {
+  background:var(--room-mint);
+  color:#102042;
+  font-weight:800;
+  width:100%;
+  grid-column:2;
+  grid-row:2;
+  align-self:end;
+  margin:0;
+}
+.room-console .living-home__dpad button { font-size:1.25rem; padding:0; }
+.room-console .living-home__command-bar kbd { border:1px solid currentColor; padding:1px 4px; border-radius:4px; }
+.room-console .living-home__dpad button:active { background:var(--room-lilac); color:#191332; }
+.robot-home-system .living-home .home-themes {
+  grid-area:3/1;
+  background:transparent;
+  padding:0 6px;
+  gap:8px;
+}
+.robot-home-system .home-themes button { display:flex; align-items:center; justify-content:center; gap:8px; }
+.robot-home-system .home-themes button:before {
+  content:""; width:16px; height:16px; flex:none; border-radius:50%; border:1px solid #cbc9ff88;
+  background:linear-gradient(140deg,#1b2f88,#cba5ff);
+}
+.robot-home-system .home-themes button[data-room-light=sunrise]:before { background:linear-gradient(140deg,#f18a7f,#ffe09c); }
+.robot-home-system .home-themes button[data-room-light=forest]:before { background:linear-gradient(140deg,#177076,#a3e996); }
+.robot-home-system .living-home__instructions { color:var(--room-quiet); margin:0 8px; font-size:.95rem; }
+.robot-home-system .living-home__instructions summary { font-weight:700; padding:.65em 0; min-height:44px; }
+.robot-home-system :is(.home-workshop,.home-placement,.home-journal,.home-follow) { margin:0; background:#111834; border-color:var(--room-edge); }
+.robot-home-system .home-placement__grid button small { display:block; color:var(--room-quiet); margin-top:.2em; }
+.living-home .home-placement-targets { pointer-events:auto; background:#0d10268c; }
+.living-home .home-placement-targets button[data-occupied=true] { border-style:solid; background:#503455; }
+.living-home .home-placement-targets button[data-current=true] { background:var(--room-gold); color:#231842; }
+.robot-home-system .room-undo { justify-self:start; }
+
+.robot-home-system :is(.robot-home-controls,.home-creation-shelf,.room-goal-panel,.evolution-panel) {
+  margin:0; padding:clamp(14px,2.4vw,26px); background:var(--room-surface); border:1px solid var(--room-edge);
+  border-radius:20px; box-shadow:none;
+}
+.robot-home-system :is(.robot-home-controls,.room-goal-panel)>header { margin-bottom:14px; }
+.robot-home-system .robot-home-controls header p { margin:4px 0; color:var(--room-quiet); }
+.robot-home-system .robot-home-controls .room-return { flex:none; color:var(--room-lilac); }
+.robot-home-system .robot-home-decoration-grid button { display:grid; grid-template-columns:44px 1fr auto; align-items:center; gap:6px; text-align:left; }
+.robot-home-decoration-grid .home-decoration-art { width:100%; }
+.robot-home-decoration-grid button>span { grid-area:1/3; color:var(--room-quiet); font-size:1.15rem; }
+.robot-home-decoration-grid button.active>span { color:var(--room-mint); }
+.robot-home-system .evolution-panel__choices { margin-top:12px; }
+.robot-home-system .evolution-panel__choices>div { flex-flow:row wrap; align-items:center; justify-content:space-between; background:#141b38; }
+.robot-home-system button:disabled { cursor:default; color:var(--room-quiet); }
+.robot-home-system .room-goal-grid article.ready:not(.completed) button { background:var(--room-gold); color:#271e37; }
+@media(max-width:950px) {
+  .robot-home-system .living-home.robot-home-stage { display:flex; flex-direction:column; align-items:stretch; }
+  .robot-home-system .living-home .living-home__room { height:clamp(345px,min(112vw,51dvh),640px); min-height:0; }
+  .robot-home-system .living-home .living-home__select { padding:0; }
+  .robot-home-system .living-home__select>span { width:auto; }
+  .robot-home-system .room-console .living-home__activities { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  .robot-home-system .room-console .living-home__activities button { flex-direction:column; padding:8px; gap:5px; font-size:.9rem; }
+  .robot-home-system .room-console .living-home__activities button>:is(small,span) { position:absolute; top:4px; right:5px; font-size:.9rem; }
+  .robot-home-system .room-console .living-home__command-bar { grid-template-columns:138px minmax(0,1fr) 125px; align-items:center; }
+  .robot-home-system .room-console .living-home__command-bar p { grid-area:1/2; }
+  .robot-home-system .room-console .living-home__command-bar >button { grid-area:1/3; align-self:center; }
+  .robot-home-system .robot-home-decoration-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:600px) {
+  .fw-app .robot-home-system { gap:10px; }
+  .robot-home-system>.world-continue { gap:6px; flex-wrap:nowrap; }
+  .robot-home-system>.world-continue strong { font-size:1.35rem; }
+  .robot-home-system>.world-continue button { padding:6px 9px; font-size:.85rem; }
+  .robot-home-system .living-home .living-home__select>span,.robot-home-system .home-themes>span { display:none; }
+  .robot-home-system .living-home.robot-home-stage { padding:7px; gap:8px; }
+  .robot-home-system .living-home .home-themes { gap:5px; padding:0; }
+  .robot-home-system .home-themes button { padding:5px; flex:1 1 0; font-size:.85rem; gap:5px; }
+  .robot-home-system .home-themes button:before { width:12px; height:12px; }
+  .robot-home-system .living-home .room-console { padding:3px 0 0; }
+  .robot-home-system .room-console .living-home__activities { grid-template-columns:repeat(6,minmax(0,1fr)); gap:5px; padding:8px 0; }
+  .robot-home-system .room-console .living-home__activities button { grid-column:span 2; font-size:.85rem; }
+  .robot-home-system .room-console .living-home__activities button:nth-last-child(-n+2) { grid-column:span 3; flex-direction:row; }
+  .robot-home-system .room-console .living-home__command-bar { grid-template-columns:138px minmax(0,1fr); padding:10px; gap:6px; }
+  .robot-home-system .room-console .living-home__command-bar p { grid-area:1/1/2/-1; }
+  .robot-home-system .room-console .living-home__command-bar >button { grid-area:2/2; padding:5px; align-self:end; }
+  .robot-home-system .robot-home-decoration-grid button { display:flex; flex-direction:column; position:relative; padding:8px; }
+  .robot-home-decoration-grid button>span { position:absolute; top:5px; right:5px; }
+  .robot-home-decoration-grid .home-decoration-art { width:54px; }
+  .robot-home-system .robot-home-controls header { flex-wrap:wrap; gap:6px; }
+  .robot-home-system .room-goal-grid article { grid-template-columns:36px 1fr; }
+  .robot-home-system .room-goal-grid button { grid-column:1/-1; }
+  .robot-home-system .home-placement__grid button { padding:5px; font-size:.85rem; }
+}
+/* Keep portrait sprites undistorted on small and tall screens. */
+.robot-home-system .living-home .living-home__actor--nico { width:auto; aspect-ratio:3/4; }
+.robot-home-system button { scroll-margin-block:110px; }
+@media(max-width:360px) {
+  .robot-home-system>.world-continue .room-icon { display:none; }
+  .robot-home-system>.world-continue strong { font-size:1.2rem; }
+}
+/* The app-wide pressed scale must not replace the translation that anchors
+   these buttons at the feet of a character or the centre of a slot. */
+.living-home .home-placement-targets button { margin:-22px 0 0 -22px; transform:none; }
+.living-home .living-home__room .living-home__actor:active { transform:translate(-50%,-100%) scale(var(--home-depth)); }

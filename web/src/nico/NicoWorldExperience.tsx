@@ -1,13 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useActiveProfileStore } from "../hooks/useActiveProfileStore";
 import { useDialogFocusTrap } from "../hooks/useDialogFocusTrap";
 import type { MovieProject } from "../types";
-import { NicoMovieLibrary } from "../showtime/NicoMovieLibrary";
+import { ClubhouseMovies } from "./ClubhouseMovies";
 import { ShowtimeStudio } from "../showtime/ShowtimeStudio";
-import { AskNico } from "./AskNico";
+const AskNico = lazy(() => import("./AskNico").then(module => ({ default: module.AskNico })));
 import { NicoCostumeFigure } from "./NicoCostumeFigure";
-import { NicoDressUp } from "./NicoDressUp";
+const NicoDressUp = lazy(() => import("./NicoDressUp").then(module => ({ default: module.NicoDressUp })));
 import {
   isNicoHubHistoryState,
   makeNicoHubHistoryState,
@@ -16,7 +16,7 @@ import {
   type NicoHubTab,
 } from "./nicoHubRoute";
 import "./nico-world-experience.css";
-import "../showtime/showtime.css";
+import "./clubhouse.css";
 
 export type { NicoHubTab } from "./nicoHubRoute";
 
@@ -26,6 +26,13 @@ type OpenNicoDetail = {
 };
 
 const OPEN_EVENT = "nicos-world-open-nico";
+
+const tabs = [
+  ["ask", "M21 11a9 9 0 0 1-9 9 10 10 0 0 1-4-.8L3 21l1.5-5A9 9 0 1 1 21 11ZM8 11h.1M12 11h.1M16 11h.1"],
+  ["dress", "M9 4a3 3 0 0 0 6 0l6 3-2 5-3-1v9H8v-9l-3 1-2-5 6-3Z"],
+  ["showtime", "M3 10h18v10H3zM3 10 2 6l18-4 1 4-18 4Zm3-5 3 3m3-4 3 3m2-4 3 3M11 13l3 2-3 2z"],
+  ["movies", "M3 4h18v16H3zM7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4M7 12h10"],
+] as const;
 
 const copy = {
   en: {
@@ -104,6 +111,7 @@ export default function NicoWorldExperience() {
   const [memoryTarget, setMemoryTarget] = useState<Element | null>(null);
   const dialogRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const text = copy[profile.language];
 
   useEffect(() => {
@@ -196,6 +204,25 @@ export default function NicoWorldExperience() {
     };
   }, [profile.selectedSection]);
 
+  useEffect(() => {
+    const content = contentRef.current;
+    if (!open || !content) return;
+    content.scrollTop = 0;
+    if (tab !== "ask") return;
+
+    // Ask Nico loads lazily. Reveal new replies in its nested conversation log,
+    // leaving keyboard focus in place and older messages available above.
+    const observer = new MutationObserver((changes) => {
+      for (const change of changes) {
+        if (change.target instanceof HTMLElement && change.target.matches(".nico-chat-log")) {
+          change.target.lastElementChild?.scrollIntoView({ block: "nearest" });
+        }
+      }
+    });
+    observer.observe(content, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [open, tab]);
+
   const saveMovieProject = (project: MovieProject) => {
     commitProfile((current) => {
       const existed = current.movieProjects.some((item) => item.id === project.id);
@@ -256,7 +283,7 @@ export default function NicoWorldExperience() {
         >
           <section
             ref={dialogRef}
-            className="nico-hub"
+            className="nico-hub clubhouse"
             role="dialog"
             aria-modal="true"
             aria-labelledby="nico-hub-title"
@@ -272,7 +299,7 @@ export default function NicoWorldExperience() {
                   alt="Nico"
                 />
                 <div>
-                  <small>{profile.language === "es-MX" ? "Privado · Local · Bilingüe" : "Private · Local · Bilingual"}</small>
+                  <small>{profile.language === "es-MX" ? "Solo en este dispositivo" : "Only on this device"}</small>
                   <h1 id="nico-hub-title">{text.clubhouse}</h1>
                 </div>
               </div>
@@ -280,60 +307,61 @@ export default function NicoWorldExperience() {
             </header>
 
             <nav className="nico-hub__tabs" aria-label={text.clubhouse}>
-              {([
-                ["ask", "💬", text.ask],
-                ["dress", "🧵", text.dress],
-                ["showtime", "🎬", text.showtime],
-                ["movies", "🎞️", text.movies],
-              ] as Array<[NicoHubTab, string, string]>).map(([item, emoji, label]) => (
+              {tabs.map(([item, icon]) => (
                 <button
                   type="button"
                   key={item}
                   className={tab === item ? "active" : ""}
                   aria-current={tab === item ? "page" : undefined}
-                  onClick={() => openHub(item)}
+                  onClick={() => { if (tab !== item) openHub(item); }}
                 >
-                  <span>{emoji}</span><strong>{label}</strong>
+                  <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d={icon} />
+                  </svg>
+                  <strong>{text[item]}</strong>
                 </button>
               ))}
             </nav>
 
             {notice && <p className="nico-hub__notice" role="status">🏆 {notice}</p>}
 
-            <div className="nico-hub__content">
-              {tab === "ask" && (
-                <AskNico
-                  language={profile.language}
-                  speechEnabled={profile.nico.speechEnabled}
-                  profession={profile.nico.profession}
-                  wardrobe={profile.nico.wardrobe}
-                  accentColor={profile.nico.accentColor}
-                />
-              )}
-              {tab === "dress" && (
-                <NicoDressUp
-                  language={profile.language}
-                  preferences={profile.nico}
-                  onSave={(nico) => commitProfile((current) => ({ ...current, nico }))}
-                />
-              )}
-              {tab === "showtime" && (
-                <ShowtimeStudio
-                  profile={profile}
-                  initialProject={editingProject}
-                  onProjectSaved={saveMovieProject}
-                  onProjectDownloaded={markDownloaded}
-                />
-              )}
-              {tab === "movies" && (
-                <NicoMovieLibrary
-                  language={profile.language}
-                  projects={profile.movieProjects}
-                  onNewMovie={() => openHub("showtime")}
-                  onRecreate={(project) => openHub("showtime", project)}
-                  onDelete={deleteProject}
-                />
-              )}
+            <div className="nico-hub__content" ref={contentRef}>
+              <Suspense fallback={<p role="status">{profile.language === "es-MX" ? "Abriendo…" : "Opening…"}</p>}>
+                {tab === "ask" && (
+                  <AskNico
+                    language={profile.language}
+                    speechEnabled={profile.nico.speechEnabled}
+                    profession={profile.nico.profession}
+                    wardrobe={profile.nico.wardrobe}
+                    accentColor={profile.nico.accentColor}
+                  />
+                )}
+                {tab === "dress" && (
+                  <NicoDressUp
+                    language={profile.language}
+                    preferences={profile.nico}
+                    onSave={(nico) => commitProfile((current) => ({ ...current, nico }))}
+                  />
+                )}
+                {tab === "showtime" && (
+                  <ShowtimeStudio
+                    profile={profile}
+                    initialProject={editingProject}
+                    onProjectSaved={saveMovieProject}
+                    onProjectDownloaded={markDownloaded}
+                  />
+                )}
+                {tab === "movies" && (
+                  <ClubhouseMovies
+                    key={profile.id}
+                    language={profile.language}
+                    projects={profile.movieProjects}
+                    onNewMovie={() => openHub("showtime")}
+                    onRecreate={(project) => openHub("showtime", project)}
+                    onDelete={deleteProject}
+                  />
+                )}
+              </Suspense>
             </div>
           </section>
         </div>,

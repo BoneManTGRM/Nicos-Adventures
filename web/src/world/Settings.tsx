@@ -5,6 +5,27 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createProfile, exportProfile, importProfile } from "../storage";
 import type { Language, LocalProfile, LocalSaveStore } from "../types";
 import type { Announce, UpdateProfile } from "./common";
+import { WorldIcon } from "./WorldIcon";
+import { clearArcadeFavorites } from "./ArcadeFavorites";
+import "./settings-ui.css";
+
+const glyphs = {
+  profile: "M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2z",
+  disk: "M4 3h12l5 5v13H3V3h1Zm3 0v7h9V3M7 21v-7h10v7",
+  privacy: "M12 2 3 6v5q0 7 9 11 9-4 9-11V6ZM8 12l3 3 5-6",
+  trash: "M3 6h18M9 5V3h6v2M6 6l1 15h10l1-15m-8 4v7m4-7v7",
+  backup: "M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5",
+  restore: "M4 15v5h16v-5M12 15V3M7 8l5-5 5 5",
+};
+
+function SettingsIcon({ name }: { name: keyof typeof glyphs }) {
+  return (
+    <svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d={glyphs[name]} />
+    </svg>
+  );
+}
 
 function formatBytes(value: number): string {
   if (value < 1024) return `${value} B`;
@@ -82,6 +103,7 @@ export function Settings({
       return;
     }
     if (!window.confirm(language === "es-MX" ? `¿Eliminar el perfil de ${profile.playerName}?` : `Delete ${profile.playerName}'s profile?`)) return;
+    clearArcadeFavorites(profile.id);
     const profiles = store.profiles.filter((item) => item.id !== profile.id);
     const next = profiles[0];
     setStore({ ...store, profiles, activeProfileId: next.id });
@@ -113,8 +135,8 @@ export function Settings({
 
   return (
     <div className="settings-system">
-      <section className="settings-card" aria-labelledby="settings-language-heading">
-        <header><span aria-hidden="true">🌐</span><div><small>{language === "es-MX" ? "Presentación" : "Presentation"}</small><h2 id="settings-language-heading">{language === "es-MX" ? "Idioma" : "Language"}</h2></div></header>
+      <section className="settings-card settings-language" aria-labelledby="settings-language-heading">
+        <header><span aria-hidden="true"><WorldIcon name="language" /></span><div><small>{language === "es-MX" ? "Presentación" : "Presentation"}</small><h2 id="settings-language-heading">{language === "es-MX" ? "Idioma" : "Language"}</h2></div></header>
         <label>
           {language === "es-MX" ? "Idioma de la interfaz" : "Interface language"}
           <select value={language} onChange={(event) => {
@@ -128,9 +150,8 @@ export function Settings({
         </label>
       </section>
 
-      {learningLabEnabled && <Suspense fallback={null}><LearningParent key={profile.id}/></Suspense>}
       <section className="settings-card" aria-labelledby="settings-profile-heading">
-        <header><span aria-hidden="true">👤</span><div><small>{store.profiles.length}/12</small><h2 id="settings-profile-heading">{language === "es-MX" ? "Perfiles locales" : "Local profiles"}</h2></div></header>
+        <header><span aria-hidden="true"><SettingsIcon name="profile" /></span><div><small>{store.profiles.length}/12</small><h2 id="settings-profile-heading">{language === "es-MX" ? "Perfiles locales" : "Local profiles"}</h2></div></header>
         <label>
           {language === "es-MX" ? "Perfil activo" : "Active profile"}
           <select value={profile.id} onChange={(event) => setStore({ ...store, activeProfileId: event.target.value })}>
@@ -146,26 +167,28 @@ export function Settings({
           <button type="button" onClick={addProfile} disabled={profilesFull || !newName.trim()}>＋ {language === "es-MX" ? "Agregar perfil" : "Add profile"}</button>
         </div>
         {profilesFull && <p>{capacityMessage}</p>}
-        <button type="button" className="danger" onClick={deleteProfile} disabled={store.profiles.length <= 1}>🗑️ {language === "es-MX" ? "Eliminar perfil activo" : "Delete active profile"}</button>
+        <button type="button" className="danger" onClick={deleteProfile} disabled={store.profiles.length <= 1}><SettingsIcon name="trash" /> {language === "es-MX" ? "Eliminar perfil activo" : "Delete active profile"}</button>
       </section>
 
-      <section className="settings-card" aria-labelledby="settings-backup-heading">
-        <header><span aria-hidden="true">💾</span><div><small>{formatBytes(localBytes)}</small><h2 id="settings-backup-heading">{language === "es-MX" ? "Respaldo y almacenamiento" : "Backup and storage"}</h2></div></header>
+      <section className="settings-card settings-backup" aria-labelledby="settings-backup-heading">
+        <header><span aria-hidden="true"><SettingsIcon name="disk" /></span><div><small>{formatBytes(localBytes)}</small><h2 id="settings-backup-heading">{language === "es-MX" ? "Respaldo y almacenamiento" : "Backup and storage"}</h2></div></header>
         <p>{language === "es-MX" ? "Descarga un respaldo antes de borrar datos del navegador o cambiar de dispositivo." : "Download a backup before clearing browser data or changing devices."}</p>
         <p><strong>{language === "es-MX" ? "Último respaldo" : "Last backup"}:</strong> {profile.lastBackupAt ? new Date(profile.lastBackupAt).toLocaleString(language === "es-MX" ? "es-MX" : "en-US") : (language === "es-MX" ? "Todavía no" : "Not yet")}</p>
         <div className="storage-meter">
           <div><span>{language === "es-MX" ? "Tamaño del perfil" : "Profile size"}</span><strong>{formatBytes(localBytes)}</strong></div>
-          {storageEstimate.usage !== undefined && storageEstimate.quota !== undefined && <><progress max={storageEstimate.quota} value={storageEstimate.usage}>{storageEstimate.usage}/{storageEstimate.quota}</progress><small>{formatBytes(storageEstimate.usage)} / {formatBytes(storageEstimate.quota)}</small></>}
+          {storageEstimate.usage !== undefined && storageEstimate.quota !== undefined && <><progress aria-label={language === "es-MX" ? "Almacenamiento utilizado" : "Storage used"} max={storageEstimate.quota} value={storageEstimate.usage}>{storageEstimate.usage}/{storageEstimate.quota}</progress><small>{formatBytes(storageEstimate.usage)} / {formatBytes(storageEstimate.quota)}</small></>}
         </div>
         <div className="fw-action-row">
-          <button type="button" onClick={download}>⬇️ {language === "es-MX" ? "Descargar respaldo" : "Download backup"}</button>
-          <button type="button" disabled={profilesFull} onClick={() => fileInput.current?.click()}>⬆️ {language === "es-MX" ? "Restaurar respaldo" : "Restore backup"}</button>
+          <button type="button" onClick={download}><SettingsIcon name="backup" /> {language === "es-MX" ? "Descargar respaldo" : "Download backup"}</button>
+          <button type="button" disabled={profilesFull} onClick={() => fileInput.current?.click()}><SettingsIcon name="restore" /> {language === "es-MX" ? "Restaurar respaldo" : "Restore backup"}</button>
         </div>
         <input hidden ref={fileInput} type="file" accept=".json,application/json" onChange={(event) => { const file = event.target.files?.[0]; if (file) void restore(file); }} />
       </section>
 
+      {learningLabEnabled && <Suspense fallback={null}><LearningParent key={profile.id}/></Suspense>}
+
       <section className="settings-card settings-privacy-card" aria-labelledby="settings-privacy-heading">
-        <header><span aria-hidden="true">🛡️</span><div><small>{language === "es-MX" ? "Privacidad por diseño" : "Privacy by design"}</small><h2 id="settings-privacy-heading">{language === "es-MX" ? "Cómo se protegen los datos" : "How data is protected"}</h2></div></header>
+        <header><span aria-hidden="true"><SettingsIcon name="privacy" /></span><div><small>{language === "es-MX" ? "Privacidad por diseño" : "Privacy by design"}</small><h2 id="settings-privacy-heading">{language === "es-MX" ? "Cómo se protegen los datos" : "How data is protected"}</h2></div></header>
         <div className="privacy-grid">
           {privacyCards.map((card) => <article key={card.en}><span aria-hidden="true">{card.emoji}</span><p>{language === "es-MX" ? card.es : card.en}</p></article>)}
         </div>

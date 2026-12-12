@@ -12,9 +12,9 @@ if (!existsSync(path.join(dist, "index.html")) || !existsSync(assets)) {
 const atlasPaintings = new Set(readdirSync(path.join(root, "src/assets/atlas")).map(name => path.basename(name, ".webp")));
 const bundleUrls = readdirSync(assets, { withFileTypes: true })
   .filter((entry) => entry.isFile() && (
-    /\.(?:js|css)$/.test(entry.name)
+    /\.(?:js|css|woff)$/.test(entry.name)
     || (entry.name.endsWith(".webp") && atlasPaintings.has(entry.name.replace(/-[a-zA-Z0-9_-]{8}\.webp$/, "")))
-    || /^(?:garage-|kingdom-|unicorn-(?:turn|float|prance|rest)-v2).*\.webp$/.test(entry.name)
+    || /^(?:cover-|story-star-2-|garage-|kingdom-|unicorn-(?:turn|float|prance|rest)-v2).*\.webp$/.test(entry.name)
     || /^nico-(?:explorer-atlas|professions(?:-[a-z]+)?-atlas|librarian)-.*\.webp$/.test(entry.name)
     || /^boltbot-premium-poses-atlas-.*\.webp$/.test(entry.name)
     || /^crew-[a-z-]+-v3-.*\.webp$/.test(entry.name)
@@ -24,6 +24,8 @@ const bundleUrls = readdirSync(assets, { withFileTypes: true })
   ))
   .map((entry) => `/assets/${entry.name}`);
 const canonicalAssets = [
+  "/assets/nico/video/court-v2/nico-basketball-poster.jpg",
+  "/assets/nico/video/court-v2/nico-basketball.mp4",
   "/assets/3d/boltbot/canonical-boltbot.glb",
   "/assets/3d/nico/canonical-nico.glb",
 ];
@@ -63,9 +65,11 @@ const moonpaw = "/games/moonpaw/";
 const moonpawFiles = readdirSync(path.join(dist, moonpaw), { recursive: true, withFileTypes: true })
   .filter(entry => entry.isFile() && entry.name !== "index.html")
   .map(entry => "/" + path.relative(dist, path.join(entry.parentPath, entry.name)).split(path.sep).join("/"));
+const orchard = "/games/apple-hollow/";
+const orchardFiles = readdirSync(path.join(dist, orchard), {recursive:true, withFileTypes:true}).filter(entry => entry.isFile() && entry.name !== "index.html").map(entry => "/" + path.relative(dist, path.join(entry.parentPath, entry.name)).split(path.sep).join("/"));
 const manifest = {
   version: 1,
-  assets: [...new Set([...bundleUrls, ...canonicalAssets, "/games/tlalmanalco/", "/games/tlalmanalco/cover.webp", "/" + fishingRoot + "/", ...fishingFiles, ...huntAssets, lagoon, ...lagoonFiles, skullwing, ...skullwingFiles, mascaras, ...mascarasFiles, moonpaw, ...moonpawFiles])].sort(),
+  assets: [...new Set([...bundleUrls, "/orbit.svg", "/orbit-192.png", "/orbit-512.png", orchard, ...orchardFiles, ...canonicalAssets, "/games/tlalmanalco/", "/games/tlalmanalco/cover.webp", "/" + fishingRoot + "/", ...fishingFiles, ...huntAssets, lagoon, ...lagoonFiles, skullwing, ...skullwingFiles, mascaras, ...mascarasFiles, moonpaw, ...moonpawFiles])].sort(),
 };
 writeFileSync(path.join(dist, "offline-assets.json"), `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
 console.log(`Generated offline-assets.json with ${manifest.assets.length} Golden Adventure assets.`);

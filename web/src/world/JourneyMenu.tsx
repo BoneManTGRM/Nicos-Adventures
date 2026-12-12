@@ -1,3 +1,5 @@
+import "./menu-art.css";
+import { destinationArt } from "./destinationAtlas";
 import { learningLabEnabled } from "../learning/enabled";
 import { useEffect, useRef, type KeyboardEvent } from 'react';
 import type { Language, SectionId } from '../types';
@@ -38,8 +40,8 @@ export function JourneyMenu({kind,language,open,close}:{kind:JourneyMenuKind;lan
   const visit=(id:SectionId)=>{close();open(id);};
   return <dialog className="journey-dialog" ref={dialog} aria-labelledby="journey-menu-title" onCancel={close} onKeyDown={keepFocus} onClick={event=>{if(event.target===event.currentTarget){const r=event.currentTarget.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)close();}}}>
     <header><div><small>{es?'TU MUNDO':'YOUR WORLD'}</small><h2 id="journey-menu-title">{kind==='create'?(es?'¿Qué vas a crear?':'What will you create?'):(es?'Más de tu mundo':'More of your world')}</h2></div><button type="button" onClick={close} aria-label={es?'Cerrar menú':'Close menu'}>×</button></header>
-    <div className="journey-menu-grid">{ids.map(id=>{const s=WORLD_SECTIONS.find(item=>item.id===id)!;return <button type="button" key={id} data-menu-destination={id} onClick={()=>visit(id)} aria-label={`${tr(ui.openDestination,language)}: ${tr(s.name,language)}`}><span aria-hidden="true">{s.emoji}</span><strong>{tr(s.name,language)}</strong><small>{tr(s.description,language)}</small></button>;})}</div>
-    <button type="button" className="journey-clubhouse" onClick={()=>{close();openNicoWorld(kind==='create'?'showtime':'ask');}}>{kind==='create'?(es?'Hacer una película con mis amigos':'Make a movie with my friends'):(es?'Pedir ayuda a Nico':'Ask Nico for help')} →</button>
+    <div className="journey-menu-grid">{ids.map(id=>{const s=WORLD_SECTIONS.find(item=>item.id===id)!;return <button type="button" key={id} data-menu-destination={id} onClick={()=>visit(id)} aria-label={`${tr(ui.openDestination,language)}: ${tr(s.name,language)}`}><img alt="" src={id==="world-map"?"/orbit.svg":destinationArt(id)} /><strong>{tr(s.name,language)}</strong><small>{tr(s.description,language)}</small></button>;})}</div>
+    <button type="button" className="journey-clubhouse" onClick={()=>{close();openNicoWorld(kind==='create'?'showtime':'ask');}}>{kind==='create'?(es?'Hacer una película con mis amigos':'Make a movie with my friends'):(es?'Pedir ayuda a Nico':'Ask Nico for help')}</button>
     <p>{es?'Tus creaciones se quedan en este dispositivo.':'Your creations stay on this device.'}</p>
   </dialog>;
 }

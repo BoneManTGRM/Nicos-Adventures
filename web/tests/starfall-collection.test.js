@@ -3,10 +3,10 @@ import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
 
 const root = new URL("../public/games/starfall-anglers/", import.meta.url);
-const modules = ["waters", "voyage", "dive", "lantern", "legends", "angler-log"]
+const modules = ["waters", "voyage", "dive", "lantern", "legends", "angler-log", "angler"]
   .map(name => readFileSync(new URL(name + ".js", root), "utf8")).join("\n");
-const {waters, voyage, dive, lantern, legends, log} = runInNewContext(modules +
-  "\n;({waters:Waters,voyage:Voyage,dive:Dive,lantern:Lantern,legends:Legends,log:AnglerLog})");
+const {waters, voyage, dive, lantern, legends, log, angler} = runInNewContext(modules +
+  "\n;({waters:Waters,voyage:Voyage,dive:Dive,lantern:Lantern,legends:Legends,log:AnglerLog,angler:Angler})");
 
 describe("Starfall Anglers collection", () => {
   it("makes all 129 species catchable and keeps their original water and valid artwork", () => {
@@ -24,6 +24,29 @@ describe("Starfall Anglers collection", () => {
     expect(waters.sharks).toHaveLength(6);
     expect(new Set(waters.sharks.map(f=>f.place)).size).toBe(6);
     for(const f of waters.fish.filter(f=>waters.places[f.place].salt)) expect(waters.layerOf(f.id)).toBeGreaterThanOrEqual(0);
+  });
+  it("adds each landed legend independently to the dive camera and keeps all 129 species photographable",()=>{
+    const album=new Set();
+    for(const [place,pool] of waters.pools.entries()){
+      const [first,second]=waters.legends(place);
+      const records={[first.id]:{n:1,best:first.min}};
+      const one=dive.school(place,4,null,records).map(s=>s.f.id);
+      expect(one).toContain(first.id);
+      expect(one).not.toContain(second.id);
+      records[second.id]={n:1,best:second.min};
+      const both=dive.school(place,4,null,records);
+      expect(both.map(s=>s.f.id).sort()).toEqual(pool.map(f=>f.id).sort());
+      for(const swimmer of both)album.add(swimmer.f.id);
+    }
+    expect(album.size).toBe(129);
+  });
+  it("awards existing records XP once per discovery and legend, and limits caps to earned levels",()=>{
+    const save=waters.clean({records:{sunny:{n:2,best:.55},crown:{n:2,best:6.2}},photos:{sunny:true,brook:true}});
+    save.cap="starlight";
+    expect(angler.progress(save)).toMatchObject({xp:40+45+10+25,level:3,legends:1,best:{f:{id:"crown"}},cap:{id:"nico"}});
+    save.cap="tide";
+    expect(angler.progress(save).cap.id).toBe("tide");
+    for(const cap of angler.caps)expect(existsSync(new URL("assets/"+cap.id+".png",root))).toBe(true);
   });
   it("provides two complete hunts per water, each with a film and a permanent gift", () => {
     for (const [place, port] of waters.places.entries()) {
