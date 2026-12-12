@@ -57,3 +57,7 @@
 .moonpaw-entry { background: #172339; border-color: #687ca1; }
 .moonpaw-entry .starfall-entry__coast { object-position: 72% 43%; image-rendering: auto; }
 .moonpaw-entry .starfall-entry__copy a { background: #a1ede3; color: #102a35; }
+
+.tlalmanalco-entry { background: #153d46; border-color: #59bdaf; }
+.tlalmanalco-entry .starfall-entry__coast { object-position: center 56%; image-rendering: auto; }
+.tlalmanalco-entry .starfall-entry__copy a { background: #ffce50; color: #43213f; }

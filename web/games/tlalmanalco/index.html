@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#70cafb">
+  <title>Tlalmanalco · Nico’s World</title>
+  <link rel="stylesheet" href="./game.css">
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="flower" viewBox="0 0 32 32">
+      <g fill="#f45780">
+        <ellipse cx="16" cy="16" rx="5.4" ry="15.5"/><ellipse cx="16" cy="16" rx="15.5" ry="5.4"/>
+        <ellipse cx="16" cy="16" rx="5.4" ry="15.5" transform="rotate(45 16 16)"/><ellipse cx="16" cy="16" rx="5.4" ry="15.5" transform="rotate(-45 16 16)"/>
+      </g>
+      <circle cx="16" cy="16" r="5" fill="#ffbe24" stroke="#fff1ac" stroke-width="1.5"/>
+    </symbol>
+    <symbol id="sun" viewBox="0 0 24 24" stroke="#e69b20" stroke-width="1.8" stroke-linecap="round">
+      <circle cx="12" cy="12" r="5" fill="#ffce4e"/>
+      <path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5M4.2 19.8l1.5-1.5M18.3 5.7l1.5-1.5"/>
+    </symbol>
+    <symbol id="map" viewBox="0 0 24 24">
+      <path d="M2 5l6.5-2.6 7 2.6L22 2.4V19l-6.5 2.6-7-2.6L2 21.6ZM8.5 2.4V19m7-14v16.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="speaker" viewBox="0 0 24 24">
+      <path d="M2 9h4l6-5v16l-6-5H2z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="mute" viewBox="0 0 24 24">
+      <use href="#speaker"/><path d="m16 9 6 6m0-6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="audio" viewBox="0 0 24 24">
+      <use href="#speaker"/><path d="M16 8q4 4 0 8M19 5q6 7 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="mask" viewBox="0 0 44 44">
+      <path d="M22 3Q4 3 5 26Q6 39 22 42Q38 39 39 26Q40 3 22 3Z" fill="#009da6" stroke="#43223f" stroke-width="2"/>
+      <path d="M21 21 3 10l4 13 3 8 10-2Zm2 0 18-11-4 13-3 8-10-2Z" fill="#ff5987" stroke="#42213f" stroke-width="2"/>
+      <path d="M9 20q10 1 9 7-9 2-9-7Zm26 0q-10 1-9 7 9 2 9-7Z" fill="#fffdeb" stroke="#43223f" stroke-width="2"/>
+      <path d="m22 4 2 5 6 .5-4 4 1 5-5-2.5-5 2.5 1-5-4-4 6-.5Z" fill="#ffda53" stroke="#43223f" stroke-width="1.4"/>
+      <path d="M17 34q5 4 10 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+  </svg>
+  <canvas id="world" tabindex="0" aria-label="Tlalmanalco"></canvas>
+  <header>
+    <div id="location" class="cream">
+      <strong>Tlalmanalco</strong>
+      <div><svg><use href="#sun"/></svg><span id="clock">8:00 AM</span><i></i><span id="season">Spring</span></div>
+    </div>
+    <nav>
+      <button id="atlas" class="cream"><svg><use href="#map"/></svg></button>
+      <button id="counter" class="cream"><svg><use href="#flower"/></svg><span>0 / 5</span></button>
+      <button id="sound" class="cream"><svg><use href="#mute"/></svg></button>
+      <button id="pause" class="cream"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="3" width="5" height="18" rx="2.5"/><rect x="14" y="3" width="5" height="18" rx="2.5"/></svg></button>
+    </nav>
+  </header>
+  <div id="stick" role="group"><div id="knob"></div></div>
+  <div id="actions">
+    <button id="pose" class="cream"><svg><use href="#mask"/></svg></button>
+    <button id="jump">
+      <svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+        <path d="m8 21 14-13 14 13M13 29l9-9 9 9M22 30v5"/><path d="M8 34v3m28-3v3" stroke-width="2"/>
+      </svg>
+    </button>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <section id="summits" hidden>
+    <span>Iztaccíhuatl</span><span>Popocatépetl</span>
+    <div><button id="return"></button><button id="erupt"></button></div>
+  </section>
+  <dialog id="panel" aria-labelledby="title">
+    <button id="close" aria-label="Close">×</button>
+    <div id="emblem"><svg><use href="#mask"/></svg></div>
+    <h1 id="title"></h1>
+    <p id="intro"></p>
+    <div id="page"></div>
+    <div id="choices"></div>
+  </dialog>
+  <div id="loading"><svg><use href="#mask"/></svg>Tlalmanalco</div>
+  <noscript><a href="/?play=arcade">Enable JavaScript to play · Nico’s World</a></noscript>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

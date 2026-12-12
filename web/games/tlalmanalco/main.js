@@ -1,0 +1,253 @@
+import {stage} from './scene.js';
+import {flowers} from './layout.js';
+import {newPlayer,restore,findRoute,step,all} from './play.js';
+import {villageMap} from './map.js';
+import {song} from './sound.js';
+
+const $=id=>document.getElementById(id);
+const canvas=$('world'),panel=$('panel'),music=song();
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
+const storageKey='nicos-world:tlalmanalco:v1';
+let es=(new URLSearchParams(location.search).get('lang')||navigator.language).startsWith('es');
+const tr=(en,mx)=>es?mx:en;
+let game,p=newPlayer(),sounding=false,t=0,finish=0,last=0,paused=false;
+let lookout=false,eruption=0;
+const markers=document.querySelectorAll('#summits span');
+let stick=null,swipe=null,right=0,forward=0,timer,stamp='';
+const keys=new Set();
+try{p=restore(JSON.parse(sessionStorage.getItem(storageKey)))}catch{}
+function save(){
+  const {x,z,yaw,minutes,collected}=p;
+  try{sessionStorage.setItem(storageKey,JSON.stringify({x,z,yaw,minutes,collected}))}catch{}
+}
+function toast(text,ms=2600) {
+  clearTimeout(timer);
+  $('toast').textContent=text;$('toast').classList.add('on');
+  timer=setTimeout(()=>$('toast').classList.remove('on'),ms);
+}
+function label(id,en,mx){
+  $(id).title=tr(en,mx);$(id).setAttribute('aria-label',tr(en,mx));
+}
+function hud(){
+  document.documentElement.lang=es?'es-MX':'en';
+  $('season').textContent=tr('Spring','Primavera');
+  label('atlas','Village map (M)','Mapa del pueblo (M)');
+  label('sound',sounding?'Mute':'Sound on',sounding?'Silenciar':'Activar sonido');
+  label('pause','Pause (Esc)','Pausa (Esc)');label('close','Close','Cerrar');
+  label('pose','Lucha pose (P)','Pose de lucha (P)');label('jump','Jump (Space)','Saltar (Espacio)');
+  label('stick','Drag to move','Arrastra para caminar');
+  $('sound').querySelector('use').setAttribute('href',sounding?'#audio':'#mute');
+  const count=flowers.filter((_,i)=>p.collected&(1<<i)).length;
+  const progress=count+' / '+flowers.length;
+  $('counter').querySelector('span').textContent=progress;
+  label('counter',progress+' flowers · Show map',progress+' flores · Ver mapa');
+}
+function clock(){
+  const h=Math.floor(p.minutes/60);
+  const time=(h%12||12)+':'+String(Math.floor(p.minutes%60)).padStart(2,'0')+(h<12?' AM':' PM');
+  if(stamp!==time){$('clock').textContent=time;stamp=time}
+}
+function release(){
+  keys.clear();stick=swipe=null;right=forward=0;
+  $('knob').style.transform='';canvas.style.cursor='';
+}
+function close(){
+  panel.close();paused=false;release();last=0;
+  if(sounding)music.toggle(true);
+  canvas.focus({preventScroll:true});
+}
+function choice(text,doIt){
+  const b=document.createElement('button');b.textContent=text;b.onclick=doIt;$('choices').append(b);
+}
+function arcade(){
+  const a=document.createElement('a');a.href='/?play=arcade';a.textContent=tr('Nico’s World Arcade','Sala de juegos de Nico');$('choices').append(a);
+}
+function dialog(view,title,intro){
+  release();paused=true;save();music.toggle(false);
+  $('toast').classList.remove('on');
+  panel.dataset.view=view;
+  $('title').textContent=title;$('intro').textContent=intro;
+  $('page').replaceChildren();$('choices').replaceChildren();
+  $('emblem').querySelector('use').setAttribute('href',view==='win'?'#flower':'#mask');
+  if(!panel.open)panel.showModal();
+  panel.scrollTop=0;
+}
+function restart(){
+  dialog('reset',tr('Play again?','¿Volver a jugar?'),tr('Start at the bridge with an empty flower basket.','Vuelve al puente con la canasta vacía.'));
+  choice(tr('Start over','Empezar de nuevo'),()=>{p=newPlayer();save();finish=0;hud();close()});
+  choice(tr('Cancel','Cancelar'),pause);
+}
+function pause(){
+  if(!game)return;
+  dialog('pause',tr('Game paused','Juego en pausa'),tr('Help Mariposa collect five glowing flowers in Tlalmanalco.','Ayuda a Mariposa a reunir cinco flores brillantes en Tlalmanalco.'));
+  const hints=document.createElement('div');hints.className='keys';
+  const lines=mobile?
+    [['◉',tr('Move with the joystick','Usa la palanca para caminar')],['↔',tr('Drag the view to look around','Desliza para mirar alrededor')],['map',tr('Tap the map to find flowers','Toca el mapa para buscar flores')]]:
+    [['WASD',tr('Move or use the arrow keys','Camina o usa las flechas')],['Q / E',tr('Turn or drag the view','Gira o arrastra la vista')],['Space',tr('Jump','Salta')],['P / M',tr('Strike a pose / open map','Posa / abre el mapa')]];
+  for(const [k,v] of lines){
+    const row=document.createElement('span'),key=document.createElement('b');
+    if(k==='map')key.innerHTML='<svg><use href="#map"/></svg>';
+    else key.textContent=k;
+    row.append(key,v);hints.append(row);
+  }
+  $('page').append(hints);
+  choice(tr('Resume','Continuar'),close);
+  choice(tr('Back to bridge','Volver al puente'),()=>{
+    p={...newPlayer(),collected:p.collected,minutes:p.minutes};finish=0;save();close();
+  });
+  choice(tr('Español','English'),()=>{
+    es=!es;const url=new URL(location.href);url.searchParams.set('lang',es?'es-MX':'en');history.replaceState(null,'',url);hud();pause();
+  });
+  choice(tr('Start over','Empezar de nuevo'),restart);arcade();
+}
+function win(){
+  dialog('win',tr('¡Bravo, Mariposa!','¡Bravo, Mariposa!'),tr('All five flowers are yours. Tlalmanalco has a new champion!','¡Reuniste las cinco flores! Tlalmanalco tiene una nueva campeona.'));
+  choice(tr('Keep exploring','Seguir explorando'),close);
+  choice(tr('Play again','Volver a jugar'),()=>{p=newPlayer();finish=0;hud();save();close()});arcade();
+}
+function openMap(){
+  if(!game)return;
+  const complete=p.collected===all;
+  dialog('map','Tlalmanalco',complete?tr('All five flowers found!','¡Ya encontraste las cinco flores!'):
+    tr('Tap a flower to walk to it. Steer to take over.','Toca una flor para ir hacia ella. Muévete para tomar el control.'));
+  $('page').append(villageMap(p,es,f=>{
+    p.route=findRoute(p,f);close();
+    if(!p.route.length){toast(tr('Try moving a step first.','Da un paso e inténtalo otra vez.'));return}
+    toast((es?f.es:f.en)+' · '+tr('Guided walk','Paseo guiado'));
+  }));
+  choice(tr('View both peaks','Ver las dos cumbres'),()=>viewPeaks(true));
+  choice(tr('Back to town','Volver al pueblo'),close);
+  if(complete)choice(tr('Play again','Volver a jugar'),restart);
+}
+function viewPeaks(value){
+  lookout=value;eruption=0;
+  $('summits').hidden=!value;
+  document.body.classList.toggle('lookout',value);
+  if(value){
+    $('return').textContent=tr('Back to town','Volver al pueblo');
+    $('erupt').textContent=tr('Watch an eruption','Ver una erupción');
+    close();$('return').focus({preventScroll:true});
+  } else {release();canvas.focus({preventScroll:true})}
+}
+$('return').onclick=()=>viewPeaks(false);
+$('erupt').onclick=()=>{eruption=3.3};
+$('close').onclick=close;
+panel.oncancel=e=>{e.preventDefault();if(game)close()};
+$('atlas').onclick=$('counter').onclick=openMap;$('pause').onclick=pause;
+$('sound').onclick=()=>{
+  try{sounding=music.toggle(!sounding)}catch{sounding=false}
+  hud();
+};
+function jump(){
+  if(paused||p.jump||p.vy||p.win)return;
+  p.pose=0;p.vy=6.75;music.jump();
+}
+function pose(){
+  if(paused||p.win)return;
+  p.route=[];p.pose=2.15;game.burst(p.x,p.z,false);music.pick(false);
+}
+$('jump').onclick=jump;$('pose').onclick=pose;
+const joystick=$('stick');
+function moveStick(e){
+  if(e.pointerId!==stick)return;
+  const b=joystick.getBoundingClientRect(),r=b.width*.3;
+  const x=(e.clientX-b.left-b.width/2)/r,y=(e.clientY-b.top-b.height/2)/r;
+  const k=Math.max(1,Math.hypot(x,y));
+  right=x/k;forward=-y/k;
+  if(Math.hypot(x,y)<.09)right=forward=0;
+  $('knob').style.transform='translate('+(right*r)+'px,'+(-forward*r)+'px)';
+}
+joystick.onpointerdown=e=>{
+  if(stick!==null||paused)return;
+  e.preventDefault();stick=e.pointerId;joystick.setPointerCapture(stick);moveStick(e);
+};
+joystick.onpointermove=moveStick;
+joystick.onlostpointercapture=joystick.onpointercancel=joystick.onpointerup=e=>{
+  if(e.pointerId===stick){stick=null;right=forward=0;$('knob').style.transform=''}
+};
+canvas.onpointerdown=e=>{
+  if(swipe||paused)return;
+  canvas.setPointerCapture(e.pointerId);
+  swipe={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:p.yaw,pitch:p.pitch};
+};
+canvas.onpointermove=e=>{
+  if(swipe?.id!==e.pointerId)return;
+  const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;
+  if(Math.hypot(dx,dy)>6){
+    p.route=[];
+    p.yaw=swipe.yaw-dx*4.2/innerWidth;
+    p.pitch=Math.max(-.06,Math.min(.23,swipe.pitch-dy/innerHeight));
+  }
+};
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+  if(swipe?.id===e.pointerId)swipe=null;
+};
+canvas.oncontextmenu=e=>e.preventDefault();
+const movement=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft','KeyA','KeyW','KeyS','KeyD','KeyQ','KeyE'];
+window.addEventListener('keydown',e=>{
+  if(e.metaKey||e.altKey||e.ctrlKey||!game)return;
+  if(panel.open){
+    if(e.code==='KeyM'&&panel.dataset.view==='map'&&!e.repeat)close();
+    return;
+  }
+  if(lookout){
+    if(e.code==='Escape'||e.code==='KeyM')viewPeaks(false);
+    return;
+  }
+  if(movement.includes(e.code)){keys.add(e.code);e.preventDefault();return}
+  if(e.repeat)return;
+  if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();jump()}
+  if(e.code==='KeyM')openMap();
+  if(e.code==='KeyP')pose();
+  if(e.code==='Escape')pause();
+});
+window.addEventListener('keyup',e=>keys.delete(e.code));
+window.addEventListener('blur',release);
+window.addEventListener('pagehide',()=>{release();save();music.toggle(false)});
+window.addEventListener('pageshow',()=>{if(sounding&&!paused)music.toggle(true)});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&game&&!paused){if(lookout)viewPeaks(false);pause()}
+});
+function pickup(i){
+  const f=flowers[i];
+  hud();save();game.burst(p.x,p.z,p.win);music.pick(p.win);
+  if(p.win){finish=2.25;release()}
+  else toast((es?f.es:f.en)+' · '+tr('Flower found!','¡Encontraste una flor!'));
+}
+function frame(now){
+  requestAnimationFrame(frame);
+  if(paused||document.hidden)return;
+  const dt=last?Math.min(.14,(now-last)/1000):1/60;
+  last=now;t+=dt;
+  if(lookout){
+    eruption=Math.max(0,eruption-dt);
+    game.outlook(t,1.65*Math.sin(eruption*Math.PI/3.3),markers);
+    return;
+  }
+  const press=(...codes)=>Number(codes.some(k=>keys.has(k)));
+  const input=finish?{right:0,forward:0,pan:0}:{
+    right:right+press('KeyD','ArrowRight')-press('KeyA','ArrowLeft'),
+    forward:forward+press('KeyW','ArrowUp')-press('KeyS','ArrowDown'),
+    pan:press('KeyQ')-press('KeyE'),reduced
+  };
+  for(let left=dt;left>0;left-=1/60)step(p,Math.min(left,1/60),input,pickup);
+  clock();game.draw(p,t,dt);
+  if(finish>0){
+    finish-=dt;
+    if(finish<=0){finish=0;p.win=false;win()}
+  }
+}
+function unavailable(){
+  game=null;
+  dialog('error',tr('The village needs 3D','El pueblo necesita 3D'),tr('Try reloading in a browser with WebGL 2 enabled.','Vuelve a cargar en un navegador compatible con WebGL 2.'));
+  $('close').hidden=true;
+  choice(tr('Reload','Volver a cargar'),()=>location.reload());arcade();
+}
+hud();clock();
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();unavailable()});
+try{
+  game=stage(canvas,reduced);
+  frame(performance.now());
+}catch(error){console.error(error);unavailable()}
+$('loading').remove();
