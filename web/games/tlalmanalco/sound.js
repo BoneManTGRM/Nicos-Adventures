@@ -29,5 +29,7 @@ export function song(){
     tick(); timer=setInterval(tick,304);return true;
   }
   const chime=notes=>notes.forEach((n,i)=>play(n,.095*i,.13,.53));
-  return {toggle,jump:()=>chime([72,79]),pick:win=>chime(win?[72,76,79,84,79,84,88,91]:[76,81,84])};
+  return {toggle,bells:()=>{
+    [55,62,67].forEach((n,i)=>{play(n,.36*i,.16,2.5);play(n+12,.36*i,.05,1.4)});
+  },jump:()=>chime([72,79]),pick:win=>chime(win?[72,76,79,84,79,84,88,91]:[76,81,84])};
 }

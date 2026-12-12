@@ -42,3 +42,15 @@ export function walkable(x,z) {
   if (Math.abs(x)>22 || z< -22 || z>32.8 || (z>14.8 && z<26.2 && Math.abs(x)>1.49)) return false;
   return !blocks.some(b=>overlaps(x,z,b));
 }
+
+export const churchDoor={x:church.x-1.926,z:church.z+5};
+export const pewRows=[-6.7,-5.05,-3.4,-1.75,1.75,3.4,5.05,6.7];
+export function nearDoor(p){
+  return Math.abs(p.x-churchDoor.x)<3.55&&p.z>=churchDoor.z-.25&&p.z<churchDoor.z+6.6;
+}
+export function insideNave(x,z){
+  const a=Math.abs(x);
+  if(a>5.7||z< -9.36||z>12.3)return false;
+  if(a>1.06&&a<5.08&&pewRows.some(row=>Math.abs(z-row)<.73))return false;
+  return ![-8.54,9.6].some(v=>Math.hypot(a-4.45,z-v)<.88);
+}

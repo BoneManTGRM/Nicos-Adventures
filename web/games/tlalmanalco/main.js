@@ -1,6 +1,6 @@
 import {stage} from './scene.js';
-import {flowers} from './layout.js';
-import {newPlayer,restore,findRoute,step,all} from './play.js';
+import {flowers,nearDoor,churchDoor} from './layout.js';
+import {newPlayer,restore,findRoute,step,all,visitChurch} from './play.js';
 import {villageMap} from './map.js';
 import {song} from './sound.js';
 
@@ -18,8 +18,8 @@ let stick=null,swipe=null,right=0,forward=0,timer,stamp='';
 const keys=new Set();
 try{p=restore(JSON.parse(sessionStorage.getItem(storageKey)))}catch{}
 function save(){
-  const {x,z,yaw,minutes,collected}=p;
-  try{sessionStorage.setItem(storageKey,JSON.stringify({x,z,yaw,minutes,collected}))}catch{}
+  const {x,z,yaw,minutes,collected,inside}=p;
+  try{sessionStorage.setItem(storageKey,JSON.stringify({x,z,yaw,minutes,collected,inside}))}catch{}
 }
 function toast(text,ms=2600) {
   clearTimeout(timer);
@@ -31,7 +31,11 @@ function label(id,en,mx){
 }
 function hud(){
   document.documentElement.lang=es?'es-MX':'en';
-  $('season').textContent=tr('Spring','Primavera');
+  $('location').querySelector('strong').textContent=p.inside?'San Luis':'Tlalmanalco';
+  $('season').textContent=p.inside?tr('Church','Iglesia'):tr('Spring','Primavera');
+  $('door').textContent=p.inside?tr('Exit church','Salir de la iglesia'):tr('Enter church','Entrar a la iglesia');
+  $('eyes').hidden=!p.inside;
+  $('eyes').textContent=p.firstPerson?tr('Show El Rayo','Ver al luchador'):tr('Look around','Mirar alrededor');
   label('atlas','Village map (M)','Mapa del pueblo (M)');
   label('sound',sounding?'Mute':'Sound on',sounding?'Silenciar':'Activar sonido');
   label('pause','Pause (Esc)','Pausa (Esc)');label('close','Close','Cerrar');
@@ -80,7 +84,7 @@ function restart(){
 }
 function pause(){
   if(!game)return;
-  dialog('pause',tr('Game paused','Juego en pausa'),tr('Help Mariposa collect five glowing flowers in Tlalmanalco.','Ayuda a Mariposa a reunir cinco flores brillantes en Tlalmanalco.'));
+  dialog('pause',tr('Game paused','Juego en pausa'),tr('Help El Rayo collect five glowing flowers in Tlalmanalco.','Juega como El Rayo y reúne cinco flores brillantes en Tlalmanalco.'));
   const hints=document.createElement('div');hints.className='keys';
   const lines=mobile?
     [['◉',tr('Move with the joystick','Usa la palanca para caminar')],['↔',tr('Drag the view to look around','Desliza para mirar alrededor')],['map',tr('Tap the map to find flowers','Toca el mapa para buscar flores')]]:
@@ -94,7 +98,7 @@ function pause(){
   $('page').append(hints);
   choice(tr('Resume','Continuar'),close);
   choice(tr('Back to bridge','Volver al puente'),()=>{
-    p={...newPlayer(),collected:p.collected,minutes:p.minutes};finish=0;save();close();
+    p={...newPlayer(),collected:p.collected,minutes:p.minutes};finish=0;save();hud();close();
   });
   choice(tr('Español','English'),()=>{
     es=!es;const url=new URL(location.href);url.searchParams.set('lang',es?'es-MX':'en');history.replaceState(null,'',url);hud();pause();
@@ -102,7 +106,7 @@ function pause(){
   choice(tr('Start over','Empezar de nuevo'),restart);arcade();
 }
 function win(){
-  dialog('win',tr('¡Bravo, Mariposa!','¡Bravo, Mariposa!'),tr('All five flowers are yours. Tlalmanalco has a new champion!','¡Reuniste las cinco flores! Tlalmanalco tiene una nueva campeona.'));
+  dialog('win',tr('¡Bravo, Rayo!','¡Bravo, Rayo!'),tr('All five flowers are yours. Tlalmanalco has a new champion!','¡Reuniste las cinco flores! Tlalmanalco tiene un nuevo campeón.'));
   choice(tr('Keep exploring','Seguir explorando'),close);
   choice(tr('Play again','Volver a jugar'),()=>{p=newPlayer();finish=0;hud();save();close()});arcade();
 }
@@ -111,21 +115,34 @@ function openMap(){
   const complete=p.collected===all;
   dialog('map','Tlalmanalco',complete?tr('All five flowers found!','¡Ya encontraste las cinco flores!'):
     tr('Tap a flower to walk to it. Steer to take over.','Toca una flor para ir hacia ella. Muévete para tomar el control.'));
-  $('page').append(villageMap(p,es,f=>{
+  $('page').append(villageMap(p.inside?{...p,...churchDoor,yaw:0}:p,es,f=>{
+    if(p.inside){visitChurch(p,false);hud()}
     p.route=findRoute(p,f);close();
     if(!p.route.length){toast(tr('Try moving a step first.','Da un paso e inténtalo otra vez.'));return}
     toast((es?f.es:f.en)+' · '+tr('Guided walk','Paseo guiado'));
   }));
+  choice(p.inside?tr('Exit church','Salir de la iglesia'):tr('Visit church','Visitar la iglesia'),()=>{
+    visitChurch(p,false);finish=0;hud();close();save();
+  });
   choice(tr('View both peaks','Ver las dos cumbres'),()=>viewPeaks(true));
-  choice(tr('Back to town','Volver al pueblo'),close);
+  choice(p.inside?tr('Back inside','Volver al interior'):tr('Back to town','Volver al pueblo'),close);
   if(complete)choice(tr('Play again','Volver a jugar'),restart);
 }
+function enterOrLeave(){
+  if(paused||finish||lookout||(!p.inside&&!nearDoor(p)))return;
+  visitChurch(p,!p.inside);release();hud();save();
+  music.bells();
+  if(p.inside)toast(tr('Drag to look up at the vault','Desliza para ver la bóveda'));
+  canvas.focus({preventScroll:true});
+}
+$('door').onclick=enterOrLeave;
+$('eyes').onclick=()=>{p.firstPerson=!p.firstPerson;p.pitch=0;hud()};
 function viewPeaks(value){
   lookout=value;eruption=0;
   $('summits').hidden=!value;
   document.body.classList.toggle('lookout',value);
   if(value){
-    $('return').textContent=tr('Back to town','Volver al pueblo');
+    $('return').textContent=p.inside?tr('Back inside','Volver al interior'):tr('Back to town','Volver al pueblo');
     $('erupt').textContent=tr('Watch an eruption','Ver una erupción');
     close();$('return').focus({preventScroll:true});
   } else {release();canvas.focus({preventScroll:true})}
@@ -145,7 +162,7 @@ function jump(){
 }
 function pose(){
   if(paused||p.win)return;
-  p.route=[];p.pose=2.15;game.burst(p.x,p.z,false);music.pick(false);
+  p.route=[];p.pose=2.15;p.firstPerson=false;hud();if(!p.inside)game.burst(p.x,p.z,false);music.pick(false);
 }
 $('jump').onclick=jump;$('pose').onclick=pose;
 const joystick=$('stick');
@@ -177,7 +194,8 @@ canvas.onpointermove=e=>{
   if(Math.hypot(dx,dy)>6){
     p.route=[];
     p.yaw=swipe.yaw-dx*4.2/innerWidth;
-    p.pitch=Math.max(-.06,Math.min(.23,swipe.pitch-dy/innerHeight));
+    p.pitch=p.inside?Math.max(-1.18,Math.min(.65,swipe.pitch-2*dy/innerHeight)):
+      Math.max(-.06,Math.min(.23,swipe.pitch-dy/innerHeight));
   }
 };
 canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
@@ -199,6 +217,8 @@ window.addEventListener('keydown',e=>{
   if(e.repeat)return;
   if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();jump()}
   if(e.code==='KeyM')openMap();
+  if(e.code==='KeyF')enterOrLeave();
+  if(e.code==='KeyV'&&p.inside)$('eyes').click();
   if(e.code==='KeyP')pose();
   if(e.code==='Escape')pause();
 });
@@ -232,6 +252,7 @@ function frame(now){
     pan:press('KeyQ')-press('KeyE'),reduced
   };
   for(let left=dt;left>0;left-=1/60)step(p,Math.min(left,1/60),input,pickup);
+  $('churchControls').hidden=!!finish||(!p.inside&&!nearDoor(p));
   clock();game.draw(p,t,dt);
   if(finish>0){
     finish-=dt;

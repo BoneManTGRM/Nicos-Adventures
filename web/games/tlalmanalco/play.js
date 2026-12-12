@@ -1,19 +1,27 @@
-import {start,flowers,walkable} from './layout.js';
+import {start,flowers,walkable,insideNave,churchDoor} from './layout.js';
 
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const turn=(from,to,k)=>from+Math.atan2(Math.sin(to-from),Math.cos(to-from))*k;
 export const all=(1<<flowers.length)-1;
 export function newPlayer(){
-  return {...start,yaw:0,pitch:0,angle:0,jump:0,vy:0,speed:0,pose:0,win:false,collected:0,route:[],minutes:480};
+  return {...start,yaw:0,pitch:0,angle:0,jump:0,vy:0,speed:0,pose:0,win:false,inside:false,firstPerson:false,collected:0,route:[],minutes:480};
+}
+export function visitChurch(p,inside){
+  Object.assign(p,newPlayer(),{
+    collected:p.collected,minutes:p.minutes,inside,
+    x:inside?0:churchDoor.x,z:inside?8.55:-5.7,angle:Math.PI,
+  });
 }
 export function restore(data) {
   const p=newPlayer();
   if(!data||!Number.isInteger(data.collected)||data.collected<0||data.collected>all)return p;
   p.collected=data.collected;
-  if(Number.isFinite(data.x)&&Number.isFinite(data.z)&&walkable(data.x,data.z)){
+  if(data.inside===true)visitChurch(p,true);
+  const allowed=p.inside?insideNave:walkable;
+  if(Number.isFinite(data.x)&&Number.isFinite(data.z)&&allowed(data.x,data.z)){
     p.x=data.x; p.z=data.z;
     if(Number.isFinite(data.yaw))p.yaw=data.yaw%(2*Math.PI);
-    p.angle=p.yaw;
+    p.angle=p.yaw+(p.inside?Math.PI:0);
   }
   if(data.minutes>=480&&data.minutes<1080&&Number.isFinite(data.minutes))p.minutes=data.minutes;
   return p;
@@ -78,15 +86,16 @@ export function step(p,dt,input,onFlower) {
     p.vy-=dt*18;p.jump=Math.max(0,p.jump+p.vy*dt);
     if(!p.jump)p.vy=0;
   }
-  const move=dt*5.65,ox=p.x,oz=p.z;
+  const allowed=p.inside?insideNave:walkable;
+  const move=dt*(p.inside?3.9:5.65),ox=p.x,oz=p.z;
   if(p.route.length){
     const next=p.route[0],d=dist(next,p);
     const k=d>0?Math.min(1,move/d):1;
     p.x+=(next.x-p.x)*k;p.z+=(next.z-p.z)*k;
     if(d<=move)p.route.shift();
   } else if(moving){
-    if(walkable(p.x+dx*move,p.z))p.x+=dx*move;
-    if(walkable(p.x,p.z+dz*move))p.z+=dz*move;
+    if(allowed(p.x+dx*move,p.z))p.x+=dx*move;
+    if(allowed(p.x,p.z+dz*move))p.z+=dz*move;
   }
   p.speed=move?Math.hypot(p.x-ox,p.z-oz)/move:0;
   p.pose=Math.max(0,p.pose-dt);
@@ -97,6 +106,7 @@ export function step(p,dt,input,onFlower) {
     if(p.route.length&&!input.reduced)p.yaw=turn(p.yaw,target+Math.PI,1-Math.exp(-3*dt));
   }
   if(p.pose>0||p.win)p.angle=turn(p.angle,p.yaw,1-Math.exp(-14*dt));
+  if(p.inside)return;
   flowers.forEach((f,i)=>{
     if(!(p.collected&(1<<i))&&dist(f,p)<1.47){
       p.collected|=1<<i;
