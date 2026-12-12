@@ -1,30 +1,233 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#14252a"><title>Máscaras del Volcán · Nico's World Arcade</title><link rel="stylesheet" href="style.css"></head>
-<body>
-<header><a class="brand" href="https://nicos-world.com/" aria-label="Nico’s World"><i aria-hidden="true">✹</i><span>NICO’S WORLD <b>ARCADE</b></span></a><div class="settings"><button id="lang" aria-label="Cambiar a español">ES</button><button id="sound" aria-label="Turn sound off">Sound on</button></div></header>
-<main>
-<section id="home"><div class="poster">
-<div class="paper"><div class="eyebrow"><span></span> LUCHA LIBRE MEXICANA</div>
-<h1><span>MÁSCARAS</span><span class="small">DEL</span> <span class="hot">VOLCÁN</span></h1>
-<p id="tag">Choose a mask and wrestle for the Volcán championship.</p>
-<div class="formatLine"><span id="formatLabel">Match</span><div role="group" aria-labelledby="formatLabel"><button id="tagFormat" type="button" aria-pressed="true">Tag team</button><button id="soloFormat" type="button" aria-pressed="false">Singles</button></div></div>
-<fieldset class="corner"><legend id="chooseMask">Choose your mask</legend><div id="maskPick"></div></fieldset>
-<div id="partnerBox" class="teamPick"><label for="partnerPick" id="partnerLabel">Your partner</label><select id="partnerPick"></select><div class="teamMove"><b id="teamName"></b><span id="teamPower"></span></div></div>
-<div class="levelRow"><label for="level" id="levelLabel">Difficulty</label><select id="level"><option value="family">Family</option><option value="arcade">Arcade</option><option value="legend">Legend</option></select></div>
-<div class="launch"><button class="primary" id="start">Start tour</button><button class="secondary" id="continueTour" hidden>Continue tour</button><button class="secondary" id="help">How to play</button></div></div>
-<div class="hero"><img id="posterArt" src="rayo.webp" alt="Rayo de Jade raises his fist in a jade and gold lightning mask."/><div id="partnerBadge" class="partnerBadge"><img id="partnerArt" alt=""><span id="partnerShort"></span></div><span class="signature" id="signature">Rayo de Jade</span></div></div>
-<div class="bill"><div class="billhead"><h2 id="cardtitle">Tonight’s fight card</h2><span id="career"></span></div><p class="explain" id="explain">Choose a rival for a single exhibition match.</p><div class="lineup" id="lineup"></div></div>
-</section>
-<section id="match" hidden><div class="matchbar"><div><b id="venue"></b><span id="stage"></span></div><button id="pause">Pause</button></div>
-<div class="meterrow"><div><div class="name"><small id="you">YOU</small><strong id="yourName">Rayo de Jade</strong></div><div class="hp"><i id="php"></i></div></div><div class="versus">VS</div><div class="enemy"><div class="name"><strong id="rival"></strong><small>CPU</small></div><div class="hp"><i id="ehp"></i></div></div></div>
-<div class="screen"><canvas id="ring" width="800" height="440" role="img" aria-label="Lucha libre wrestling ring"></canvas><div class="announcer" id="announce" aria-live="polite"></div><div id="battleOverlay" hidden><div class="placard"><canvas id="trophy" width="240" height="76" role="img" aria-label="Volcán championship belt" hidden></canvas><small id="overline"></small><h2 id="oTitle"></h2><p id="oText"></p><p id="scoreline"></p><button id="oAction" class="primary"></button><button id="oQuit" class="textbutton">Fight card</button></div></div></div>
-<div class="ringside"><b id="points"></b><span id="comboInfo"></span></div><div class="status"><div class="energy"><b id="chargeLabel">VUELO</b><span><i id="charge"></i></span></div><strong id="tip" aria-live="polite"></strong></div>
-<div id="teamHud" class="teamHud" hidden>
-<div class="bench"><span id="benchTitle"></span><b id="benchName"></b><div class="benchHp"><i id="benchHp"></i></div></div>
-<button data-key="tag" class="relay"><b>Tag</b><small>B</small></button>
-<div class="bench their"><span id="cpuBenchTitle"></span><b id="cpuBenchName"></b><div class="benchHp"><i id="cpuBenchHp"></i></div></div>
-</div><div class="pad"><div class="padgroup move"><button data-key="left" aria-label="Move left"><b>◀</b><small>←</small></button><button data-key="right" aria-label="Move right"><b>▶</b><small>→</small></button></div><div class="padgroup actions"><button data-key="guard"><b>Guard</b><small>Z</small></button><button data-key="strike"><b>Chop</b><small>X</small></button><button data-key="throw"><b>Throw</b><small>C</small></button><button data-key="dive"><b>Vuelo</b><small>V</small></button></div></div>
-</section>
-</main>
-<dialog id="rules"><div class="rulein"><div class="eyebrow">LUCHA LIBRE</div><h2 id="helpTitle">How to wrestle</h2><div id="ruleList"></div><button id="closeHelp" class="primary">Got it</button></div></dialog>
-<script src="fighters.js"></script><script src="ring-roster.js"></script><script src="ring-art.js"></script><script src="arena.js"></script><script src="referee.js"></script><script src="stadium-audio.js"></script><script src="bout.js"></script><script src="team-bout.js"></script><script src="tag-effects.js"></script><script src="game.js"></script>
-</body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#14252a" />
+    <link rel="icon" href="card-5.webp" />
+    <link rel="preload" as="font" href="anton.ttf" crossorigin />
+    <title>Máscaras del Volcán · Nico's World Arcade</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="https://nicos-world.com/" aria-label="Nico’s World"
+        ><i aria-hidden="true">✹</i><span>NICO’S WORLD <b>ARCADE</b></span></a
+      >
+      <div class="settings">
+        <button id="lang" aria-label="Cambiar a español">ES</button
+        ><button id="sound" aria-label="Turn sound off">Sound on</button>
+      </div>
+    </header>
+    <main>
+      <section id="home">
+        <div class="poster">
+          <div class="hero">
+            <img id="posterArt" src="rayo.webp" alt="" />
+            <div class="signature"><b id="signature"></b><span id="signatureSub"></span></div>
+            <button id="collection" type="button"></button>
+          </div>
+          <div class="paper">
+            <div class="eyebrow">★ &nbsp; LUCHA LIBRE MEXICANA &nbsp; ★</div>
+            <h1>MÁSCARAS <i>DEL</i> <em>VOLCÁN</em></h1>
+            <div class="set">
+              <div>
+                <span id="formatLabel" class="cap"></span>
+                <div class="formats" role="group" aria-labelledby="formatLabel">
+                  <button id="tagFormat"></button><button id="soloFormat"></button>
+                </div>
+              </div>
+              <label
+                ><span id="levelLabel" class="cap"></span
+                ><select id="level">
+                  <option value="family"></option>
+                  <option value="arcade"></option>
+                  <option value="legend"></option></select
+              ></label>
+            </div>
+            <div class="team">
+              <button id="playerPick">
+                <img id="playerArt" alt="" /><span
+                  ><small id="chooseMask"></small><b id="playerShort"></b
+                ></span>
+              </button>
+              <button id="partnerPick">
+                <img id="partnerArt" alt="" /><span
+                  ><small id="partnerLabel"></small><b id="partnerShort"></b
+                ></span>
+              </button>
+            </div>
+            <div class="summary"><b id="teamName"></b><span id="teamPower"></span></div>
+            <div class="launch">
+              <button class="primary" id="start"></button
+              ><button class="primary" id="continueTour" hidden></button
+              ><button class="secondary" id="help"></button>
+            </div>
+          </div>
+        </div>
+        <div class="extras">
+          <button id="daily">
+            <span id="duel"></span><span><b id="dailyTitle"></b><small id="dailyInfo"></small></span
+            ><strong>›</strong>
+          </button>
+          <button id="album">
+            <img src="card-5.webp" alt="" /><span><b id="albumTitle"></b><small id="career"></small></span
+            ><strong>›</strong>
+          </button>
+        </div>
+        <div class="bill">
+          <div class="billhead">
+            <h2 id="cardtitle"></h2>
+            <span id="explain"></span>
+          </div>
+          <div class="lineup" id="lineup"></div>
+        </div>
+      </section>
+      <dialog id="book">
+        <div class="rulein">
+          <button id="closeBook" class="x">×</button>
+          <h2 id="bookTitle"></h2>
+          <div id="pages"></div>
+        </div>
+      </dialog>
+      <section id="match" hidden>
+        <div class="matchbar">
+          <div><b id="venue"></b><span id="stage"></span></div>
+          <button id="pause">Pause</button>
+        </div>
+        <div class="meterrow">
+          <div class="fighter">
+            <img id="face" alt="" />
+            <div>
+              <div class="name"><small id="you">YOU</small><strong id="yourName">Rayo de Jade</strong></div>
+              <div class="hp"><i id="php"></i></div>
+            </div>
+          </div>
+          <div class="versus">VS</div>
+          <div class="fighter enemy">
+            <img id="foe" alt="" />
+            <div>
+              <div class="name"><strong id="rival"></strong><small id="cpu">CPU</small></div>
+              <div class="hp"><i id="ehp"></i></div>
+            </div>
+          </div>
+        </div>
+        <div class="screen">
+          <canvas
+            id="ring"
+            width="800"
+            height="440"
+            role="img"
+            aria-label="Lucha libre wrestling ring"
+          ></canvas>
+          <div class="announcer" id="announce" aria-live="polite"></div>
+          <div id="versusSplash" hidden aria-hidden="true">
+            <div><img id="introLeft" alt="" /><b id="leftName"></b></div>
+            <div><img id="introRight" alt="" /><b id="rightName"></b></div>
+            <strong>VS</strong>
+          </div>
+          <div id="warning" hidden></div>
+          <button id="beat" hidden>
+            <b></b><span><i></i><em></em></span>
+          </button>
+        </div>
+        <div id="battleOverlay" role="dialog" aria-modal="true" aria-labelledby="oTitle" hidden>
+          <div class="placard">
+            <canvas
+              id="trophy"
+              width="240"
+              height="76"
+              role="img"
+              aria-label="Volcán championship belt"
+              hidden
+            ></canvas
+            ><small id="overline"></small>
+            <h2 id="oTitle"></h2>
+            <p id="oText"></p>
+            <p id="scoreline"></p>
+            <div id="earned"></div>
+            <div id="boosts" hidden></div>
+            <button id="oAction" class="primary"></button
+            ><button id="oQuit" class="textbutton">Fight card</button>
+          </div>
+        </div>
+        <div class="ringside"><b id="points"></b><span id="comboInfo"></span></div>
+        <div class="status">
+          <div class="energy">
+            <b id="chargeLabel">VUELO</b><span><i id="charge"></i></span>
+          </div>
+          <div class="energy crowd">
+            <b id="heatName"></b><span><i id="heat"></i></span>
+          </div>
+        </div>
+        <strong id="tip" aria-live="polite"></strong>
+        <div id="teamHud" class="teamHud" hidden>
+          <div class="bench">
+            <span id="benchTitle"></span><b id="benchName"></b>
+            <div class="benchHp"><i id="benchHp"></i></div>
+          </div>
+          <button data-key="tag" class="relay"><b>Tag</b><small>B</small></button>
+          <div class="bench their">
+            <span id="cpuBenchTitle"></span><b id="cpuBenchName"></b>
+            <div class="benchHp"><i id="cpuBenchHp"></i></div>
+          </div>
+        </div>
+        <div class="pad">
+          <div class="padgroup move">
+            <button data-key="left" aria-label="Move left">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 2 5 12l10 10 4-4-6-6 6-6z" /></svg
+              ><small>←</small></button
+            ><button data-key="right" aria-label="Move right">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 2 10 10L9 22l-4-4 6-6-6-6z" /></svg
+              ><small>→</small>
+            </button>
+          </div>
+          <div class="padgroup actions">
+            <button data-key="guard">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path fill-rule="evenodd" d="M12 1 2 5v6q0 7 10 12 10-5 10-12V5z M12 5v14q6-4 6-8V7z" /></svg
+              ><b>Guard</b><small>Z</small></button
+            ><button data-key="strike">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path
+                  fill-rule="evenodd"
+                  d="m3 11 6-2-3-7 6 6 5-7-1 8 7-1-5 5 5 5-8-1-3 6-3-7-8 2 5-5z"
+                /></svg
+              ><b>Chop</b><small>X</small></button
+            ><button data-key="throw">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path
+                  fill-rule="evenodd"
+                  d="M4 6Q15 -3 20 9l3-2-2 10-9-5 4-1Q13 5 4 6z M20 18Q9 27 4 15l-3 2 2-10 9 5-4 1q3 6 12 5z"
+                /></svg
+              ><b>Throw</b><small>C</small></button
+            ><button data-key="dive">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path fill-rule="evenodd" d="M13 1 3 14h7l-1 9L21 9h-8l5-8z" /></svg
+              ><b>Vuelo</b><small>V</small>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <dialog id="rules">
+      <div class="rulein">
+        <div class="eyebrow">LUCHA LIBRE</div>
+        <h2 id="helpTitle">How to wrestle</h2>
+        <div id="ruleList"></div>
+        <button id="closeHelp" class="primary">Got it</button>
+      </div>
+    </dialog>
+    <script src="fighters.js"></script>
+    <script src="ring-roster.js"></script>
+    <script src="ring-art.js"></script>
+    <script src="arena.js"></script>
+    <script src="referee.js"></script>
+    <script src="stadium-audio.js"></script>
+    <script src="bout.js"></script>
+    <script src="team-bout.js"></script>
+    <script src="tag-effects.js"></script>
+    <script src="career.js"></script>
+    <script src="game.js"></script>
+  </body>
+</html>
