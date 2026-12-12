@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {newFlight,tickFlight} from '../games/tlalmanalco/flight.js';
+import {flightAim,newFlight,tickFlight} from '../games/tlalmanalco/flight.js';
 import {altitude} from '../games/tlalmanalco/highlands.js';
 
 const axis=d=>Math.abs(d)>.52?Math.sign(d):0;
@@ -16,6 +16,51 @@ function fly(course,rate,boost,sideways=false){
 }
 
 describe('Tlalmanalco balloon flight',()=>{
+  it('aims relative to the rising current on Ace and stops guiding on the final glide',()=>{
+    const f=newFlight('ace');
+    expect(flightAim(f).dy).toBeCloseTo(2.2);
+    tickFlight(f,(f.z-f.gates.at(-2).z)/f.speed+.01);
+    const last=f.gates.at(-1);
+    expect(last.y-f.y).toBeGreaterThan(6);
+    expect(flightAim(f).dy).toBeCloseTo(.7);
+    tickFlight(f,(f.z-last.z)/f.speed);
+    expect(f.done).toBe(false);
+    expect(flightAim(f)).toBeNull();
+  });
+
+  it('predicts a released stick while accelerating or braking without advancing play',()=>{
+    for(const boost of [false,true])for(const launch of [true,false]){
+      const f=newFlight('ace'),g=f.gates[0];
+      if(!launch)tickFlight(f,(f.z-g.z)/(f.speed*(boost?1.5:1))-.35,{boost});
+      tickFlight(f,.3,{right:1,forward:launch?-1:1,boost});
+      const coast={boost:!boost};
+      tickFlight(f,.01,coast);
+      const before=structuredClone(f);
+      const {dx,dy}=flightAim(f);
+      expect(f).toEqual(before);
+      tickFlight(before,4,coast);
+      const crossing=before.gates[0].at;
+      while(f.time+1/60<crossing)tickFlight(f,1/60,coast);
+      tickFlight(f,crossing-f.time,coast);
+      expect(dx).toBeCloseTo(g.x-f.x,5);
+      expect(dy).toBeCloseTo(g.y-f.y,5);
+    }
+  });
+
+  it('flies the Tour through every ring height and leaves sideways steering to the pilot',()=>{
+    const up=newFlight(),down=newFlight();
+    expect(flightAim(up)).toEqual({dx:0,dy:0});
+    for(const gate of up.gates){
+      const dt=(up.z-gate.z)/up.speed;
+      expect(flightAim(up).dy).toBe(0);
+      tickFlight(up,dt,{forward:1,right:.01});
+      tickFlight(down,dt,{forward:-1,right:.01});
+      expect(up.y).toBeCloseTo(gate.y);
+      expect(up.x).toBeCloseTo(8.7*(.01*up.time-up.drive/9));
+      expect(down).toEqual(up);
+    }
+  });
+
   it('lets a young pilot win the tour with left and right alone, while ace needs altitude control',()=>{
     const {f}=fly('tour',10,false,true);
     expect(f).toMatchObject({won:true,passed:8,target:5});
@@ -35,6 +80,25 @@ describe('Tlalmanalco balloon flight',()=>{
       expect(f.bonus>0).toBe(boost);
       expect(f.score).toBe(100*count+25*f.centers+f.bonus);
       expect(f.gates.every((g,i)=>g.hit&&g.at>(f.gates[i-1]?.at??0)&&g.at<f.time)).toBe(true);
+    }
+  });
+
+  it('can win by following one direction at a time and releasing on green',()=>{
+    for(const course of ['tour','ace'])for(const boost of [false,true]){
+      const f=newFlight(course);
+      let keys={};
+      // Check the dial every 150 ms with another 150 ms to react. Only
+      // use the dominant axis, as shown by the arrow beside the dial.
+      while(!f.done&&f.time<35){
+        const aim=flightAim(f);
+        tickFlight(f,.15,{...keys,boost});
+        keys={};
+        if(!aim||Math.hypot(aim.dx,aim.dy)<=f.radius)continue;
+        if(Math.abs(aim.dx)>=Math.abs(aim.dy))keys.right=Math.sign(aim.dx);
+        else keys.forward=Math.sign(aim.dy);
+      }
+      expect(f.won).toBe(true);
+      if(course==='tour'||!boost)expect(f.perfect).toBe(true);
     }
   });
 
@@ -83,19 +147,26 @@ describe('Tlalmanalco balloon flight',()=>{
     }
   });
 
-  it('allows a slower start, a burst of speed and a switch back to cruise',()=>{
-    const f=newFlight();
+  it('responds immediately and eases into and out of boost',()=>{
+    const f=newFlight('ace');
     const cruise=f.speed;
     tickFlight(f,.5,{right:.5,forward:.4});
     expect(f.drive).toBeCloseTo(.5,1);
     expect(f.lift).toBeCloseTo(.4,1);
-    tickFlight(f,.5,{boost:true});
+    tickFlight(f,.01,{boost:true});
+    expect(f.speed).toBeGreaterThan(cruise);
+    expect(f.speed).toBeLessThan(cruise*1.1);
+    tickFlight(f,.22,{boost:true});
+    expect(f.speed).toBeCloseTo(cruise*1.45,2);
+    tickFlight(f,.27,{boost:true});
     expect(f.drive).toBeLessThan(.01);
     expect(f.lift).toBeLessThan(.01);
-    expect(f.speed).toBeGreaterThan(cruise);
+    expect(f.speed).toBeCloseTo(cruise*1.5,1);
     expect(f.boosting).toBe(true);
-    tickFlight(f,.5);
-    expect(f.speed).toBe(cruise);
+    tickFlight(f,.23);
+    expect(f.speed).toBeCloseTo(cruise*1.05,2);
+    tickFlight(f,.27);
+    expect(f.speed).toBeCloseTo(cruise,1);
     expect(f.boosting).toBe(false);
   });
 

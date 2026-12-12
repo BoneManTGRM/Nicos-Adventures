@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {balloonCenter} from './balloon.js';
 
 const tau=Math.PI*2;
 const {sin,cos}=Math;
@@ -182,8 +183,13 @@ export function skyRide(scene,reduce){
     return mesh;
   }
   const hills=mountainHaze();
-  const hoops=batch(sunGate(),2),shine=halo(),prize=new T.Mesh(star(5),painted);
-  root.add(shine,prize,hills);
+  const hoops=batch(sunGate(),1),shine=halo(),prize=new T.Mesh(star(5),painted);
+  // A faint silk loop previews the next turn near a crossing. There is
+  // only ever one solid gold ring to aim for.
+  const preview=new T.Mesh(new T.RingGeometry(1,1.053,64),new T.MeshBasicMaterial({
+    color:0xfff6cb,transparent:true,depthWrite:false,side:T.DoubleSide
+  }));
+  root.add(shine,prize,preview,hills);
   const dust=batch(star(4),92),bird=swallow(),birds=batch(bird.geo,18);
   const balloons=batch(fleet(),12,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
   const burstColors=[white,0xffbb16,0xff3b72,0x20ffeb,0xffef53];
@@ -194,7 +200,7 @@ export function skyRide(scene,reduce){
     batch.setMatrixAt(batch.count++,temp.matrix);
   }
   const groups=[hoops,dust,birds,balloons];
-  return function draw(f,t){
+  return function draw(f,t,postcard=false){
     root.visible=!!f;
     if(!f)return;
     const clock=reduce?0:t;
@@ -202,46 +208,51 @@ export function skyRide(scene,reduce){
     const {x,y,z,radius:r,index,gates}=f;
     hills.visible=z< -82;
     hills.position.y=-21*(1-T.MathUtils.smoothstep(-z,82,118));
-    const target=gates[index];
+    const target=postcard?null:gates[index];
+    preview.visible=false;
     prize.visible=shine.visible=!!target;
     if(target){
-      for(let i=0;i<2&&gates[index+i];i++){
-        const g=gates[index+i];
-        stamp(hoops,g.x,g.y+1,g.z,r,0,0,i?0xffcf86:0xffffff);
+      const {x:u,z:w}=target,d=z-w,v=target.y+balloonCenter;
+      stamp(hoops,u,v,w,r);
+      const next=gates[index+1];
+      if(next&&d<9){
+        preview.visible=true;
+        preview.position.set(next.x,next.y+balloonCenter,next.z);
+        preview.scale.setScalar(r);
+        preview.material.opacity=.65*(1-T.MathUtils.smoothstep(d,0,9));
       }
-      const {x:u,y:v,z:w}=target,d=z-w;
       const size=T.MathUtils.smoothstep(d,.35,3.3);
-      prize.position.set(u,v+1,w+.04);
+      prize.position.set(u,v,w+.04);
       prize.rotation.set(0,.42*sin(2*clock),.08*sin(clock*3));
       prize.scale.setScalar(r*(.271+.017*cos(clock*5))*size);
-      shine.position.set(u,v+1,w-.04);
+      shine.position.set(u,v,w-.04);
       shine.scale.setScalar(r);shine.material.uniforms.power.value=size;
       for(let i=0;i<12;i++){
         const a=i*tau/12+clock*.58,b=(1.23+.056*cos(i+clock*3))*r;
-        stamp(dust,u+b*sin(a),v+1+b*cos(a),w,.097+.062*cos(i*4+clock*4),a,0,white);
+        stamp(dust,u+b*sin(a),v+b*cos(a),w,.097+.062*cos(i*4+clock*4),a,0,white);
       }
       // The fine glints mark the extra-points zone, half the gate radius.
       for(let i=0;i<12;i++){
         const a=i*tau/12-.26*clock;
-        stamp(dust,u+r*.5*sin(a),v+1+r*.5*cos(a),w,.068*size,a,0,white);
+        stamp(dust,u+r*.5*sin(a),v+r*.5*cos(a),w,.089*size,a,0,f.onLine?0x23ffca:white);
       }
-      // Points in the air connect the basket to the precise centre of the hoop.
+      // Glints lead from the middle of the rig to the center of the hoop.
       for(let i=0;i<10;i++){
         const q=(i+clock*2%1)/10;
         if(d*q<1.55||d*(1-q)<1)continue;
-        stamp(dust,x+(u-x)*q,y+1+(v-y)*q,z-d*q,.084+.06*q,0,0,i%2?white:gold);
+        stamp(dust,x+(u-x)*q,y+balloonCenter+(target.y-y)*q,z-d*q,.084+.06*q,0,0,i%2?white:gold);
       }
     }
     const prev=gates[index-1];
-    if(prev?.hit&&!reduce){
+    if(prev?.hit&&!reduce&&!postcard){
       const a=(f.time-prev.at)/.69;
       if(a>=0&&a<1)for(let i=0;i<42;i++){
         const dir=i*2.4,h=r*(.72+1.54*a*(.7+i%5*.2));
-        stamp(dust,prev.x+sin(dir)*h,prev.y+1+cos(dir)*h+2*a-3*a*a,
+        stamp(dust,prev.x+sin(dir)*h,prev.y+balloonCenter+cos(dir)*h+2*a-3*a*a,
           z+a*1.6*cos(i),(.12+.055*(i%3))*(1-a),dir+4*a,0,burstColors[i%5]);
       }
     }
-    if(f.boosting&&!reduce)for(let i=0;i<10;i++){
+    if(f.boosting&&!reduce&&!postcard)for(let i=0;i<10;i++){
       const s=i%2?1:-1,progress=(clock*1.2+i*.37)%1;
       temp.position.set(x+s*(2.4+.5*cos(i*4)),y+1.9+2.3*sin(i*3.7),z+4-16*(1-progress));
       temp.scale.set(.031,.034,.98).multiplyScalar(sin(progress*Math.PI));

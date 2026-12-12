@@ -5,14 +5,14 @@ import {altitude} from './highlands.js';
 // the tighter switchbacks on the ace route need both steering axes.
 const routes={
   tour:{
-    speed:5.4,target:5,radius:3.5,
+    speed:6.2,target:5,radius:3.5,
     path:[
       [0,0,32],[-4.6,.4,11],[1.2,2.45,-9],[5.3,.8,-29],
       [.3,-1.8,-50],[-5.6,1.1,-71],[4.6,2.8,-93],[0,.9,-115]
     ]
   },
   ace:{
-    speed:6.55,target:9,radius:2.7,
+    speed:7.1,target:9,radius:2.7,
     path:[
       [2.2,2.2,35],[6,4,21],[-2,-1.5,7],[-6,2.2,-7],
       [1.5,4,-21],[5.5,-1.6,-35],[-2.2,3.6,-49],[-6.5,-2.1,-63],
@@ -46,7 +46,31 @@ export function newFlight(course='tour'){
   };
 }
 
+// Speed eases 90% of the way to its target in 0.23 s. Integrate that
+// curve for both live play and the sight, including mid-boost crossings.
+function advance(f,end,dt){
+  const target=routes[f.course].speed*(f.boosting?1.5:1);
+  const diff=f.speed-target;
+  const speed=t=>target+diff*Math.exp(-10*t);
+  const distance=t=>target*t-diff*Math.expm1(-10*t)/10;
+  let step=dt,z=f.z-distance(dt);
+  if(z<=end){
+    const gap=f.z-end;
+    z=end;
+    step=gap/target;
+    // Refine the crossing time using the actual speed at each estimate.
+    for(let i=0;i<5&&diff;i++){
+      const error=distance(step)-gap;
+      if(Math.abs(error)<1e-10)break;
+      step-=error/speed(step);
+    }
+  }
+  f.speed=speed(step);
+  return {z,step};
+}
+
 function steer(f,z,dt,right,forward){
+  if(f.course==='tour')forward=0;
   const magnitude=Math.max(1,Math.hypot(right,forward));
   const dx=right/magnitude,dy=forward/magnitude;
   const blend=1-Math.exp(-9*dt);
@@ -54,10 +78,37 @@ function steer(f,z,dt,right,forward){
   // Integrate the eased velocity so short taps cover the same distance
   // on high-refresh displays and on phones rendering fewer frames.
   f.x=clamp(f.x+8.7*(dx*dt+(f.drive-drive)/9),-10,10);
+  f.drive=drive;
   const base=current(z);
+  if(f.course==='tour'){
+    // Follow the current and ease between the rings' relative heights.
+    // Only the pilot controls sideways motion, even when the stick tilts.
+    const [,h,end]=routes.tour.path[f.index];
+    const [,from,start]=routes.tour.path[f.index-1]??[0,0,launch];
+    const t=(start-z)/(start-end);
+    f.y=base+from+(h-from)*ease(t);
+    f.lift=(h-from)*6*t*(1-t)*f.speed/(start-end)/6.4;
+    return;
+  }
   const offset=f.y-current(f.z)+6.4*(dy*dt+(f.lift-lift)/9);
   f.y=base+clamp(offset,Math.max(-3,11.5-base),5);
-  f.drive=drive;f.lift=lift;
+  f.lift=lift;
+}
+
+// How far to steer right/up if we release the stick and keep the boost setting.
+export function flightAim(f){
+  const g=f.gates[f.index];
+  if(!g)return null;
+  const p={...f};
+  while(p.z>g.z){
+    // Only the launch has a moving lower limit. Follow it in short steps
+    // while descending, then integrate the rest of the glide in one step.
+    const dt=f.index===0&&p.lift<-.001?1/60:Infinity;
+    const {z,step}=advance(p,g.z,dt);
+    steer(p,z,step,0,0);
+    p.z=z;
+  }
+  return {dx:g.x-p.x,dy:f.course==='tour'?0:g.y-p.y};
 }
 
 function cross(f,g){
@@ -77,15 +128,12 @@ export function tickFlight(f,dt,{right=0,forward=0,boost=false}={}){
   if(f.done||!Number.isFinite(dt)||dt<=0)return null;
   const cruise=routes[f.course].speed;
   f.boosting=!!boost;
-  f.speed=cruise*(boost?1.5:1);
   let event=null;
   // Split at gate planes, not frame boundaries. Even if rendering stalls,
   // every ring is judged once at its exact crossing position.
   while(dt>0&&!f.done){
     const next=f.gates[f.index],end=next?.z??deck;
-    const until=(f.z-end)/f.speed;
-    const step=Math.min(dt,until);
-    const z=step===until?end:f.z-step*f.speed;
+    const {z,step}=advance(f,end,dt);
     if(next){
       steer(f,z,step,right,forward);
     }else{
@@ -99,7 +147,7 @@ export function tickFlight(f,dt,{right=0,forward=0,boost=false}={}){
     }
     f.z=z;f.time+=step;f.progress=(launch-z)/length;
     dt-=step;
-    if(step<until)break;
+    if(z!==end)break;
     if(next){
       event=cross(f,next);
     }else{

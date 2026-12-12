@@ -1,8 +1,13 @@
 import * as T from 'three';
 import {bake,beam,box,canvasMap,drum,place,stone} from './static.js';
+import {groundLevel} from './highlands.js';
 
 const tau=2*Math.PI;
 const navy=0x201538,red=0xe5184a,gold=0xffb421,cream=0xffef95,blue=0x008795;
+// The entire rig fits through even the 5.4 m diameter Ace rings. The
+// pilot's world position remains at the floor, including on the sky deck.
+const rigScale=.42;
+export const balloonCenter=5.5*rigScale;
 
 // Paint one quarter of the canopy, then repeat it around the four sides.
 function fabric(){
@@ -254,14 +259,26 @@ function burner(){
   return flame;
 }
 
+// A warm pool of light at the mouth of the envelope, strongest under boost.
+function glow(){
+  const map=canvasMap(64,64,c=>{
+    const light=c.createRadialGradient(32,32,0,32,32,32);
+    light.addColorStop(0,'#fff1a6');light.addColorStop(.34,'#ff9125b3');
+    light.addColorStop(1,'#ff631200');
+    c.fillStyle=light;c.fillRect(0,0,64,64);
+  });
+  return new T.Sprite(new T.SpriteMaterial({map,blending:T.AdditiveBlending,depthWrite:false}));
+}
+
 export function makeBalloon(){
-  const root=new T.Group(),basket=new T.Group(),upper=new T.Group();
-  const [base,rig]=frame(),fire=burner(),envelope=canopy();
+  const root=new T.Group(),basket=new T.Group();
+  const [base,rig]=frame(),fire=burner(),envelope=canopy(),light=glow();
+  root.scale.setScalar(rigScale);
   root.add(basket);
-  basket.add(base,upper);
+  basket.add(base,rig,envelope);
   place(basket,wicker(),0,.361,0);
-  upper.add(rig,envelope);
-  place(upper,fire,0,2.935,0);
+  place(basket,fire,0,2.935,0);
+  place(basket,light,0,3.4,.42);
   const flag=papel(),pair=[flag,flag.clone()];
   for(const [i,f] of pair.entries()){
     const side=2*i-1;
@@ -269,25 +286,67 @@ export function makeBalloon(){
     f.position.set(side*1.09,2.637,.52);
     f.rotation.order='YZX';
   }
-  let roll=0,surge=0;
-  function animate(t,dt,drive=0,lift=0,reduce=false){
+  let roll=0,surge=0,thrust=0;
+  function animate(t,dt,drive=0,lift=0,reduce=false,boost=false){
     const ease=1-Math.exp(-5*dt);
     roll=reduce?0:roll+(drive-roll)*ease;
     surge+=(lift-surge)*ease;
+    thrust+=(Number(boost)-thrust)*(1-Math.exp(-10*dt));
     const time=reduce?0:t;
-    basket.rotation.z=-.073*roll+.018*Math.sin(1.8*time);
+    basket.rotation.z=-.107*roll+.018*Math.sin(1.8*time);
     basket.rotation.x=reduce?0:.024*surge+.009*Math.sin(1.35*time);
     for(const [i,f] of pair.entries()){
       const side=2*i-1;
-      f.rotation.y=side*(-.76+.09*Math.sin(time*4.1+i))+.17*roll;
+      f.rotation.y=side*(-.64-.37*thrust+.09*Math.sin(time*4.1+i))+.17*roll;
       f.rotation.z=side*(-.34+.08*Math.sin(time*3.2+i)+.1*roll);
       f.rotation.x=-.28+.16*Math.sin(time*6.14+i);
     }
-    const heat=(surge+1)*.5;
-    fire.scale.y=.53+.84*heat+(reduce?0:.083*Math.sin(time*19.3));
+    const heat=.45+.36*surge+.62*thrust;
+    fire.scale.setScalar(.68+.65*heat+.075*Math.sin(time*19.3));
     fire.rotation.z=.09*Math.sin(time*13.9);
-    envelope.material.emissiveIntensity=.085+.12*heat;
+    light.scale.setScalar(1.22+1.9*heat);
+    light.material.opacity=.36+.43*heat;
+    envelope.material.emissiveIntensity=.092+.155*heat;
   }
-  animate(0,0);
-  return {root,basket,animate,setPilotView(on){upper.visible=!on}};
+  let flight,pan=0,scenic=0;
+  function frameCamera(f,lens,aspect,dt,reduce,postcard){
+    const {smoothstep,clamp,lerp}=T.MathUtils;
+    const portrait=aspect<.88;
+    const g=f.gates[f.index];
+    // Keep upcoming switchbacks on a phone screen without snapping the
+    // camera across the valley when the next ring becomes active.
+    const bearing=g?Math.atan2(g.x-f.x,f.z-g.z+11.6):0;
+    const target=portrait?clamp(bearing*.42,-.118,.118):0;
+    if(flight!==f){
+      flight=f;pan=0;scenic=0;
+      roll=surge=thrust=0;
+    }
+    if(!postcard){
+      pan=reduce?0:lerp(pan,target,1-Math.exp(-4*dt));
+      scenic=lerp(scenic,Number(f.wide),reduce?1:1-Math.exp(-6*dt));
+    }
+    const launch=smoothstep(f.intro||0,0,2.25);
+    const finish=1-smoothstep(f.z,-132,-119);
+    const close=postcard?1:Math.max(launch,finish);
+    const side=postcard?0:scenic*(1-close);
+    const chase=1-side-close;
+    const fov=chase*(portrait?65:64)+side*63+close*(portrait?58:54);
+    if(lens.fov!==fov||lens.aspect!==aspect){
+      lens.aspect=aspect;lens.fov=fov;lens.updateProjectionMatrix();
+    }
+    const d=chase*11.6+side*(portrait?11:9.5)+close*Math.max(6.9,3.46/aspect);
+    const theta=side*(portrait?.344:.48)+close*(postcard?.32:.33+.23*launch);
+    const pitch=.207*chase+.129*side+.054*close;
+    const h=chase*7.94+side*4.3+close*2.7;
+    // The final approach starts clear of the last ring and finishes with
+    // a soft touchdown on the wooden lookout, even after a boosted run.
+    const descent=reduce?Number(f.done):smoothstep(Math.max(0,-119-f.z)+10*(f.landing||0),0,24);
+    const floor=groundLevel(0,-132)+.061;
+    const y=lerp(f.y-4*launch,floor,descent);
+    root.position.set(f.x,y,f.z);
+    lens.position.set(f.x+d*Math.sin(theta),y+h,f.z+d*Math.cos(theta));
+    lens.rotation.set(-pitch,theta-pan*chase-side*(portrait?.103:.21),0,'YXZ');
+    return {skyDrop:chase*10+side*4,turn:close+side};
+  }
+  return {root,basket,animate,frameCamera};
 }
