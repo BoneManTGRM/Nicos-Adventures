@@ -110,7 +110,7 @@ export function DestinationDirectory({ profile, open, valleyUnlocked }: {
         <Icon name="lock" />{es ? "Ir al Puente Estelar para desbloquear el valle" : "Go to the Star Bridge to unlock Dinosaur Valley"}
       </a>}
     </header>
-    <section id="atlas-places" className="fw-destination-grid atlas-directory" aria-labelledby="atlas-directory-title" data-clubhouse={showClubhouse}>
+    <section id="atlas-places" className="fw-destination-grid atlas-directory" aria-labelledby="atlas-directory-title" data-clubhouse={showClubhouse} data-count={count}>
       {count === 0 && <div className="atlas-empty">
         <strong>{es ? "No hay destinos con esos filtros." : "No destinations match those filters."}</strong>
         <button type="button" onClick={() => { setFilter("all"); setVisits("any"); clearSearch(); }}>

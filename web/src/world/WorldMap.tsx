@@ -66,7 +66,7 @@ function GameShelf({profile, allGames}: {profile:LocalProfile; allGames:()=>void
   return <section className="world-game-shelf" aria-labelledby="game-shelf-title">
     <div className="shelf-heading">
       <h2 id="game-shelf-title"><WorldIcon name="game"/>{es?"Juegos destacados":"Featured games"}</h2>
-      <button type="button" onClick={allGames} className="shelf-all">{es?"Todos los juegos":"All games"}</button>
+      <button type="button" onClick={allGames} className="shelf-all" aria-label={es?"Todos los juegos. Abrir destino: Sala de juegos":"All games. Open destination: Game Arcade"}>{es?"Todos los juegos":"All games"}</button>
       <button type="button" className="shelf-turn prev" disabled={ends.start} onClick={()=>page(-1)} aria-label={es?"Juegos anteriores":"Previous games"}><WorldIcon name="next"/></button>
       <button type="button" className="shelf-turn" disabled={ends.end} onClick={()=>page(1)} aria-label={es?"Más juegos":"Next games"}><WorldIcon name="next"/></button>
     </div>

@@ -25,7 +25,6 @@ const bundleUrls = readdirSync(assets, { withFileTypes: true })
   .map((entry) => `/assets/${entry.name}`);
 const canonicalAssets = [
   "/assets/nico/video/court-v2/nico-basketball-poster.jpg",
-  "/assets/nico/video/court-v2/nico-basketball.mp4",
   "/assets/3d/boltbot/canonical-boltbot.glb",
   "/assets/3d/nico/canonical-nico.glb",
 ];
