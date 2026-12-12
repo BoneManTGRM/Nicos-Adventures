@@ -49,7 +49,7 @@ export function newCity(district,difficulty='easy',monster='skullwing') {
     x:77,y:0,vx:0,vy:0,face:1,yaw:1,airTime:0,landTime:1,turn:0,walk:0,stride:0,idle:0,grounded:true,support:null,
     coyote:.09,jumpBuffer:0,jumpHeld:false,airFlaps:1,flight:0,glide:0,dive:false,diveStyle:null,
     haul:null,cling:null,smashPause:null,climbStride:0,wallDirection:0,throwPose:0,splashPose:0,slamDrive:0,flopWindup:0,grip:null,swipe:0,hand:0,roar:0,land:0,flap:0,slide:0,attackWait:0
-  },wrecks:{car:0,police:0,tank:0},score:0,cleared:0,combo:0,maxCombo:0,chainClock:0,charge:1,chunks:[],waves:[],events:[],done:false,finishWait:0};
+  },wrecks:{car:0,police:0,tank:0},score:0,fury:0,ultimate:0,cleared:0,combo:0,maxCombo:0,chainClock:0,charge:1,chunks:[],waves:[],events:[],done:false,finishWait:0};
 }
 function emit(s,kind,props={}) {s.events.push({kind,district:s.district,...props});}
 function hitBuilding(s,b,amount,direction,worldX,height,style,chunk) {
@@ -63,6 +63,7 @@ function hitBuilding(s,b,amount,direction,worldX,height,style,chunk) {
   b.hitX=clamp(worldX-b.x,-b.w*.49,b.w*.49);b.hitY=clamp(height,4,b.h-2);
   b.breakStyle=style;b.damageSites.push({x:b.hitX,y:b.hitY,side:Math.sign(b.hitX)||-direction,chunk});
   emit(s,'hit',{b,x:b.x+b.hitX,y:b.hitY,direction,style});s.score+=8;
+  if(style!=='ultimate')s.fury=Math.min(100,s.fury+(b.hp===0?18:3));
   if(b.hp===0){
     clearRooms(b);
     b.fall=.0001;b.fallDir=direction||1;s.cleared++;s.combo=s.chainClock>0?s.combo+1:1;
@@ -158,6 +159,21 @@ export function press(s,action,input={}){
   if(s.done || s.outcome || s.finishWait>0) return;
   const a=s.actor;
   if(action!=='attack')a.pendingPunch=null;
+  if(action==='power'){
+    if(s.fury<100)return;
+    s.fury=0;s.ultimate=1;a.roar=1;
+    emit(s,'ultimate',{x:a.x,y:a.y+60});
+    const cookie=s.monster==='gingerbread',quake=s.monster==='nacho';
+    const radius=quake?216:cookie?282:254;
+    for(const b of s.buildings){
+      if(Math.abs(a.x-b.x)>radius+b.w*.5)continue;
+      hitBuilding(s,b,quake?10:cookie?6:8,Math.sign(b.x-a.x)||a.face,a.x,b.h*.68,'ultimate');
+    }
+    if(cookie&&s.defense)s.defense.hp=Math.min(s.defense.maxHp,s.defense.hp+1);
+    if(!quake)s.charge=1;
+    hitTraffic(s,a.x,10,radius,4,0);
+    return;
+  }
   if(action==='climb'){toggleWallGrip(s);return;}
   if(action==='up'||action==='down'){
     const direction=action==='up'?1:-1;
@@ -225,6 +241,7 @@ function land(s,roof,impactSpeed){
 export function step(s,input,dt) {
   if(s.done)return;
   const a=s.actor,previousY=a.y; s.time+=dt;
+  s.ultimate=Math.max(0,s.ultimate-dt);
   if(s.outcome==='defeat'){
     s.downTime=Math.min(1,s.downTime+dt);
     const floor=a.support?.h||0;

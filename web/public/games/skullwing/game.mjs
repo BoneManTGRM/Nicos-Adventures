@@ -1,3 +1,6 @@
+import {newHunt,huntStep,huntPress,titans,titanIndex,specials,skins,avoidByJump} from './hunt.mjs';
+import {portrait,loadTitan} from './titan-art.mjs';
+import {career,award,objectives} from './progress.mjs';
 import {preloadSkullwing} from './skullwing-art.mjs';
 import {preloadJoints} from './jointed-motion.mjs';
 import {preloadNacho} from './nacho-art.mjs';
@@ -30,6 +33,7 @@ function reflectSelection(){
   const url=new URL(location.href);
   url.searchParams.set('city',cities[selected].slug);url.searchParams.set('mode',difficulty);
   url.searchParams.set('monster',monster);
+  if(city?.hunt)url.searchParams.set('fight','titan');else url.searchParams.delete('fight');
   if(url.searchParams.has('lang')||es)url.searchParams.set('lang',es?'es-MX':'en');
   history.replaceState(history.state,'',url);
 }
@@ -123,7 +127,123 @@ function audibleLabel(){
   el('audio').setAttribute('aria-pressed',String(sound));
   el('audio').setAttribute('aria-label',sound?t('Mute sound','Silenciar sonido'):t('Turn sound on','Activar sonido'));
 }
+const progress=career(read('trophies',{}));
+let bonus=-1;
+const huntKey=index=>'hunt-'+monster+'-'+difficulty+'-'+index;
+function showCount(){
+ el('total').textContent=progress.total+'/54';
+ el('vault').setAttribute('aria-label',t('Trophies','Trofeos')+' '+progress.total+'/54');
+}
+function buildLocker(){
+ el('medalTitle').textContent=t('Trophy vault','Sala de trofeos');
+ el('dismiss').setAttribute('aria-label',t('Close','Cerrar'));
+ el('rankNote').textContent=t('Earn stars in either mode to equip a new aura.','Gana estrellas en los dos modos para elegir un aura.');
+ el('skinList').replaceChildren(...skins.map(([en,mx,color,cost],i)=>{
+   const b=document.createElement('button');
+   b.textContent=t(en,mx)+(progress.total<cost?' · '+cost+'★':'');
+   b.disabled=progress.total<cost;b.dataset.skin=i;b.style.setProperty('--swatch',color);
+   b.setAttribute('aria-pressed',String(i===progress.skin));
+   b.onclick=()=>{progress.skin=i;write('trophies',progress);buildLocker();el('app').style.setProperty('--glow',color);el('skinList').children[i].focus();};
+   return b;
+ }));
+ const body=el('trophies');
+ body.replaceChildren();
+ const titles=[t('City','Ciudad'),t('Smash','Golpe'),t('Hunt','Caza')];
+ for(const v of titles){const strong=document.createElement('strong');strong.textContent=v;body.append(strong);}
+ names().forEach((n,i)=>{
+  const b=document.createElement('b');b.textContent=n;body.append(b);
+  for(const j of [i,i+9]){
+    const medal=document.createElement('span'),count=progress.medals[j];
+    medal.textContent='★'.repeat(count)+'☆'.repeat(3-count);body.append(medal);
+  }
+ });
+}
+el('vault').onclick=()=>{buildLocker();el('locker').showModal();};
+el('dismiss').onclick=()=>el('locker').close();
+function showChoice(){
+ const id=titanIndex[selected],boss=titans[id];
+ showCount();portrait(el('portrait'),id);
+ const best=Number(records[huntKey(selected)]);
+ el('bossName').textContent=boss.name+(best>0?' · '+best.toLocaleString(es?'es-MX':'en-US'):'  ›');
+ el('huntTitle').textContent=t('Titan Hunt','Caza titán');
+ el('localHunt').textContent=t('Hunt ','Cazar a ')+boss.name;
+ el('hunt').style.setProperty('--foe',boss.color);
+ el('typeTag').textContent=monster==='nacho'?t('Heavyweight','Peso pesado'):monster==='gingerbread'?t('Star baker','Dulce cósmico'):t('Sky titan','Titán alado');
+ el('app').style.setProperty('--glow',skins[progress.skin][2]);
+}
+function setArena(){
+ const hunt=!!city?.hunt;
+ el('app').classList.toggle('hunting',hunt);
+ el('duelHud').hidden=!hunt;
+ el('forecast').hidden=!hunt;
+ buttons.get('dash').hidden=!hunt;
+ for(const key of ['jump','attack','dash']){buttons.get(key).removeAttribute('aria-label');buttons.get(key).classList.remove('cue');}
+ const power=el('power');
+ if(hunt)document.querySelector('.ability-pad').append(power);
+ else document.querySelector('.game-hud').insertBefore(power,el('pause'));
+ el('targetHint').hidden=true;promptedObject=null;
+ el('hint').textContent='';hintUntil=0;
+ for(const id of ['combo','towerMeter','health'])el(id).hidden=true;
+ el('mapHud').hidden=hunt;
+}
+function gauge(){
+ const special=specials[monster],ready=city.fury>=100;
+ const button=el('power'),n=Math.floor(city.fury);
+ const name=t(special[0],special[1]);
+ const value=ready?'⚡ '+name:name+' '+n+'%';
+ if(el('powerText').textContent!==value)el('powerText').textContent=value;
+ button.classList.toggle('charged',ready);button.style.setProperty('--amount',n+'%');
+ button.style.setProperty('--element',special[2]);button.setAttribute('aria-disabled',String(!ready));
+ button.title=name+' (Q)';
+}
+function huntHud(){
+ const touch=matchMedia('(pointer: coarse)').matches;
+ const h=city.hunt,a=city.actor,boss=titans[h.id],warn=h.phase==='warn',active=h.phase==='attack';
+ const label=(id,str)=>{if(el(id).textContent!==str)el(id).textContent=str;};
+ label('fighterLife',el(monster).textContent);
+ label('life','♥'.repeat(h.life)+'♡'.repeat(h.maxLife-h.life));
+ label('enemy',boss.name+' · '+Math.ceil(100*h.hp/h.max)+'%');
+ label('clock',Math.floor(city.time/60)+':'+String(Math.floor(city.time%60)).padStart(2,'0'));
+ el('titanLife').firstElementChild.style.width=h.hp/h.max*100+'%';
+ el('duelHud').style.setProperty('--foe',boss.color);
+ const dash=buttons.get('dash');
+ label('dashName',h.cooldown>0?h.cooldown.toFixed(1)+'s':t('Dash','Esquiva'));
+ dash.setAttribute('aria-disabled',String(h.cooldown>0));
+ dash.setAttribute('aria-label',t('Dash','Esquiva'));
+ const status=el('forecast');
+ status.hidden=!!city.outcome;
+ const now=h.timer<.35;
+ const jump=avoidByJump(h);
+ const move={quake:t('Quake','Sismo'),crash:t('Body slam','Caída'),rush:t('Rush','Carga'),rift:t('Rift','Grieta'),shards:t('Icefall','Hielo'),shock:t('Pulse','Pulso')}[h.move];
+ let title;
+ if(warn)title=move+' · '+(jump?t('Jump','Salta'):t('Dash','Esquiva'))+(touch?'':jump?' [Space]':' [Shift]')+(now?t(' now!',' ¡ya!'):'');
+ else if(active)title=h.damaged?(h.evade>0?t('Perfect dash!','¡Esquiva perfecta!'):t('Get ready','Prepárate')):move;
+ else if(h.phase==='rest')title=t('Exposed · Smash!','¡Vulnerable! Golpea');
+ else title=touch?t('Hold Smash to close in','Mantén Golpe para acercarte'):t('Hold X to close in','Mantén X para acercarte');
+ const danger=warn||active;
+ status.classList.toggle('danger',danger);
+ status.classList.toggle('urgent',warn&&now);
+ if(status.firstElementChild.textContent!==title)status.firstElementChild.textContent=title;
+ status.lastElementChild.style.width=Math.max(0,h.timer/h.duration*100)+'%';
+ for(const [key,id,name] of [['jump','jumpName',t('Jump','Saltar')],['attack','smashName',a.grounded?t('Smash','Golpe'):t('Slam','Caer')]]){
+   label(id,name);buttons.get(key).setAttribute('aria-label',name);
+ }
+ buttons.get('jump').classList.toggle('cue',warn&&jump&&now);
+ dash.classList.toggle('cue',warn&&!jump&&now);
+ const combo=el('combo');combo.hidden=h.chain<2;label('combo','×'+h.chain);
+}
+function huntEvent(e){
+ switch(e.kind){
+  case 'enrage':callout(t('Phase 2','Fase 2'),.65);tone(95,48,.33,.05,'triangle');break;
+  case 'evade':tone(330,870,.12,.028,'triangle');break;
+  case 'strike':tone(143,39,.25,.06,'triangle');crunch(.16,1250,.09);break;
+  case 'titanHit':tone(175,43,.12,.05,'triangle');crunch(.075,1300,.065);break;
+  case 'perfect':callout(t('Perfect +150','Perfecto +150'),.8);tone(580,1120,.22);break;
+  case 'vanquish':callout(t('Titan down!','¡Titán vencido!'),1);crunch(.62,1450,.14);break;
+ }
+}
 function refreshCards(){
+  showChoice();
   el('launchCity').textContent=t('Play ','Jugar en ')+names()[selected];
   [...el('cards').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
 }
@@ -138,9 +258,11 @@ function makeCards(){
     }else{
       art=document.createElement('canvas');art.dataset.district=String(i);art.setAttribute('aria-hidden','true');
     }
-    const label=document.createElement('b');label.textContent=name;b.append(art,label);
+    const label=document.createElement('b');label.textContent=name;b.append(art,label);b.setAttribute('aria-label',name);
+    const count=progress.medals[i]+progress.medals[9+i];
+    if(count){const medal=document.createElement('span');medal.className='medal';medal.textContent='★ '+count+'/6';b.append(medal);}
     if(Number(records[recordKey(i)])>0){const best=document.createElement('small');best.className='record';best.textContent=t('Best ','Récord ')+Number(records[recordKey(i)]).toLocaleString(es?'es-MX':'en-US');b.append(best);}
-    b.addEventListener('click',()=>{selected=i;reflectSelection();el('launchCity').hidden=false;refreshCards();tone(290+i*60,360+i*60,.09,.02,'sine');});
+    b.addEventListener('click',()=>{selected=i;reflectSelection();el('launchCity').hidden=false;el('cityActions').hidden=false;refreshCards();tone(290+i*60,360+i*60,.09,.02,'sine');});
     return b;
   }));refreshCards();requestAnimationFrame(cardArt);
 }
@@ -197,7 +319,7 @@ function updateDifficulty(){
   const hard=difficulty==='hard';
   el('easy').setAttribute('aria-pressed',String(!hard));
   el('hard').setAttribute('aria-pressed',String(hard));
-  el('pitch').textContent=hard?t('Five hearts. Dodge the amber target.','Cinco corazones. Esquiva la mira ámbar.'):
+  el('pitch').textContent=hard?t('City 5 ♥ · Hunt 4 ♥. Faster bosses.','Ciudad 5 ♥ · Caza 4 ♥. Titanes más rápidos.'):
     monster==='gingerbread'?t('Fly over a rooftop, then belly flop through it.','Vuela sobre un techo y derríbalo de un panzazo.'):
     monster==='nacho'?t('Body-slam a tower. Throw a car.','Cae de panza sobre una torre. Lanza un auto.'):t('Smash at your own pace.','Derriba la ciudad a tu ritmo.');
 }
@@ -211,6 +333,7 @@ function syncInput(){
 function clearInput(){keys.clear();pointers.clear();syncInput();if(city)city.actor.pendingPunch=null;}
 function hint(text,seconds){el('hint').textContent=text;hintUntil=(city?.time||0)+seconds;}
 function setHint(intro=false){
+  if(city.hunt)return;
   const touch=matchMedia('(pointer: coarse)').matches;
   const h=city.actor.haul;
   if(city.actor.cling&&!h){
@@ -250,18 +373,20 @@ function setHint(intro=false){
   else hint(t(touch?'Roar shakes every nearby building.':'Press C to roar through nearby buildings.',touch?'Ruge para sacudir los edificios cercanos.':'Pulsa C para sacudir los edificios cercanos.'),6);
 }
 function callout(text,seconds=.9){el('callout').textContent=text;callUntil=city.time+seconds;}
-function begin(index,fromHistory=false){
+function begin(index,fromHistory=false,hunt=!!city?.hunt){
   if(mode==='menu'&&!fromHistory&&!history.state?.[playEntry]){
     history.pushState({...history.state,[playEntry]:true},'',location.href);
   }
-  parkedCity=null;selected=index;city=newCity(index,difficulty,monster);reflectSelection();recordBefore=Number(records[recordKey(index)])||0;audioStamp=blastStamp=floorStamp=-1;
+  parkedCity=null;selected=index;city=newCity(index,difficulty,monster);
+  if(hunt)newHunt(city);
+  city.skin=progress.skin;bonus=-1;setArena();reflectSelection();recordBefore=Number(records[hunt?huntKey(index):recordKey(index)])||0;audioStamp=blastStamp=floorStamp=-1;
   clearInput();closeDialog(false);setMode('play');render.reset();render.resize();last=0;acc=0;nextHud=0;
   lastHitTower=null;towerMeterUntil=0;hadFlight=false;helpStage=0;el('callout').textContent='';el('districtName').textContent=names()[index];
   el('minimap').replaceChildren(...city.buildings.map(b=>{const n=document.createElement('i');n.style.height=(3+b.h/20)+'px';if(b.landmark)n.dataset.landmark='true';return n;}));
   window.scrollTo(0,0);el('pause').focus({preventScroll:true});setHint(true);hud();render.render(city,0);schedule();
 }
 function showMenu(){
-  clearInput();closeDialog(false);parkedCity=city;city=null;setMode('menu');makeCards();el('start').focus({preventScroll:true});
+  clearInput();closeDialog(false);parkedCity=city;city=null;setArena();setMode('menu');makeCards();el('start').focus({preventScroll:true});
 }
 function leave(){
   if(history.state?.[playEntry])history.back();
@@ -274,17 +399,18 @@ window.addEventListener('popstate',()=>{
     if(isFighter(chosen))monster=chosen;
     difficulty=params.get('mode')==='hard'?'hard':'easy';
     const ix=Math.max(0,cities.findIndex(c=>c.slug===params.get('city')));
-    selected=ix;localize();
-    if(parkedCity?.monster===monster&&parkedCity.district===ix&&parkedCity.difficulty===difficulty){
-      city=parkedCity;parkedCity=null;setMode('play');render.resize();hud();render.render(city,0);
+    const hunt=params.get('fight')==='titan';selected=ix;localize();
+    if(parkedCity?.monster===monster&&parkedCity.district===ix&&parkedCity.difficulty===difficulty&&!!parkedCity.hunt===hunt){
+      city=parkedCity;parkedCity=null;setArena();setMode('play');render.resize();hud();render.render(city,0);
       el('districtName').textContent=names()[ix];el('pause').focus({preventScroll:true});
       showDialog(city.done?city.outcome:'pause');
-    }else begin(ix,true);
+    }else begin(ix,true,hunt);
   }else if(mode==='play'){
     showMenu();reflectSelection();
   }
 });
 function updateGrabButton(){
+  if(city?.hunt)return;
   const actor=city?.actor;
   const held=actor?.haul?.kind, clinging=!!actor?.cling, airborne=!!actor&&!actor.grounded;
   const wall=held==='wall', resident=held==='resident', plane=held==='plane';
@@ -384,6 +510,7 @@ el('targetHint').addEventListener('keydown',e=>{
 function hud(){
   updateGrabButton();
   el('score').textContent=city.score.toLocaleString(es?'es-MX':'en-US');
+  gauge();if(city.hunt){huntHud();return;}
   el('clearCount').textContent=city.cleared+' / '+city.buildings.length;
   el('clearCount').setAttribute('aria-label',t('Buildings down','Edificios derribados')+' '+el('clearCount').textContent);
   const wrecks=city.wrecks.car+city.wrecks.police+city.wrecks.tank;
@@ -416,6 +543,10 @@ function hud(){
 }
 function receive(e){
   render.event(e);effect(e);
+  if(city.hunt)huntEvent(e);
+  if(e.kind==='ultimate'){
+    callout(t(...specials[monster])+'!',.85);crunch(.4,1650,.15);tone(640,75,.58,.065,'triangle');
+  }
   if(e.kind==='hit'&&Math.abs(e.b.x-city.actor.x)<e.b.w/2+100){
     lastHitTower=e.b;towerMeterUntil=city.time+2.5;
   }
@@ -460,7 +591,8 @@ function receive(e){
   if(e.kind==='stomp'&&helpStage===2){helpStage=3;setHint();}
   if(e.kind==='defeat')showDialog('defeat');
   if(e.kind==='clear'){
-    const key=recordKey(city.district);records[key]=Math.max(Number(records[key])||0,city.score);
+    bonus=award(progress,city);write('trophies',progress);
+    const key=city.hunt?huntKey(city.district):recordKey(city.district);records[key]=Math.max(Number(records[key])||0,city.score);
     write('records',records);showDialog('clear');
   }
 }
@@ -468,7 +600,7 @@ function schedule(){if(!raf&&mode==='play'&&!dialog)raf=requestAnimationFrame(fr
 function frame(ts){
   raf=0;if(!city||dialog||mode!=='play')return;
   const dt=last?Math.min((ts-last)/1000,.075):0;last=ts;acc+=dt;
-  while(acc>=1/120&&!city.done){step(city,input,1/120);acc-=1/120;}
+  while(acc>=1/120&&!city.done){(city.hunt?huntStep:step)(city,input,1/120);acc-=1/120;}
   for(const e of city.events)receive(e);city.events.length=0;
   render.render(city,dt);if(city.time>=nextHud||city.done){hud();nextHud=city.time+.075;}
   if(hintUntil&&city.time>hintUntil){hintUntil=0;el('hint').textContent='';}
@@ -516,14 +648,38 @@ function showDialog(which){
     const pts=city.score.toLocaleString(es?'es-MX':'en-US');
     el('results').textContent=pts+' '+t('points','puntos')+' · '+(city.score>recordBefore?t('New best!','¡Nuevo récord!'):t('Best','Récord')+' '+recordBefore.toLocaleString());
   }
+  const mission=el('mission');
+  mission.replaceChildren(...objectives(city).map(([met,en,mx,value])=>{
+   const row=document.createElement('div'),star=document.createElement('i'),count=document.createElement('b');
+   row.dataset.met=String(met);star.textContent=met&&done?'★':'☆';count.textContent=value||'';
+   row.append(star,t(en,mx),count);return row;
+  }));
+  if(city.hunt){
+    const h=city.hunt;
+    el('dialogTitle').textContent=done?t('Titan defeated!','¡Titán vencido!'):lost?t('Try another round','Inténtalo de nuevo'):t('Titan Hunt','Caza titán');
+    el('dialogText').textContent=done?titans[h.id].name+'  ·  '+city.time.toFixed(1)+'s  ·  '+t('Best combo ×','Mejor combo ×')+city.maxCombo:t('Hold Smash to rush in. Jump above low attacks. Dash through marked zones just before impact. Strike after a miss.','Mantén Golpe para acercarte. Salta sobre ataques bajos y esquiva justo antes del impacto. Ataca cuando falle.');
+    if(!done)moves.textContent=touch?t('Tap Jump, then Smash in the air for a slam. Time a dash just before impact for bonus points.','Salta y pulsa Golpe en el aire para caer. Esquiva justo antes del impacto para sumar puntos.'):t('Arrows to move, Space to jump, X to smash or slam, Shift to dash and Q for your special.','Flechas para moverte, Espacio para saltar, X para golpear o caer, Shift para esquivar y Q para el especial.');
+    if(lost)el('results').textContent=t('Titan health ','Vida del titán ')+Math.ceil(100*h.hp/h.max)+'% · '+city.score+' '+t('points','puntos');
+  }
+  if(which==='pause'){
+    const desc=monster==='skullwing'?t('Skybreak stuns titans and recharges Roar.','Rayos aturde a los titanes y recarga Rugido.'):monster==='nacho'?t('Quake deals heavy damage.','Temblor causa mucho daño.'):t('Starfall restores one heart.','Estrellas recupera un corazón.');
+    moves.textContent+=' '+t('Tap the glowing special or press Q. ','Toca el especial brillante o pulsa Q. ')+desc;
+  }
+  if(done&&bonus>=0)el('results').textContent+=' · '+t('New aura','Nueva aura')+' '+t(...skins[bonus]);
   const options=lost?[[t('Try again','Reintentar'),()=>begin(selected)]]:done?[[t('Next city','Siguiente ciudad'),()=>begin((selected+1)%cities.length)],[t('Play again','Repetir'),()=>begin(selected)]]:
     [[t('Resume','Continuar'),()=>{closeDialog();schedule();}]];
+  if(which==='pause')options.push([t('Restart','Reiniciar'),()=>begin(selected)]);
   options.push([t('City select','Elegir ciudad'),leave]);
   el('dialogActions').replaceChildren(...options.map(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;return b;}));
   el('dialogActions').firstElementChild.focus({preventScroll:true});
 }
-const mapping={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',KeyZ:'jump',KeyX:'attack',KeyJ:'attack',KeyF:'extra',KeyR:'tear',KeyE:'grab',KeyC:'roar',KeyK:'roar',KeyV:'flop',KeyG:'climb',KeyT:'plane'};
+const mapping={KeyQ:"power",ShiftLeft:"dash",ShiftRight:"dash",ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',KeyZ:'jump',KeyX:'attack',KeyJ:'attack',KeyF:'extra',KeyR:'tear',KeyE:'grab',KeyC:'roar',KeyK:'roar',KeyV:'flop',KeyG:'climb',KeyT:'plane'};
 function act(action){
+  if(city.hunt){
+    huntPress(city,action,input);hud();return;
+  }
+  if(action==='power'&&city.fury<100){hint(t('Smash towers to charge your special.','Golpea edificios para cargar tu especial.'),2);return;}
+  if(action==='dash')return;
   if(city.monster!=='nacho'&&action==='roar'&&city.charge<.999)hint(t('Roar is recharging. Smash a tower to charge it faster.','El rugido se recarga. Golpea una torre para cargarlo antes.'),2.6);
   if(action==='flop'&&city.monster!=='gingerbread')return;
   press(city,action,input);updateGrabButton();
@@ -571,21 +727,27 @@ for(const id of fighters)el(id).onclick=()=>{
   monster=id;write('monster',id);reflectSelection();localize();
 };
 let launchRequest=0;
-el('launchCity').onclick=el('start').onclick=async()=>{
+el('launchCity').onclick=el('start').onclick=el('hunt').onclick=el('localHunt').onclick=async(event)=>{
+  const hunting=['hunt','localHunt'].includes(event.currentTarget.id);
   unlock();
   const request=++launchRequest,fighter=monster;
   const picture=fighterImage(fighter);
-  if(picture&&(!picture.complete||!picture.naturalWidth)){
-    el('startText').textContent=t('Loading…','Cargando…');
-    try { await picture.decode(); }
+  const pending=[];
+  if(picture&&(!picture.complete||!picture.naturalWidth))pending.push(picture.decode());
+  if(hunting)pending.push(loadTitan());
+  const title=el(hunting?'huntTitle':'startText');
+  if(pending.length){
+    title.textContent=t('Loading…','Cargando…');
+    try { await Promise.all(pending); }
     catch {
-      if(request===launchRequest)el('startText').textContent=t('Tap to retry','Toca para reintentar');
+      if(request===launchRequest)title.textContent=t('Tap to retry','Toca para reintentar');
       return;
     }
   }
   if(request!==launchRequest)return;
   el('startText').textContent=t('Smash the city','Aplasta la ciudad');
-  if(monster===fighter&&mode==='menu')begin(selected);
+  el('huntTitle').textContent=t('Titan Hunt','Caza titán');
+  if(monster===fighter&&mode==='menu'&&!el('locker').open)begin(selected,false,hunting);
 };
 el('pause').onclick=()=>showDialog('pause');
 el('controls').addEventListener('contextmenu',e=>e.preventDefault());

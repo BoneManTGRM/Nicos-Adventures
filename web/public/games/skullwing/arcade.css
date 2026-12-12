@@ -1,0 +1,925 @@
+@font-face {
+  font-family: Anton;
+  src: url(anton.ttf);
+  font-display: swap;
+}
+@font-face {
+  font-family: Nunito;
+  src: url(nunito.woff);
+  font-weight: 200 1000;
+  font-display: swap;
+}
+:root {
+  --ink: #0c0d20;
+  --acid: #d9ff5a;
+  --magenta: #fe6395;
+  --paper: #fff8ea;
+  font:
+    750 16px/1.28 Nunito,
+    system-ui,
+    sans-serif;
+}
+body {
+  background: #090b19;
+}
+#app {
+  background: radial-gradient(ellipse at 40% 13%, #312358aa, transparent 60%), var(--ink);
+}
+.bar {
+  background: #101127;
+  padding-inline: max(14px, 4vw, env(safe-area-inset-left)) max(14px, 4vw, env(safe-area-inset-right));
+}
+.bar .game-brand {
+  font:
+    400 19px/1 Anton,
+    sans-serif;
+  letter-spacing: 0.06em;
+  color: var(--paper);
+  transform: skewX(-6deg);
+}
+#vault {
+  width: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 9px;
+  color: #ffe28b;
+  font-weight: 950;
+  font-size: 13px;
+}
+#vault b {
+  color: #ffd151;
+  font-size: 16px;
+}
+#menu {
+  max-width: 1250px;
+  margin: auto;
+  padding: clamp(14px, 2vw, 30px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 18px 32px;
+}
+#menu .cover {
+  border-radius: 19px;
+  min-height: 0;
+  height: clamp(240px, 26vw, 354px);
+  box-shadow: inset 0 0 0 1px #fff3;
+  display: flex;
+  align-items: center;
+  padding: 0;
+  grid-template-columns: none;
+}
+#menu .cover-ink {
+  background:
+    linear-gradient(90deg, #121432b0, transparent 61%), linear-gradient(0deg, #10132788, transparent 22%);
+  z-index: -2;
+}
+#menu .cover-art {
+  z-index: -3;
+  background-position: center 58%;
+}
+#menu .cover .hero-copy {
+  display: block;
+  width: 54%;
+  max-width: 54%;
+  padding: 0 0 0 5%;
+  container-type: inline-size;
+  z-index: 0;
+}
+#menu .hero-copy h1 {
+  font:
+    400 31cqw/0.98 Anton,
+    sans-serif;
+  letter-spacing: -0.025em;
+  transform: skew(-9deg) rotate(-4deg);
+  margin: 0;
+  color: #fffaea;
+  filter: drop-shadow(3px 4px 0 #1d103d) drop-shadow(0 4px 9px #14062766);
+  -webkit-text-stroke: 0.025em #221138;
+  paint-order: stroke fill;
+}
+#app[data-monster='gingerbread'] #menu h1 {
+  font-size: 18.5cqw;
+  line-height: 1.04;
+}
+#typeTag {
+  display: inline-block;
+  padding: 4px 9px;
+  background: var(--acid);
+  font-size: clamp(10px, 4.7cqw, 13px);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 1000;
+  color: #17172b;
+  transform: skew(-6deg) rotate(-4deg);
+  margin: 0 0 6% 4%;
+}
+#menu .cover > img {
+  position: absolute;
+  top: 1%;
+  right: 1%;
+  left: auto;
+  bottom: auto;
+  width: 60%;
+  height: 99%;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 0 13px color-mix(in srgb, var(--glow) 37%, transparent))
+    drop-shadow(0 6px 4px #0c0c3099);
+  z-index: -1;
+}
+#menu .cover > #skullPoster {
+  width: 71%;
+  height: 98%;
+  top: 2%;
+  right: -6%;
+  object-position: center;
+}
+#menu .cover > #gingerbreadPoster {
+  right: 0;
+  width: 51%;
+}
+#hangar {
+  grid-column: 1;
+  display: grid;
+  gap: 15px;
+}
+#menu #fighters {
+  display: grid;
+  grid-template-columns: 1fr 0.95fr 1.3fr;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+}
+#menu #fighters button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: clamp(13px, 1.15vw, 16px);
+  text-align: left;
+  min-height: 56px;
+  line-height: 1.07;
+  border-radius: 12px;
+  font-weight: 950;
+  padding: 5px 9px;
+  background: #212340;
+  color: #f2efff;
+  border: 1px solid #494d75;
+}
+#menu #fighters button:before {
+  content: '';
+  flex: none;
+  width: 39px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #414176 url(skullwing-champion.webp) 54% 11% /188% no-repeat;
+  border: 1px solid #8880bc;
+}
+#menu #fighters #gingerbread:before {
+  background: #9c4b45 url(gingerbread-champion.webp) 52% 5% /158% no-repeat;
+}
+#menu #fighters #nacho:before {
+  background: #874330 url(nacho-champion.webp) 36% 2% /144% no-repeat;
+}
+#menu #fighters button[aria-pressed='true'] {
+  background: var(--acid);
+  color: #17152c;
+  border-color: #ffffdd;
+  box-shadow: 0 3px #748d2a;
+}
+#settings {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 48px;
+}
+#menu #modes {
+  margin: 0;
+  border: 1px solid #4b4875;
+  background: #080b1f;
+  flex: none;
+}
+#menu #modes button {
+  font-size: 15px;
+  min-height: 36px;
+  min-width: 67px;
+  font-weight: 1000;
+}
+#menu #pitch {
+  color: #d4d3ef;
+  max-width: none;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.24;
+}
+#choices,
+#cityActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+#choices button,
+#cityActions button {
+  border-radius: 13px;
+  min-height: 70px;
+  padding: 8px 10px;
+  font:
+    400 clamp(17px, 1.8vw, 25px)/1.08 Anton,
+    sans-serif;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+#choices #start {
+  background: linear-gradient(175deg, #ffffff40, transparent), var(--acid);
+  box-shadow:
+    0 5px #748b30,
+    0 8px 18px #07102055;
+  color: #16172a;
+}
+#hunt,
+#localHunt {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid #ffacc1;
+  box-shadow:
+    0 5px #8c244d,
+    0 8px 18px #07102055;
+  background: linear-gradient(120deg, #ff805f, #fa417b);
+  color: #21112d;
+}
+#hunt b {
+  font-weight: 400;
+}
+#hunt small {
+  display: block;
+  font:
+    1000 13px/1.3 Nunito,
+    sans-serif;
+  text-transform: none;
+  letter-spacing: 0;
+}
+#portrait {
+  width: clamp(54px, 5.2vw, 72px);
+  aspect-ratio: 1;
+  margin: -20px 0 -5px -6px;
+  filter: drop-shadow(1px 4px 1px #47182980);
+}
+#menu .selection {
+  grid-column: 2;
+  grid-row: 1/3;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+#menu .section-head h2,
+#locker h2,
+.dialog h2 {
+  font:
+    400 clamp(23px, 2.4vw, 32px)/1.08 Anton,
+    sans-serif;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  transform: skew(-6deg);
+}
+#menu .section-head {
+  align-items: center;
+  padding: 3px 0 14px;
+}
+#menu .section-head span {
+  letter-spacing: 0.085em;
+  font-weight: 1000;
+  color: #d2c8ef;
+}
+#menu .cards {
+  grid-template-rows: repeat(3, 1fr);
+  flex: 1;
+  gap: 9px;
+}
+#menu .district-card {
+  border-radius: 13px;
+  border-width: 2px;
+  min-height: 120px;
+  padding: 9px;
+  box-shadow: 0 4px #03061c;
+}
+#menu .district-card:before {
+  background: linear-gradient(0deg, #060719f5, transparent 80%);
+}
+#menu .district-card b {
+  font-size: clamp(14px, 1.4vw, 18px);
+  line-height: 1.08;
+  font-weight: 950;
+}
+#menu .district-card .medal {
+  position: absolute;
+  top: 6px;
+  left: 5px;
+  font-size: 11px;
+  background: #17142fde;
+  color: #ffdc65;
+  padding: 2px 4px;
+  border-radius: 5px;
+}
+#menu .district-card[aria-pressed='true'] {
+  box-shadow: 0 0 12px #c8ee5840;
+}
+#cityActions {
+  margin-top: 13px;
+  position: sticky;
+  bottom: max(7px, env(safe-area-inset-bottom));
+  z-index: 1;
+  background: #0d0e1ce6;
+  padding: 6px 3px 10px;
+  border-radius: 12px;
+}
+#cityActions button {
+  min-height: 42px;
+  text-align: center;
+  font:
+    950 14px/1.1 Nunito,
+    sans-serif;
+  text-transform: none;
+}
+@media (max-width: 900px) {
+  #menu {
+    display: block;
+    max-width: 640px;
+    padding: 14px 13px 30px;
+  }
+  #menu .cover {
+    height: clamp(173px, 48vw, 288px);
+    margin-bottom: 13px;
+    border-radius: 14px;
+  }
+  #menu .cover .hero-copy {
+    padding-left: 6%;
+  }
+  #menu .selection {
+    margin-top: 24px;
+  }
+  #menu .cards {
+    gap: 7px;
+  }
+  #menu .district-card {
+    min-height: clamp(89px, 23vw, 126px);
+    padding: 7px;
+  }
+  #menu .district-card b {
+    font-size: clamp(13px, 3.6vw, 17px);
+  }
+  #menu .section-head {
+    padding: 0 2px 12px;
+  }
+  #menu #fighters button {
+    padding: 5px 6px;
+    gap: 5px;
+    font-size: 13px;
+    min-height: 48px;
+  }
+  #menu #fighters button:before {
+    width: 31px;
+  }
+  #hangar {
+    gap: 11px;
+  }
+  #menu #pitch {
+    font-size: 13px;
+  }
+  #menu #modes button {
+    font-size: 14px;
+    min-width: 55px;
+    padding-inline: 8px;
+  }
+  #choices button {
+    min-height: 59px;
+    font-size: clamp(16px, 4.7vw, 22px);
+    padding-inline: 6px;
+  }
+  #choices .play-mark {
+    border-width: 7px 0 7px 10px;
+  }
+  #choices #start {
+    gap: 7px;
+  }
+  #portrait {
+    width: 49px;
+    margin: -15px -4px -4px -2px;
+  }
+  #hunt small {
+    font-size: 11.5px;
+  }
+}
+@media (max-width: 500px) {
+  .bar {
+    padding-inline: 12px;
+    gap: 8px;
+  }
+  .bar .game-brand {
+    font-size: 14px;
+  }
+  .home {
+    font-size: 13px;
+    gap: 7px;
+  }
+  .home .brand-mark {
+    scale: 0.82;
+  }
+  .bar .utilities {
+    gap: 5px;
+  }
+  .bar .utilities button {
+    width: 36px;
+    min-width: 34px;
+    padding: 0 5px;
+  }
+  #vault {
+    font-size: 12px;
+    padding: 0 6px;
+  }
+  #menu #fighters {
+    gap: 5px;
+  }
+  #menu #fighters button {
+    font-size: 12px;
+    gap: 4px;
+    padding: 4px;
+  }
+  #settings {
+    gap: 9px;
+  }
+  #menu #pitch {
+    font-size: 12px;
+  }
+}
+@media (max-width: 369px) {
+  .bar .game-brand,
+  .bar-divider {
+    display: none;
+  }
+  #menu #fighters button:before {
+    width: 23px;
+  }
+  #menu #fighters button {
+    font-size: 11px;
+  }
+  #choices {
+    gap: 7px;
+  }
+  #choices #hunt canvas {
+    width: 40px;
+  }
+  #menu .district-card b {
+    font-size: 12px;
+  }
+}
+@media (hover: hover) {
+  #menu button:hover,
+  .utilities button:hover,
+  #controls button:hover {
+    filter: brightness(1.18);
+  }
+}
+#locker,
+.dialog {
+  width: min(465px, 94vw);
+  background: linear-gradient(150deg, #302851, #15162d);
+  color: var(--paper);
+  padding: 21px;
+  border: 1px solid #725a98;
+  border-radius: 19px;
+  box-shadow: 0 13px 53px #020620b0;
+  max-height: 90dvh;
+  overflow: auto;
+}
+#locker::backdrop {
+  background: #060817ce;
+  backdrop-filter: blur(6px);
+}
+#locker h2 {
+  margin: 6px 0 15px;
+  color: var(--acid);
+}
+#locker p,
+#mission {
+  color: #d0ccec;
+  font-size: 14px;
+}
+#dismiss {
+  width: 38px;
+  height: 38px;
+  background: #514777;
+  border: 1px solid #b49bde;
+  border-radius: 50%;
+  float: right;
+  font-size: 22px;
+}
+#skinList {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 17px;
+}
+#skinList button {
+  color: #fff4db;
+  font-weight: 950;
+  font-size: 13px;
+  border: 1px solid #8279ad;
+  background: #262341;
+  border-radius: 9px;
+  padding: 8px;
+  min-height: 42px;
+}
+#skinList button:before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: 0 0 9px var(--swatch);
+  margin-right: 6px;
+}
+#skinList [aria-pressed='true'] {
+  border-color: var(--swatch);
+  color: var(--swatch);
+}
+#skinList button:disabled {
+  color: #b8b5d2;
+}
+#trophies {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr;
+  font-size: 14px;
+}
+#trophies > * {
+  padding: 7px 1px;
+  border-bottom: 1px solid #ffffff20;
+}
+#trophies :not(b) {
+  text-align: right;
+}
+#trophies span {
+  color: #ffd964;
+}
+#mission {
+  padding: 10px;
+  background: #10102799;
+  border-radius: 8px;
+  color: #ffe299;
+  font-size: 13px;
+  margin: 10px 0;
+}
+#results {
+  line-height: 1.5;
+}
+
+/* In-game HUD */
+#app[data-view='play'] #vault {
+  display: none;
+}
+.game-hud {
+  padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+  gap: clamp(6px, 2.5vw, 18px);
+  border-bottom: 1px solid #ffffff14;
+}
+.game-hud > div:first-child {
+  min-width: 0;
+}
+.game-hud strong {
+  font-weight: 950;
+  font-size: clamp(13px, 3.6vw, 17px);
+}
+#power {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #252740;
+  color: var(--element);
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--element) 55%, #23243d);
+  font-size: clamp(11px, 3vw, 14px);
+  font-weight: 1000;
+  line-height: 1.16;
+  padding: 4px;
+  touch-action: none;
+  user-select: none;
+}
+.game-hud #power {
+  width: clamp(86px, 28vw, 135px);
+  flex: none;
+  min-height: 35px;
+}
+#power i {
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto 0 0;
+  background: var(--element);
+  opacity: 0.25;
+  width: var(--amount);
+  transition: width 0.12s;
+}
+#power.charged {
+  background: var(--element);
+  color: #111126;
+  border-color: #fff;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--element) 45%, transparent);
+}
+#controls {
+  background: linear-gradient(#191a32, #0d0e20);
+  border-top: 1px solid #ffffff25;
+}
+#controls .pad button {
+  font-weight: 950;
+  border-radius: 12px;
+}
+#controls .pad button.held {
+  filter: brightness(1.35);
+}
+#controls [data-action='attack']:not(.carrying) {
+  background: var(--acid);
+  color: #191329;
+  border-color: #edffab;
+  box-shadow: inset 0 -3px 0 #0003;
+}
+#duelHud {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4vw;
+  background: #121329;
+  padding: 6px max(14px, env(safe-area-inset-right)) 7px max(14px, env(safe-area-inset-left));
+  border-bottom: 1px solid #393454;
+}
+#duelHud > div:not(#clock) {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  max-width: 460px;
+}
+#duelHud > div:last-child {
+  justify-self: end;
+  text-align: right;
+  color: var(--foe);
+}
+#duelHud b {
+  font-size: clamp(12px, 3.5vw, 16px);
+  font-weight: 1000;
+  white-space: nowrap;
+}
+#clock {
+  font:
+    400 21px/1 Anton,
+    sans-serif;
+  letter-spacing: 0.04em;
+}
+#life {
+  font: 900 clamp(16px, 4.7vw, 22px)/16px sans-serif;
+  letter-spacing: 2px;
+  color: #ff6590;
+}
+#titanLife {
+  height: 12px;
+  margin-block: 2px;
+  background: #34324c;
+  border-radius: 4px;
+  overflow: hidden;
+  transform: skewX(-12deg);
+}
+#titanLife i {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), #110f2825 0 10%), var(--foe);
+  transition: width 0.13s;
+}
+#forecast {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  top: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 9px;
+  background: #101126f2;
+  box-shadow: 0 3px 0 #05051a77;
+  overflow: hidden;
+  text-align: center;
+  color: var(--acid);
+  white-space: nowrap;
+}
+#forecast b {
+  display: block;
+  font-size: clamp(13px, 3.8vw, 18px);
+  font-weight: 1000;
+  padding: 8px 16px;
+}
+#forecast i {
+  display: block;
+  height: 4px;
+  background: currentColor;
+}
+#forecast.danger {
+  color: #ffbb93;
+}
+#forecast.urgent {
+  background: #ac1849;
+  color: white;
+}
+.hunting #combo {
+  top: 4%;
+  right: 2%;
+  transform: skewX(-7deg);
+  font: 400 clamp(17px, 4vw, 26px)/1 Anton;
+  color: #ffe280;
+}
+.hunting
+  #controls
+  .pad
+  button:is(
+    [data-action='up'],
+    [data-action='down'],
+    [data-action='grab'],
+    [data-action='roar'],
+    [data-action='extra'],
+    [data-action='tear'],
+    [data-action='flop'],
+    [data-action='climb'],
+    [data-action='plane']
+  ),
+.hunting :is(#targetHint, #hint, #towerMeter) {
+  display: none;
+}
+.hunting #controls {
+  padding-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right));
+  gap: clamp(10px, 4vw, 30px);
+}
+.hunting #controls .move-pad {
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: 1fr;
+  gap: 5px;
+  width: min(34%, 180px);
+}
+.hunting #controls .move-pad button {
+  grid-area: auto;
+  height: clamp(60px, 11vh, 85px);
+}
+.hunting #controls .ability-pad {
+  flex: 1;
+  max-width: 580px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.hunting #controls .ability-pad button {
+  width: 100%;
+  min-width: 0;
+  height: 64px;
+  padding: 2px;
+  font-size: clamp(12px, 3.3vw, 15px);
+}
+.hunting #controls [data-action='dash'] {
+  background: #30355b;
+  color: #bceeff;
+  border-color: #7288c9;
+}
+.hunting #controls [data-action='dash'] i {
+  font: 1000 28px/16px Nunito;
+}
+.hunting #controls [data-action='dash'][aria-disabled='true'] {
+  opacity: 0.65;
+}
+.hunting #controls button.cue {
+  background: #ff5986;
+  color: #151324;
+  box-shadow:
+    0 0 0 2px #fff7cb,
+    0 0 10px #ff7f55;
+}
+@media (max-width: 680px) and (orientation: portrait) {
+  .hunting #controls .ability-pad {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
+  }
+  .hunting #controls .ability-pad button {
+    height: clamp(49px, 7.6dvh, 65px);
+  }
+  .hunting #controls .move-pad {
+    align-self: end;
+  }
+  .hunting #controls [data-action='attack'] {
+    order: 4;
+  }
+  .hunting #controls #power {
+    order: 3;
+  }
+}
+@media (max-width: 360px) {
+  .game-hud {
+    gap: 5px;
+    padding-inline: 6px;
+  }
+  #duelHud {
+    gap: 7px;
+    padding-inline: 8px;
+  }
+  .hunting #controls .ability-pad button {
+    font-size: 11px;
+  }
+  .hunting #combo {
+    top: 16%;
+  }
+}
+@media (orientation: landscape) and (max-height: 570px) {
+  .hunting #controls .move-pad button,
+  .hunting #controls .ability-pad button {
+    height: 46px;
+    font-size: 12px;
+  }
+  .hunting #controls .move-pad {
+    width: min(26%, 154px);
+  }
+  #duelHud {
+    padding-block: 2px;
+  }
+  #duelHud > div:not(#clock) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  #duelHud b {
+    font-size: 12px;
+  }
+  #titanLife {
+    flex: 1;
+  }
+  #life {
+    font-size: 16px;
+  }
+  #clock {
+    font-size: 16px;
+  }
+  #forecast b {
+    font-size: 12px;
+    padding: 4px 12px;
+  }
+  .hunting #callout {
+    top: 19%;
+    font-size: 17px;
+  }
+}
+#dismiss {
+  position: relative;
+  z-index: 1;
+}
+#medalTitle {
+  padding-right: 40px;
+}
+#app[data-monster='gingerbread'] #menu .cover {
+  display: flex;
+  padding: 0;
+  gap: 0;
+}
+#app[data-monster='gingerbread'] #menu .hero-copy {
+  width: 54%;
+  flex: none;
+}
+#app[data-monster='gingerbread'] #menu .cover #gingerbreadPoster {
+  grid-area: auto;
+}
+#mission {
+  display: grid;
+  gap: 4px;
+}
+#mission div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+#mission i {
+  color: #aaa8c4;
+  font-size: 15px;
+  font-style: normal;
+}
+#mission [data-met='true'] i {
+  color: #ffdb62;
+}
+#mission [data-met='false'] {
+  color: #d0ccec;
+}
+#mission b {
+  margin-left: auto;
+  color: #fff;
+}
+@media (max-width: 369px) {
+  #choices #start {
+    font-size: 14px;
+  }
+}
+@media (orientation: landscape) and (max-height: 570px) {
+  #duelHud > div:last-child {
+    flex-direction: row-reverse;
+  }
+}

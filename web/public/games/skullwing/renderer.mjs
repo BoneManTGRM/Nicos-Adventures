@@ -1,3 +1,4 @@
+import {drawTitan,drawAura,drawSpecial} from './titan-art.mjs';
 import {drawGingerbread} from './gingerbread-art.mjs';
 import {drawNacho} from './nacho-art.mjs';
 import {drawPerson} from './pedestrian-art.mjs';
@@ -22,7 +23,7 @@ export class Renderer {
     this.sampleSeconds=0;this.sampleFrames=0;this.stableSeconds=0;
     this.reduced=reduced;this.smashFX=new SmashFX(reduced);this.reset();
   }
-  reset(){this.smashFX.clear();this.camera=0;this.lift=0;this.shake=0;this.parts=[];this.rings=[];this.frame=0;this.foot=0;this.turnFace=1;}
+  reset(){this.smashFX.clear();this.camera=0;this.lift=0;this.shake=0;this.parts=[];this.rings=[];this.labels=[];this.frame=0;this.foot=0;this.turnFace=1;}
   resize(){
     const box=this.canvas.getBoundingClientRect();if(!box.width||!box.height)return;
     this.maxRatio=Math.min(window.devicePixelRatio||1,1.75);
@@ -58,7 +59,12 @@ export class Renderer {
     }
     if(this.parts.length>205)this.parts.splice(0,this.parts.length-205);
   }
-  event(e) {
+  event(e){
+    if(e.kind==='titanHit'||e.kind==='collapse'){
+      this.labels.push({x:e.b?.x??e.x,y:e.b?e.b.h*.7:e.y,age:0,text:e.b?'+'+(100*e.combo+e.b.collapsePoints):'−'+e.damage});
+      if(!e.b){this.shake=Math.max(this.shake,2.8);this.burst(e.x,e.y,10,'spark');}
+    }
+    if(e.kind==='vanquish'||e.kind==='ultimate'){this.shake=5;this.burst(e.x,e.y,36,'spark');}
     this.smashFX.reduced=this.reduced;
     this.smashFX.event(e);
     if(e.kind==='wallRip'||e.kind==='wallBreak'){this.burst(e.x,e.y,16,'chips');this.shake=Math.max(this.shake,2.7);}
@@ -90,17 +96,19 @@ export class Renderer {
   }
   render(s,dt){
     this.pace(dt);
-    const c=this.ctx,W=this.width,H=this.height;if(!W||!H)return;
+    const factor=s.hunt?Math.min(this.width/410,this.height/264):1;
+    const c=this.ctx,W=this.width/factor,H=this.height/factor;if(!W||!H)return;
     this.frame+=dt;const a=s.actor, look=W*.42-clamp(a.vx*.15,-27,27);
     const target=clamp(a.x-look,0,Math.max(0,s.length-W));
     this.camera+=(target-this.camera)*(1-Math.exp(-7.5*dt));
-    const base=H*(H<W*.63?.84:.78);
-    const up=Math.max(0,a.y+152+36-base);
+    if(s.hunt)this.camera=(410-W)/2;
+    const base=H*(s.hunt?.75:H<W*.63?.84:.78);
+    const up=s.hunt?Math.max(0,a.y+136-base):Math.max(0,a.y+152+36-base);
     this.lift+=(up-this.lift)*(1-Math.exp(-11*dt));
     const ground=base+this.lift, camera=this.camera,t=s.time;
     this.shake=Math.max(0,this.shake-dt*15);
     c.setTransform(this.pixel,0,0,this.pixel,0,0);
-    c.save();
+    c.save();c.scale(factor,factor);
     const shake=this.reduced?0:this.shake;
     c.translate(Math.sin(t*73)*shake*.62,Math.cos(t*88)*shake*.4);
     const targetRoom=reachableRoom(s);
@@ -131,6 +139,8 @@ export class Renderer {
     for(const pulse of s.air.flashes)drawAirFlash(c,pulse);
     if(a.dive&&a.diveStyle==='meteor')drawMeteorTrail(c,a,t,this.reduced);
     if(s.defense)drawDefense(c,s,this.reduced,'back');
+    if(s.hunt)drawTitan(c,s,this.reduced);
+    drawAura(c,s,this.reduced);
     const shadeHeight=a.support?.h||0;
     c.fillStyle='rgba(15,13,28,.37)';c.beginPath();c.ellipse(a.x,-shadeHeight+2,Math.max(11,40-(a.y-shadeHeight)*.09),5,0,0,Math.PI*2);c.fill();
     const foot=Math.floor(a.stride/Math.PI);
@@ -178,6 +188,14 @@ export class Renderer {
       else{c.beginPath();c.moveTo(-p.size,0);c.lineTo(1,-p.size*.7);c.lineTo(p.size*.76,1);c.lineTo(0,p.size*.55);c.closePath();c.fill();}
       c.restore();
     }this.parts=this.parts.filter(p=>p.life>0);
+    drawSpecial(c,s,this.reduced);
+    for(const label of this.labels){
+      label.age+=dt;
+      c.save();c.font='19px Anton, sans-serif';c.fillStyle='#fff1a8';c.strokeStyle='#2a173d';c.lineWidth=4;c.textAlign='center';c.globalAlpha=clamp((.77-label.age)*3,0,1);
+      const y=-label.y-34-(this.reduced?0:label.age*41);
+      c.strokeText(label.text,label.x,y);c.fillText(label.text,label.x,y);c.restore();
+    }
+    this.labels=this.labels.filter(p=>p.age<.77);
     if(s.defense)drawDefense(c,s,this.reduced,'front');
     c.restore();c.restore();
   }
