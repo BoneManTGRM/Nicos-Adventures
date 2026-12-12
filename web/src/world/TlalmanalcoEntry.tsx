@@ -7,8 +7,8 @@ export function TlalmanalcoEntry({ es }: { es: boolean }) {
       <div className="starfall-entry__copy">
         <h2 id="tlalmanalco-title">Tlalmanalco</h2>
         <p>{es
-          ? "Juega como El Rayo. Busca cinco flores, entra a la iglesia de San Luis Obispo y mira la erupción del Popocatépetl."
-          : "Play as El Rayo, the masked luchador. Find five flowers, step inside San Luis Obispo church and watch Popocatépetl erupt."}</p>
+          ? "Gana la Copa del Volcán con El Rayo, toca las campanas de San Luis Obispo y encuentra a Chispa. ¡Consigue seis medallas para la fiesta!"
+          : "Win the Volcano Cup as El Rayo, ring the bells of San Luis Obispo and bring Chispa home. Earn six medals for the fiesta!"}</p>
         <a data-testid="open-tlalmanalco" href={es ? "/games/tlalmanalco/?lang=es-MX" : "/games/tlalmanalco/?lang=en"}>
           {es ? "Explorar Tlalmanalco" : "Explore Tlalmanalco"}
         </a>

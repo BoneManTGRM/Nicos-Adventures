@@ -1,3 +1,7 @@
+import {puppy} from './chispa.js';
+import {twilight} from './twilight.js';
+import {cupArt} from './cup.js';
+import {dogSpot,market,distance} from './journey.js';
 import * as T from 'three';
 import {peaks,volcano} from './summits.js';
 import {buildNave} from './nave.js';
@@ -51,10 +55,18 @@ export function stage(canvas,reduce) {
   Object.assign(sun.shadow.camera,{left:-37,right:37,top:37,bottom:-37,near:.5,far:100});
   sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.normalBias=.036; sun.shadow.bias=-.00025; sun.shadow.radius=2;
-  scene.add(sun,sun.target,new T.HemisphereLight(0xfffafa,0xffdbd3,1.97));
+  const hemi=new T.HemisphereLight(0xfffafa,0xffdbd3,1.97);
+  scene.add(sun,sun.target,hemi);
   const {sky,water,reveal,animateValley}=buildTown(scene);
   const animateVolcano=volcano(sky);
-  let ridge;
+  const lights=twilight(scene,sky,sun,hemi,reduce);
+  const drawCup=cupArt(scene,reduce);
+  let ridge,night;
+  function lighting(p,t,dt,story,celebrate){
+    const goal=story.night?1:0;
+    night=reduce||night===undefined?goal:T.MathUtils.clamp(goal,night-dt*.86,night+dt*.86);
+    lights(t,dt,night,celebrate,p);
+  }
   const lookoutCam=new T.PerspectiveCamera(38,1,.1,170);
   lookoutCam.position.set(0,13,9);
   lookoutCam.rotation.x=.143;
@@ -67,12 +79,55 @@ export function stage(canvas,reduce) {
     return shadow;
   }
   const feet=shadow(1.46);
+  const dog=puppy(),pawShadow=shadow(1.22);
+  scene.add(dog.root);
+  const paw=place(scene,new T.Sprite(new T.SpriteMaterial({
+    map:canvasMap(128,128,c=>{
+      c.fillStyle='#fff7c9';c.beginPath();c.arc(64,60,54,0,tau);c.fill();
+      c.strokeStyle='#782a43';c.lineWidth=5;c.stroke();
+      c.fillStyle='#d84738';
+      for(const [x,y,w,h,r] of [[64,76,25,20,0],[29,55,9,13,-.46],[51,34,10,14,-.2],[77,34,10,14,.2],[99,55,9,13,.46]]){
+        c.beginPath();c.ellipse(x,y,w,h,r,0,tau);c.fill();
+      }
+    }),transparent:true,depthWrite:false
+  })),0,2,0,.88);
+  let lastDogMode;
+  function walkDog(p,s,t,dt,cup){
+    const follows=s.quest===2||(s.quest===3&&s.pet);
+    const home=s.quest===3&&!s.pet;
+    const fixed=home?{x:market.x+1.45,z:market.z+.26}:dogSpot;
+    const pos=dog.root.position;
+    const showing=!cup&&(follows||distance(fixed,p)<29);
+    dog.root.visible=pawShadow.visible=showing;
+    paw.visible=!cup&&(s.quest<2&&distance(p,dogSpot)<20||s.quest===2&&distance(p,market)<20);
+    if(paw.visible){
+      const target=s.quest===2?market:dogSpot;
+      paw.position.set(target.x,(s.quest===2?2.6:1.8)+(reduce?0:.1*Math.cos(t*3)),target.z);
+    }
+    if(!showing){lastDogMode=null;return}
+    const run=p.speed>.1&&p.pose<=0;
+    const side=.99,back=run?1.05:-.04;
+    const a=p.yaw;
+    const goal=follows?{x:p.x+side*Math.cos(a)+back*Math.sin(a),z:p.z-side*Math.sin(a)+back*Math.cos(a)}:fixed;
+    // Approach a spot beside El Rayo, snapping only across fast travel.
+    if(distance(goal,pos)>6||lastDogMode==null||!follows)pos.set(goal.x,0,goal.z);
+    lastDogMode=s.quest;
+    const d=distance(goal,pos),k=Math.min(1-Math.exp(-6*dt),7*dt/Math.max(.01,d));
+    const angle=d>.23?Math.atan2(goal.x-pos.x,goal.z-pos.z):
+      (follows&&!run?p.yaw-.22:distance(pos,p)<6?Math.atan2(p.x-pos.x,p.z-pos.z):.65);
+    const turn=angle-dog.root.rotation.y;
+    dog.root.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-9*dt));
+    pos.x+=(goal.x-pos.x)*k;pos.z+=(goal.z-pos.z)*k;
+    pos.y=groundLevel(pos.x,pos.z)+bridgeY(pos.z)+ringHeight(pos.x,pos.z);
+    pawShadow.position.copy(pos);pawShadow.position.y+=.028;
+    dog.animate(t,dt,Math.min(1,d),p.pose>0||(!follows&&distance(pos,p)<3));
+  }
   const locals=[
     ['dog',2.35,10.55,-.76],['vendor',-3.6,8.2,.64],['cat',-3.15,11.75,.12],
     ['musician',-3.5,-1.2,1.13],['vendor',-12.8,3.65,.1],['cat',8,-8.76,.4],
     ['musician',12.6,-2,-1.2],['dog',-3,-10,.72],
     ['musician',-2,-33.1,.42],['dog',2.8,-32.4,-.7],['cat',-43,-.9,.7],
-    ['vendor',-37,.13,-.75],['dog',38,1.25,.86],['cat',44,1.43,-.57],
+    ['vendor',-37,.13,-.75],['cat',44,1.43,-.57],
     ['musician',5.2,43,-1.1],['vendor',-5.1,45,1.4],['dog',-5.3,48,1.45],
   ].map(([kind,x,z,a],i)=>{
     const actor=makeLocal(kind,i+1);
@@ -154,7 +209,8 @@ export function stage(canvas,reduce) {
     nave.animate(t);
     renderer.render(nave.scene,indoorCamera);
   }
-  function draw(p,t,dt) {
+  function draw(p,t,dt,story={},cup=null,celebrate=false) {
+    hero.dress(story.style||'rayo',!!story.best);
     if(p.inside){drawNave(p,t,dt);return}
     if(hero.root.parent!==scene)scene.add(hero.root,feet);
     hero.root.visible=feet.visible=true;
@@ -187,7 +243,15 @@ export function stage(canvas,reduce) {
     const cy=Math.max(y+2.83+2.4*millFrame+.92*lake+jump*.36,groundLevel(cx,cz)+1.18);
     camera.position.set(cx,cy,cz);
     camera.rotation.set(-.113+.20*porch+.196*scenic-.107*millFrame+.12*cabin+.065*deck-.019*lake-p.pitch,yaw,0,'YXZ');
+    if(cup){
+      const d=Math.max(11.9,4.94/(Math.tan(camera.fov*Math.PI/360)*camera.aspect)+2.55);
+      camera.position.set(0,.35+d*.846,46.48+d*.533);
+      camera.lookAt(0,.35,46.48);
+    }
     sky.position.copy(camera.position);
+    lighting(p,t,dt,story,celebrate);
+    walkDog(p,story,t,dt,cup);
+    drawCup(cup,t,dt);
     animateVolcano(t,reduce,0);
     reveal(p,camera.position);
     if(!ridge&&(p.z< -10||p.sightings===7))ridge=buildRidge(scene);
@@ -214,7 +278,7 @@ export function stage(canvas,reduce) {
         s.scale.setScalar(.155+.105*Math.sin(t*5+k));
       });
     });
-    dust.visible=climb<.91;
+    dust.visible=!cup&&climb<.91&&night<.72;
     if(!reduce&&dust.visible){
       petals.forEach(([u,v,w],i)=>{
         temp.position.set(x+u+Math.sin(t+v)*.42,(v+10-t*.52%10)%10,w+z);
@@ -232,7 +296,8 @@ export function stage(canvas,reduce) {
     if(particles.length){spray.instanceMatrix.needsUpdate=true;particles=particles.filter(b=>b.y>groundLevel(b.x,b.z))}
     renderer.render(scene,camera);
   }
-  function outlook(t,eruption,markers){
+  function outlook(t,eruption,markers,p,dt,story,celebrate){
+    lighting(p,t,dt,story,celebrate);
     ridge?.hide();
     sky.position.copy(lookoutCam.position);
     animateVolcano(t,reduce,eruption);

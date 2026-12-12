@@ -21,7 +21,7 @@ nav { display:flex;gap:clamp(6px,1.3vw,12px);pointer-events:auto; }
 nav button,#actions button {width:var(--unit);height:var(--unit);display:flex;justify-content:center;align-items:center;color:var(--ink); }
 #location { text-align:center;padding:9px 19px 10px; }
 #location strong { display:block;font:bold clamp(21px,2vw,27px)/1.05 Georgia,"Times New Roman",serif;letter-spacing:-.7px; }
-#location>div { display:flex;align-items:center;justify-content:center;gap:4px;margin-top:4px;color:#735949;font-size:14px;white-space:nowrap; }
+#location>.skyTime { display:flex;align-items:center;justify-content:center;gap:4px;margin-top:4px;color:#735949;font-size:14px;white-space:nowrap; }
 #location svg { width:17px;height:17px; }
 #location i { width:4px;height:4px;border-radius:50%;background:#b89b79;margin:0 1px; }
 #counter { width:auto; gap:6px; padding:0 15px; font-weight:750; white-space:nowrap;font-size:clamp(16px,1.5vw,20px); }
@@ -81,7 +81,7 @@ p {font-weight:550; margin:10px auto 14px;color:#65483f;text-wrap:pretty;}
  #location {padding:8px 10px}
  nav {gap:5px;}
  #location strong {font-size:clamp(18px,5.3vw,23px)}
- #location>div {font-size:12px;gap:3px;margin-top:3px}
+ #location>.skyTime {font-size:12px;gap:3px;margin-top:3px}
  #location svg {width:14px;height:14px}
  #counter {padding:0 9px;gap:4px;font-size:15px}
  #stick {left:calc(16px + env(safe-area-inset-left));width:clamp(95px,26vw,124px)}
@@ -89,10 +89,10 @@ p {font-weight:550; margin:10px auto 14px;color:#65483f;text-wrap:pretty;}
  #toast {font-size:14px;bottom:calc(env(safe-area-inset-bottom) + 15px)}
 }
 @media (max-width:410px) {
- #location>div {gap:2px}
+ #location>.skyTime {gap:2px}
  #location {padding-inline:7px;}
  #location svg {width:13px;height:13px}
- #location>div {font-size:11.5px;}
+ #location>.skyTime {font-size:11.5px;}
  #counter {padding-inline:7px;}
  :lang(es) #location svg { display:none; }
 }
@@ -110,7 +110,7 @@ p {font-weight:550; margin:10px auto 14px;color:#65483f;text-wrap:pretty;}
  #actions {flex-direction:row;align-items:flex-end}
  #actions #jump {width:61px;height:61px}
  #location {padding:6px 14px}
- #location>div {font-size:12px;margin-top:1px}
+ #location>.skyTime {font-size:12px;margin-top:1px}
  #location strong {font-size:19px}
  #toast {padding:6px 14px;bottom:6px;font-size:14px;}
 

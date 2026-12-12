@@ -273,7 +273,7 @@ export function buildTown(scene) {
     }
   }
   flagLine(scene,p,-7.8,41,7.8,41,6.6,1.02);
-  flagLine(scene,p,-7.8,51,7.8,51,6.6,1.02);
+  flagLine(scene,p,-7.8,55.5,7.8,55.5,6.6,1.02);
   flagLine(scene,p,-9,-34,9,-34,7.9,1.23);
   flagLine(scene,p,-49,-13,-33,-13,6.2,.95);
   for(const side of [-1,1]){
