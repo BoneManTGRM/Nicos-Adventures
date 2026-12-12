@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {summits} from './summits.js';
 
 // Paint a seamless panorama around the camera. The small facets are individual
 // ridges in the snow, with a separate foreground treeline for each summit.
@@ -69,10 +70,13 @@ export function valley() {
     }
     c.restore();
   }
-  peak(540,215,1.1); peak(1630,194,.83); peak(2120,179,.63); peak(3160,153,1);
+  peak(540,215,1.1); peak(1510,142,.66); peak(3160,153,1);
+  c.save(); c.translate(w/2,horizon); summits(c,poly); c.restore();
   ridge(622,24,'#749eb7');
   ridge(649,31,'#6bafad',true);
   ridge(680,20,'#53998a',true);
+  ridge(730,31,'#438a74',true);
+  ridge(765,41,'#387566',true);
   const tex=new T.CanvasTexture(canvas);
   tex.colorSpace=T.SRGBColorSpace; tex.wrapS=T.RepeatWrapping;
   const geo = new T.PlaneGeometry(1,1,192,1);

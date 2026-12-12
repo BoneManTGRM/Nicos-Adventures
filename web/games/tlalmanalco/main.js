@@ -12,6 +12,8 @@ const storageKey='nicos-world:tlalmanalco:v1';
 let es=(new URLSearchParams(location.search).get('lang')||navigator.language).startsWith('es');
 const tr=(en,mx)=>es?mx:en;
 let game,p=newPlayer(),sounding=false,t=0,finish=0,last=0,paused=false;
+let lookout=false,eruption=0;
+const markers=document.querySelectorAll('#summits span');
 let stick=null,swipe=null,right=0,forward=0,timer,stamp='';
 const keys=new Set();
 try{p=restore(JSON.parse(sessionStorage.getItem(storageKey)))}catch{}
@@ -114,9 +116,22 @@ function openMap(){
     if(!p.route.length){toast(tr('Try moving a step first.','Da un paso e inténtalo otra vez.'));return}
     toast((es?f.es:f.en)+' · '+tr('Guided walk','Paseo guiado'));
   }));
+  choice(tr('View both peaks','Ver las dos cumbres'),()=>viewPeaks(true));
   choice(tr('Back to town','Volver al pueblo'),close);
   if(complete)choice(tr('Play again','Volver a jugar'),restart);
 }
+function viewPeaks(value){
+  lookout=value;eruption=0;
+  $('summits').hidden=!value;
+  document.body.classList.toggle('lookout',value);
+  if(value){
+    $('return').textContent=tr('Back to town','Volver al pueblo');
+    $('erupt').textContent=tr('Watch an eruption','Ver una erupción');
+    close();$('return').focus({preventScroll:true});
+  } else {release();canvas.focus({preventScroll:true})}
+}
+$('return').onclick=()=>viewPeaks(false);
+$('erupt').onclick=()=>{eruption=3.3};
 $('close').onclick=close;
 panel.oncancel=e=>{e.preventDefault();if(game)close()};
 $('atlas').onclick=$('counter').onclick=openMap;$('pause').onclick=pause;
@@ -176,6 +191,10 @@ window.addEventListener('keydown',e=>{
     if(e.code==='KeyM'&&panel.dataset.view==='map'&&!e.repeat)close();
     return;
   }
+  if(lookout){
+    if(e.code==='Escape'||e.code==='KeyM')viewPeaks(false);
+    return;
+  }
   if(movement.includes(e.code)){keys.add(e.code);e.preventDefault();return}
   if(e.repeat)return;
   if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();jump()}
@@ -188,7 +207,7 @@ window.addEventListener('blur',release);
 window.addEventListener('pagehide',()=>{release();save();music.toggle(false)});
 window.addEventListener('pageshow',()=>{if(sounding&&!paused)music.toggle(true)});
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden&&game&&!paused)pause();
+  if(document.hidden&&game&&!paused){if(lookout)viewPeaks(false);pause()}
 });
 function pickup(i){
   const f=flowers[i];
@@ -201,6 +220,11 @@ function frame(now){
   if(paused||document.hidden)return;
   const dt=last?Math.min(.14,(now-last)/1000):1/60;
   last=now;t+=dt;
+  if(lookout){
+    eruption=Math.max(0,eruption-dt);
+    game.outlook(t,1.65*Math.sin(eruption*Math.PI/3.3),markers);
+    return;
+  }
   const press=(...codes)=>Number(codes.some(k=>keys.has(k)));
   const input=finish?{right:0,forward:0,pan:0}:{
     right:right+press('KeyD','ArrowRight')-press('KeyA','ArrowLeft'),

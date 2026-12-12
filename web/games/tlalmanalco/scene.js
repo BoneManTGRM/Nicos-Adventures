@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {peaks,volcano} from './summits.js';
 import {buildTown} from './town.js';
 import {makeHero} from './hero.js';
 import {makeLocal} from './locals.js';
@@ -49,6 +50,10 @@ export function stage(canvas,reduce) {
   sun.shadow.normalBias=.036; sun.shadow.bias=-.00025; sun.shadow.radius=2;
   scene.add(sun,sun.target,new T.HemisphereLight(0xfffafa,0xffdbd3,1.97));
   const {sky,water,reveal}=buildTown(scene);
+  const animateVolcano=volcano(sky);
+  const lookoutCam=new T.PerspectiveCamera(38,1,.1,170);
+  lookoutCam.position.set(0,13,9);
+  lookoutCam.rotation.x=.143;
   const hero=makeHero();scene.add(hero.root);
   const soft=halo(), blossom=bloom();
   function shadow(size) {
@@ -109,6 +114,9 @@ export function stage(canvas,reduce) {
     camera.aspect=innerWidth/innerHeight;
     camera.fov=T.MathUtils.clamp(70-10*camera.aspect,55,65);
     camera.updateProjectionMatrix();
+    lookoutCam.aspect=camera.aspect;
+    lookoutCam.fov=Math.max(30,Math.atan(.303/camera.aspect)*360/Math.PI);
+    lookoutCam.updateProjectionMatrix();
     renderer.setPixelRatio(Math.min(devicePixelRatio,2,Math.sqrt(1900000/(innerWidth*innerHeight))));
     renderer.setSize(innerWidth,innerHeight,false);
   }
@@ -125,6 +133,7 @@ export function stage(canvas,reduce) {
     camera.position.set(x+Math.sin(yaw)*dist,y+2.83+jump*.36,z+Math.cos(yaw)*dist);
     camera.rotation.set(-.113-p.pitch,yaw,0,'YXZ');
     sky.position.copy(camera.position);
+    animateVolcano(t,reduce,0);
     reveal(p,camera.position);
     water.offset.x=-t*.037;
     locals.forEach(({root,animate,a},i)=>{
@@ -162,5 +171,18 @@ export function stage(canvas,reduce) {
     if(particles.length){spray.instanceMatrix.needsUpdate=true;particles=particles.filter(b=>b.y>0)}
     renderer.render(scene,camera);
   }
-  return {draw,burst};
+  function outlook(t,eruption,markers){
+    sky.position.copy(lookoutCam.position);
+    animateVolcano(t,reduce,eruption);
+    reveal(lookoutCam.position,lookoutCam.position);
+    dust.visible=false;
+    renderer.render(scene,lookoutCam);
+    dust.visible=true;
+    peaks.forEach((peak,i)=>{
+      const screen=peak.clone().add(sky.position).project(lookoutCam);
+      markers[i].style.left=(screen.x+1)*50+'%';
+      markers[i].style.top=(1-screen.y)*50+'%';
+    });
+  }
+  return {draw,burst,outlook};
 }
