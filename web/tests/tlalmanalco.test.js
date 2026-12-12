@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { flowers, start, walkable } from '../games/tlalmanalco/layout.js';
-import { all, findRoute, newPlayer, restore, step } from '../games/tlalmanalco/play.js';
+import { flowers, start, walkable, insideNave, nearDoor } from '../games/tlalmanalco/layout.js';
+import { all, findRoute, newPlayer, restore, step, visitChurch } from '../games/tlalmanalco/play.js';
 
 const idle = {right:0,forward:0,pan:0};
 const tick=(p,input=idle,onPick=()=>{})=>step(p,1/60,input,onPick);
 
 describe('Tlalmanalco',()=>{
-  it('keeps Mariposa on the bridge and lets her cross into town',()=>{
+  it('keeps El Rayo on the bridge and lets him cross into town',()=>{
     const p=newPlayer();
     for(let i=0;i<90;i++) tick(p,{...idle,right:1});
     expect(p.x).toBeLessThan(1.5);
@@ -48,5 +48,40 @@ describe('Tlalmanalco',()=>{
   it('discards invalid saved positions and transient actions',()=>{
     expect(restore({collected:3,x:-9,z:9,vy:3,pose:1})).toEqual({...newPlayer(),collected:3});
     expect(restore({collected:99})).toEqual(newPlayer());
+  });
+});
+
+describe('San Luis church',()=>{
+  it('enters and leaves at a walkable location without losing the quest',()=>{
+    const p={...newPlayer(),collected:7,minutes:529,route:[flowers[4]]};
+    visitChurch(p,false);
+    expect(nearDoor(p)).toBe(true);
+    expect(walkable(p.x,p.z)).toBe(true);
+    visitChurch(p,true);
+    expect(p.inside).toBe(true);
+    expect(p.route).toEqual([]);
+    expect(insideNave(p.x,p.z)).toBe(true);
+    const saved=restore(p);
+    expect(saved.inside).toBe(true);
+    expect(saved.collected).toBe(7);
+    expect(saved.minutes).toBe(529);
+    visitChurch(saved,false);
+    expect(saved.inside).toBe(false);
+    expect(nearDoor(saved)).toBe(true);
+    expect(saved.collected).toBe(7);
+  });
+  it('keeps the nave, transept and both side aisles clear and blocks the pews and altar',()=>{
+    const p=newPlayer();
+    visitChurch(p,true);
+    for(let i=0;i<320;i++)tick(p,{...idle,forward:1});
+    expect(p.z).toBeLessThan(-9);
+    expect(p.z).toBeGreaterThan(-9.37);
+    for(const x of [-5.56,0,5.56]){
+      for(let z=-9;z<9;z+=.1)expect(insideNave(x,z)).toBe(true);
+    }
+    for(let x=-5.6;x<5.6;x+=.1)expect(insideNave(x,0)).toBe(true);
+    expect(insideNave(3.08,6.7)).toBe(false);
+    expect(insideNave(-3.08,6.7)).toBe(false);
+    expect(p.collected).toBe(0);
   });
 });

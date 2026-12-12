@@ -1,9 +1,10 @@
 import * as T from 'three';
 import {peaks,volcano} from './summits.js';
+import {buildNave} from './nave.js';
 import {buildTown} from './town.js';
 import {makeHero} from './hero.js';
 import {makeLocal} from './locals.js';
-import {bridgeY,flowers} from './layout.js';
+import {bridgeY,flowers,churchDoor} from './layout.js';
 import {canvasMap,place} from './static.js';
 
 const tau=2*Math.PI;
@@ -121,7 +122,36 @@ export function stage(canvas,reduce) {
     renderer.setSize(innerWidth,innerHeight,false);
   }
   resize(); window.addEventListener('resize',resize);
+  let nave;
+  const indoorCamera=new T.PerspectiveCamera(69,1,.075,60);
+  function drawNave(p,t,dt){
+    nave??=buildNave();
+    if(hero.root.parent!==nave.scene)nave.scene.add(hero.root,feet);
+    const {x,z,yaw,pitch,jump}=p;
+    const sn=Math.sin(yaw),cs=Math.cos(yaw);
+    // Retract the camera before it can pass behind the stone walls.
+    const limitX=((sn>=0?5.81:-5.81)-x)/sn;
+    const limitZ=((cs>=0?15.1:-11.1)-z)/cs;
+    const distance=Math.min(5.2,Math.abs(limitX),Math.abs(limitZ));
+    const close=p.firstPerson||distance<3.15;
+    const d=close?0:distance;
+    indoorCamera.aspect=camera.aspect;
+    indoorCamera.fov=camera.aspect<.85?76:67;
+    indoorCamera.updateProjectionMatrix();
+    indoorCamera.position.set(x+d*sn,close?1.68+jump:1.04+d*.244+jump*.27,z+d*cs);
+    indoorCamera.rotation.set(.052-pitch,yaw,0,'YXZ');
+    hero.root.visible=feet.visible=!close;
+    hero.root.position.set(x,jump,z);hero.root.rotation.y=p.angle;
+    hero.animate(t,dt,p.speed,jump,p.pose>0);
+    feet.position.set(x,.038,z);feet.rotation.x=-Math.PI/2;
+    feet.material.opacity=.57-.21*jump;
+    nave.animate(t);
+    renderer.render(nave.scene,indoorCamera);
+  }
   function draw(p,t,dt) {
+    if(p.inside){drawNave(p,t,dt);return}
+    if(hero.root.parent!==scene)scene.add(hero.root,feet);
+    hero.root.visible=feet.visible=true;
     const {x,z,yaw,jump,speed,angle,win,collected,pose}=p;
     const y=bridgeY(z);
     hero.root.position.set(x,y+jump,z);hero.root.rotation.y=angle;
@@ -129,9 +159,12 @@ export function stage(canvas,reduce) {
     feet.position.set(x,y+.034,z);
     feet.rotation.x=-Math.PI/2+(y>0?.148*Math.sin((z-20.5)*Math.PI/11):0);
     feet.material.opacity=.63-.25*jump;
-    const dist=camera.fov<60?6.35:5.45;
+    // Ease the framing up to the bell tower as the player approaches the church.
+    const porch=(1-T.MathUtils.smoothstep(Math.hypot(x-churchDoor.x,z-churchDoor.z),6,10))
+      * Math.max(0,Math.cos(yaw))**6;
+    const dist=(camera.fov<60?6.35:5.45)+1.72*porch;
     camera.position.set(x+Math.sin(yaw)*dist,y+2.83+jump*.36,z+Math.cos(yaw)*dist);
-    camera.rotation.set(-.113-p.pitch,yaw,0,'YXZ');
+    camera.rotation.set(-.113+.20*porch-p.pitch,yaw,0,'YXZ');
     sky.position.copy(camera.position);
     animateVolcano(t,reduce,0);
     reveal(p,camera.position);
