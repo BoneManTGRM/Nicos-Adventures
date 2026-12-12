@@ -595,7 +595,7 @@
       row.append(
         art(maskOf(rivalIds[i]).img),
         node('b', place),
-        node('span', '★'.repeat(count) + '☆'.repeat(3) + '  ·  ' + (Number(rec?.points) || 0)),
+        node('span', '★'.repeat(count) + '☆'.repeat(3 - count) + '  ·  ' + (Number(rec?.points) || 0)),
       );
       pages.append(row);
     }

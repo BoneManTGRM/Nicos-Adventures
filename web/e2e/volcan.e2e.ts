@@ -44,6 +44,8 @@ test('older tag checkpoint, roster unlocks and daily loan stay separate', async 
   await click('#lang');
   await click('#album');
   await expect(page.locator('#pages')).toContainText('2158');
+  await expect(page.locator('.record span').first()).toHaveText('★★★ · 2158');
+  await expect(page.locator('.record span').last()).toHaveText('☆☆☆ · 0');
   expect(errors).toEqual([]);
 });
 test('phone controls fit in portrait and landscape and a tap closes distance', async ({ page }) => {
