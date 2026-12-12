@@ -14,7 +14,7 @@ const bundleUrls = readdirSync(assets, { withFileTypes: true })
   .filter((entry) => entry.isFile() && (
     /\.(?:js|css|woff)$/.test(entry.name)
     || (entry.name.endsWith(".webp") && atlasPaintings.has(entry.name.replace(/-[a-zA-Z0-9_-]{8}\.webp$/, "")))
-    || /^(?:cover-|story-star-2-|garage-|kingdom-|unicorn-(?:turn|float|prance|rest)-v2).*\.webp$/.test(entry.name)
+    || /^(?:roost-|grove-|cover-|story-star-2-|garage-|kingdom-|unicorn-(?:turn|float|prance|rest)-v2).*\.webp$/.test(entry.name)
     || /^nico-(?:explorer-atlas|professions(?:-[a-z]+)?-atlas|librarian)-.*\.webp$/.test(entry.name)
     || /^boltbot-premium-poses-atlas-.*\.webp$/.test(entry.name)
     || /^crew-[a-z-]+-v3-.*\.webp$/.test(entry.name)
@@ -24,6 +24,7 @@ const bundleUrls = readdirSync(assets, { withFileTypes: true })
   ))
   .map((entry) => `/assets/${entry.name}`);
 const canonicalAssets = [
+  ...readdirSync(path.join(dist,"games/word-rescue")).filter(name=>name.endsWith(".webp")).map(name=>"/games/word-rescue/"+name),
   "/assets/nico/video/court-v2/nico-basketball-poster.jpg",
   "/assets/3d/boltbot/canonical-boltbot.glb",
   "/assets/3d/nico/canonical-nico.glb",

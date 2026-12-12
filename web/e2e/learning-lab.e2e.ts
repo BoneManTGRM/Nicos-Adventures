@@ -228,3 +228,157 @@ test('Arcade learning games complete by touch or keyboard and preserve best resu
  await page.setViewportSize({width:320,height:568});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2)).toBe(true);
 });
+
+test('Word rescue link resumes Coral bay and builds both bonus signals',async({page})=>{
+ await page.goto('/?play=word-rescue');
+ await page.locator('.rq header button').first().click();
+ const game=page.locator('.language-rescue');
+ await game.locator('.wr-languages button').first().click();
+ await game.locator('.wr-missions button').nth(1).click();
+ for(const [i,answer] of ['turtle','boat','shell','fish','shell','boat'].entries()){
+  if(i===2)await page.reload();
+  if(i<4)await game.locator('.wr-learn button').click();
+  await game.locator(`[data-word-answer="${answer}"]`).click();
+  await game.locator('.learning-feedback button').click();
+ }
+ await game.locator('.wr-end button').first().click();
+ for(const sentence of ['Bring the shell to the turtle.','The fish is lost. Which one can we sail?']){
+  for(const word of sentence.split(' ')){
+   await game.locator('.wr-signal button:enabled').filter({hasText:new RegExp('^'+word.replace(/[.?]/g,'\\$&')+'$')}).first().click();
+  }
+  await expect(game.locator('.wr-line')).toHaveText(sentence);
+  await game.locator('.wr-signal .fw-primary').click();
+ }
+ await expect(game.locator('.wr-collection span')).toHaveCount(4);
+ await expect(game.locator('.wr-signal')).toHaveCount(0);
+});
+
+test('Word Rescue adventure clears ten locks, collects a pet, and keeps Sprint separate',async({page})=>{
+ const {deal,restoreQuest,vocabulary}=await import('../src/learning/rescueQuest');
+ await page.goto('/?play=word-rescue');
+ const game=page.locator('.rq');
+ await game.locator('.rq-lang').click();
+ await game.locator('.rq-dialog .rq-actions button').first().click();
+ const read=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)!).profiles[0].learningLab.rescueQuest.en,key);
+ for(let i=0;i<10;i++){
+  if(i===3)await page.reload();
+  await expect(game.locator('.rq-track')).toContainText(i+'/10');
+  await expect(game.locator('.rq-round')).toHaveAttribute('data-won','false');
+  const t={...restoreQuest().en.trails[0],step:i};
+  const q=deal(0,t,'en');
+  const pick=(n:number)=>game.locator('[data-choice="'+n+'"]').click();
+  if(i===0){
+    await pick(q.options.find(n=>n!==q.answers[0])!);
+    await expect(game.locator('[data-cue=guide]')).toHaveCount(1);
+  }
+  if(q.kind==='spell'){
+    const tiles=q.letters.slice();
+    for(const c of q.solution){const index=tiles.indexOf(c);await pick(index);tiles[index]='';}
+  }else for(const n of q.answers){
+    await pick(n);
+    if(q.kind==='pairs')await pick(n+vocabulary.length);
+  }
+  await expect(game.locator('.rq-round')).toHaveAttribute('data-won','true');
+ }
+ await expect(game.locator('.rq-freed')).toBeVisible();
+ expect((await read()).found).toHaveLength(6);
+ expect((await read()).trails[0]).toMatchObject({best:2,clean:9});
+ await game.locator('.rq-freed .rq-actions button').filter({hasText:'Finn'}).click();
+ await expect(game.locator('.sky-crew button').nth(1)).toHaveAttribute('aria-pressed','true');
+ await page.reload();
+ await game.locator('.sky-enter').click();
+ await expect(game.locator('.sky-crew button').nth(1)).toHaveAttribute('aria-pressed','true');
+ await game.locator('header button').first().click();
+ await game.locator('nav button').nth(1).click();
+ await expect(game.locator('.rq-book-grid button:enabled')).toHaveCount(6);
+ await game.locator('.rq-dialog-head button').click();
+ await game.locator('nav button').last().click();
+ await game.locator('.rq-dialog .rq-main').click();
+ await expect(game.locator('.rq-scores')).toContainText('45 s');
+ await game.locator('header button').first().click();
+ await game.locator('.rq-dialog .rq-actions button').last().click();
+ await expect(game.locator('.rq-freed')).toBeVisible();
+ await game.locator('.rq-lang').click();
+ await game.locator('.rq-dialog .rq-actions button').last().click();
+ await expect(game.locator('.rq-track')).toContainText('0/10');
+ expect((await read()).trails[0].step).toBe(10);
+});
+
+test('Word Rescue Sprint pauses, finishes and saves the best score from the arcade',async({page})=>{
+ await page.clock.install();
+ await page.goto('/?play=arcade');
+ await page.getByTestId('open-word-rescue').click();
+ const game=page.locator('.rq');
+ await game.locator('nav button').last().click();
+ await game.locator('.rq-dialog .rq-main').click();
+ await game.locator('.rq-foot button').click();
+ await game.locator('[data-cue=guide]').click();
+ await expect(game.locator('.rq-scores strong').first()).toHaveText('50');
+ await game.locator('header button').first().click();
+ const paused=await game.locator('.rq-scores span').textContent();
+ await page.clock.fastForward(50000);
+ await expect(game.locator('.rq-scores span')).toHaveText(paused!);
+ await game.locator('.rq-dialog .rq-main').click();
+ await page.clock.fastForward(46000);
+ await expect(game.locator('.rq-dialog h3')).toContainText('50');
+ const save=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)!).profiles[0].learningLab,key);
+ expect(save.rescueQuest[save.wordTarget].sprint).toBe(50);
+ expect(save.rescueQuest[save.wordTarget].found).toEqual([]);
+});
+
+test('Sky Run reviews a hinted word, retries a miss and saves the flight record',async({page})=>{
+ const {vocabulary}=await import('../src/learning/rescueQuest');
+ await page.goto('/?play=word-rescue');
+ const game=page.locator('.rq');
+ const read=()=>page.evaluate(k=>{
+  const lab=JSON.parse(localStorage.getItem(k)!).profiles[0].learningLab;
+  return lab.rescueQuest[lab.wordTarget];
+ },key);
+ await game.locator('.rq-foot button').click();
+ await game.locator('[data-cue=guide]').click();
+ await expect(game.locator('.rq-track')).toContainText('1/10');
+ await page.reload();
+ await game.locator('nav button').nth(1).click();
+ await game.locator('.rq-dialog button').filter({hasText:/Sky Run|en vuelo/}).click();
+ await expect(game.locator('.sky-crew button:disabled')).toHaveCount(8);
+ await game.locator('.sky-card .rq-main').click();
+ for(let i=0;i<12;i++){
+  await expect(game.locator('.sky-status strong').first()).toHaveText((i+1)+'/12');
+  const prompt=await game.locator('.sky-call h2').innerText();
+  const word=vocabulary.find(w=>w.en===prompt||w['es-MX']===prompt)!;
+  if(i===0||i===3)expect(word.en).toBe('apple');
+  if(i===1)expect((await read()).review).toEqual([0]);
+  if(i===4)expect((await read()).review).toEqual([]);
+  const src=await game.locator('.sky-lane img').evaluateAll(els=>els.map(e=>e.getAttribute('src')));
+  const lane=src.findIndex(s=>s?.endsWith('/'+word.en+'.webp'));
+  expect(lane).toBeGreaterThanOrEqual(0);
+  if(i===0)await game.locator('.sky-lane').nth((lane+1)%3).click();
+  else if(i%2)await page.keyboard.press(String(lane+1));
+  else await game.locator('.sky-lane').nth(lane).click();
+ }
+ await expect(game.locator('.sky-card')).toContainText('11/12');
+ await expect(game.locator('.sky-points')).toHaveText('3000');
+ await page.reload();
+ await game.locator('.sky-enter').click();
+ await expect(game.locator('.sky-points')).toHaveText('3000');
+ await game.locator('.sky-speed button').last().click();
+ await expect(game.locator('.sky-points')).toHaveText('0');
+ expect((await read()).trails[0].step).toBe(1);
+});
+
+test('Sky Run Turbo pauses for inactivity and never scores an idle lane',async({page})=>{
+ await page.clock.install();
+ await page.goto('/?play=word-rescue');
+ const game=page.locator('.rq');
+ await game.locator('.sky-enter').click();
+ await game.locator('.sky-speed button').last().click();
+ await game.locator('.sky-card .rq-main').click();
+ await page.clock.runFor(15000);
+ await expect(game.locator('.sky-shade')).toBeVisible();
+ await expect(game.locator('.sky-status strong').first()).toHaveText('3/12');
+ await expect(game.locator('.sky-points')).toHaveText('0');
+ await game.locator('.sky-shade .rq-main').click();
+ await page.keyboard.press('Escape');
+ await game.locator('.sky-shade .rq-chip').click();
+ await expect(game.locator('.sky-speed')).toBeVisible();
+});

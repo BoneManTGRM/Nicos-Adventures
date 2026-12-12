@@ -25,6 +25,7 @@ import unicorn from '../assets/art/unicorn-prance-v2.webp';
 import rescue from '../assets/atlas/monster-lab.webp';
 import numbers from '../assets/atlas/robo-lab.webp';
 import stars from '../assets/art/story-star-2.webp';
+import rescueWoods from '../assets/canopy/grove.webp';
 import match from '../assets/atlas/learning-lab.webp';
 import sentences from '../assets/atlas/robot-home.webp';
 
@@ -72,6 +73,8 @@ const games: Poster[] = [
 
 if (learningLabEnabled) {
   games.push(
+    { id: 'word-rescue', genre: 'learn', title: 'Word Rescue', spanish: 'Rescate de palabras', art: rescueWoods, keywords: 'english español inglés words animals palabras',
+      description: ['Break the magic bubbles and free eight friends.', 'Rompe las burbujas mágicas y libera a ocho amigos.'] },
     { id: 'word-match', genre: 'learn', title: 'Word Match', spanish: 'Parejas de palabras', art: match, keywords: 'english español inglés',
       description: ['Match words in English and Spanish.', 'Une palabras en español e inglés.'] },
     { id: 'sentence-builder', genre: 'learn', title: 'Sentence Builder', spanish: 'Constructor de frases', art: sentences, keywords: 'english español inglés',

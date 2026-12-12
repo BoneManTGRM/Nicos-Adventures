@@ -15,11 +15,13 @@ const FriendlyDuel = lazy(() => import('./FriendlyDuel').then(module => ({ defau
 const StarTagArcade = lazy(() => import('./StarTagArcade').then(module => ({ default: module.StarTagArcade })));
 const SignalRun = lazy(() => import('./SignalRun').then(module => ({ default: module.SignalRun })));
 const MonsterRift = lazy(() => import('./MonsterRift').then(module => ({ default: module.MonsterRift })));
+const RescueQuest = lazy(() => import('../learning/RescueQuest'));
 const LearningArcade = lazy(() => import('../learning/LearningArcade').then(module => ({ default: module.LearningArcade })));
 const MonsterGarage = lazy(() => import('../creativeGames/MonsterGarage'));
 const RainbowKingdom = lazy(() => import('../creativeGames/RainbowKingdom'));
 
 const links = new Map([
+  ['monster-rift','monster-rift'],
   ['number-dash', 'signal-run'], ['friends-map', 'friends-map'],
   ['monster-garage', 'monster-garage'], ['rainbow-kingdom', 'rainbow-kingdom'],
 ]);
@@ -78,6 +80,9 @@ export function Arcade(props: { profile: LocalProfile; update: UpdateProfile; an
       case 'star-tag': return <StarTagArcade {...props} close={close} />;
       case 'signal-run': return <SignalRun {...props} close={close} />;
       case FRIENDLY_DUEL_ID: return <FriendlyDuel {...props} close={close} />;
+      case 'word-rescue':
+        if (learningLabEnabled) return <RescueQuest key={profile.id} close={close} fromArcade />;
+        break;
       case 'word-match':
       case 'sentence-builder':
         if (learningLabEnabled) return <LearningArcade key={profile.id} game={game} close={close} />;

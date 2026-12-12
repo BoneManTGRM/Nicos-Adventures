@@ -128,3 +128,23 @@ test('cousins retain natural artwork proportions without a Nico frame',async({pa
  const ratio=await frame.evaluate(el=>{const r=el.getBoundingClientRect();return r.width/r.height;});expect(ratio).toBeCloseTo(.75,2);
  await team.scrollIntoViewIfNeeded();await shot(page,info,'cousins-natural-proportions');await bounds(page);
 });
+
+test('Monster Rift link offers Eclipse and drag-to-fire with a clean release',async({page})=>{
+ await page.goto('/?play=monster-rift');
+ await page.locator('.rift-charms button').last().click();
+ await page.locator('.rift-eclipse').click();
+ await page.getByTestId('rift-start').click();
+ await expect(page.locator('.monster-rift')).toHaveAttribute('data-eclipse','true');
+ const canvas=page.getByTestId('rift-canvas');
+ const rect=await canvas.boundingBox();
+ if(!rect)throw new Error('No arena');
+ const x=rect.x+rect.width/2,y=rect.y+rect.height/2;
+ await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+50,y-50);
+ await expect.poll(async()=>Number(await canvas.getAttribute('data-shots'))).toBeGreaterThan(1);
+ await page.mouse.up();
+ await expect(page.locator('.rift-stick')).toBeHidden();
+ const dist=Number(await canvas.getAttribute('data-traveled'));
+ expect(dist).toBeGreaterThan(10);
+ await page.waitForTimeout(300);
+ expect(Number(await canvas.getAttribute('data-traveled'))).toBe(dist);
+});

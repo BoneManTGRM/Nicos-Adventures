@@ -46,6 +46,12 @@ const BeccaCorner = lazy(() => import("./world/BeccaCorner").then((module) => ({
 const AnimalForest = lazy(() => import("./world/AnimalForest").then((module) => ({ default: module.AnimalForest })));
 if (typeof window !== "undefined" && "scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
 type Announcement = { id: number; message: string };
+const gameLinks = ["arcade", "friends-map", "number-dash", "monster-garage", "rainbow-kingdom", "monster-rift"];
+function linkedSection(): SectionId | null {
+ const play = new URLSearchParams(window.location.search).get("play");
+ if (play === "word-rescue" && learningLabEnabled) return "learning-lab";
+ return gameLinks.includes(play ?? "") ? "game-arcade" : null;
+}
 export default function FullApp() {
  const { store, profile, setStore, updateProfile, commitProfile } = useAppStore();
  useEffect(() => { cancelNarration(); return cancelNarration; }, [profile.id, profile.language, profile.selectedSection]);
@@ -67,8 +73,8 @@ export default function FullApp() {
   return () => window.removeEventListener("hashchange", followMapLink);
  }, [profile.selectedSection, commitProfile]);
  useEffect(() => {
-  if (!["arcade", "friends-map", "number-dash", "monster-garage", "rainbow-kingdom"].includes(new URLSearchParams(window.location.search).get("play") ?? "")) return;
-  if (profile.selectedSection !== "game-arcade") commitProfile(current => ({ ...current, selectedSection: "game-arcade" }));
+  const section = linkedSection();
+  if (section && profile.selectedSection !== section) commitProfile(current => ({ ...current, selectedSection: section }));
  // The link is interpreted once on arrival; later navigation follows the player's choice.
  }, []);
  useEffect(() => {
@@ -104,7 +110,8 @@ export default function FullApp() {
   window.scrollTo({ top: 0, left: 0, behavior: "auto" });
  };
  const open = (sectionId: SectionId) => {
-  if ((sectionId !== "game-arcade" || profile.selectedSection === sectionId) && ["arcade", "friends-map", "number-dash", "monster-garage", "rainbow-kingdom"].includes(new URLSearchParams(window.location.search).get("play") ?? "")) {
+  const linked = linkedSection();
+  if (linked && (sectionId !== linked || profile.selectedSection === sectionId)) {
    const url = new URL(window.location.href); url.searchParams.delete("play"); window.history.replaceState(null, "", url);
   }
   setBridgeRequested(false); setCreationIntent(null); setMenu(null);

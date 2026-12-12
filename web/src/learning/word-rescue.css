@@ -1,0 +1,241 @@
+.learning-lab .language-rescue {
+  --sea: #315093;
+  --deep: #12285a;
+  max-width: 860px;
+  margin: auto;
+  text-align: center;
+  padding: clamp(10px, 2vw, 22px);
+}
+.language-rescue[data-mission='ocean'] {
+  --sea: #087783;
+  --deep: #104470;
+}
+.language-rescue[data-mission='sky'] {
+  --sea: #7448aa;
+  --deep: #2e225f;
+}
+.wr-languages,
+.wr-missions,
+.wr-collection {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.language-rescue .wr-icon {
+  width: 64px;
+  max-width: 100%;
+  display: inline-block;
+  vertical-align: middle;
+  filter: drop-shadow(0 3px 0 #12265420);
+}
+.wr-missions button {
+  padding: 5px;
+}
+.wr-missions .wr-icon {
+  width: 38px;
+  margin-right: 4px;
+}
+.language-rescue .wr-missions button[aria-pressed='true'] {
+  background: var(--deep);
+  border-color: var(--sea);
+}
+.wr-journey {
+  position: relative;
+  background: linear-gradient(115deg, var(--deep), var(--sea));
+  height: 108px;
+  border-radius: 18px;
+}
+.wr-journey > svg {
+  width: 100%;
+  height: 100%;
+}
+.wr-track {
+  position: absolute;
+  bottom: 22px;
+  left: 12%;
+  width: 76%;
+  background: #ffffff42;
+  height: 5px;
+}
+.wr-track > div {
+  height: 100%;
+  background: #ffda6c;
+}
+.wr-track b,
+.wr-track span {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: #ffdc6e;
+  background: #142751;
+  border-radius: 100%;
+  width: 25px;
+  line-height: 25px;
+}
+.wr-track span {
+  top: -38px;
+  background: none;
+  width: 60px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wr-track span {
+    transition: left 0.4s ease-out;
+  }
+  .wr-learn > .wr-icon,
+  .language-rescue .learning-feedback > .wr-icon {
+    animation: wr-pop 0.35s ease-out;
+  }
+  @keyframes wr-pop {
+    0% {
+      transform: scale(0.72) rotate(-9deg);
+    }
+    70% {
+      transform: scale(1.1) rotate(4deg);
+    }
+  }
+}
+.wr-prompt {
+  outline: none;
+  scroll-margin-block: 90px;
+}
+.wr-prompt h3 {
+  margin: 5px 0;
+  color: var(--deep);
+  font-size: clamp(1.35rem, 3vw, 2rem);
+  line-height: 1.24;
+}
+.wr-prompt p {
+  margin: 8px 0;
+  line-height: 1.35;
+}
+.wr-prompt .learning-stage {
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  color: var(--sea);
+}
+.wr-learn,
+.language-rescue .learning-feedback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: #eff6ff;
+  border: 0;
+  border-radius: 14px;
+  padding: 16px;
+}
+.wr-learn > .wr-icon {
+  width: clamp(80px, 23vw, 150px);
+}
+.wr-learn h3 {
+  font-size: 2.2rem;
+}
+.wr-end button,
+.wr-signal button {
+  margin: 5px;
+}
+.wr-collection {
+  margin: 12px 0;
+  background: #eff7fc;
+  border-radius: 12px;
+  padding: 12px 0;
+  font-weight: bold;
+}
+.wr-collection .wr-icon {
+  display: block;
+  margin: auto;
+}
+.wr-line {
+  min-height: 58px;
+  padding: 16px;
+  background: #e3f9ee;
+  margin-block: 12px;
+  font-weight: bold;
+  border-radius: 14px;
+}
+.language-rescue .language-picture-choices {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 14px 0;
+}
+.language-rescue .language-picture-choices button {
+  box-shadow: 0 4px 0 #c2dadd;
+  background: #f3f9ff;
+  align-content: center;
+}
+.language-rescue .language-picture-choices button:hover:enabled {
+  border-color: var(--sea);
+}
+.language-rescue .learning-feedback[data-success='false'],
+.language-rescue button[data-mark='retry'] {
+  background: #fff0d0;
+}
+.language-rescue .learning-feedback[data-success='true'],
+.language-rescue button[data-mark='yes'] {
+  background: #d1f9e3;
+  border-color: #198362;
+  opacity: 1;
+}
+.language-rescue .learning-feedback {
+  margin: 10px 0;
+  gap: 8px;
+  padding: 10px;
+}
+.language-rescue .learning-feedback p {
+  margin: 0;
+}
+@media (max-width: 560px) {
+  .language-rescue .language-picture-choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .wr-missions .wr-icon {
+    display: block;
+    margin: auto;
+  }
+  .wr-missions,
+  .wr-languages,
+  .wr-collection {
+    font-size: 0.84rem;
+    gap: 4px;
+  }
+  .wr-learn {
+    padding: 7px;
+    gap: 4px;
+  }
+  .wr-learn h3 {
+    font-size: 1.55rem;
+  }
+  .language-rescue button {
+    padding: 7px;
+  }
+  .language-rescue .language-picture-choices .wr-icon {
+    width: 52px;
+  }
+}
+/* Leave the destination heading available for keyboard navigation. */
+.fw-app[data-active-section='learning-lab']:has(.language-rescue) .fw-page-header:not(:focus-within){
+ position:absolute;clip-path:inset(50%);width:1px;height:1px;min-height:0;margin:0;padding:0;overflow:hidden
+}
+.learning-lab:has(.language-rescue){max-width:900px;padding-top:0}
+.learning-lab:has(.language-rescue) .learning-hero{
+ display:flex;align-items:center;gap:12px;color:#fff6dc;background:none;border:none;padding:0
+}
+.learning-lab:has(.language-rescue) .learning-hero h2{margin:0;font-size:clamp(1.7rem,3vw,2.3rem)}
+.learning-lab:has(.language-rescue) .learning-hero small,.learning-lab:has(.language-rescue) .learning-hero p:not(.learning-save){display:none}
+.learning-lab:has(.language-rescue) .learning-guide{width:60px;height:60px;border-radius:50%;background:#d9fdf7}
+.learning-lab:has(.language-rescue) .learning-save{margin:0;color:#c7d5ed;font-size:.8rem}
+.learning-lab:has(.language-rescue) .learning-activity-choice{margin:10px 0}
+.learning-lab:has(.language-rescue) .learning-activity-choice button{padding:5px 10px}
+.learning-lab .language-rescue{padding:12px}
+.language-rescue .wr-languages button{padding:5px 8px}
+@media(min-width:700px) and (max-height:850px){
+ .learning-lab:has(.language-rescue){display:grid;grid-template-columns:1fr minmax(0,2fr);align-items:center;gap:10px;max-width:1000px}
+ .learning-lab:has(.language-rescue) .learning-activity-choice{margin:0;font-size:.9rem}
+ .learning-lab .language-rescue,.learning-lab:has(.language-rescue) .learning-offline-note{grid-column:1/-1;width:100%;max-width:none}
+ .wr-languages,.wr-missions{margin-bottom:7px}
+ .wr-learn>.wr-icon{width:126px}
+}
+.learning-lab button.wr-enter{grid-column:1/-1;width:100%;padding:10px;border-color:#ffe299;background:linear-gradient(#ffe889,#ffbc41);color:#19274b;font:800 1.3rem Baloo,system-ui;margin:0 auto 8px}

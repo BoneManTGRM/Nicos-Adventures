@@ -1,9 +1,10 @@
+import {checkCount} from './languageRescue';
 import { LanguageRescue } from './LanguageRescue';
 import { WorkedDemo } from './WorkedDemo';
 import { TeachingWorkbench } from './TeachingWorkbench';
 import { LessonVisual } from './LessonVisual';
 import { applyLearningAction, resetLearning } from './profile';
-import { useEffect, useState } from 'react';
+import { lazy,Suspense,useEffect, useState } from 'react';
 import { useAppStore } from '../app/AppStoreContext';
 import { NicoCostumeFigure } from '../nico/NicoCostumeFigure';
 import { cancelNarration } from '../nico/speechCoordinator';
@@ -18,7 +19,7 @@ export function LearningParent() {
   <h2>{es?'Laboratorio de Aprendizaje de Nico':'Nico’s Learning Lab'}</h2>
   <p>{es?'Estas actividades registran práctica, ayuda y dos comprobaciones sin ayuda, incluida una de aplicación. No son una evaluación educativa validada ni demuestran dominio general.':'These activities record practice, help, and two unassisted checks, including transfer. They are not a validated educational assessment or evidence of general mastery.'}</p>
   <ul>{missions.map((m,index)=><li key={m.id}><strong>{m.title[profile.language]}</strong>: {(['gentle','challenge'] as const).map(b=><span key={b}> {b==='gentle'?(es?'Inicial':'Gentle'):(es?'Reto':'Challenge')} — {demonstrated(p,index,b)?(es?'demostrado en estas actividades':'demonstrated in these activities'):(es?'aún no demostrado':'not yet demonstrated')}; </span>)}</li>)}</ul>
-  <h3>{es?'Rescate de palabras':'Word rescue'}</h3><ul>{(['en','es-MX'] as const).map(target=><li key={target}>{target==='en'?(es?'Inglés':'English'):(es?'Español':'Spanish')}: {es?'comprobaciones sin ayuda':'unassisted checks'} {Object.values(p.languageRescue?.[target]?.results??{}).filter(r=>r.independent).length} / 2</li>)}</ul>
+  <h3>{es?'Rescate de palabras':'Word rescue'}</h3><ul>{(['en','es-MX'] as const).map(target=><li key={target}>{target==='en'?(es?'Inglés':'English'):(es?'Español':'Spanish')}: {es?'comprobaciones sin ayuda':'unassisted checks'} {checkCount(p.languageRescue?.[target])} / 6</li>)}</ul>
   <p>{es?'El respaldo de perfil incluye este progreso. Usa los controles de respaldo y restauración de esta página. No hay sincronización entre dispositivos. Usa una sola pestaña para evitar cambios simultáneos.':'Profile backups include this progress. Use this page’s backup and restore controls. There is no cross-device sync. Use one tab to avoid simultaneous edits.'}</p>
   <button type="button" onClick={()=>{
    if(!window.confirm(es?'¿Borrar solo el progreso del laboratorio? Las estrellas y los demás juegos se conservan.':'Reset only Learning Lab progress? Stars and other games are preserved.'))return;
@@ -28,7 +29,16 @@ export function LearningParent() {
  </section>;
 }
 
+const RescueQuest=lazy(()=>import('./RescueQuest'));
 export default function LearningLab() {
+ const [adventure,setAdventure]=useState(()=>typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('play')==='word-rescue');
+ function toggleAdventure(on:boolean){
+  const url=new URL(window.location.href);
+  if(on)url.searchParams.set('play','word-rescue');
+  else url.searchParams.delete('play');
+  window.history.replaceState(window.history.state,'',url);
+  setAdventure(on);
+ }
  const [activity,setActivity]=useState<'robots'|'words'>('words');
  const {profile,commitProfile,saveState}=useAppStore();const language=profile.language,es=language==='es-MX';
  const p=normalizeProgress(profile.learningLab),m=missions[p.mission],item=lessonItem(p.mission,p.position,p.band);
@@ -41,13 +51,14 @@ export default function LearningLab() {
  const intro=p.phase==='introduction',complete=p.phase==='completion',feedback=p.phase==='feedback';
  const explanation=workedExample(p.mission,p.band)[language];
  const response=feedback?(result?.correct?(es?'¡Funciona! Comprobaste tu respuesta.':'It works! You checked your answer.'):(item.feedback[p.lastAnswer]?.[language]??item.hints[0][language])):'';
+ if(adventure)return <Suspense fallback={<div role="status">{es?'Preparando la aventura…':'Preparing the adventure…'}</div>}><RescueQuest close={()=>toggleAdventure(false)}/></Suspense>;
  return <div className="learning-lab" data-testid="learning-lab" data-item-id={item.id}>
   <header className="learning-hero">
    <div className="learning-guide"><NicoCostumeFigure profession="teacher" wardrobe={profile.nico.wardrobe} alt={es?'Nico, guía por computadora':'Nico, a computer learning guide'}/></div>
-   <div><small>{es?'AVENTURA DE APRENDIZAJE':'LEARNING ADVENTURE'}</small><h2>{activity==='words'?(es?'Rescate de palabras':'Word rescue'):(es?'Rescate Robot':'Robot Rescue')}</h2><p>{activity==='words'?(es?'Descubre palabras en inglés y español mientras ayudas al robot.':'Discover English and Spanish words as you help the robot.'):(es?'Enciende las señales y ayuda a los robots a volver a casa. Puedes parar cuando quieras.':'Light the signals and help the robots get home. You can stop whenever you want.')}</p><p className="learning-save" role="status">{saveState.status==='saved'?(es?'Progreso guardado en este navegador.':'Progress saved in this browser.'):saveState.status==='error'?(es?'Solo esta sesión: no se guardó. Descarga un respaldo.':'Session only: not saved. Download a backup.'):(es?'Progreso local':'Local progress')}</p></div>
+   <div><small>{es?'AVENTURA DE APRENDIZAJE':'LEARNING ADVENTURE'}</small><h2>{activity==='words'?(es?'Rescate de palabras':'Word rescue'):(es?'Rescate Robot':'Robot Rescue')}</h2><p>{activity==='words'?(es?'Descubre palabras en inglés y español en tres misiones de rescate.':'Discover English and Spanish words across three rescue missions.'):(es?'Enciende las señales y ayuda a los robots a volver a casa. Puedes parar cuando quieras.':'Light the signals and help the robots get home. You can stop whenever you want.')}</p><p className="learning-save" role="status">{saveState.status==='saved'?(es?'Progreso guardado en este navegador.':'Progress saved in this browser.'):saveState.status==='error'?(es?'Solo esta sesión: no se guardó. Descarga un respaldo.':'Session only: not saved. Download a backup.'):(es?'Progreso local':'Local progress')}</p></div>
   </header>
   <div className="learning-activity-choice" role="group" aria-label={es?'Elige una aventura':'Choose an adventure'}><button type="button" aria-pressed={activity==='words'} onClick={()=>{cancelNarration();setActivity('words');}}>🌎 {es?'Rescate de palabras · inglés y español':'Word rescue · English & Spanish'}</button><button type="button" aria-pressed={activity==='robots'} onClick={()=>{cancelNarration();setActivity('robots');}}>🤖 {es?'Rescate Robot · números y lógica':'Robot Rescue · numbers & logic'}</button></div>
-  {activity==='words'?<LanguageRescue key={profile.id}/>:<>
+  {activity==='words'?<><button className="wr-enter" type="button" onClick={()=>toggleAdventure(true)}>{es?'Jugar Rescate de palabras':'Play Word Rescue'} →</button><LanguageRescue key={profile.id}/></>:<>
   <nav className="learning-missions" aria-label={es?'Misiones de rescate':'Rescue missions'}>{missions.map((mission,index)=><button type="button" key={mission.id} aria-current={p.mission===index?'step':undefined} onClick={()=>send({type:'mission',mission:index})}><span>{index+1}</span>{mission.title[language]}{p.rewarded.includes(mission.id)?' ✓':''}</button>)}</nav>
   <section className="learning-station" aria-labelledby="learning-objective">
    <div className="learning-heading"><div><small>{es?'MISIÓN':'MISSION'} {p.mission+1} / 6 · {p.band==='gentle'?(es?'INICIAL':'GENTLE'):(es?'RETO':'CHALLENGE')}</small><h2 id="learning-objective">{m.title[language]}</h2></div><label>{es?'Idioma':'Language'}<select aria-label={es?'Idioma':'Language'} value={language} onChange={e=>{cancelNarration();const next=e.target.value==='es-MX'?'es-MX':'en',id=profile.id;commitProfile(c=>c.id===id?{...c,language:next}:c);}}><option value="en">English</option><option value="es-MX">Español de México</option></select></label></div>
