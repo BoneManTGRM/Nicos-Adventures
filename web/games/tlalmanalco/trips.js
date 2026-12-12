@@ -1,4 +1,4 @@
-import {flightAim,newFlight,tickFlight} from './flight.js';
+import {flightAim,flightPad,newFlight,padRadius,tickFlight} from './flight.js';
 import {newCave,nextGem,explore,readyToOpen,openVault} from './spelunk.js';
 import {countBits,distance} from './journey.js';
 import {visitTrail} from './play.js';
@@ -15,10 +15,10 @@ export function trips(p,s,ui){
   const flying=()=>tr('Balloon rally','Rally en globo');
   const grotto=()=>tr('Crystal grotto','Gruta de cristal');
   const buddy=()=>s.quest===2||s.quest===3&&s.pet;
-  const steerHelp=()=>ui.mobile?tr('Drag the sky to move. Lift to stop.','Arrastra el cielo para moverte. Suelta para parar.'):
-    tr('Drag to move or use the arrow keys.','Arrastra para moverte o usa las flechas.');
+  const steerHelp=()=>tr('Touch the gold star on the round pad. Lift your thumb to hold that spot.','Toca la estrella dorada en el control circular. Levanta el dedo para mantener la posición.');
+  const matchStar=()=>tr('Touch the gold star on the pad','Toca la estrella del control');
   const tapHelp=()=>tr('Tap a gold ring to line up','Toca un aro dorado para alinearte');
-  const courseHelp=route=>route==='tour'?tr('Tap or drag','Toca o arrastra'):tr('All directions','Todas las direcciones');
+  const courseHelp=route=>route==='tour'?tr('Assisted','Con ayuda'):tr('Manual','Manual');
   function cameraLabel(){
     const b=$('perspective');
     b.setAttribute('aria-pressed',String(!!f?.wide));
@@ -48,7 +48,7 @@ export function trips(p,s,ui){
     $('page').prepend(wrap);
   }
   function skyMenu(){
-    dialog('flightIntro',flying(),steerHelp()+' '+tr('On Valley Tour, tap a gold ring to fly toward it.','En el paseo por el valle, toca un aro dorado para volar hacia él.'));
+    dialog('flightIntro',flying(),steerHelp()+' '+(ui.mobile?tr('In Valley Tour you can also tap the ring.','En el paseo también puedes tocar el aro.'):tr('You can also steer with the arrow keys.','También puedes usar las flechas.')));
     setIcon('balloon');
     const note=document.createElement('p');note.className='prize';
     note.textContent=s.pilot?tr('Double jump earned! Tap jump twice in town.','¡Ganaste el salto doble! Toca dos veces para saltar en el pueblo.'):
@@ -100,10 +100,21 @@ export function trips(p,s,ui){
   }
   function leave(){
     c=f=null;
-    document.body.classList.remove('flying','caving','tour','landed');$('tripUI').hidden=true;
+    document.body.classList.remove('flying','caving','tour','landed','gliding');$('tripUI').hidden=true;
     $('jump').classList.remove('airborne');
     if(s.style==='quetzal')p.pose=2.1;
     close();save();hud();
+  }
+  const position=v=>(50+100*padRadius*v)+'%';
+  function showPad(){
+    const pad=flightPad(f);
+    if(!pad)return;
+    for(const control of [$('stick'),$('dial')]){
+      control.style.setProperty('--pilot-x',position(pad.x));
+      control.style.setProperty('--pilot-y',position(-pad.y));
+      control.style.setProperty('--star-x',position(pad.starX));
+      control.style.setProperty('--star-y',position(-pad.starY));
+    }
   }
   function flightHUD(){
     say($('tripCount'),f.passed+' / '+f.gates.length);
@@ -111,15 +122,16 @@ export function trips(p,s,ui){
     say($('flightGoal'),left>0?tr(left+' to win','Faltan '+left):tr('Goal met','¡Meta!'));
     $('flightGoal').classList.toggle('met',left<=0);
     say($('tripPoints'),f.score+' pts');
-    const g=f.gates[f.index],aim=$('compassDot');
+    const g=f.gates[f.index];
     $('routeProgress').style.transform='scaleX('+f.progress+')';
     $('burn').classList.toggle('boosting',f.boosting);
     document.body.classList.toggle('landed',f.done);
+    document.body.classList.toggle('gliding',!g);
     $('sight').hidden=f.intro>0||!g;
     if(g){
       const {dx,dy}=flightAim(f);
-      const gap=Math.hypot(dx,dy),norm=Math.max(5.5,gap);
-      aim.style.transform='translate('+(23*dx/norm)+'px,'+(-23*dy/norm)+'px)';
+      const gap=Math.hypot(dx,dy);
+      showPad();
       f.onLine=gap<=f.radius;
       $('sight').classList.toggle('onLine',f.onLine);
       const horizontal=Math.abs(dx)>=Math.abs(dy);
@@ -131,7 +143,7 @@ export function trips(p,s,ui){
     }
     const cue=f.intro>0?tr('Get ready','Prepárate')+' · '+Math.ceil(f.intro):
       flash>0?feedback:!g?(f.passed>=f.target?'¡Bravo!':tr('Sky deck','Mirador')):
-      f.course==='tour'&&!f.seeking&&f.index<2?tapHelp():f.time<1.85?courseHelp(f.course):'';
+      !f.seeking&&f.padHeight===null&&f.index<2?matchStar():'';
     $('message').hidden=!cue;say($('message'),cue);
   }
   function airTick(dt,input){
@@ -160,7 +172,7 @@ export function trips(p,s,ui){
     const line=document.createElement('p');line.className='prize';
     line.textContent=f.newJump?tr('Double jump unlocked! Jump again in midair to soar higher.','¡Salto doble desbloqueado! Vuelve a saltar en el aire para subir más.'):
       f.won?tr('Pass through the center for extra points.','Cruza por el centro para ganar puntos extra.'):
-      tr('Try steering toward the gold dot. The dial turns green when you’re lined up.','Ve hacia el punto dorado. El indicador cambia a verde cuando estás en posición.');
+      tr('Move the white circle onto the star. Green means you’re lined up.','Coloca el círculo blanco sobre la estrella. El verde indica que vas bien.');
     $('page').append(line);
     const route=f.course;
     if(f.won&&route==='tour')choice(tr('Try Ace pilot','Probar piloto experto'),()=>startFlight('ace'));
@@ -252,7 +264,7 @@ export function trips(p,s,ui){
     if(e.pointerId===boostId)resetInputs();
   };
   $('shutter').onclick=ui.photo;
-  return {step,afterDraw,leave,list,titles,pause,resetInputs,skyMenu,caveMenu,caveAction,
+  return {step,afterDraw,leave,list,titles,pause,resetInputs,skyMenu,caveMenu,caveAction,showPad,
     get flight(){return f},get cave(){return c},get active(){return !!(f||c)},
     jump(){if(c&&!c.open&&leap(c.player,s.pilot))music.jump()}};
 }

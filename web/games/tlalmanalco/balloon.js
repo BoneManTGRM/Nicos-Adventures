@@ -10,20 +10,38 @@ const navy=0x201538,red=0xe5184a,gold=0xffb421,cream=0xffef95,blue=0x008795;
 const rigScale=.42;
 export const balloonCenter=5.5*rigScale;
 
-// Orbit around the pilot to keep a distant turn in view. Only this
-// background motion is eased. Steering itself offsets the pilot in the
-// frame immediately, including the first frame after a reversal.
-export function chaseFrame(f,aspect,orbit,dt,reduce){
+export function chaseFrame(f,aspect,orbit,dt,reduce,side=0,close=0){
   const {clamp,lerp}=T.MathUtils;
-  const limit=clamp(.60*aspect-.15,.025,.24);
-  const yaw=limit*Math.tanh(.026*f.x/limit);
+  const portrait=aspect<.88,chase=1-side-close;
+  const fov=chase*(portrait?65:64)+side*63+close*(portrait?58:54);
+  const d=chase*Math.max(11.6,4.9/aspect)+side*Math.max(portrait?11:9.5,4.8/aspect)+close*Math.max(6.9,3.46/aspect);
+  const pitch=.207*chase+.129*side+.054*close;
+  const h=7.94*chase+4.3*side+2.7*close;
+  // Work in projected coordinates. Reserve the widest banked canopy
+  // at each edge, then divide the remaining travel evenly across lanes.
+  const span=clamp(.58*aspect-.15,.075,.25);
+  const scenic=clamp(.525*aspect-.165,.055,.36);
+  const lane=f.x/10;
+  const u=chase*span*lane+side*scenic*(.61*lane-.39);
+  const sin=Math.sin(pitch),cos=Math.cos(pitch);
+  const level=(d*sin-(h-balloonCenter)*cos)/(d*cos+(h-balloonCenter)*sin);
+  // Preserve the thumb's exact relative height even when the launch
+  // floor temporarily limits descent. Each half of the pad travels as
+  // far on screen despite the asymmetric flight limits.
+  const lift=f.padHeight==null?(f.y-current(f.z))/4:f.padHeight/(f.padHeight<0?3:5);
+  const v=level+(.084*chase+.104*side)*lift;
+  // Undo camera pitch on the desired screen ray (u,v,-1). Solving both
+  // axes together keeps a climb from changing the horizontal position.
+  const forward=cos+v*sin;
+  const yaw=Math.atan2(u,forward);
+  const height=balloonCenter+d*(sin-v*cos)/Math.hypot(u,forward);
+  // Ease only the background orbit around the pilot on tight switchbacks.
   const g=f.gates[f.index];
-  const bearing=g?Math.atan2(g.x-f.x,f.z-g.z+11.6):0;
+  const bearing=g?Math.atan2(g.x-f.x,f.z-g.z+d):0;
   const edge=.39*aspect;
   const angle=bearing+yaw;
   const target=clamp(1.6*(clamp(angle,-edge,edge)-angle),-.22,.22);
-  const lift=f.course==='ace'?.32*(f.y-current(f.z)):0;
-  return {yaw,lift,orbit:reduce?0:lerp(orbit,target,1-Math.exp(-5*dt))};
+  return {yaw,height,d,pitch,fov,orbit:reduce?0:lerp(orbit,target,1-Math.exp(-5*dt))};
 }
 
 // Paint one quarter of the canopy, then repeat it around the four sides.
@@ -333,9 +351,7 @@ export function makeBalloon(){
       flight=f;orbit=0;scenic=0;
       roll=surge=thrust=0;
     }
-    const view=chaseFrame(f,aspect,orbit,dt,reduce);
     if(!postcard){
-      orbit=view.orbit;
       scenic=lerp(scenic,Number(f.wide),reduce?1:1-Math.exp(-6*dt));
     }
     const launch=smoothstep(f.intro||0,0,2.25);
@@ -343,22 +359,21 @@ export function makeBalloon(){
     const close=postcard?1:Math.max(launch,finish);
     const side=postcard?0:scenic*(1-close);
     const chase=1-side-close;
-    const fov=chase*(portrait?65:64)+side*63+close*(portrait?58:54);
+    const view=chaseFrame(f,aspect,orbit,dt,reduce,side,close);
+    if(!postcard)orbit=view.orbit;
+    const {d,pitch,height,yaw,fov}=view;
     if(lens.fov!==fov||lens.aspect!==aspect){
       lens.aspect=aspect;lens.fov=fov;lens.updateProjectionMatrix();
     }
-    const d=chase*11.6+side*(portrait?11:9.5)+close*Math.max(6.9,3.46/aspect);
     const theta=orbit*chase+side*(portrait?.344:.48)+close*(postcard?.32:.33+.23*launch);
-    const pitch=.207*chase+.129*side+.054*close;
-    const h=chase*(7.94-view.lift)+side*4.3+close*2.7;
     // The final approach starts clear of the last ring and finishes with
     // a soft touchdown on the wooden lookout, even after a boosted run.
     const descent=reduce?Number(f.done):smoothstep(Math.max(0,-119-f.z)+10*(f.landing||0),0,24);
     const floor=groundLevel(0,-132)+.061;
     const y=lerp(f.y-4*launch,floor,descent);
     root.position.set(f.x,y,f.z);
-    lens.position.set(f.x+d*Math.sin(theta),y+h,f.z+d*Math.cos(theta));
-    lens.rotation.set(-pitch,theta+view.yaw*chase-side*(portrait?.103:.21),0,'YXZ');
+    lens.position.set(f.x+d*Math.sin(theta),y+height,f.z+d*Math.cos(theta));
+    lens.rotation.set(-pitch,theta+yaw,0,'YXZ');
     return {skyDrop:chase*10+side*4,turn:close+side};
   }
   return {root,basket,animate,frameCamera};

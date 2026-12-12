@@ -1,5 +1,5 @@
 import {trips} from './trips.js';
-import {dragFlight,targetRing} from './flight.js';
+import {dragFlight,padRadius,placeFlight,targetRing} from './flight.js';
 import {postcard} from './postcard.js';
 import {bindJump,leap} from './controls.js';
 import {activities} from './activities.js';
@@ -59,7 +59,7 @@ function hud(){
   label('sound',sounding?'Mute':'Sound on',sounding?'Silenciar':'Activar sonido');
   label('pause','Pause (Esc)','Pausa (Esc)');label('close','Close','Cerrar');
   label('pose','Lucha pose (P)','Pose de lucha (P)');label('jump',s.pilot&&!adventure.cup?'Double jump (Space)':'Jump (Space)',s.pilot&&!adventure.cup?'Salto doble (Espacio)':'Saltar (Espacio)');
-  if(tours.flight)label('stick','Drag to steer','Arrastra para pilotar');
+  if(tours.flight)label('stick','Touch to position the balloon','Toca para colocar el globo');
   else label('stick','Drag to move','Arrastra para caminar');
   $('sound').querySelector('use').setAttribute('href',sounding?'#audio':'#mute');
   const count=flowers.filter((_,i)=>p.collected&(1<<i)).length;
@@ -297,28 +297,32 @@ bindJump($('jump'),jump);$('pose').onclick=pose;
 const joystick=$('stick');
 function moveStick(e){
   if(e.pointerId!==stick)return;
-  const b=joystick.getBoundingClientRect(),r=b.width*.3;
+  const b=joystick.getBoundingClientRect();
+  if(!b.width||!b.height)return;
+  if(tours.flight){
+    const x=((e.clientX-b.left)/b.width-.5)/padRadius;
+    const y=(.5-(e.clientY-b.top)/b.height)/padRadius;
+    placeFlight(tours.flight,x,y);
+    tours.showPad();
+    return;
+  }
+  const r=b.width*.3;
   const x=(e.clientX-b.left-b.width/2)/r;
-  const y=tours.flight?.course==='tour'?0:(e.clientY-b.top-b.height/2)/r;
+  const y=(e.clientY-b.top-b.height/2)/r;
   const k=Math.max(1,Math.hypot(x,y));
   right=x/k;forward=-y/k;
-  const amount=Math.hypot(right,forward);
-  if(amount<.09)right=forward=0;
-  else if(tours.flight){
-    // Use the whole stick for fine adjustments, including the area just
-    // past the dead zone. Full deflection still gives full speed.
-    const gain=((amount-.09)/.91)**1.25/amount;
-    right*=gain;forward*=gain;
-  }
+  if(Math.hypot(right,forward)<.09)right=forward=0;
   $('knob').style.transform='translate('+(right*r)+'px,'+(-forward*r)+'px)';
 }
 joystick.onpointerdown=e=>{
-  if(stick!==null||paused)return;
+  if(stick!==null||paused||e.button!==0)return;
   e.preventDefault();stick=e.pointerId;joystick.setPointerCapture(stick);moveStick(e);
 };
 joystick.onpointermove=moveStick;
 function stopStick(e){
-  if(e.pointerId===stick){stick=null;right=forward=0;$('knob').style.transform=''}
+  if(e.pointerId!==stick)return;
+  if(tours.flight&&e.type==='pointerup'&&e.currentTarget===joystick)moveStick(e);
+  stick=null;right=forward=0;$('knob').style.transform='';
 }
 joystick.onlostpointercapture=joystick.onpointercancel=joystick.onpointerup=stopStick;
 function moveBalloon(e){
@@ -432,6 +436,7 @@ function frame(now){
     pan:adventure.cup?0:press('KeyQ')-press('KeyE'),reduced
   };
   if(tours.active){
+    if(tours.flight&&stick!==null&&!swipe)input.right=input.forward=0;
     input.boost=keys.has('Space');
     tours.step(dt,input);
     if(tours.flight)game.flight(tours.flight,t,dt,s,adventure.party);

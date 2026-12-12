@@ -40,7 +40,7 @@ export function newFlight(course='tour'){
   const gates=path.map(([x,h,z])=>({x,y:current(z)+h,z,hit:null,center:false,at:null}));
   return {
     course,gates,target,radius,speed,
-    x:0,y:current(launch),z:launch,drive:0,lift:0,boosting:false,seeking:false,
+    x:0,y:current(launch),z:launch,drive:0,lift:0,boosting:false,seeking:false,padHeight:null,
     time:0,progress:0,index:0,passed:0,centers:0,score:0,bonus:0,
     won:false,done:false,perfect:false
   };
@@ -69,12 +69,38 @@ function advance(f,end,dt){
   return {z,step};
 }
 
+// A fixed point on the round pad selects a fixed lane and height relative
+// to the rising air. A tap and a long hold at that point are identical.
+// Keep X and Y independent, including near the edge of a diagonal.
+export const padRadius=.35;
+export function placeFlight(f,x,y){
+  if(!f.gates[f.index])return;
+  f.seeking=false;
+  f.x=10*clamp(x,-1,1);
+  f.padHeight=clamp(y,-1,1)*(y<0?3:5);
+  f.y=Math.max(11.5,current(f.z)+f.padHeight);
+  f.drive=f.lift=0;
+}
+
+// Invert the same mapping for both the control under the thumb and its
+// unobstructed copy at the top. A positive height is up on the screen.
+export function flightPad(f){
+  const g=f.gates[f.index];
+  if(!g)return null;
+  const height=h=>h/(h<0?3:5);
+  return {
+    x:f.x/10,y:height(f.padHeight??(f.y-current(f.z))),
+    starX:g.x/10,starY:height(g.y-current(g.z))
+  };
+}
+
 // A drag is displacement, never a command to keep travelling. Apply each
 // delta when it arrives, including swipes completed entirely between frames.
 export function dragFlight(f,dx,dy,shortEdge){
   if(!f.gates[f.index]||shortEdge<=0)return;
   const scale=20/clamp(shortEdge,320,680);
   f.seeking=false;
+  f.padHeight=null;
   f.x=clamp(f.x+dx*scale,-10,10);
   if(f.course==='ace'){
     const base=current(f.z);
@@ -85,7 +111,10 @@ export function dragFlight(f,dx,dy,shortEdge){
 // A Tour tap steers toward exactly one ring. It never scores a gate early
 // or carries over to the next gate, and manual input always takes priority.
 export function targetRing(f,index){
-  if(f.course==='tour'&&index===f.index&&f.gates[index])f.seeking=true;
+  if(f.course==='tour'&&index===f.index&&f.gates[index]){
+    f.seeking=true;
+    f.padHeight=null;
+  }
 }
 
 function steer(f,z,dt,right,forward){
@@ -100,6 +129,12 @@ function steer(f,z,dt,right,forward){
   f.x=clamp(f.x+step,-10,10);
   f.drive=f.seeking?Math.sign(step):dx;
   const base=current(z);
+  if(dx||dy)f.padHeight=null;
+  if(f.padHeight!==null){
+    f.y=Math.max(11.5,base+f.padHeight);
+    f.lift=0;
+    return;
+  }
   if(f.course==='tour'){
     // Follow the current and ease between the rings' relative heights.
     // Only the pilot controls sideways motion, even when the stick tilts.
@@ -120,7 +155,8 @@ function steer(f,z,dt,right,forward){
 export function flightAim(f){
   const g=f.gates[f.index];
   if(!g)return null;
-  return {dx:g.x-f.x,dy:f.course==='tour'?0:g.y-current(g.z)-(f.y-current(f.z))};
+  const auto=f.course==='tour'&&f.padHeight===null;
+  return {dx:g.x-f.x,dy:auto?0:g.y-current(g.z)-(f.padHeight??(f.y-current(f.z)))};
 }
 
 function cross(f,g){
