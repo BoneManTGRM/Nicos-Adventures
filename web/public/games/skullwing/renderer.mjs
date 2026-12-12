@@ -1,3 +1,4 @@
+import {blockSky,drawPrizes,playerTag} from './block-art.mjs';
 import {drawTitan,drawAura,drawSpecial} from './titan-art.mjs';
 import {drawGingerbread} from './gingerbread-art.mjs';
 import {drawNacho} from './nacho-art.mjs';
@@ -23,7 +24,7 @@ export class Renderer {
     this.sampleSeconds=0;this.sampleFrames=0;this.stableSeconds=0;
     this.reduced=reduced;this.smashFX=new SmashFX(reduced);this.reset();
   }
-  reset(){this.smashFX.clear();this.camera=0;this.lift=0;this.shake=0;this.parts=[];this.rings=[];this.labels=[];this.frame=0;this.foot=0;this.turnFace=1;}
+  reset(){this.smashFX.clear();this.camera=0;this.blockHeight=470;this.lift=0;this.shake=0;this.parts=[];this.rings=[];this.labels=[];this.frame=0;this.foot=0;this.turnFace=1;}
   resize(){
     const box=this.canvas.getBoundingClientRect();if(!box.width||!box.height)return;
     this.maxRatio=Math.min(window.devicePixelRatio||1,1.75);
@@ -60,6 +61,10 @@ export class Renderer {
     if(this.parts.length>205)this.parts.splice(0,this.parts.length-205);
   }
   event(e){
+    if(e.kind==='pickup'){
+      this.labels.push({x:e.x,y:e.y,age:0,text:e.item==='zap'?'−1 ♥':e.item==='burger'?'+150 ♥':' +500'});
+      this.burst(e.x,e.y,11,e.item==='zap'?'glass':'spark');
+    }
     if(e.kind==='titanHit'||e.kind==='collapse'){
       this.labels.push({x:e.b?.x??e.x,y:e.b?e.b.h*.7:e.y,age:0,text:e.b?'+'+(100*e.combo+e.b.collapsePoints):'−'+e.damage});
       if(!e.b){this.shake=Math.max(this.shake,2.8);this.burst(e.x,e.y,10,'spark');}
@@ -96,14 +101,20 @@ export class Renderer {
   }
   render(s,dt){
     this.pace(dt);
-    const factor=s.hunt?Math.min(this.width/410,this.height/264):1;
+    if(s.run){
+      const peak=Math.max(s.actor.y,s.run.partner?.actor.y||0);
+      const target=Math.max(470,(peak+(s.run.partner?204:172))/.845);
+      this.blockHeight=Math.max(target,this.blockHeight-dt*245);
+    }
+    const factor=s.run?Math.min(this.width/(s.length+44),this.height/this.blockHeight):s.hunt?Math.min(this.width/410,this.height/264):1;
     const c=this.ctx,W=this.width/factor,H=this.height/factor;if(!W||!H)return;
     this.frame+=dt;const a=s.actor, look=W*.42-clamp(a.vx*.15,-27,27);
     const target=clamp(a.x-look,0,Math.max(0,s.length-W));
     this.camera+=(target-this.camera)*(1-Math.exp(-7.5*dt));
     if(s.hunt)this.camera=(410-W)/2;
-    const base=H*(s.hunt?.75:H<W*.63?.84:.78);
-    const up=s.hunt?Math.max(0,a.y+136-base):Math.max(0,a.y+152+36-base);
+    if(s.run)this.camera=(s.length-W)/2;
+    const base=H*(s.run?.845:s.hunt?.75:H<W*.63?.84:.78);
+    const up=s.run?0:s.hunt?Math.max(0,a.y+136-base):Math.max(0,a.y+152+36-base);
     this.lift+=(up-this.lift)*(1-Math.exp(-11*dt));
     const ground=base+this.lift, camera=this.camera,t=s.time;
     this.shake=Math.max(0,this.shake-dt*15);
@@ -111,14 +122,14 @@ export class Renderer {
     c.save();c.scale(factor,factor);
     const shake=this.reduced?0:this.shake;
     c.translate(Math.sin(t*73)*shake*.62,Math.cos(t*88)*shake*.4);
-    const targetRoom=reachableRoom(s);
+    const targetRoom=s.run?null:reachableRoom(s);
     const v={district:s.district,width:W,height:H,ground,camera,time:t,levelWidth:s.length,reduced:this.reduced,targetRoom};
-    drawBackdrop(c,v);drawStreet(c,v);
+    if(s.run)blockSky(c,v,factor);else drawBackdrop(c,v);drawStreet(c,v);
     c.save();c.translate(-camera,ground);
     for(const b of s.buildings){
       if(b.x+b.w+124<camera || b.x-b.w-124>camera+W) continue;
       c.save();c.translate(b.x,0);drawStructure(c,b,v);
-      if(b.hp>0)drawRooms(c,b,v);
+      if(b.hp>0){drawRooms(c,b,v);if(s.run)drawPrizes(c,b,this.reduced?0:t);}
       c.restore();
     }
     for(const car of s.cars){
@@ -141,6 +152,15 @@ export class Renderer {
     if(s.defense)drawDefense(c,s,this.reduced,'back');
     if(s.hunt)drawTitan(c,s,this.reduced);
     drawAura(c,s,this.reduced);
+    const partner=s.run?.partner;
+    if(partner){
+      const other=partner.actor;
+      c.save();c.translate(other.x,-other.y);
+      if(partner.monster==='gingerbread')drawGingerbread(c,other,t,other.face,this.reduced);
+      else if(partner.monster==='nacho')drawNacho(c,other,t,other.face,this.reduced);
+      else drawSkullwing(c,other,t,other.face,this.reduced);
+      c.restore();
+    }
     const shadeHeight=a.support?.h||0;
     c.fillStyle='rgba(15,13,28,.37)';c.beginPath();c.ellipse(a.x,-shadeHeight+2,Math.max(11,40-(a.y-shadeHeight)*.09),5,0,0,Math.PI*2);c.fill();
     const foot=Math.floor(a.stride/Math.PI);
@@ -160,6 +180,9 @@ export class Renderer {
     else if(s.monster==='nacho')drawNacho(c,a,t,facing,this.reduced);
     else drawSkullwing(c,a,t,facing,this.reduced);
     c.restore();
+    if(partner){
+      c.save();playerTag(c,a,1);playerTag(c,partner.actor,2);c.restore();
+    }
     this.smashFX.draw(c,dt,v);
     for(const wave of s.waves){
       const r=Math.max(2,wave.age*470);

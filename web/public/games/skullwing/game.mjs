@@ -1,3 +1,4 @@
+import {newBlock,blockPress,blockStep,nextBlock,mate} from './block-run.mjs';
 import {newHunt,huntStep,huntPress,titans,titanIndex,specials,skins,avoidByJump} from './hunt.mjs';
 import {portrait,loadTitan} from './titan-art.mjs';
 import {career,award,objectives} from './progress.mjs';
@@ -33,6 +34,7 @@ function reflectSelection(){
   const url=new URL(location.href);
   url.searchParams.set('city',cities[selected].slug);url.searchParams.set('mode',difficulty);
   url.searchParams.set('monster',monster);
+  if(city?.run)url.searchParams.set('arcade',String(city.run.players));else url.searchParams.delete('arcade');
   if(city?.hunt)url.searchParams.set('fight','titan');else url.searchParams.delete('fight');
   if(url.searchParams.has('lang')||es)url.searchParams.set('lang',es?'es-MX':'en');
   history.replaceState(history.state,'',url);
@@ -160,7 +162,14 @@ function buildLocker(){
 }
 el('vault').onclick=()=>{buildLocker();el('locker').showModal();};
 el('dismiss').onclick=()=>el('locker').close();
+const runKey=players=>'arcade-'+players+'-'+difficulty;
+const digits=n=>String(n).padStart(6,'0');
+const runBest=players=>Number(records[runKey(players)])||0;
 function showChoice(){
+ el('runTitle').textContent=t('Arcade Run','Modo Arcade');
+ el('runCaption').textContent='1P  •  '+(runBest(1)?t('Best ','Récord ')+digits(runBest(1)):t('Flatten every block','Derriba cada calle'));
+ el('coLabel').textContent=t('Co-op','En equipo');
+ el('duo').title=el(monster).textContent+' + '+el(mate[monster]).textContent;
  const id=titanIndex[selected],boss=titans[id];
  showCount();portrait(el('portrait'),id);
  const best=Number(records[huntKey(selected)]);
@@ -173,6 +182,16 @@ function showChoice(){
 }
 function setArena(){
  const hunt=!!city?.hunt;
+ const run=city?.run;
+ el('app').classList.toggle('block',!!run);buttons.get('jump').classList.remove('escape');
+ el('app').classList.toggle('pair',run?.players===2);
+ el('runHud').hidden=el('runSign').hidden=el('runStrip').hidden=!run;
+ el('secondPad').hidden=run?.players!==2;
+ for(const [key,code] of [['up','W'],['down','S']]){
+   const player=buttons.get(key);
+   player.setAttribute('aria-keyshortcuts',run?.partner?code:(key==='up'?'ArrowUp W':'ArrowDown S'));
+ }
+ el('controls').removeAttribute('data-player');if(run?.partner)el('controls').dataset.player='P1';
  el('app').classList.toggle('hunting',hunt);
  el('duelHud').hidden=!hunt;
  el('forecast').hidden=!hunt;
@@ -184,7 +203,7 @@ function setArena(){
  el('targetHint').hidden=true;promptedObject=null;
  el('hint').textContent='';hintUntil=0;
  for(const id of ['combo','towerMeter','health'])el(id).hidden=true;
- el('mapHud').hidden=hunt;
+ el('mapHud').hidden=hunt||!!run;
 }
 function gauge(){
  const special=specials[monster],ready=city.fury>=100;
@@ -319,9 +338,9 @@ function updateDifficulty(){
   const hard=difficulty==='hard';
   el('easy').setAttribute('aria-pressed',String(!hard));
   el('hard').setAttribute('aria-pressed',String(hard));
-  el('pitch').textContent=hard?t('City 5 ♥ · Hunt 4 ♥. Faster bosses.','Ciudad 5 ♥ · Caza 4 ♥. Titanes más rápidos.'):
+  el('pitch').textContent=hard?t('Less energy. Faster attacks.','Menos energía. Ataques rápidos.'):
     monster==='gingerbread'?t('Fly over a rooftop, then belly flop through it.','Vuela sobre un techo y derríbalo de un panzazo.'):
-    monster==='nacho'?t('Body-slam a tower. Throw a car.','Cae de panza sobre una torre. Lanza un auto.'):t('Smash at your own pace.','Derriba la ciudad a tu ritmo.');
+    monster==='nacho'?t('Body-slam a tower. Throw a car.','Cae de panza sobre una torre. Lanza un auto.'):t('Climb higher. Hit harder.','Trepa y golpea más fuerte.');
 }
 function setMode(value){
   mode=value;el('app').dataset.view=value;el('menu').hidden=value!=='menu';el('arena').hidden=value!=='play';
@@ -333,7 +352,7 @@ function syncInput(){
 function clearInput(){keys.clear();pointers.clear();syncInput();if(city)city.actor.pendingPunch=null;}
 function hint(text,seconds){el('hint').textContent=text;hintUntil=(city?.time||0)+seconds;}
 function setHint(intro=false){
-  if(city.hunt)return;
+  if(city.hunt||city.run)return;
   const touch=matchMedia('(pointer: coarse)').matches;
   const h=city.actor.haul;
   if(city.actor.cling&&!h){
@@ -373,13 +392,16 @@ function setHint(intro=false){
   else hint(t(touch?'Roar shakes every nearby building.':'Press C to roar through nearby buildings.',touch?'Ruge para sacudir los edificios cercanos.':'Pulsa C para sacudir los edificios cercanos.'),6);
 }
 function callout(text,seconds=.9){el('callout').textContent=text;callUntil=city.time+seconds;}
-function begin(index,fromHistory=false,hunt=!!city?.hunt){
+function begin(index,fromHistory=false,hunt=!!city?.hunt,players=0,carry=null){
   if(mode==='menu'&&!fromHistory&&!history.state?.[playEntry]){
     history.pushState({...history.state,[playEntry]:true},'',location.href);
   }
   parkedCity=null;selected=index;city=newCity(index,difficulty,monster);
-  if(hunt)newHunt(city);
-  city.skin=progress.skin;bonus=-1;setArena();reflectSelection();recordBefore=Number(records[hunt?huntKey(index):recordKey(index)])||0;audioStamp=blastStamp=floorStamp=-1;
+  if(players){
+    newBlock(city,players,carry);
+    [196,262,330,392,523].forEach((n,i)=>tone(n,n,.085,.027,'square',i*.077));
+  }else if(hunt)newHunt(city);
+  city.skin=progress.skin;bonus=-1;setArena();reflectSelection();recordBefore=Number(records[players?runKey(players):hunt?huntKey(index):recordKey(index)])||0;audioStamp=blastStamp=floorStamp=-1;
   clearInput();closeDialog(false);setMode('play');render.reset();render.resize();last=0;acc=0;nextHud=0;
   lastHitTower=null;towerMeterUntil=0;hadFlight=false;helpStage=0;el('callout').textContent='';el('districtName').textContent=names()[index];
   el('minimap').replaceChildren(...city.buildings.map(b=>{const n=document.createElement('i');n.style.height=(3+b.h/20)+'px';if(b.landmark)n.dataset.landmark='true';return n;}));
@@ -399,18 +421,18 @@ window.addEventListener('popstate',()=>{
     if(isFighter(chosen))monster=chosen;
     difficulty=params.get('mode')==='hard'?'hard':'easy';
     const ix=Math.max(0,cities.findIndex(c=>c.slug===params.get('city')));
-    const hunt=params.get('fight')==='titan';selected=ix;localize();
-    if(parkedCity?.monster===monster&&parkedCity.district===ix&&parkedCity.difficulty===difficulty&&!!parkedCity.hunt===hunt){
+    const hunt=params.get('fight')==='titan',players=Number(params.get('arcade'))||0;selected=ix;localize();
+    if(parkedCity?.monster===monster&&parkedCity.district===ix&&parkedCity.difficulty===difficulty&&!!parkedCity.hunt===hunt&&(parkedCity.run?.players||0)===players){
       city=parkedCity;parkedCity=null;setArena();setMode('play');render.resize();hud();render.render(city,0);
       el('districtName').textContent=names()[ix];el('pause').focus({preventScroll:true});
       showDialog(city.done?city.outcome:'pause');
-    }else begin(ix,true,hunt);
+    }else begin(ix,true,hunt,players);
   }else if(mode==='play'){
     showMenu();reflectSelection();
   }
 });
 function updateGrabButton(){
-  if(city?.hunt)return;
+  if(city?.hunt||city?.run)return;
   const actor=city?.actor;
   const held=actor?.haul?.kind, clinging=!!actor?.cling, airborne=!!actor&&!actor.grounded;
   const wall=held==='wall', resident=held==='resident', plane=held==='plane';
@@ -507,7 +529,35 @@ el('targetHint').addEventListener('keydown',e=>{
   e.stopPropagation();e.preventDefault();
   if(!e.repeat)useTargetPrompt();
 });
+function runHud(){
+ const s=city,r=s.run,d=s.defense,pair=r.players===2;
+ const touch=matchMedia('(pointer: coarse)').matches;
+ const set=(id,text)=>{if(el(id).textContent!==text)el(id).textContent=text;};
+ set('day',t('DAY ','DÍA ')+String(r.day).padStart(2,'0'));
+ set('score',digits(s.score));set('towers',s.cleared+'/'+s.buildings.length+' '+t('DOWN','FUERA'));
+ set('energyText',t('ENERGY ','ENERGÍA ')+d.hp+'/'+d.maxHp);
+ el('battery').classList.toggle('low',d.hp<4);
+ el('energyFill').style.setProperty('--left',(d.hp/d.maxHp*100)+'%');
+ set('bestRun','HI '+digits(Math.max(s.score,recordBefore)));
+ set('runHint',touch?(s.actor.cling?t('Jump off or keep smashing!','¡Salta o sigue golpeando!'):t('↑ Climb  •  Hold Smash','↑ Trepa  •  Mantén Golpe')):pair?t('P1 WASD + F G   /   P2 Arrows + , .','P1 WASD + F G   /   P2 Flechas + , .'):t('Arrows to climb  •  Z Jump  •  X Smash','Flechas para trepar  •  Z Saltar  •  X Golpe'));
+ buttons.get('jump').classList.toggle('escape',!!s.actor.escape&&!s.finishWait);
+ buttons.get('p2jump').classList.toggle('escape',!!r.partner?.actor.escape&&!s.finishWait);
+ set('jumpName',t('Jump','Salta'));set('smashName',t('Smash','Golpe'));
+ set('p2jump',el('jumpName').textContent);set('p2attack',el('smashName').textContent);
+ for(const key of ['jump','attack']){
+  buttons.get(key).setAttribute('aria-label',el(key==='jump'?'jumpName':'smashName').textContent);
+ }
+ for(const key of ['left','right','up','down','jump','attack']){
+  buttons.get('p2'+key).setAttribute('aria-label','P2 '+buttons.get(key).getAttribute('aria-label'));
+ }
+ const sign=el('runSign');
+ sign.hidden=s.time>3.3||s.finishWait>0||!!s.outcome;
+ set('runCity',t('DAY ','DÍA ')+r.day+'  •  '+names()[s.district]);
+ set('runTip',[t('Climb high for double damage!','¡Trepa para hacer daño doble!'),t('Burgers restore energy','Las hamburguesas te dan energía'),t('Jump clear for +250','Salta al caer la torre para ganar 250'),t('Red sparks drain energy','Las chispas rojas te quitan energía'),t('Each gem is worth 500','Cada gema vale 500')][(r.day-1)%5]);
+ el('combo').hidden=s.combo<2;set('combo','×'+s.combo);
+}
 function hud(){
+  if(city.run){runHud();return;}
   updateGrabButton();
   el('score').textContent=city.score.toLocaleString(es?'es-MX':'en-US');
   gauge();if(city.hunt){huntHud();return;}
@@ -543,6 +593,31 @@ function hud(){
 }
 function receive(e){
   render.event(e);effect(e);
+  if(city.run){
+    if(e.kind==='crumble'){
+      callout(t('Jump clear!','¡Salta!'),.63);
+      tone(650,300,.26,.03,'square');
+    }
+    if(e.kind==='escape'){
+      callout(t('Escape +250','Salto +250'),.8);
+      tone(390,980,.19,.035,'square');
+    }
+    if(e.kind==='pickup'){
+      if(e.item==='zap'){
+        callout(t('ZAP!','¡ZAS!'),.65);tone(380,44,.3,.046,'sawtooth');
+      }else{
+        [440,659,880].forEach((n,i)=>tone(n,n,.085,.025,'square',i*.067));
+        callout(e.item==='burger'?t('Snack! +150','¡Comida! +150'):t('Gem! +500','¡Gema! +500'),.8);
+      }
+    }
+    if(e.kind==='collapse')callout(city.combo>1?t('CHAIN ×','CADENA ×')+city.combo:t('CRASH!','¡CRASH!'),.68);
+    if(e.kind==='clear'||e.kind==='defeat'){
+      const key=runKey(city.run.players);
+      records[key]=Math.max(runBest(city.run.players),city.score);write('records',records);
+      showDialog(e.kind);
+    }
+    return;
+  }
   if(city.hunt)huntEvent(e);
   if(e.kind==='ultimate'){
     callout(t(...specials[monster])+'!',.85);crunch(.4,1650,.15);tone(640,75,.58,.065,'triangle');
@@ -601,8 +676,16 @@ function frame(ts){
   raf=0;if(!city||dialog||mode!=='play')return;
   const dt=last?Math.min((ts-last)/1000,.075):0;last=ts;acc+=dt;
   const scoreBefore=city.score;
-  while(acc>=1/120&&!city.done){(city.hunt?huntStep:step)(city,input,1/120);acc-=1/120;}
+  while(acc>=1/120&&!city.done){(city.run?blockStep:city.hunt?huntStep:step)(city,input,1/120);acc-=1/120;}
   for(const e of city.events)receive(e);city.events.length=0;
+  if(city.run&&!city.outcome&&!city.finishWait&&sound){
+    const beat=Math.floor(city.time/.215);
+    if(beat!==city.run.beat){
+      city.run.beat=beat;
+      const note=[110,0,165,110,131,0,196,0,98,147,0,98,131,147,165,0][beat%16];
+      if(note)tone(note,note,.092,.014,'triangle');
+    }
+  }
   render.render(city,dt);if(city.score!==scoreBefore||city.time>=nextHud||city.done){hud();nextHud=city.time+.075;}
   if(hintUntil&&city.time>hintUntil){hintUntil=0;el('hint').textContent='';}
   if(callUntil&&city.time>callUntil){callUntil=0;el('callout').textContent='';}
@@ -612,10 +695,32 @@ function closeDialog(focus=true){
   el('veil').hidden=true;dialog='';el('arena').inert=false;document.querySelector('.bar').inert=false;
   if(focus&&previousFocus?.isConnected)previousFocus.focus({preventScroll:true});last=0;acc=0;
 }
+function runDialog(which){
+ const r=city.run,won=which==='clear',lost=which==='defeat',paused=which==='pause';
+ const pair=r.players===2;
+ const score=digits(city.score);
+ el('dialogDistrict').textContent=t('DAY ','DÍA ')+r.day+' · '+names()[city.district].toUpperCase();
+ el('dialogTitle').textContent=won?t('Block cleared!','¡Calle arrasada!'):lost?t('Game over','Fin de partida'):t('Arcade Run','Modo Arcade');
+ el('dialogText').textContent=won?t('Next stop','Próxima parada')+' · '+names()[(selected+1)%cities.length]+' · +1 '+t('energy','energía'):lost?t('Punch burgers to keep your energy up. Stay clear of red sparks.','Golpea las hamburguesas para recuperar energía. Evita las chispas rojas.'):t('Flatten every tower. Climb with ↑ and hold Smash for double damage. Jump clear when a wall falls for +250. Smash in midair to dive.','Derriba todas las torres. Trepa con ↑ y mantén Golpe para hacer daño doble. Salta al caer el muro para ganar 250 puntos. Golpea en el aire para caer.');
+ const moves=el('cityMovesHelp');
+ moves.hidden=!paused;
+ moves.textContent=pair?t('P1 uses WASD, F and G. P2 uses arrows, comma and period. Share energy and points.','P1 usa WASD, F y G. P2 usa flechas, coma y punto. Comparten energía y puntos.'):t('Move with arrows. Z jumps and X smashes. Finish within 30 seconds for a speed bonus.','Muévete con flechas. Z salta y X golpea. Termina en menos de 30 segundos para ganar puntos extra.');
+ el('mission').textContent=paused?t('Burgers +2 energy • Gems +500 • Red sparks −1 energy','Hamburguesas +2 de energía • Gemas +500 • Chispas rojas −1 de energía'):t('Burgers ','Hamburguesas ')+r.food+'  ·  '+t('Gems ','Gemas ')+r.loot+'  ·  '+t('Time bonus +','Bono de tiempo +')+r.bonus;
+ el('results').hidden=false;
+ el('results').textContent=score+' '+'PTS'+'  ·  '+(city.score>recordBefore&&!paused?t('New high score!','¡Nuevo récord!'):'HI '+digits(recordBefore));
+ const options=[];
+ if(paused)options.push([t('Resume','Continuar'),()=>{closeDialog();schedule();}]);
+ if(won)options.push([t('Next day','Siguiente día'),()=>begin((selected+1)%cities.length,false,false,r.players,nextBlock(city))]);
+ if(!won)options.push([t('New run','Nueva partida'),()=>begin(r.start,false,false,r.players)]);
+ options.push([t('City select','Elegir ciudad'),leave]);
+ el('dialogActions').replaceChildren(...options.map(([name,action])=>{const b=document.createElement('button');b.textContent=name;b.onclick=action;return b;}));
+ el('dialogActions').firstElementChild.focus({preventScroll:true});
+}
 function showDialog(which){
   if(!city)return;
   if(!dialog)previousFocus=document.activeElement;
   dialog=which;clearInput();el('arena').inert=true;document.querySelector('.bar').inert=true;el('veil').hidden=false;
+  if(city.run){runDialog(which);return;}
   el('dialogDistrict').textContent=names()[city.district].toUpperCase();
   const done=which==='clear',lost=which==='defeat';
   const name=el(city.monster).textContent;
@@ -676,6 +781,7 @@ function showDialog(which){
 }
 const mapping={KeyQ:"power",ShiftLeft:"dash",ShiftRight:"dash",ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',KeyZ:'jump',KeyX:'attack',KeyJ:'attack',KeyF:'extra',KeyR:'tear',KeyE:'grab',KeyC:'roar',KeyK:'roar',KeyV:'flop',KeyG:'climb',KeyT:'plane'};
 function act(action){
+  if(city.run){blockPress(city,action,input);hud();return;}
   if(city.hunt){
     huntPress(city,action,input);hud();return;
   }
@@ -685,6 +791,20 @@ function act(action){
   if(action==='flop'&&city.monster!=='gingerbread')return;
   press(city,action,input);updateGrabButton();
 }
+// The second pad participates in the same multi-touch tracking as P1.
+const secondMove=document.querySelector('#controls .move-pad').cloneNode(true);
+const secondActions=document.createElement('div');
+secondActions.className='pad ability-pad';
+for(const key of ['jump','attack']){
+ const button=document.createElement('button');button.dataset.action=key;button.id='p2'+key;secondActions.append(button);
+}
+el('secondPad').append(secondMove,secondActions);el('secondPad').dataset.player='P2';
+for(const b of el('secondPad').querySelectorAll('[data-action]')){
+ b.dataset.action='p2'+b.dataset.action;
+ b.removeAttribute('aria-keyshortcuts');
+}
+el('secondPad').addEventListener('contextmenu',e=>e.preventDefault());
+const duoKeys={KeyW:'up',KeyA:'left',KeyS:'down',KeyD:'right',KeyF:'jump',KeyG:'attack',KeyZ:'jump',KeyX:'attack',ArrowUp:'p2up',ArrowDown:'p2down',ArrowLeft:'p2left',ArrowRight:'p2right',Comma:'p2jump',Period:'p2attack'};
 document.querySelectorAll('[data-action]').forEach(b=>{
   const action=b.dataset.action;buttons.set(action,b);
   b.addEventListener('pointerdown',e=>{
@@ -694,7 +814,7 @@ document.querySelectorAll('[data-action]').forEach(b=>{
   if(b.closest('.move-pad'))b.addEventListener('pointermove',e=>{
     if(!pointers.has(e.pointerId)||dialog||mode!=='play')return;
     const over=document.elementFromPoint(e.clientX,e.clientY)?.closest('.move-pad button');
-    const next=over?.dataset.action??null;
+    const next=over?.parentElement===b.parentElement?over.dataset.action:null;
     if(next===pointers.get(e.pointerId))return;
     pointers.set(e.pointerId,next);syncInput();
     if(next)act(next);
@@ -711,7 +831,7 @@ window.addEventListener('keydown',e=>{
       if((e.shiftKey&&i===0)||(!e.shiftKey&&i===list.length-1)){e.preventDefault();list[e.shiftKey?list.length-1:0].focus();}}
     return;
   }
-  const action=mapping[e.code];if(!action)return;e.preventDefault();if(keys.has(e.code)||e.repeat)return;
+  const action=(city.run?.players===2?duoKeys:mapping)[e.code];if(!action)return;e.preventDefault();if(keys.has(e.code)||e.repeat)return;
   unlock();keys.set(e.code,action);syncInput();act(action);
 });
 window.addEventListener('keyup',e=>{if(keys.delete(e.code)){e.preventDefault();syncInput();}});
@@ -728,15 +848,20 @@ for(const id of fighters)el(id).onclick=()=>{
   monster=id;write('monster',id);reflectSelection();localize();
 };
 let launchRequest=0;
-el('launchCity').onclick=el('start').onclick=el('hunt').onclick=el('localHunt').onclick=async(event)=>{
-  const hunting=['hunt','localHunt'].includes(event.currentTarget.id);
+el('duo').onclick=el('solo').onclick=el('launchCity').onclick=el('start').onclick=el('hunt').onclick=el('localHunt').onclick=async(event)=>{
+  const id=event.currentTarget.id,players=id==='solo'?1:id==='duo'?2:0;
+  const hunting=['hunt','localHunt'].includes(id);
   unlock();
   const request=++launchRequest,fighter=monster;
   const picture=fighterImage(fighter);
   const pending=[];
   if(picture&&(!picture.complete||!picture.naturalWidth))pending.push(picture.decode());
+  if(players===2){
+    const other=fighterImage(mate[fighter]);
+    if(other&&(!other.complete||!other.naturalWidth))pending.push(other.decode());
+  }
   if(hunting)pending.push(loadTitan());
-  const title=el(hunting?'huntTitle':'startText');
+  const title=el(players?'runTitle':hunting?'huntTitle':'startText');
   if(pending.length){
     title.textContent=t('Loading…','Cargando…');
     try { await Promise.all(pending); }
@@ -748,7 +873,8 @@ el('launchCity').onclick=el('start').onclick=el('hunt').onclick=el('localHunt').
   if(request!==launchRequest)return;
   el('startText').textContent=t('Smash the city','Aplasta la ciudad');
   el('huntTitle').textContent=t('Titan Hunt','Caza titán');
-  if(monster===fighter&&mode==='menu'&&!el('locker').open)begin(selected,false,hunting);
+  el('runTitle').textContent=t('Arcade Run','Modo Arcade');
+  if(monster===fighter&&mode==='menu'&&!el('locker').open)begin(selected,false,hunting,players);
 };
 el('pause').onclick=()=>showDialog('pause');
 el('controls').addEventListener('contextmenu',e=>e.preventDefault());

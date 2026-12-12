@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#111224" />
     <meta
       name="description"
-      content="Battle three bosses in Titan Hunt or smash nine cities as Skullwing, Nacho or Gingerbread Man. Chain hits and earn stars to unlock new auras."
+      content="Climb skyscrapers and smash nine cities in Arcade Run, solo or with a friend. Play as Skullwing, Nacho or Gingerbread Man and battle three bosses in Titan Hunt."
     />
     <link rel="icon" href="./skullwing-champion.webp" />
     <link rel="preload" href="./anton.ttf" as="font" crossorigin />
@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="./skullwing.css" />
     <link rel="stylesheet" href="./arcade.css" />
     <script type="module" src="./game.mjs"></script>
+  <link rel="stylesheet" href="./block.css" />
   </head>
   <body>
     <main id="app" data-view="menu">
@@ -61,6 +62,10 @@
             </div>
             <p id="pitch">Smash at your own pace.</p>
           </div>
+          <div id="cabinet">
+          <button id="solo"><span id="runTitle">Arcade Run</span><span id="runCaption"></span></button>
+          <button id="duo"><b>2P</b><span id="coLabel"></span></button>
+          </div>
           <div id="choices">
             <button id="start" class="main-button">
               <i class="play-mark" aria-hidden="true"></i><span id="startText">Smash the city</span>
@@ -105,7 +110,9 @@
             <b id="enemy"></b><span id="titanLife"><i></i></span>
           </div>
         </div>
+        <div id="runHud" hidden><b id="day"></b><div id="battery"><span id="energyText"></span><i id="energyFill"></i></div><b id="towers"></b></div>
         <div id="stage">
+          <div id="runSign" hidden><strong id="runCity"></strong><small id="runTip"></small></div>
           <div id="forecast" hidden><b></b><i></i></div>
           <canvas id="world" aria-label="City destruction playfield"></canvas>
           <div id="mapHud">
@@ -127,6 +134,7 @@
           </button>
           <div id="hint"></div>
         </div>
+        <div id="runStrip" hidden><span id="bestRun"></span><span id="runHint"></span></div>
         <div id="controls">
           <div class="pad move-pad" role="group" aria-label="Movement">
             <button data-action="up" aria-label="Climb up" aria-keyshortcuts="ArrowUp W">
@@ -164,6 +172,7 @@
             </button>
           </div>
         </div>
+        <div id="secondPad" hidden></div>
       </section>
       <div id="veil" hidden>
         <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">

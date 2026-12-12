@@ -154,6 +154,9 @@ export function drawDefense(c,s,reduced,layer) {
       if(a.phase==='warning')marker(c,a,reduced);
       else if(a.phase==='flight')bolt(c,a,reduced);
     }
-    if(d.hurt>0)shield(c,s.actor,d.hurt,reduced);
+    if(d.hurt>0){
+      shield(c,s.actor,d.hurt,reduced);
+      if(s.run?.partner)shield(c,s.run.partner.actor,d.hurt,reduced);
+    }
   }
 }

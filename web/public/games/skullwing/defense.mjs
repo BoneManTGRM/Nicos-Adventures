@@ -16,8 +16,11 @@ export function disruptDrone(s,x,y,radius){
   d.attacks=d.attacks.filter(a=>a.type!=='drone'||a.phase!=='warning');
   s.events.push({kind:'droneHit',x:d.drone.x,y:d.drone.y});
 }
+function targetActor(s){
+  return s.run?.partner&&s.defense.turn%2?s.run.partner.actor:s.actor;
+}
 function chooseSource(s){
-  const d=s.defense,a=s.actor;
+  const d=s.defense,a=targetActor(s);
   // A passing aircraft takes an existing turn in the firing cadence.
   if(d.turn%3===2){
     const plane=s.air.planes.find(p=>p.state==='flying'&&Math.abs(p.x-a.x)<245);
@@ -37,7 +40,7 @@ function chooseSource(s){
 function incoming(s){
   const shooter=chooseSource(s);
   if(!shooter)return false;
-  const {source,type}=shooter,profile=patterns[type],a=s.actor;
+  const {source,type}=shooter,profile=patterns[type],a=targetActor(s);
   const muzzleHeight=type==='tank'?22:type==='police'?14:0;
   const ox=source.x,oy=source.y+muzzleHeight;
   const attack={source,type,phase:'warning',muzzleHeight,ox,oy,x:ox,y:oy,tx:a.x,ty:a.y+43,age:0,...profile};
@@ -60,7 +63,8 @@ export function stepDefense(s,dt){
   if(!d)return;
   d.hurt=Math.max(0,d.hurt-dt);
   if(s.finishWait>0){d.attacks.length=0;return;}
-  const a=s.actor,drone=d.drone;
+  const other=s.run?.partner?.actor;
+  const a=targetActor(s),drone=d.drone;
   drone.disabled=Math.max(0,drone.disabled-dt);drone.flash=Math.max(0,drone.flash-dt);
   const side=a.x>s.length-135?-1:1;
   const desiredX=a.x+side*(110+28*Math.sin(s.time*.68)),desiredY=a.y+101+24*Math.sin(s.time*1.85);
@@ -71,7 +75,7 @@ export function stepDefense(s,dt){
     drone.x+=(desiredX-drone.x)*follow;drone.y+=(desiredY-drone.y)*follow;
   }
   d.next-=dt;
-  if(d.next<=0)d.next=incoming(s)?2.88:.45;
+  if(d.next<=0)d.next=incoming(s)?(d.interval??2.88):.45;
   for(let i=d.attacks.length-1;i>=0;i--){
     const p=d.attacks[i];p.age+=dt;
     if(p.phase==='warning'){
@@ -88,7 +92,8 @@ export function stepDefense(s,dt){
     const travel=Math.min(1,p.age/p.travel);
     p.x=p.ox+(p.tx-p.ox)*travel;
     p.y=p.oy+(p.ty-p.oy)*travel;
-    if(Math.abs(p.x-a.x)<17 && p.y>a.y+8 && p.y<a.y+76){
+    const strikes=actor=>Math.abs(p.x-actor.x)<17&&p.y>actor.y+8&&p.y<actor.y+76;
+    if(strikes(s.actor)||(other&&strikes(other))){
       d.attacks.splice(i,1);hurt(s,p);
       if(s.outcome)return;
     }else if(travel>=1)d.attacks.splice(i,1);
