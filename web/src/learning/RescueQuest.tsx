@@ -64,6 +64,7 @@ export default function RescueQuest({ close, fromArcade }: { close: () => void; 
     es = ui === 'es-MX';
   const progress = normalizeProgress(profile.learningLab);
   const target = progress.wordTarget ?? (es ? 'en' : 'es-MX');
+  const other = target === 'en' ? 'es-MX' : 'en';
   const book = (progress.rescueQuest ?? restoreQuest())[target];
   const index = book.world,
     world = worlds[index],
@@ -223,7 +224,7 @@ export default function RescueQuest({ close, fromArcade }: { close: () => void; 
   };
   if (flying)
     return createPortal(
-      <div className="rq" ref={node} tabIndex={-1} role="region" aria-label={txt('Sky Run', 'Vuelo mágico')}>
+      <div className="rq" lang={ui} ref={node} tabIndex={-1} role="region" aria-label={txt('Sky Run', 'Vuelo mágico')}>
         <SkyRun
           book={book}
           ui={ui}
@@ -240,6 +241,7 @@ export default function RescueQuest({ close, fromArcade }: { close: () => void; 
   return createPortal(
     <div
       className="rq"
+      lang={ui}
       ref={node}
       tabIndex={-1}
       role="region"
@@ -525,9 +527,11 @@ export default function RescueQuest({ close, fromArcade }: { close: () => void; 
                     >
                       <Picture id={id} />
                       {book.review.includes(id) && <small>{txt('Practice', 'Practicar')}</small>}
-                      {book.found.includes(id)
-                        ? vocabulary[id][flip === id ? (target === 'en' ? 'es-MX' : 'en') : target]
-                        : '?'}
+                      {book.found.includes(id) ? (
+                        <span lang={flip === id ? other : target}>
+                          {vocabulary[id][flip === id ? other : target]}
+                        </span>
+                      ) : '?'}
                     </button>
                   ))}
                 </div>

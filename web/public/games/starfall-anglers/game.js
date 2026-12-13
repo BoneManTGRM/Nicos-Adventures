@@ -22,7 +22,9 @@
  // Older profiles can keep their retired collections when fishing saves progress.
  if(raw?.trails!==undefined)save.trails=raw.trails;
  if(raw?.expedition!==undefined)save.expedition=raw.expedition;
- if(save.lang===null)save.lang=(worldLanguage||navigator.language).toLowerCase().startsWith("es")?1:0;
+ const arcadeLanguage=window.NicoLocale?.preferred;
+ if(arcadeLanguage)save.lang=arcadeLanguage==='es-MX'?1:0;
+ else if(save.lang===null)save.lang=(worldLanguage||navigator.language).toLowerCase().startsWith("es")?1:0;
  const pick=a=>a[save.lang], tr=id=>pick(strings[id]), here=()=>places[save.place], total=()=>Object.values(save.records).reduce((a,r)=>a+r.n,0);
  const strings={
  recordBook:["Record Book","Libro de récords"],sharkBook:["Shark guide","Guía de tiburones"],legendGifts:["Legend charms","Amuletos legendarios"],legendGift:["Legend gift","Regalo legendario"],noCharm:["Charm removed","Amuleto retirado"],
@@ -331,7 +333,8 @@
   $("changeSpot").title=tr("spots");
   $("changeSpot").setAttribute("aria-label",title+" · "+$("weather").textContent+" · "+tr("spots"));
   renderRank();updateExpand();
-  $("lang").textContent=save.lang?"EN":"ES";$("lang").setAttribute("aria-label",save.lang?"Switch to English":"Cambiar a español");
+  document.title=pick(["Starfall Anglers · Nico’s World","Starfall Anglers · El Mundo de Nico"]);
+  $("lang").lang=save.lang?"en":"es-MX";$("lang").textContent=save.lang?"EN":"ES";$("lang").setAttribute("aria-label",save.lang?"Switch to English":"Cambiar a español");
   $("statTotal").nextElementSibling.textContent=save.lang&&total()===1?"captura":tr("caught");document.querySelector("nav.tabs").setAttribute("aria-label",save.lang?"Juego":"Game");
   const soundLabel=tr(save.sound?"soundOff":"soundOn");$("sound").title=soundLabel;$("sound").setAttribute("aria-label",soundLabel);$("sound").setAttribute("aria-pressed",String(save.sound));iconSet($("sound").firstElementChild,save.sound?"sound":"mute");
   $("help").title=tr("help");$("help").setAttribute("aria-label",tr("help"));$("closeModal").setAttribute("aria-label",tr("close"));$("tabGuide").setAttribute("aria-label",tr("guide"));$("aimHint").title=tr("swapAim");$("game").setAttribute("aria-label",tr("fishing"));
@@ -955,7 +958,7 @@
  }
  window.addEventListener("hashchange",openFishingFromOldLink);
  $("tabGuide").onclick=$("guideStat").onclick=openGuide;$("tabFish").onclick=()=>{dismiss();action.focus({preventScroll:true});};
- $("help").onclick=showHelp;$("lang").onclick=()=>{save.lang=1-save.lang;persist();renderAll();};
+ $("help").onclick=showHelp;$("lang").onclick=()=>{save.lang=1-save.lang;window.NicoLocale?.choose(save.lang?"es-MX":"en");persist();renderAll();};
  $("sound").onclick=()=>{save.sound=!save.sound;persist();renderAll();if(save.sound)beep([392,523],.08);};
  let spaceHeld=false;
  window.addEventListener("keydown",e=>{

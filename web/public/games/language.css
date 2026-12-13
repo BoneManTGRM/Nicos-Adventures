@@ -1,0 +1,59 @@
+/* Keep the switch in the navigation row, clear of the playfield. */
+.world-return, .timberline-return {display:flex;align-items:center;justify-content:space-between;gap:6px}
+.timberline-return {padding-right:max(12px,env(safe-area-inset-right));background:#183326}
+.timberline-return #arcade-return {padding-right:0;line-height:1.18}
+.world-return #nico-language,.timberline-return #nico-language {
+  appearance:none;display:inline-flex;align-items:center;justify-content:center;
+  flex:0 0 auto;min-width:48px;min-height:36px;padding:4px 10px;
+  color:#fff4cf;background:#234539;border:1px solid #a69864;border-radius:12px;
+  font:750 14px/1 system-ui;letter-spacing:.035em;cursor:pointer;touch-action:manipulation
+}
+#nico-language[hidden] {display:none!important}
+#nico-language:focus-visible {outline:3px solid #ffdc78;outline-offset:1px}
+.top-actions #nico-language {min-width:40px;font-weight:800}
+@media(max-width:650px){
+  .topline .top-actions .utility:not(#nico-language) span {display:none}
+  .topline .top-actions .utility {padding:0 8px;min-width:36px}
+  .shell .topline .wordmark {letter-spacing:0;gap:5px}
+}
+@media(max-width:450px){
+  .topline .wordmark b {display:none}
+  .shell .topline .wordmark {font-size:13px}
+  .shell .topline .top-actions {gap:4px}
+}
+@media(max-width:359px){
+  .shell .topline .wordmark .brand-icon {display:none}
+  .world-return a,.timberline-return #arcade-return {font-size:13px}
+}
+#house .hh-keeps{flex-wrap:wrap}
+#house .hh-friend-gifts{flex:1 0 100%;margin-top:2px}
+#house .hh-keeps-title{flex:1 1 110px}
+#house .hh-medals{flex-wrap:wrap}
+@media(max-width:360px),(max-width:710px) and (orientation:landscape){
+  .shell .option .option-icon{display:none}
+  .shell .option-copy{min-width:0;overflow-wrap:anywhere}
+}
+@media(max-width:480px) {
+  .shell .topline {gap:4px}
+  .shell .topline .wordmark b {display:none}
+}
+@media(max-height:590px) and (orientation:landscape) {
+  .shell .screen[data-mode=title] .intro{width:min(90%,480px);top:50%}
+  .shell .intro .hero-name{font-size:clamp(32px,10svh,48px)}
+  .shell .intro .hero-sub{font-size:14px}
+  .shell .flight-settings{margin:6px 0}
+  .shell .difficulty label span{min-height:38px}
+  .shell .difficulty small,.shell .route-choice{font-size:11px}
+  .shell .route-choice select,.shell .difficulty strong{font-size:13px}
+}
+.shell .screen[data-mode=play] .notice{white-space:normal;width:max-content;max-width:94%;text-wrap:balance}
+/* Wrap orchard status lines above the tip on narrow phones. */
+@media(max-width:540px) {
+  .wildwood header div {padding:5px 9px}
+  .wildwood header b {font-size:17px}
+  .wildwood header small {font-size:12px;line-height:1.25}
+  .wildwood footer button {padding-inline:7px;font-size:14px}
+}
+@media(max-height:540px) and (orientation:landscape) {
+  :is(.wildwood,.quest) header div {max-width:calc(58vw - 98px)}
+}

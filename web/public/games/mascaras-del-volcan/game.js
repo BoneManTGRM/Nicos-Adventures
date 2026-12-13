@@ -62,24 +62,24 @@
       throw: 'Throw',
       pin: 'Pin',
       kick: 'Kick out',
-      dive: 'Vuelo',
+      dive: 'Dive',
       next: 'Next arena',
       retry: 'Rematch',
       again: 'Defend the belt',
       back: 'Fight card',
       paused: 'Time out',
       pausedText: 'The referee has stopped the action.',
-      win: '¡Victoria!',
+      win: 'Victory!',
       lost: 'Three-count!',
-      champ: '¡Campeón!',
+      champ: 'Champion!',
       wonText: 'Rayo de Jade wins by pinfall.',
       lostText: 'Your rival got the pin. Try a throw when they raise their guard.',
       champText: 'Rayo de Jade takes the Volcán championship belt!',
       stage: 'CHAMPIONSHIP TOUR',
       defaultTip: 'Move close to chop or throw.',
       range: 'Move closer to land your move.',
-      charge: 'Fill Vuelo with chops, throws, or blocks.',
-      ready: 'Vuelo ready! Tap to fly across the ring.',
+      charge: 'Fill Dive with chops, throws, or blocks.',
+      ready: 'Dive ready! Tap to fly across the ring.',
       down: 'Get close and tap Pin!',
       youDown: 'Get ready to kick out!',
       closer: 'Move closer, then tap Pin.',
@@ -89,7 +89,7 @@
       pinTip: 'Hold the cover for three.',
       warnStrike: 'CHOP',
       warnThrow: 'THROW',
-      warnDive: 'VUELO',
+      warnDive: 'DIVE',
       tap: 'Tap Kick out',
       escapesUsed: 'No kick-outs left.',
       rules: [
@@ -99,8 +99,8 @@
           'Tap Chop (X) for a quick hit. Throw (C) sends a nearby rival over your shoulder and breaks their guard.',
         ],
         [
-          'Guard / Vuelo',
-          'Hold Guard (Z) against chops. Back away from throws. At full gold meter, tap Vuelo (V) for a flying press.',
+          'Guard / Dive',
+          'Hold Guard (Z) against chops. Back away from throws. At full gold meter, tap Dive (V) for a flying press.',
         ],
         [
           'Pin / Kick out',
@@ -123,7 +123,7 @@
       on: 'sí',
       off: 'no',
       bout: 'Lucha',
-      guard: 'Cubrir',
+      guard: 'Guardia',
       strike: 'Tajo',
       throw: 'Lanzar',
       pin: 'Cubrir rival',
@@ -165,8 +165,8 @@
           'Tajo (X) da un golpe rápido. Lanzar (C) manda al rival sobre tu hombro y rompe su guardia.',
         ],
         [
-          'Cubrir / Vuelo',
-          'Mantén Cubrir (Z) para bloquear tajos. Aléjate de los lances. Con la barra dorada llena, usa Vuelo (V) para una plancha.',
+          'Guardia / Vuelo',
+          'Mantén Guardia (Z) para bloquear tajos. Aléjate de los lances. Con la barra dorada llena, usa Vuelo (V) para una plancha.',
         ],
         [
           'Espaldas planas',
@@ -186,13 +186,13 @@
     exhibition: 'Exhibition',
     points: 'Points',
     chain: 'Chop twice, then throw for a Hurricane!',
-    combo: 'HURACÁN',
+    combo: 'HURRICANE',
     spring: 'SPRINGBOARD',
     reversal: 'REVERSAL',
     rush: 'RUSH',
     rope: 'Rebound',
     ropeWait: 'Give the ropes a moment to settle.',
-    charge: 'Try Vuelo near the ropes, or fill the gold meter.',
+    charge: 'Try Dive near the ropes, or fill the gold meter.',
     guard: 'Guard',
     hits: 'hits',
     best: 'Best',
@@ -203,11 +203,11 @@
     next: 'Next arena',
     youWin: 'wins by pinfall!',
     champion: 'wins the Volcán belt!',
-    ready: 'Signature ready! Tap Vuelo.',
+    ready: 'Signature ready! Tap Dive.',
     ruleCombo:
       'Land two chops, then a throw for a Hurricane combo. Time a guard just before a hit for a reversal.',
     ruleRope:
-      'Move to either set of ropes and tap Vuelo (V) for a springboard before the gold meter fills. At full meter, use your mask’s signature from anywhere.',
+      'Move to either set of ropes and tap Dive (V) for a springboard before the gold meter fills. At full meter, use your mask’s signature from anywhere.',
   });
   Object.assign(strings.es, {
     start: 'Iniciar gira',
@@ -253,7 +253,7 @@
       '4-5': 'A tandem dropkick gives you a head start on your next special.',
     },
     tagRules:
-      'Tap Tag (B) to switch wrestlers. Your partner recovers in the corner. Tag with full Vuelo for your team finisher. During a pin, tap Save for one rescue per team per bout.',
+      'Tap Tag (B) to switch wrestlers. Your partner recovers in the corner. Tag with full Dive for your team finisher. During a pin, tap Save for one rescue per team per bout.',
     teamGoal: 'Choose your duo. One three-count wins the match.',
     teamCard: 'Pick an opposing team for one match.',
     reserve: 'Your corner',
@@ -262,16 +262,16 @@
     duoButton: 'Team finisher',
     saveButton: 'Save!',
     usedSave: 'Save used',
-    relay: '¡Relevo!',
+    relay: 'Tag!',
     rescue: 'Pin broken!',
     tagCooldown: 'Your corner needs a moment.',
     tagOpening: 'Tag when you are on your feet and your rival is standing.',
     teamTip: 'Tap Tag to bring in your partner.',
-    duoTip: 'Full meter! Tap Team finisher or use Vuelo.',
+    duoTip: 'Full meter! Tap Team finisher or use Dive.',
     saveTip: 'Tap Save for a rescue, or tap Kick out.',
     teamWins: 'win by pinfall!',
     teamChamp: 'win the Volcán belts!',
-    champPlural: '¡Campeones!',
+    champPlural: 'Champions!',
     nextTeam: 'Next team',
   });
   Object.assign(strings.es, {
@@ -318,7 +318,7 @@
       localStorage.setItem('volcan.' + key, val);
     } catch {}
   }
-  const queryLang = new URLSearchParams(location.search).get('lang');
+  const queryLang = window.NicoLocale?.preferred || new URLSearchParams(location.search).get('lang');
   let lang =
     queryLang === 'es-MX' || queryLang === 'es'
       ? 'es'
@@ -336,6 +336,7 @@
       return null;
     }
   }
+  const countWords = { en: ['', 'One!', 'Two!', 'Three!'], es: ['', '¡Uno!', '¡Dos!', '¡Tres!'] };
   const tr = (en, es) => (lang === 'es' ? es : en);
   const node = (tag, txt = '', cls = '') => {
     const el = document.createElement(tag);
@@ -375,7 +376,7 @@
       es: abilities[i][1],
     }),
   );
-  masks[0].en = 'Builds Vuelo faster with every hit.';
+  masks[0].en = 'Builds Dive faster with every hit.';
   masks[0].es = 'Carga el vuelo más rápido con cada golpe.';
   const maskOf = (id) => masks.find((m) => m.id === id);
   const nameOf = (id) => maskOf(id).name;
@@ -678,6 +679,11 @@
     buttons.left.setAttribute('aria-label', tr('Move left', 'Moverse a la izquierda'));
     buttons.right.setAttribute('aria-label', tr('Move right', 'Moverse a la derecha'));
     document.documentElement.lang = lang === 'es' ? 'es-MX' : 'en';
+    document.title = tr('Máscaras del Volcán · Nico’s World Arcade', 'Máscaras del Volcán · El Mundo de Nico');
+    get('lang').lang = tr('es-MX', 'en');
+    ring.setAttribute('aria-label', tr('Lucha libre wrestling ring', 'Ring de lucha libre'));
+    get('trophy').setAttribute('aria-label', tr('Volcán championship belt', 'Cinturón del Volcán'));
+    get('chargeLabel').textContent = t('warnDive');
     get('lang').textContent = lang === 'en' ? 'ES' : 'EN';
     get('lang').setAttribute('aria-label', lang === 'en' ? 'Cambiar a español' : 'Switch to English');
     get('sound').textContent = t('sound') + ' ' + t(sound ? 'on' : 'off');
@@ -703,7 +709,7 @@
     rules[2][1] =
       tr(
         'Hold Guard against chops or dives. Step back from throws. ',
-        'Cúbrete ante tajos y vuelos. Aléjate de los lances. ',
+        'Mantén Guardia ante tajos y vuelos. Aléjate de los lances. ',
       ) + t('ruleRope');
     rules.push(
       [
@@ -716,7 +722,7 @@
       [
         tr('Crowd', 'Afición'),
         tr(
-          'Mix up moves to fill the crowd meter for 8 seconds of double points and 35 extra Vuelo. Family mode helps you move into range.',
+          'Mix up moves to fill the crowd meter for 8 seconds of double points and 35 extra Dive. Family mode helps you move into range.',
           'Alterna movimientos para llenar la barra de afición. Ganas puntos dobles por 8 segundos y 35 de vuelo. El modo familiar te ayuda a acercarte.',
         ),
       ],
@@ -760,6 +766,7 @@
   };
   get('lang').onclick = () => {
     lang = lang === 'en' ? 'es' : 'en';
+    window.NicoLocale?.choose(lang);
     persist('lang', lang);
     labels();
   };
@@ -814,7 +821,7 @@
         break;
       case 'fever':
         audio.event('roar');
-        banner('¡FIESTA!  ×2', 1);
+        banner(tr('PARTY!  ×2', '¡FIESTA!  ×2'), 1);
         break;
       case 'perfect':
         audio.event('combo');
@@ -824,7 +831,7 @@
         audio.event('block');
         break;
       case 'bell':
-        banner('¡Lucha!', 0.84);
+        banner(tr('Wrestle!', '¡Lucha!'), 0.84);
         break;
       case 'impact': {
         bursts.push({ x: arg.def.x, y: 215, life: 0.56, good: arg.def === bout.rival, value: arg.amount });
@@ -846,16 +853,16 @@
         banner(t('reversal'), 0.68);
         break;
       case 'air':
-        if (arg === bout.hero) banner('¡' + maskOf(arg.id).finisher + '!', 0.8);
+        if (arg === bout.hero) banner(tr('', '¡') + maskOf(arg.id).finisher + '!', 0.8);
         break;
       case 'spring':
-        banner('¡' + t('spring') + '!', 0.6);
+        banner(tr('', '¡') + t('spring') + '!', 0.6);
         break;
       case 'chain':
         hint('chain', 1.8);
         break;
       case 'combo':
-        banner('¡' + t('combo') + ' ×' + arg + '!', 0.85);
+        banner(tr('', '¡') + t('combo') + ' ×' + arg + '!', 0.85);
         break;
       case 'down':
         hint(arg ? 'youDown' : 'down', 2);
@@ -867,7 +874,7 @@
         banner(t('ref'), 0.84);
         break;
       case 'count':
-        banner(['', '¡Uno!', '¡Dos!', '¡Tres!'][arg], 0.85);
+        banner(countWords[lang][arg], 0.85);
         break;
       case 'kickout':
         banner(t('escape'), 0.8);
@@ -931,6 +938,7 @@
       const how = node('button', t('help'), 'textbutton');
       how.onclick = () => get('rules').showModal();
       const language = node('button', tr('Español', 'English'), 'textbutton');
+      language.lang = get('lang').lang;
       language.onclick = get('lang').onclick;
       const volume = node('button', get('sound').textContent, 'textbutton');
       volume.onclick = get('sound').onclick;
@@ -946,7 +954,7 @@
         node('b', tr('Pick a boost for the next arena', 'Elige una ventaja para la siguiente arena')),
       );
       for (const [id, label, desc] of [
-        ['spark', tr('Spark', 'Chispa'), '+35 Vuelo'],
+        ['spark', tr('Spark', 'Chispa'), '+35 ' + t('dive')],
         ['iron', tr('Iron', 'Hierro'), tr('−22% damage', '−22% daño')],
         ['fans', tr('Fans', 'Afición'), tr('+6 crowd / hit', '+6 ánimo / golpe')],
       ]) {
@@ -1096,7 +1104,7 @@
     get('overline').textContent = places[bout.round].toUpperCase() + (paused ? '' : '  ·  1 / 2 / 3');
     get('oTitle').textContent =
       champion && !paused && [4, 6].includes(selected.id)
-        ? '¡Campeona!'
+        ? tr('Champion!', '¡Campeona!')
         : t(paused ? 'paused' : won ? (champion ? 'champ' : 'win') : 'lost');
     get('oText').textContent = paused
       ? t('pausedText')
@@ -1250,7 +1258,7 @@
           : p.tried === p.count
             ? tr('Next beat…', 'Otro intento…')
             : tr('Tap on gold!', '¡Toca en dorado!');
-      const message = (p.count ? ['', '¡Uno!', '¡Dos!'][p.count] + ' · ' : '') + title;
+      const message = (p.count ? countWords[lang][p.count] + ' · ' : '') + title;
       if (beat.firstElementChild.textContent !== message) beat.firstElementChild.textContent = message;
       beat.classList.toggle('perfect', !!p.perfect || window.inside);
       const track = beat.lastElementChild;
@@ -1283,7 +1291,7 @@
         ? '★ ' + goalText(daily.goal)
         : boost
           ? {
-              spark: '+35 Vuelo',
+              spark: '+35 ' + t('dive'),
               iron: tr('Iron · −22% damage', 'Hierro · −22% daño'),
               fans: tr('Fans · +6 crowd per hit', 'Afición · +6 por golpe'),
             }[boost]
@@ -1330,7 +1338,7 @@
     if (tipUntil > bout.time && tipKey !== 'down' && tipKey !== 'youDown') return t(tipKey);
     if (bout.energy >= 100) return t(teamReady ? 'duoTip' : 'ready');
     if (daily && !VolcanCareer.goalDone(daily.goal, bout.stats)) return '★ ' + goalText(daily.goal);
-    if (bout.springReady()) return tr('Tap Vuelo for a rebound!', '¡Toca Vuelo para un resorte!');
+    if (bout.springReady()) return tr('Tap Dive for a rebound!', '¡Toca Vuelo para un resorte!');
     return Math.abs(h.x - r.x) > 118
       ? level === 'family'
         ? tr('Tap Chop to move in and attack.', 'Toca Tajo para acercarte y atacar.')

@@ -28,7 +28,7 @@ export function FriendsMap({ profile, update, announce, close }: { profile: Loca
   const [inside] = useState(() => createInterior(profile.completedMissions));
   const [view, setView] = useState(() => hud(s, inside));
   const [ready, setReady] = useState(false), [failed, setFailed] = useState(false), [attempt, setAttempt] = useState(0);
-  const [menu, setMenu] = useState(false), [notice, setNotice] = useState(''), [overview, setOverview] = useState(false);
+  const [menu, setMenu] = useState(false), [notice, setNotice] = useState<{en: string; 'es-MX': string} | null>(null), [overview, setOverview] = useState(false);
   const [adventure,setAdventure] = useState<'voyage'|'canopy'|null>(null);
   const adventureOpen = useRef(false), mapAssets = useRef<MapAssets | null>(null);
   const overviewRef = useRef(false), input = useRef<Input>({ x: 0, y: 0, interact: false });
@@ -85,7 +85,7 @@ export function FriendsMap({ profile, update, announce, close }: { profile: Loca
       if (inside.room) {
         if (s.status === 'playing') stepInterior(inside, input.current, dt);
         camera.current = roomCamera(bufferedWidth, bufferedHeight);
-        drawInterior(ctx, assets, inside, s.leader, camera.current);
+        drawInterior(ctx, assets, inside, s.leader, camera.current, latest.current.profile.language);
       } else {
         stepMap(s, input.current, dt);
         camera.current = cameraFor(s.player, bufferedWidth, bufferedHeight, overviewRef.current);
@@ -94,8 +94,8 @@ export function FriendsMap({ profile, update, announce, close }: { profile: Loca
       lastFrame = now; frames++;
       if (previousAction && !s.action && s.revision !== previousRevision && s.completed.includes(previousAction)) {
         const stop = STOPS.find(p => p.id === previousAction)!;
-        const message = latest.current.profile.language === 'es-MX' ? stop.resultado : stop.result;
-        setNotice(message); latest.current.announce(message);
+        const message = { en: stop.result, 'es-MX': stop.resultado };
+        setNotice(message); latest.current.announce(message[latest.current.profile.language]);
       }
       save(); syncHud();
       const work = performance.now() - start; totalWork += work; worstWork = Math.max(worstWork, work);
@@ -139,18 +139,19 @@ export function FriendsMap({ profile, update, announce, close }: { profile: Loca
       element.width = element.height = 1; control.current = { wake: () => {}, cancel: () => {}, save: () => {} };
     };
   }, [attempt, s, inside, pause, clear, syncHud, syncInput]);
+  useEffect(() => { control.current.wake(); }, [profile.language]);
   const focus = () => canvas.current?.focus({ preventScroll: true });
   const start = () => { clear(); s.status = 'playing'; syncHud(); setMenu(false); focus(); control.current.wake(); };
-  const walk = (point: Point) => { clear(); s.status = 'playing'; if (inside.room) roomDestination(inside, point); else destination(s, point); setNotice(''); setMenu(false); syncHud(); focus(); control.current.wake(); };
+  const walk = (point: Point) => { clear(); s.status = 'playing'; if (inside.room) roomDestination(inside, point); else destination(s, point); setNotice(null); setMenu(false); syncHud(); focus(); control.current.wake(); };
   const choose = (friend: Friend) => { clear(); selectFriend(s, friend); syncHud(); focus(); control.current.wake(); };
-  const action = () => { if (s.status !== 'playing') return; clear(); input.current.interact = true; setNotice(''); control.current.wake(); };
-  const useMove = (skill: 'jump'|'dash') => { moveSkill(s,skill); setNotice(''); syncHud(); focus(); control.current.wake(); };
+  const action = () => { if (s.status !== 'playing') return; clear(); input.current.interact = true; setNotice(null); control.current.wake(); };
+  const useMove = (skill: 'jump'|'dash') => { moveSkill(s,skill); setNotice(null); syncHud(); focus(); control.current.wake(); };
   const roomChanged = useCallback(() => { control.current.save(); syncHud(); control.current.wake(); }, [syncHud]);
   const closePuzzle = useCallback(() => { inside.puzzleOpen = false; clear(); syncHud(); control.current.wake(); }, [inside, clear, syncHud]);
   const active = view.status === 'playing', near = !view.room ? STOPS.find(stop => stop.id === view.near) : undefined;
   const room = view.room ? ROOMS[view.room] : null;
-  const enter = () => { if (!ready || !active || !near) return; clear(); s.path = []; s.action = null; s.moving = false; s.celebration = 0; enterInterior(inside, near.id); setNotice(''); syncHud(); focus(); control.current.wake(); };
-  const leave = () => { clear(); leaveInterior(inside); setNotice(''); syncHud(); focus(); control.current.wake(); };
+  const enter = () => { if (!ready || !active || !near) return; clear(); s.path = []; s.action = null; s.moving = false; s.celebration = 0; enterInterior(inside, near.id); setNotice(null); syncHud(); focus(); control.current.wake(); };
+  const leave = () => { clear(); leaveInterior(inside); setNotice(null); syncHud(); focus(); control.current.wake(); };
   const indoorActionLabel = view.roomFound < 2 ? (es ? `Buscar material ${view.roomFound + 1}` : `Find supply ${view.roomFound + 1}`) : view.roomNear ? (es ? 'Abrir el desafío' : 'Open challenge') : (es ? 'Ir a la mesa' : 'Go to the workbench');
   const instructions = modeCopy[view.mode];
   return <section ref={region} className="friends-map" aria-label={es ? 'Nico y sus amigos' : 'Nico & Friends'} data-map-room={view.room ?? 'island'} data-room-done={view.roomDone} data-room-treasure={String(view.treasure)} data-map-status={view.status} data-map-mode={view.mode} data-map-progress={view.count} data-map-completed={view.completed}>
@@ -182,7 +183,7 @@ export function FriendsMap({ profile, update, announce, close }: { profile: Loca
         onPointerDown={event => { event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); pointers.current.set(event.pointerId, dir); syncInput(); }}
         onPointerUp={event => { pointers.current.delete(event.pointerId); syncInput(); }} onPointerCancel={event => { pointers.current.delete(event.pointerId); syncInput(); }} onLostPointerCapture={event => { pointers.current.delete(event.pointerId); syncInput(); }}
         onClick={event => { if (event.detail === 0) walk({ x: (inside.room ? inside.player.x : s.player.x) + dir.x * 35, y: (inside.room ? inside.player.y : s.player.y) + dir.y * 35 }); }}>{dir.icon}</button>)}</div>
-      <div className="friends-map__context"><p role="status">{(room ? (es ? room.meta : room.goal) : notice) || (view.count === view.total ? (es ? '¡Lo lograron! Entra a una casa para una nueva misión.' : 'You did it! Enter a building for a new mission.') : near ? (es ? near.es : near.en) : (es ? 'Salta por una campana. Vuelve a saltar para hacer un truco.' : 'Jump for a sky bell. Tap Jump again for a trick.'))}</p><small>{es ? 'Flechas / WASD · J: saltar · Mayús: correr · E: ayudar' : 'Arrows / WASD · J: jump · Shift: dash · E: help'}</small></div>
+      <div className="friends-map__context"><p role="status">{(room ? (es ? room.meta : room.goal) : notice?.[profile.language]) || (view.count === view.total ? (es ? '¡Lo lograron! Entra a una casa para una nueva misión.' : 'You did it! Enter a building for a new mission.') : near ? (es ? near.es : near.en) : (es ? 'Salta por una campana. Vuelve a saltar para hacer un truco.' : 'Jump for a sky bell. Tap Jump again for a trick.'))}</p><small>{es ? 'Flechas / WASD · J: saltar · Mayús: correr · E: ayudar' : 'Arrows / WASD · J: jump · Shift: dash · E: help'}</small></div>
       <div className="friends-map__action-stack">
       {room ? <><button type="button" className="friends-map__action" data-testid="room-action" disabled={!active || view.puzzleOpen} onClick={action}>{indoorActionLabel}</button><button type="button" data-testid="room-exit" onClick={leave}>{es ? 'Salir de la casa' : 'Back outside'} ↗</button></> : <>
       {active && <div className="friends-map__moves"><button onClick={()=>useMove('jump')} disabled={view.airborne && view.usedTrick}>{view.airborne?(es?'Truco':'Trick'):(es?'Saltar':'Jump')}</button><button onClick={()=>useMove('dash')} disabled={view.dashing}>{es?'Correr':'Dash'}</button></div>}

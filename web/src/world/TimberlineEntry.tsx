@@ -9,7 +9,7 @@ export function TimberlineEntry({ es }: { es: boolean }) {
         <p>{es
           ? "Sigue las huellas de osos, leones y elefantes, y exhibe tus mejores trofeos."
           : "Track bears, lions, and elephants across wild reserves, then mount your best finds in the trophy room."}</p>
-        <a href="/games/timberline-hunt/" data-testid="open-timberline-hunt">{es ? "Jugar en inglés" : "Go hunting"}</a>
+        <a href={es ? "/games/timberline-hunt/?lang=es-MX" : "/games/timberline-hunt/?lang=en"} data-testid="open-timberline-hunt">{es ? "Explorar la reserva" : "Go hunting"}</a>
       </div>
     </article>
   );

@@ -8,6 +8,9 @@
 <link rel="preload" href="assets/moonpaw.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="assets/astral-jacket-keyart.webp" as="image" fetchpriority="high"><link rel="preload" href="assets/astral-jacket.webp" as="image"><link rel="preload" href="assets/jacket-rig.png" as="image">
 <link rel="stylesheet" href="style.css?v=lab1">
+<script src="/games/language.js"></script>
+<script src="es.js"></script>
+<link rel="stylesheet" href="/games/language.css">
 </head><body>
 <svg aria-hidden="true" class="sprite-defs" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="i-orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="currentColor"/><path d="M6 12C-3 22 7 22 16 15S29 0 18 6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
@@ -53,7 +56,7 @@
 <main class="shell" id="shell">
 <header class="topline">
 <a class="wordmark arcade-home" href="/?play=arcade" aria-label="Back to the Nico’s World arcade"><span class="brand-icon"><svg><use href="#i-paw"/></svg></span><span>NICO’S WORLD <b>ARCADE</b></span></a>
-<div class="top-actions"><button id="sound" class="utility" aria-label="Turn sound on" aria-pressed="false"><svg><use id="soundIcon" href="#i-mute"/></svg><span id="soundLabel">Sound off</span></button><button id="wide" class="utility icon-only" aria-label="Enter fullscreen" title="Fullscreen"><svg><use href="#i-full"/></svg></button></div>
+<div class="top-actions"><button type="button" id="nico-language" class="utility" data-nico-language hidden>ES</button><button id="sound" class="utility" aria-label="Turn sound on" aria-pressed="false"><svg><use id="soundIcon" href="#i-mute"/></svg><span id="soundLabel">Sound off</span></button><button id="wide" class="utility icon-only" aria-label="Enter fullscreen" title="Fullscreen"><svg><use href="#i-full"/></svg></button></div>
 </header>
 <section class="cabinet" aria-label="Moonpaw Star Breaker and Spell School game">
 <div class="hud"><div class="score-group"><span class="hud-label">SCORE</span><b class="score-value" id="score">000000</b></div>

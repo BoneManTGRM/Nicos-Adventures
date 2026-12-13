@@ -6,7 +6,7 @@ const TrophyLodge=(()=>{
   const number=(v,d=0)=>v.toLocaleString('en-US',{maximumFractionDigits:d});
   const weight=kg=>number(unit==='kg'?kg:kg*2.20462262,1)+' '+unit;
   const length=cm=>unit==='kg'?number(cm)+' cm':number(cm/2.54,1)+' in';
-  const date=t=>new Date(t.date).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+  const date=t=>WorldHuntProfile.date(t.date);
   const name=t=>PursuitRules.signature(t)?.name||(t.coat==='legend'?byKey[t.reserve].legend:(t.coat==='ivory'?'Ivory ':'')+wildlife[t.species].name);
   const palette=t=>PursuitRules.signature(t)?.id||(t.coat==='legend'?'legend':t.coat==='ivory');
   const portrait=(t,w=210,h=98)=>'<canvas class="portrait" data-kind="'+t.species+'" data-coat="'+(t.coat||'common')+'" data-signature="'+(PursuitRules.signature(t)?.id||'')+'" width="'+w+'" height="'+h+'" aria-hidden="true"></canvas>';
@@ -42,7 +42,7 @@ const TrophyLodge=(()=>{
         (rec.recent.length?'<div class="recent-list">'+rec.recent.map(specimenTile).join('')+'</div>':'<p class="empty-state">Bag your first animal to earn a dated trophy. Tap an open mount to build your wall.</p>');
     }
     function bookEntries(rec){
-      const list=Object.keys(wildlife).filter(k=>(filter==='All'||wildlife[k].group===filter||filter==='Big game'&&HuntRules.giantKeys.includes(k)||filter==='Logged'&&rec.bag[k]>0)&&(wildlife[k].name+' '+(HuntRules.aliases[k]||'')+' '+(wildlife[k].bearFamily||'')+' '+(wildlife[k].bearFamily?'bear':'')).toLowerCase().includes(search.toLowerCase().trim()));
+      const list=Object.keys(wildlife).filter(k=>(filter==='All'||wildlife[k].group===filter||filter==='Big game'&&HuntRules.giantKeys.includes(k)||filter==='Logged'&&rec.bag[k]>0)&&((wildlife[k].name+' '+(HuntRules.aliases[k]||'')+' '+(wildlife[k].bearFamily||'')+' '+(wildlife[k].bearFamily?'bear':'')).toLowerCase().includes(search.toLowerCase().trim())||window.TimberlineMatch?.(k,search)));
       return list.length?list.map(k=>{
         const t=rec.book[k]?.heavy,summary=t?weight(t.kg)+' · '+t.medal:rec.bag[k]?'Prior hunts · weight unmeasured':'Awaiting first trophy';
         return button('species',portrait(t||{species:k},168,78)+'<span><b>'+wildlife[k].name+'</b><small>'+summary+'</small></span>','book-entry '+(t?'logged':''),'data-species="'+k+'"');

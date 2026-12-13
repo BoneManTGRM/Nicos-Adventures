@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState,type CSSProperties} from 'react';
-import {GROUPS,PARTS,PALETTES,ROUTES} from './catalog';
+import {GROUPS,PARTS,PALETTES,ROUTES,copy,type Copy} from './catalog';
 import {buyPart,equipPart,finishDrive,normalizeBuild,type Build,type Drive} from './save';
 import {carStats,has} from './carPhysics';
 import {partArt} from './carArt';
@@ -34,7 +34,7 @@ function PartPicture({id,paint=0}:{id:number;paint?:number}){
 }
 export default function MonsterGarage({close}:{close:()=>void}){
  const {profile,games,setGarage,saveState}=useGameSave(),g=games.garage,lang=profile.language,es=lang==='es-MX';
- const [group,setGroup]=useState(1),[selected,setSelected]=useState(()=>g.build.parts[1]),[extra,setExtra]=useState(false),[route,setRoute]=useState(0),[drive,setDrive]=useState<Drive|null>(null),[scene,setScene]=useState(0),[message,setMessage]=useState('');
+ const [group,setGroup]=useState(1),[selected,setSelected]=useState(()=>g.build.parts[1]),[extra,setExtra]=useState(false),[route,setRoute]=useState(0),[drive,setDrive]=useState<Drive|null>(null),[scene,setScene]=useState(0),[message,setMessage]=useState<Copy|null>(null);
  const token=useRef(0),launching=useRef(false);
  const [query,setQuery]=useState(''),[filter,setFilter]=useState<PartFilter>('all');
  useEffect(()=>{launching.current=false;},[scene]);
@@ -42,7 +42,7 @@ export default function MonsterGarage({close}:{close:()=>void}){
  const previewParts=[...g.build.parts];if(part)previewParts[group===4&&extra?10:group===6&&extra?11:part.group]=selected;
  const preview=normalizeBuild({...g.build,parts:previewParts},PARTS.map(p=>p.id)),stats=carStats(preview);
  const edit=(patch:Partial<Build>)=>setGarage(current=>({...current,build:normalizeBuild({...current.build,...patch},current.owned)}));
- const showDrive=(r:Drive)=>{token.current++;latest.current=r;setDrive(r);setScene(token.current);setMessage('');window.scrollTo({top:0,behavior:'auto'});};
+ const showDrive=(r:Drive)=>{token.current++;latest.current=r;setDrive(r);setScene(token.current);setMessage(null);window.scrollTo({top:0,behavior:'auto'});};
  const begin=(practice=false,trial=false,previous:Drive|null=null,recovery=false)=>{
   if(launching.current)return;launching.current=true;
   const options={build:previous?.build??(trial?preview:g.build),track:previous?.track??route,practice,trial,previous,recovery};
@@ -71,7 +71,7 @@ export default function MonsterGarage({close}:{close:()=>void}){
   }
  },[inspecting,selected]);
  const choose=(id:number)=>{
-  setSelected(id);setGroup(PARTS[id-1].group);setMessage('');
+  setSelected(id);setGroup(PARTS[id-1].group);setMessage(null);
   if(PARTS[id-1].group!==group)setExtra(false);
   inspect(true);
  };
@@ -155,7 +155,7 @@ export default function MonsterGarage({close}:{close:()=>void}){
       <label>{es?'Altura del motor: arriba ↔ abajo':'Engine height: high ↔ low'}<input type="range" min="-.4" max=".5" step=".1" value={g.build.engineY} onChange={e=>edit({engineY:Number(e.target.value)})}/></label>
       <button type="button" onClick={()=>{setGarage(current=>({...current,blueprints:[clone(current.build),...current.blueprints.filter(b=>b.name!==current.build.name)].slice(0,8)}));setSavedName(g.build.name);}}>{es?'Guardar diseño':'Save blueprint'}</button>
       {savedName&&<div role="status" className="mg-save-note">{es?'Diseño guardado':'Blueprint saved'} · {savedName}</div>}
-      {g.blueprints.length>0&&<section className="cg-blueprints"><h3>{es?'Mis diseños':'My blueprints'}</h3><div>{g.blueprints.map((b,i)=><button type="button" key={`${b.name}-${i}`} onClick={()=>{edit(b);setSelected(b.parts[1]);setGroup(1);setMessage('');setSavedName('');inspect(false);}}><span>{String(i+1).padStart(2,'0')}</span><strong>{b.name}</strong><small>{es?'Cargar diseño':'Load build'} →</small></button>)}</div></section>}
+      {g.blueprints.length>0&&<section className="cg-blueprints"><h3>{es?'Mis diseños':'My blueprints'}</h3><div>{g.blueprints.map((b,i)=><button type="button" key={`${b.name}-${i}`} onClick={()=>{edit(b);setSelected(b.parts[1]);setGroup(1);setMessage(null);setSavedName('');inspect(false);}}><span>{String(i+1).padStart(2,'0')}</span><strong>{b.name}</strong><small>{es?'Cargar diseño':'Load build'} →</small></button>)}</div></section>}
 
     </div>
   </aside>
@@ -172,7 +172,7 @@ export default function MonsterGarage({close}:{close:()=>void}){
    </div>
    <div className="cg-categories" role="group" aria-label={es?'Tipos de piezas':'Part categories'}>
     {GROUPS.map((name,i)=><button key={i} type="button" aria-pressed={group===i}
-      onClick={()=>{setGroup(i);setSelected(g.build.parts[i]||i*10+1);setExtra(false);setQuery('');setMessage('');inspect(false);}}>
+      onClick={()=>{setGroup(i);setSelected(g.build.parts[i]||i*10+1);setExtra(false);setQuery('');setMessage(null);inspect(false);}}>
       {name[lang]}
     </button>)}
    </div>
@@ -201,13 +201,13 @@ export default function MonsterGarage({close}:{close:()=>void}){
     <aside className="cg-part-detail" ref={detail} data-inspecting={inspecting} style={{'--row':Math.floor(selectedIndex/3)+2} as CSSProperties}>
       <PartPicture id={selected} paint={g.build.paint}/>
       <h3>{part.name[lang]}</h3><p>{part.description[lang]}</p>
-{(group===4||group===6)&&<label className="cg-inline-check"><input type="checkbox" checked={extra} onChange={e=>setExtra(e.target.checked)}/>{es?'Usar segundo espacio':'Use second slot'}</label>}{owned?<button type="button" className="cg-primary" onClick={()=>{setGarage(current=>equipPart(current,selected,extra));setMessage(es?'Pieza instalada.':'Part fitted.');}}>{es?'Instalar pieza':'Fit this part'}</button>:<><button type="button" className="cg-primary" data-testid="buy-garage-part" disabled={g.bolts<part.price} onClick={()=>{setGarage(current=>buyPart(current,selected));setMessage(es?'¡La pieza es tuya para siempre!':'This part is yours to keep!');}}>{es?'Desbloquear':'Unlock'} · ⬡ {part.price}</button>
-      <button type="button" onClick={()=>{setGarage(current=>({...current,target:selected}));setMessage(es?'Nueva meta elegida.':'New target selected.');}}>{es?'Elegir como meta':'Make this my goal'}</button>
+{(group===4||group===6)&&<label className="cg-inline-check"><input type="checkbox" checked={extra} onChange={e=>setExtra(e.target.checked)}/>{es?'Usar segundo espacio':'Use second slot'}</label>}{owned?<button type="button" className="cg-primary" onClick={()=>{setGarage(current=>equipPart(current,selected,extra));setMessage(copy('Part fitted.','Pieza instalada.'));}}>{es?'Instalar pieza':'Fit this part'}</button>:<><button type="button" className="cg-primary" data-testid="buy-garage-part" disabled={g.bolts<part.price} onClick={()=>{setGarage(current=>buyPart(current,selected));setMessage(copy('This part is yours to keep!','¡La pieza es tuya para siempre!'));}}>{es?'Desbloquear':'Unlock'} · ⬡ {part.price}</button>
+      <button type="button" onClick={()=>{setGarage(current=>({...current,target:selected}));setMessage(copy('New target selected.','Nueva meta elegida.'));}}>{es?'Elegir como meta':'Make this my goal'}</button>
       <button type="button" onClick={()=>begin(true,true)}>{es?'Probar gratis':'Free test drive'}</button>
       </>}{[4,5,6,10,11].includes(group)&&g.build.parts[group]!==0&&<button type="button" onClick={()=>{const parts=[...g.build.parts];parts[extra&&group===4?10:extra&&group===6?11:group]=0;edit({parts});}}>{es?'Quitar del auto':'Remove from car'}</button>}
       {selected===69&&!has(g.build,68)&&<p>{es?'Instala el enganche tortuga en el otro espacio de aventura para remolcar.':'Fit the Turtle Tow Hitch in the other adventure slot to tow.'}</p>}
 
-      {message&&<div role="status" className="mg-save-note">{message}</div>}
+      {message&&<div role="status" className="mg-save-note">{message[lang]}</div>}
       <button type="button" className="mg-see-truck" onClick={()=>jumpTo('mg-truck')}>↑ {es?'Ver auto':'View truck'}</button>
     </aside>
    </div>

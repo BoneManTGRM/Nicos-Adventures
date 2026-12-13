@@ -1,10 +1,11 @@
 import { paintFriend } from './motion';
+import type { Language } from '../../types';
 import type { MapAssets } from './renderer';
 import { indoorFriends, ROOM_FURNITURE, ROOM_HEIGHT, ROOM_PARTS, ROOM_WIDTH, ROOMS, WORKSTATION } from './interiors';
 import type { InteriorState } from './interiors';
 import type { Friend, StopId, Viewport } from './simulation';
 
-const cache = new WeakMap<MapAssets, { room: StopId; background: HTMLCanvasElement }>();
+const cache = new WeakMap<MapAssets, { room: StopId; language: Language; background: HTMLCanvasElement }>();
 function box(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, color: string, radius = 5) {
   c.fillStyle = color; c.beginPath(); c.roundRect(x, y, w, h, radius); c.fill();
 }
@@ -40,7 +41,7 @@ function prop(c: CanvasRenderingContext2D, room: StopId, x: number, y: number) {
   }
 }
 /** Architecture and decorations are baked once per room entry, not each frame. */
-export function bakeRoom(room: StopId): HTMLCanvasElement {
+export function bakeRoom(room: StopId, language: Language = 'en'): HTMLCanvasElement {
   const canvas = document.createElement('canvas'); canvas.width = ROOM_WIDTH; canvas.height = ROOM_HEIGHT;
   const c = canvas.getContext('2d')!; const theme = ROOMS[room];
   c.fillStyle = '#10242e'; c.fillRect(0, 0, ROOM_WIDTH, ROOM_HEIGHT);
@@ -69,13 +70,17 @@ export function bakeRoom(room: StopId): HTMLCanvasElement {
   c.strokeStyle = theme.color; c.lineWidth = 2; c.beginPath(); c.ellipse(320, 348, 104, 48, 0, 0, Math.PI * 2); c.stroke();
   box(c, 282, 436, 76, 23, '#183c41'); c.strokeStyle = '#e4d2a7'; c.lineWidth = 2; c.strokeRect(282, 436, 76, 23);
   c.fillStyle = '#eee4c7'; c.font = 'bold 18px system-ui'; c.textAlign = 'center'; c.fillText('↓', 320, 454);
-  c.fillStyle = '#dcc9a1'; c.font = 'bold 11px system-ui'; c.fillText('NICO & FRIENDS', 320, 52);
+  c.fillStyle = '#dcc9a1'; c.font = 'bold 11px system-ui'; c.fillText(language === 'es-MX' ? 'NICO Y SUS AMIGOS' : 'NICO & FRIENDS', 320, 52);
   return canvas;
 }
-export function drawInterior(c: CanvasRenderingContext2D, assets: MapAssets, s: InteriorState, leader: Friend, view: Viewport): void {
+export function drawInterior(c: CanvasRenderingContext2D, assets: MapAssets, s: InteriorState, leader: Friend, view: Viewport, language: Language = 'en'): void {
   if (!s.room) return;
   let cached = cache.get(assets);
-  if (!cached || cached.room !== s.room) { if (cached) cached.background.width = cached.background.height = 1; cached = { room: s.room, background: bakeRoom(s.room) }; cache.set(assets, cached); }
+  if (!cached || cached.room !== s.room || cached.language !== language) {
+    if (cached) cached.background.width = cached.background.height = 1;
+    cached = { room: s.room, language, background: bakeRoom(s.room, language) };
+    cache.set(assets, cached);
+  }
   c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#10242e'; c.fillRect(0, 0, view.width, view.height);
   c.setTransform(view.scale, 0, 0, view.scale, -view.x * view.scale, -view.y * view.scale); c.drawImage(cached.background, 0, 0);
   ROOM_PARTS.forEach((p, i) => {
