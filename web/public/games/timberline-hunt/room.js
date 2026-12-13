@@ -54,7 +54,7 @@ const TrophyRoom = (() => {
       const items=[];
       if(t.coat==='legend'||PursuitRules.signature(t))items.push(HuntRules.wildlife[t.species].name);
       items.push(RangeRules.place(t));
-      items.push(new Date(t.date).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}));
+      items.push(WorldHuntProfile.date(t.date));
       return items.join(' · ');
     }
     function stand(t,i){
@@ -127,7 +127,7 @@ const TrophyRoom = (() => {
       show('<div class="museum museum-picker">'+btn('floor','Back to room','back-btn')+'<h2>Choose a trophy</h2><p>'+slotName(index)+'</p><label class="cabinet-filter">Find an animal<input type="search" placeholder="Search trophies" class="cabinet-search"></label><div class="cabinet-list"></div></div>','Choose a trophy');
       const list=find('.cabinet-list'),input=find('.cabinet-search');
       function draw(){
-        const all=slots(rec);choices=inventory(rec).filter(t=>room.accepts(t)&&(TrophyLodge.name(t)+' '+HuntRules.wildlife[t.species].name).toLowerCase().includes(text.toLowerCase().trim()));
+        const all=slots(rec);choices=inventory(rec).filter(t=>room.accepts(t)&&((TrophyLodge.name(t)+' '+HuntRules.wildlife[t.species].name).toLowerCase().includes(text.toLowerCase().trim())||window.TimberlineMatch?.(t.species,text,TrophyLodge.name(t))));
         list.innerHTML=choices.map((t,i)=>{
           const at=all.findIndex(m=>m?.id===t.id);
           return btn('place',TrophyLodge.portrait(t,135,70)+'<span><b>'+esc(TrophyLodge.name(t))+'</b><small>'+t.medal+' · '+TrophyLodge.weight(t.kg)+' · '+TrophyLodge.length(t.cm)+'</small><small>'+esc(RangeRules.place(t))+(at<0?'':at===index?' · On this display':' · Move from '+slotName(at))+'</small></span>','cabinet-item','data-choice="'+i+'"');

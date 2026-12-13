@@ -11,6 +11,7 @@ import {
 } from "react";
 import {
   loadLocalStore,
+  STORAGE_KEY,
   normalizeStore,
   PROFILE_EVENT,
   saveLocalStore,
@@ -42,7 +43,20 @@ export function getActiveProfile(store: LocalSaveStore): LocalProfile {
 }
 
 export function AppStoreProvider({ children }: { children: ReactNode }) {
-  const [store, setStoreState] = useState<LocalSaveStore>(() => loadLocalStore());
+  const [store, setStoreState] = useState<LocalSaveStore>(() => {
+    const initial = loadLocalStore();
+    if (typeof window === "undefined") return initial;
+    let requested = new URLSearchParams(window.location.search).get("lang");
+    if (!requested) {
+      // A child may have started on a standalone game's link before their first visit here.
+      try {
+        if (!localStorage.getItem(STORAGE_KEY)) requested = localStorage.getItem("nicos-world-guest-language");
+      } catch { /* Continue with the in-memory selection. */ }
+    }
+    if (requested === "es") requested = "es-MX";
+    if (requested === "es-MX" || requested === "en") getActiveProfile(initial).language = requested;
+    return initial;
+  });
   const [saveState, setSaveState] = useState<SaveState>({
     status: "idle",
     lastSavedAt: null,
@@ -85,9 +99,15 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       setStoreState(normalizeStore(detail.store));
     };
 
+    // A restored arcade tab can still have the language from before the trip.
+    const restore = (event: PageTransitionEvent) => {
+      if (event.persisted) refreshStore();
+    };
+    window.addEventListener("pageshow", restore);
     window.addEventListener("storage", synchronize);
     window.addEventListener(PROFILE_EVENT, synchronize);
     return () => {
+      window.removeEventListener("pageshow", restore);
       window.removeEventListener("storage", synchronize);
       window.removeEventListener(PROFILE_EVENT, synchronize);
     };

@@ -32,6 +32,7 @@ function Pilot({ id }: { id: number }) {
 const centers = [16.67, 50, 83.33];
 export function SkyRun({ book, ui, target, write, close, chime, sound, toggle }: Props) {
   const text = (en: string, es: string) => (ui === 'en' ? en : es);
+  const other = target === 'en' ? 'es-MX' : 'en';
   const [fast, speed] = useState(false);
   const [flight, setFlight] = useState<Flight | null>(null);
   const [paused, pause] = useState(false);
@@ -222,7 +223,7 @@ export function SkyRun({ book, ui, target, write, close, chime, sound, toggle }:
             <h2 lang={target}>
               {flash && <Picture id={current.word} />}
               {words[current.word][target]}
-              {flash && <small> · {words[current.word][target === 'en' ? 'es-MX' : 'en']}</small>}
+              {flash && <small lang={other}> · {words[current.word][other]}</small>}
             </h2>
           </div>
           <div
@@ -250,7 +251,8 @@ export function SkyRun({ book, ui, target, write, close, chime, sound, toggle }:
                 key={flight.at + '-' + i}
                 type="button"
                 className="sky-lane"
-                aria-label={words[id][target === 'en' ? 'es-MX' : 'en']}
+                lang={other}
+                aria-label={words[id][other]}
                 data-lane={i}
                 aria-pressed={lane === i}
                 data-mark={flash ? (id === current.word ? 'yes' : choice === i ? 'miss' : '') : ''}
@@ -301,7 +303,7 @@ export function SkyRun({ book, ui, target, write, close, chime, sound, toggle }:
                 {result.missed.map((id) => (
                   <span key={id}>
                     <Picture id={id} />
-                    {words[id][target]} · {words[id][target === 'en' ? 'es-MX' : 'en']}
+                    <bdi lang={target}>{words[id][target]}</bdi> · <bdi lang={other}>{words[id][other]}</bdi>
                   </span>
                 ))}
               </div>

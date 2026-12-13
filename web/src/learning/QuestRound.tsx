@@ -36,7 +36,9 @@ export function QuestRound({ puzzle, ui, target, assisted, sprint, paused, chain
     : answers[order ? Math.min(picked.length, 2) : 0];
   const es = ui === 'es-MX';
   const other = target === 'en' ? 'es-MX' : 'en';
-  const pair = (id: number) => words[id][target] + ' · ' + words[id][other];
+  const pair = (id: number) => (
+    <span><span lang={target}>{words[id][target]}</span> · <span lang={other}>{words[id][other]}</span></span>
+  );
   const prompt = pairs
     ? es
       ? 'Une cada imagen con su palabra'
@@ -138,7 +140,7 @@ export function QuestRound({ puzzle, ui, target, assisted, sprint, paused, chain
             {pair(answer)}
           </h2>
         ) : pairs ? (
-          <h2>{linked === null ? (es ? 'Elige una imagen' : 'Pick a picture') : words[linked][other]}</h2>
+          <h2 lang={linked === null ? ui : other}>{linked === null ? (es ? 'Elige una imagen' : 'Pick a picture') : words[linked][other]}</h2>
         ) : spell ? (
           <h2>
             <Picture id={answer} />
@@ -160,7 +162,7 @@ export function QuestRound({ puzzle, ui, target, assisted, sprint, paused, chain
         ) : name ? (
           <h2>
             <Picture id={answer} />
-            <span>{words[answer][other]}</span>
+            <span lang={other}>{words[answer][other]}</span>
           </h2>
         ) : (
           <h2 lang={target}>{solution}</h2>
@@ -169,11 +171,11 @@ export function QuestRound({ puzzle, ui, target, assisted, sprint, paused, chain
           <div className="rq-tip">
             {help ? (
               <>
-                {miss !== null && !spell && <>{words[miss][target]} ≠ </>}
+                {miss !== null && !spell && <><span lang={target}>{words[miss][target]}</span> ≠ </>}
                 {pair(answer)}
               </>
             ) : (
-              preview
+              <span lang={other}>{preview}</span>
             )}
           </div>
         )}
@@ -190,6 +192,7 @@ export function QuestRound({ puzzle, ui, target, assisted, sprint, paused, chain
               key={n}
               data-choice={n}
               data-cue={marked ? 'hit' : miss === id && (!pairs || text) ? 'miss' : guided ? 'guide' : ''}
+              lang={spell || text ? target : other}
               aria-label={spell ? letters[n] : words[id][text ? target : other]}
               aria-disabled={won || marked}
               data-linked={pairs && n === linked}

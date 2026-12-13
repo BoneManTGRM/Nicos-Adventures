@@ -16,7 +16,7 @@ const canvas=$('world'),panel=$('panel'),music=song();
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 const {p,s}=readJourney();
-let es=(new URLSearchParams(location.search).get('lang')||navigator.language).startsWith('es');
+let es=(window.NicoLocale?.preferred||new URLSearchParams(location.search).get('lang')||navigator.language).startsWith('es');
 const tr=(en,mx)=>es?mx:en;
 let game,sounding=false,t=0,finish=0,last=0,paused=false;
 let lookout=false,eruption=0;
@@ -49,6 +49,7 @@ function label(id,en,mx){
 function hud(){
   adventure.refresh();tours.titles();
   document.documentElement.lang=es?'es-MX':'en';
+  document.title=tr('Tlalmanalco · Nico’s World','Tlalmanalco · El Mundo de Nico');
   $('location').querySelector('strong').textContent=p.inside?'San Luis':p.z< -48?tr('Highlands','Sierra'):'Tlalmanalco';
   $('season').textContent=p.inside?tr('Church','Iglesia'):p.z< -48?countSeen()+' / 3':s.night?tr('Night','Noche'):tr('Spring','Primavera');
   refreshTrail();
@@ -121,15 +122,27 @@ function restart(){
   choice(tr('Start over','Empezar de nuevo'),()=>{relocate(p,{collected:0});finish=0;hud();save();close()});
   choice(tr('Cancel','Cancelar'),pause);
 }
+function languageChoice(redraw){
+  const option=choice(tr('Español','English'),()=>{
+    es=!es;
+    window.NicoLocale?.choose(es?'es-MX':'en');
+    hud();
+    redraw();
+  });
+  option.lang=tr('es-MX','en');
+}
 function pause(){
   if(!game||adventure.bells)return;
-  if(tours.active){tours.pause();return}
-  if(adventure.cup){adventure.pauseCup();return}
+  if(tours.active||adventure.cup){
+    if(tours.active)tours.pause();else adventure.pauseCup();
+    if(panel.dataset.view==='tripPause'||(panel.dataset.view==='cup'&&adventure.cup))languageChoice(pause);
+    return;
+  }
   dialog('pause',tr('Game paused','Juego en pausa'),tr('Help El Rayo earn six medals and light up the sky.','Ayuda a El Rayo a ganar seis medallas e iluminar el cielo.'));
   const hints=document.createElement('div');hints.className='keys';
   const lines=mobile?
     [['◉',tr('Move with the joystick','Usa la palanca para caminar')],['↔',tr('Drag the view to look around','Desliza para mirar alrededor')],['map',tr('Tap the map to find flowers','Toca el mapa para buscar flores')]]:
-    [['WASD',tr('Move or use the arrow keys','Camina o usa las flechas')],['Q / E',tr('Turn or drag the view','Gira o arrastra la vista')],['Space',tr('Jump','Salta')],['P / M',tr('Strike a pose / open map','Posa / abre el mapa')],['J / F',tr('Adventures / interact','Aventuras / interactuar')]];
+    [['WASD',tr('Move or use the arrow keys','Camina o usa las flechas')],['Q / E',tr('Turn or drag the view','Gira o arrastra la vista')],[tr('Space','Espacio'),tr('Jump','Salta')],['P / M',tr('Strike a pose / open map','Posa / abre el mapa')],['J / F',tr('Adventures / interact','Aventuras / interactuar')]];
   for(const [k,v] of lines){
     const row=document.createElement('span'),key=document.createElement('b');
     if(k==='map')key.innerHTML='<svg><use href="#map"/></svg>';
@@ -150,9 +163,7 @@ function pause(){
   choice(tr('Back to bridge','Volver al puente'),()=>{
     relocate(p);finish=0;save();hud();close();
   });
-  choice(tr('Español','English'),()=>{
-    es=!es;const url=new URL(location.href);url.searchParams.set('lang',es?'es-MX':'en');history.replaceState(null,'',url);hud();pause();
-  });
+  languageChoice(pause);
   choice(tr('Start over','Empezar de nuevo'),restart);arcade();
 }
 function win(){
@@ -476,7 +487,7 @@ function unavailable(){
   game=null;
   dialog('error',tr('The village needs 3D','El pueblo necesita 3D'),tr('Try reloading in a browser with WebGL 2 enabled.','Vuelve a cargar en un navegador compatible con WebGL 2.'));
   $('close').hidden=true;
-  choice(tr('Reload','Volver a cargar'),()=>location.reload());arcade();
+  choice(tr('Reload','Volver a cargar'),()=>location.reload());languageChoice(unavailable);arcade();
 }
 hud();clock();
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();unavailable()});

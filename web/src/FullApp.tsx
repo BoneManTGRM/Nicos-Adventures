@@ -81,6 +81,11 @@ export default function FullApp() {
  useEffect(() => {
   const section = WORLD_SECTIONS.find(item => item.id === profile.selectedSection) ?? WORLD_SECTIONS[0];
   document.documentElement.lang = profile.language;
+  const url = new URL(window.location.href);
+  if (url.searchParams.has("lang") && url.searchParams.get("lang") !== profile.language) {
+    url.searchParams.set("lang", profile.language);
+    window.history.replaceState(window.history.state, "", url);
+  }
   document.title = `${tr(section.name, profile.language)} · ${profile.language === "es-MX" ? "El Mundo de Nico" : "Nico's World"}`;
  }, [profile.language, profile.selectedSection]);
  useEffect(() => {

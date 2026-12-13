@@ -48,7 +48,7 @@ const fishingFiles = readdirSync(path.join(dist, fishingRoot), { recursive: true
 const hunt = "/games/timberline-hunt/";
 const huntHtml = readFileSync(path.join(dist, hunt, "index.html"), "utf8");
 const huntAssets = [...huntHtml.matchAll(/<(?:script|link)\b[^>]+?(?:src|href)="([^"]+)"/g)]
-  .map(([, url]) => hunt + url);
+  .map(([, url]) => url.startsWith("/") ? url : hunt + url);
 huntAssets.push(hunt, hunt + "assets/trails/north.webp");
 const lagoon = "/games/luma-lagoon/";
 const lagoonFiles = readdirSync(path.join(dist, lagoon), { withFileTypes: true })
@@ -70,7 +70,7 @@ const orchard = "/games/apple-hollow/";
 const orchardFiles = readdirSync(path.join(dist, orchard), {recursive:true, withFileTypes:true}).filter(entry => entry.isFile() && entry.name !== "index.html").map(entry => "/" + path.relative(dist, path.join(entry.parentPath, entry.name)).split(path.sep).join("/"));
 const manifest = {
   version: 1,
-  assets: [...new Set([...bundleUrls, "/orbit.svg", "/orbit-192.png", "/orbit-512.png", orchard, ...orchardFiles, ...canonicalAssets, "/games/tlalmanalco/", "/games/tlalmanalco/cover.webp", "/" + fishingRoot + "/", ...fishingFiles, ...huntAssets, lagoon, ...lagoonFiles, skullwing, ...skullwingFiles, mascaras, ...mascarasFiles, moonpaw, ...moonpawFiles])].sort(),
+  assets: [...new Set([...bundleUrls, "/games/language.js", "/games/language.css", "/orbit.svg", "/orbit-192.png", "/orbit-512.png", orchard, ...orchardFiles, ...canonicalAssets, "/games/tlalmanalco/", "/games/tlalmanalco/cover.webp", "/" + fishingRoot + "/", ...fishingFiles, ...huntAssets, lagoon, ...lagoonFiles, skullwing, ...skullwingFiles, mascaras, ...mascarasFiles, moonpaw, ...moonpawFiles])].sort(),
 };
 writeFileSync(path.join(dist, "offline-assets.json"), `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
 console.log(`Generated offline-assets.json with ${manifest.assets.length} Golden Adventure assets.`);

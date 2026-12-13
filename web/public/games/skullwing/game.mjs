@@ -21,7 +21,7 @@ const el=id=>document.getElementById(id);
 const q=new URLSearchParams(location.search);
 function read(key,fallback){try{return JSON.parse(localStorage.getItem('skullwing.'+key))??fallback;}catch{return fallback;}}
 function write(key,value){try{localStorage.setItem('skullwing.'+key,JSON.stringify(value));}catch{/* The current session remains playable. */}}
-let es=q.has('lang')?q.get('lang').startsWith('es'):read('spanish',false);
+let es=window.NicoLocale?.preferred ? window.NicoLocale.preferred==='es-MX' : q.has('lang')?q.get('lang').startsWith('es'):read('spanish',false);
 const t=(en,mx)=>es?mx:en;
 const names=()=>cities.map(c=>t(c.en,c.es));
 const savedMode=read('difficulty','easy');
@@ -312,6 +312,8 @@ function makeCards(){
 }
 function localize(){
   document.documentElement.lang=es?'es-MX':'en';el('lang').textContent=es?'EN':'ES';
+  document.title=t('Skullwing · Nico’s World','Skullwing · El Mundo de Nico');
+  el('lang').lang=es?'en':'es-MX';
   el('lang').setAttribute('aria-label',es?'Switch to English':'Cambiar a español');
   const copy={
     easy:t('Easy','Fácil'),hard:t('Hard','Difícil'),
@@ -322,7 +324,7 @@ function localize(){
   };
   for(const [id,value] of Object.entries(copy))el(id).textContent=value;
   el('pause').setAttribute('aria-label',t('Pause','Pausa'));el('arena').setAttribute('aria-label',t('Skullwing game','Juego de Skullwing'));
-  document.querySelector('.move-pad').setAttribute('aria-label',t('Movement','Movimiento'));
+  for(const pad of document.querySelectorAll('.move-pad'))pad.setAttribute('aria-label',t('Movement','Movimiento'));
   buttons.get('up').setAttribute('aria-label',t('Climb up','Trepar hacia arriba'));
   buttons.get('down').setAttribute('aria-label',t('Climb down','Trepar hacia abajo'));
   buttons.get('left')?.setAttribute('aria-label',t('Move left','Mover a la izquierda'));
@@ -807,11 +809,11 @@ function runDialog(which){
  el('results').hidden=false;
  el('results').textContent=score+' '+'PTS'+'  ·  '+(city.score>recordBefore&&!paused?t('New high score!','¡Nuevo récord!'):'HI '+digits(recordBefore));
  const options=[];
- if(paused)options.push([t('Resume','Continuar'),()=>{closeDialog();schedule();}]);
+ if(paused)options.push([t('Resume','Continuar'),()=>{closeDialog();schedule();}],[t('Español','English'),switchLanguage]);
  if(won)options.push([t('Next day','Siguiente día'),()=>begin((selected+1)%cities.length,false,false,r.players,nextBlock(city))]);
  if(!won)options.push([t('New run','Nueva partida'),()=>begin(r.start,false,false,r.players)]);
  options.push([t('City select','Elegir ciudad'),leave]);
- el('dialogActions').replaceChildren(...options.map(([name,action])=>{const b=document.createElement('button');b.textContent=name;b.onclick=action;return b;}));
+ el('dialogActions').replaceChildren(...options.map(([name,action])=>{const b=document.createElement('button');b.textContent=name;b.onclick=action;if(action===switchLanguage)b.lang=el('lang').lang;return b;}));
  el('dialogActions').firstElementChild.focus({preventScroll:true});
 }
 function showDialog(which){
@@ -884,9 +886,9 @@ function showDialog(which){
   if(done&&bonus>=0)el('results').textContent+=' · '+t('New aura','Nueva aura')+' '+t(...skins[bonus]);
   const options=lost?[[t('Try again','Reintentar'),()=>begin(selected)]]:done?[[t('Next city','Siguiente ciudad'),()=>begin((selected+1)%cities.length)],[t('Play again','Repetir'),()=>begin(selected)]]:
     [[t('Resume','Continuar'),()=>{closeDialog();schedule();}]];
-  if(which==='pause')options.push([t('Restart','Reiniciar'),()=>begin(selected)]);
+  if(which==='pause')options.push([t('Español','English'),switchLanguage],[t('Restart','Reiniciar'),()=>begin(selected)]);
   options.push([t('City select','Elegir ciudad'),leave]);
-  el('dialogActions').replaceChildren(...options.map(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;return b;}));
+  el('dialogActions').replaceChildren(...options.map(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;if(fn===switchLanguage)b.lang=el('lang').lang;return b;}));
   el('dialogActions').firstElementChild.focus({preventScroll:true});
 }
 const mapping={KeyQ:"power",ShiftLeft:"dash",ShiftRight:"dash",ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',KeyZ:'jump',KeyX:'attack',KeyJ:'attack',KeyF:'extra',KeyR:'tear',KeyE:'grab',KeyC:'roar',KeyK:'roar',KeyV:'flop',KeyG:'climb',KeyT:'plane'};
@@ -951,7 +953,19 @@ window.addEventListener('blur',autoPause);document.addEventListener('visibilityc
 window.addEventListener('resize',()=>{if(mode==='play')render.resize();else cardArt();});
 new ResizeObserver(()=>{if(mode==='play')render.resize();}).observe(el('stage'));
 el('audio').onclick=()=>{sound=!sound;write('sound',sound);audibleLabel();if(sound){unlock();tone(320,430,.12,.035);}};
-el('lang').onclick=()=>{es=!es;write('spanish',es);const url=new URL(location.href);url.searchParams.set('lang',es?'es-MX':'en');history.replaceState(history.state,'',url);localize();};
+function switchLanguage(){
+  es=!es;
+  const locale=es?'es-MX':'en';
+  if(window.NicoLocale)window.NicoLocale.choose(locale);
+  else {
+    const url=new URL(location.href);
+    url.searchParams.set('lang',locale);
+    history.replaceState(history.state,'',url);
+  }
+  write('spanish',es);
+  localize();
+}
+el('lang').onclick=switchLanguage;
 for(const value of ['easy','hard'])el(value).onclick=()=>{
   difficulty=value;write('difficulty',value);reflectSelection();updateDifficulty();makeCards();
 };

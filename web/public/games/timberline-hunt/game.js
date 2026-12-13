@@ -483,7 +483,7 @@
       const text=$('track-search').value.trim().toLowerCase();
       const source=scope==='This reserve'&&!text?reserve.species:Object.keys(wildlife);
       const choices=source.filter(k=>(scope!=='Bears'||wildlife[k].bearFamily)&&(scope!=='Safari'||wildlife[k].group==='Safari')&&(scope!=='Big game'||HuntRules.giantKeys.includes(k))&&
-        (wildlife[k].name+' '+(HuntRules.aliases[k]||'')+' '+(wildlife[k].bearFamily||'')).toLowerCase().includes(text));
+        ((wildlife[k].name+' '+(HuntRules.aliases[k]||'')+' '+(wildlife[k].bearFamily||'')).toLowerCase().includes(text)||window.TimberlineMatch?.(k,text)));
       $('track-grid').innerHTML=choices.map(k=>{
         const ground=reserve.species.includes(k)?reserve:reserves.find(r=>r.species.includes(k));
         return '<button data-target="'+k+'" aria-pressed="'+(k===target)+'">'+TrophyLodge.portrait({species:k},140,67)+'<b>'+wildlife[k].name+'</b><small>'+ground.name+'</small></button>';

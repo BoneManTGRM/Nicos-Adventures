@@ -172,7 +172,7 @@ try {
   saves = null;
   unavailable = true;
 }
-const queryLang = new URLSearchParams(location.search).get('lang');
+const queryLang = window.NicoLocale?.preferred || new URLSearchParams(location.search).get('lang');
 let lang = (queryLang || saves?.language || navigator.language || 'en').startsWith('es') ? 'es-MX' : 'en';
 let eggColor = 'coral',
   sound = false,
@@ -281,7 +281,8 @@ function render() {
   document.querySelector('.crest i').style.backgroundImage = $('avatar').style.backgroundImage;
   for (const [id, key] of Object.entries(translated)) setText(id, t(key));
   document.documentElement.lang = lang;
-  document.title = t('title') + ' · Nico’s World';
+  document.title = t('title') + ' · ' + t('world');
+  $('harborNav').setAttribute('aria-label', t('title'));
   setText('world', '‹  ' + t('world'));
   setText('lang', t('locale'));
   $('lang').lang = lang === 'en' ? 'es-MX' : 'en';
@@ -924,9 +925,7 @@ $('hatchForm').onsubmit = async (event) => {
 };
 $('lang').onclick = () => {
   lang = lang === 'en' ? 'es-MX' : 'en';
-  const url = new URL(location.href);
-  url.searchParams.set('lang', lang);
-  history.replaceState(null, '', url);
+  window.NicoLocale?.choose(lang);
   render();
   if (tray) openTray(tray);
 };

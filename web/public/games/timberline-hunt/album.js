@@ -39,7 +39,7 @@ const FieldAlbum=(()=>{
     const n=TrophyLodge.name(t);let px=46;g.fillStyle='#202e25';
     do{g.font='bold '+px+'px Georgia,serif';if(g.measureText(n).width<900)break;px-=2;}while(px>24);
     g.fillText(n,24,608);g.font='23px Georgia,serif';g.fillStyle='#465846';
-    g.fillText(RangeRules.place(t)+'  ·  '+new Date(t.date).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}),24,655);
+    g.fillText(RangeRules.place(t)+'  ·  '+WorldHuntProfile.date(t.date),24,655);
     return c.toDataURL('image/png');
   }
   function open(root,t){

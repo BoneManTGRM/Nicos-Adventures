@@ -28,7 +28,7 @@ const RangePrints=(()=>{
     if(pic.gilt){g.strokeStyle='#886227';g.lineWidth=3;g.strokeRect(7,7,1426,bottom-14);}
     g.fillStyle='#283a2e';g.font='bold 44px Georgia, serif';g.fillText(a.event,27,bottom-76);
     g.font='25px system-ui, sans-serif';g.fillText(a.name+'  ·  '+R.skies[pic.sky]+'  ·  '+title(pic),29,bottom-30);
-    g.textAlign='right';g.font='bold 21px monospace';g.fillText(new Date(pic.date).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}),1410,bottom-32);g.restore();
+    g.textAlign='right';g.font='bold 21px monospace';g.fillText(WorldHuntProfile.date(pic.date),1410,bottom-32);g.restore();
     return canvas;
   }
   function galleryHTML(book){

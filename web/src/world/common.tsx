@@ -49,7 +49,7 @@ export function AppHeader({
          <i aria-hidden="true"/><span>{profile.playerName}</span>
         </button>
         <button type="button" className="fw-profile-pill world-score" onClick={()=>open("badge-book")} aria-label={`${profile.stars} ${tr(ui.stars, language)}`}><WorldIcon name="star"/>{profile.stars}</button>
-        <button className="world-lang" type="button" onClick={switchLanguage} aria-label={es ? "Switch to English" : "Cambiar a español de México"}>
+        <button className="world-lang" lang={es ? "en" : "es-MX"} title={es ? "Switch to English" : "Cambiar a español de México"} type="button" onClick={switchLanguage} aria-label={es ? "Switch to English" : "Cambiar a español de México"}>
           <WorldIcon name="language"/>{es ? "EN" : "ES"}
         </button>
       </div>

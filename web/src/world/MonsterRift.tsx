@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { LocalProfile, MonsterRecord } from '../types';
+import { ui } from '../i18n/core';
+import { optionLabel } from '../i18n/display';
 import type { Announce, UpdateProfile } from './common';
 import { MonsterStage } from '../FeatureArt';
 import { completeOnce } from './progression';
@@ -337,7 +339,9 @@ export function MonsterRift({
         names[view.level - 1] +
         ' · ' +
         (view.enemies
-          ? view.enemies + (es ? ' rivales' : ' enemies')
+          ? view.enemies === 1
+            ? es ? '1 rival' : '1 enemy'
+            : view.enemies + (es ? ' rivales' : ' enemies')
           : es
             ? 'Busca las crías'
             : 'Find the hatchlings');
@@ -417,7 +421,7 @@ export function MonsterRift({
           data-testid="rift-canvas"
           aria-label={
             es
-              ? 'Arena. Flechas para moverte, espacio para lanzar, E para poder.'
+              ? 'Arena. Usa las flechas para moverte, la barra espaciadora para lanzar destellos y E para usar tu poder.'
               : 'Arena. Arrows to move, Space to launch, E for power.'
           }
         />
@@ -538,14 +542,14 @@ export function MonsterRift({
                   <select value={selected.id} onChange={(e) => choose(e.target.value)}>
                     {roster.map((m) => (
                       <option key={m.id} value={m.id}>
-                        {m.name} · {m.body}
+                        {m.name} · {optionLabel(m.body, profile.language)}
                       </option>
                     ))}
                   </select>
                 </label>
               )}
               <p className="monster-rift__identity">
-                {selected.name} · {selected.power}
+                {selected.name} · {selected.power === 'Friendship' ? ui.friendship[profile.language] : optionLabel(selected.power, profile.language)}
               </p>{' '}
               {view.status !== 'paused' && (
                 <button
@@ -587,7 +591,7 @@ export function MonsterRift({
               </small>
               <small className="rift-keys">
                 {es
-                  ? 'Flechas para moverte · Espacio para lanzar · E para poder'
+                  ? 'Flechas para moverte · Espacio para lanzar · E para usar tu poder'
                   : 'Arrows to move · Space to fire · E for power'}
               </small>
             </div>
