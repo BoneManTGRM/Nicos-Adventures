@@ -35,6 +35,16 @@ describe('ground and air choices',()=>{
     expect(r.smash!.cleared).toEqual([1,2,3,4,5,6,7,8]);
     expect(r.smash!.bolts).toBe(31);
   });
+  it('an early jump retires the ground obstacle even if the rear wheels land on it',()=>{
+    const r=makeDrive(STARTER_BUILD,1,0,false,555);
+    for(let i=0;i<120*6&&r.x<650;i++){
+      const jump=r.x<450&&450-r.x<r.vx*.82&&r.contacts>0;
+      stepDrive(r,{gas:true,brake:false,tool:false,jump});
+    }
+    expect(r.survival!.rings).toEqual([1]);
+    expect(r.smash!.cleared).toEqual([]);
+    expect(r.smash!.bolts).toBe(0);
+  });
   it('a collected ring cannot be farmed on reload or recovery',()=>{
     const r=makeDrive(STARTER_BUILD);
     Object.assign(r,{x:451,y:158,air:.5});
@@ -49,6 +59,12 @@ describe('ground and air choices',()=>{
     Object.assign(next.run,{x:451,y:158,air:.5});
     tickRings(next.run,449,()=>330);
     expect(next.run.survival!.reward).toBe(0);
+    for(const pass of [loaded,next.run]){
+      Object.assign(pass,{x:450,y:280,vx:-280});
+      tickSmash(pass,455,60,()=>330);
+      expect(pass.smash!.bolts).toBe(0);
+      expect(pass.smash!.cleared).toEqual([]);
+    }
     expect(next.garage.bolts).toBe(8);
   });
   it('practice, reverse, ground contact, an airborne miss and a broken gate give no ring payout',()=>{

@@ -1,6 +1,6 @@
 import type {Drive} from './save';
 import {PICKUPS,CHECKPOINT_X} from './survival';
-import {COURSE_SMASH} from './smashObjects';
+import {COURSE_SMASH,obstacleActive} from './smashObjects';
 import {terrainAt} from './carPhysics';
 
 type C=CanvasRenderingContext2D;
@@ -69,7 +69,7 @@ export function drawRunMarkers(c:C,r:Drive,reduced=false,left=r.x-1400,right=r.x
     if(p.x<left-80||p.x>right+80||s?.pickups.includes(p.id))continue;
     // Some pickups share a position with a breakable. Mount their icon over
     // its resistance symbol, within the existing +/-85 collection window.
-    const shared=COURSE_SMASH.find(o=>o.x===p.x&&!r.smash?.cleared.includes(o.id));
+    const shared=COURSE_SMASH.find(o=>o.x===p.x&&obstacleActive(r,o.id));
     const height=shared?Math.min(140,shared.height+48):60;
     const bob=reduced?0:Math.sin(time*3+p.id)*3;
     c.save(); c.translate(p.x,terrainAt(p.x,r.track,r.bridges)-height+bob);

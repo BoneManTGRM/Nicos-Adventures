@@ -112,14 +112,16 @@ export function drawIntroSmash(c:C,r:Drive,reduced=false,left=r.x-1400,right=r.x
   const y=ground(o.x);
   c.save();c.translate(o.x,y);
   if(!state?.cleared.includes(o.id)){
-   const slope=Math.atan2(ground(o.x+o.width)-ground(o.x-o.width),2*o.width);
-   c.save();c.rotate(slope);
-   if(!reduced&&state?.contact===o.id)c.rotate(Math.sin(r.t*25)*.035);
-   obstacleArt(c,o);c.restore();
-   if(RING_GATES.includes(o)){
-    const collected=s?.rings.includes(o.id),last=s?.rings.at(-1)===o.id;
-    const age=collected?r.t-(s?.ringAt??-100):-1;
-    if(!collected||(!reduced&&last&&age>=0&&age<.4)){
+   const collected=s?.rings.includes(o.id);
+   const age=collected?r.t-(s?.ringAt??-100):-1;
+   const fading=!reduced&&s?.rings.at(-1)===o.id&&age>=0&&age<.4;
+   if(!collected||fading){
+    const slope=Math.atan2(ground(o.x+o.width)-ground(o.x-o.width),2*o.width);
+    c.save();c.rotate(slope);
+    if(fading){c.globalAlpha=1-age/.4;c.scale(1,1-age/.4);}
+    if(!reduced&&state?.contact===o.id)c.rotate(Math.sin(r.t*25)*.035);
+    obstacleArt(c,o);c.restore();
+    if(RING_GATES.includes(o)){
      c.save();c.translate(0,-RING_HEIGHT);ring(c,age,reduced?0:r.t*.48);c.restore();
     }
    }

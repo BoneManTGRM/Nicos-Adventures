@@ -30,12 +30,17 @@ export function normalizeSmash(raw:unknown,legacyX?:number):SmashState{
  }
  return {version:1,paid,cleared,bolts:COURSE_SMASH.filter(o=>cleared.includes(o.id)&&!paid.includes(o.id)).reduce((n,o)=>n+o.reward,0),impactAt:typeof v.impactAt==='number'&&Number.isFinite(v.impactAt)?Math.max(-100,Math.min(36000,v.impactAt)):-100,last:COURSE_SMASH.some(o=>o.id===v.last)?v.last:0,contact:0};
 }
-export function smashNearby(r:Drive,x:number,margin:number){return COURSE_SMASH.some(o=>!r.smash?.cleared.includes(o.id)&&Math.abs(o.x-x)<margin+o.width);}
+// A successful aerial pass retires this obstacle without creating a ground payout.
+// Rings and smash credits stay separate in saves and across checkpoint recovery.
+export function obstacleActive(r:Drive,id:number){
+ return !r.smash?.cleared.includes(id)&&!r.survival?.rings?.includes(id);
+}
+export function smashNearby(r:Drive,x:number,margin:number){return COURSE_SMASH.some(o=>obstacleActive(r,o.id)&&Math.abs(o.x-x)<margin+o.width);}
 export function tickSmash(r:Drive,previousX:number,width:number,ground:(x:number)=>number,only?:SmashObject){
  const state=r.smash??(r.smash=initialSmash());state.contact=0;
  if(r.ended)return;
  for(const o of only?[only]:COURSE_SMASH){
-  if(state.cleared.includes(o.id)||(!r.practice&&o.x>12090))continue;
+  if(!obstacleActive(r,o.id)||(!r.practice&&o.x>12090))continue;
   const y=ground(o.x);
   if(Math.max(previousX,r.x)+width<o.x-o.width||Math.min(previousX,r.x)-width>o.x+o.width||r.y-30>y||r.y+35<y-o.height)continue;
   if(Math.abs(r.vx)>=o.momentum){

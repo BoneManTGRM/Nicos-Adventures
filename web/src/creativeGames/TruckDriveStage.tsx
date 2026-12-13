@@ -8,7 +8,7 @@ import {drawTrack,clearWheelArtCache,wheelArtCacheSize} from './carArt';
 import {drawSkyObjects} from './skyArt';
 import SkyAlert from './SkyAlert';
 import {TruckAudio} from './truckAudio';
-import {COURSE_SMASH} from './smashObjects';
+import {COURSE_SMASH,obstacleActive} from './smashObjects';
 import {courseSection} from './survival';
 import {HoldButton,clearHeld,useHeldControls,useReducedMotion} from './controls';
 import {landingFeedback,nextRampDistance,runHint,wheelsRemaining} from './garageExperience';
@@ -20,8 +20,8 @@ type Props={muted:boolean;onMute:()=>void;onRecover:(r:Drive)=>void;initial:Driv
 const copy=(run:Drive)=>structuredClone(run);
 function jumpWindow(r:Drive) {
   if(!r.contacts||r.vx<75||r.t-(r.survival?.jumpAt??-100)<1||r.sky?.active)return false;
-  return RING_GATES.some(o=>!r.smash?.cleared.includes(o.id)&&!r.survival?.rings.includes(o.id)
-    &&o.x-r.x>r.vx*.36&&o.x-r.x<r.vx*.82);
+  return RING_GATES.some(o=>obstacleActive(r,o.id)
+    &&o.x-r.x>r.vx*.50&&o.x-r.x<r.vx*.80);
 }
 const snapshot=(r:Drive)=>({scores:routeScores(r),ready:jumpWindow(r),ringAge:r.t-(r.survival?.ringAt??-100),health:Math.ceil(r.survival?.health??100),shield:r.survival?.shield??false,protection:Math.max(0,Math.ceil((r.survival?.protectedUntil??0)-r.t)),combo:r.survival?.combo??0,comboAwards:r.survival?.comboAwards??0,near:r.survival?.nearMisses.length??0,stunts:r.survival?.stunts.length??0,checkpoint:r.survival?.checkpoint??0,stuck:r.survival?.stuck??0,reason:r.reason,reward:r.practice?0:(r.smash?.bolts??0)+(r.survival?.reward??0),smashIds:r.smash?.cleared.join(',')??'',smashBolts:r.smash?.bolts??0,elapsed:r.t,distance:Math.floor(r.distance),jump:Math.floor(r.bestJump),broken:r.broken.length,ended:r.ended,charge:Math.floor(r.boostCharge??100),boosting:r.boostActive===true,x:r.x,air:r.air,hint:runHint(r),wheels:wheelsRemaining(r),sky:r.sky?structuredClone(r.sky):null});
 
@@ -142,7 +142,7 @@ export default function TruckDriveStage(props:Props) {
   const section=courseSection(view.distance),ramp=nextRampDistance(view.x),newBest=!initial.practice&&view.distance>recordToBeat.current;
   const tools=has(initial.build,61)||has(initial.build,62)||has(initial.build,70);
   const starCount=routeTrials(initial.track).filter((trial,i)=>view.scores[i]>=trial.target).length;
-  return <div data-rings={view.scores[1]} data-art-cache={wheelArtCacheSize()} data-colliders={COURSE_SMASH.length-(run.current.smash?.cleared.length??0)} data-fragments={run.current.t-(run.current.smash?.impactAt??-100)<.75?8:0} data-sounds={audio.current?.activeCount??0} data-effects={metrics.current.low?'low':'full'} data-run-seed={run.current.sky?.seed} data-health={view.health} data-reward={view.reward} data-checkpoint={view.checkpoint} data-frame-count={metrics.current.frames} data-slow-frames={metrics.current.slow} data-frame-total={metrics.current.total} data-frame-max={metrics.current.max} data-hazards={run.current.sky?.active?1:0} data-debris={run.current.debris.length} data-history={history.current.length} data-smash-ids={view.smashIds} data-smash-bolts={view.smashBolts} data-active-seconds={view.elapsed} className="cg-drive cg-drive-v2" data-boosting={view.boosting} data-sky-id={view.sky?.active?.id??0} data-sky-duration={view.sky?.active?.warning??1.6} data-sky-safe={view.sky?.active?.safeAction??'brake'} data-sky-kind={view.sky?.active?.kind??-1} data-sky-target={view.sky?.active?.targetX??view.sky?.active?.x??0} data-sky-phase={view.sky?.active?.phase??'none'} data-sky-count={view.sky?.spawnCount??0} data-sky-hits={view.sky?.hits??0} data-sky-dodged={view.sky?.dodged??0}>
+  return <div data-rings={view.scores[1]} data-art-cache={wheelArtCacheSize()} data-colliders={COURSE_SMASH.filter(o=>obstacleActive(run.current,o.id)).length} data-fragments={run.current.t-(run.current.smash?.impactAt??-100)<.75?8:0} data-sounds={audio.current?.activeCount??0} data-effects={metrics.current.low?'low':'full'} data-run-seed={run.current.sky?.seed} data-health={view.health} data-reward={view.reward} data-checkpoint={view.checkpoint} data-frame-count={metrics.current.frames} data-slow-frames={metrics.current.slow} data-frame-total={metrics.current.total} data-frame-max={metrics.current.max} data-hazards={run.current.sky?.active?1:0} data-debris={run.current.debris.length} data-history={history.current.length} data-smash-ids={view.smashIds} data-smash-bolts={view.smashBolts} data-active-seconds={view.elapsed} className="cg-drive cg-drive-v2" data-boosting={view.boosting} data-sky-id={view.sky?.active?.id??0} data-sky-duration={view.sky?.active?.warning??1.6} data-sky-safe={view.sky?.active?.safeAction??'brake'} data-sky-kind={view.sky?.active?.kind??-1} data-sky-target={view.sky?.active?.targetX??view.sky?.active?.x??0} data-sky-phase={view.sky?.active?.phase??'none'} data-sky-count={view.sky?.spawnCount??0} data-sky-hits={view.sky?.hits??0} data-sky-dodged={view.sky?.dodged??0}>
     <div className="cg-drive-hud">
       <div><small>{es?'DISTANCIA':'DISTANCE'}</small><strong data-testid="garage-distance">{view.distance}<span> m</span></strong></div>
       <div className="mg-ring-score"><small>{es?'AROS':'RINGS'}</small><strong>{view.scores[1]}<span> /{RING_GATES.length}</span></strong></div>

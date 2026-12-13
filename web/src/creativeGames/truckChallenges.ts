@@ -1,5 +1,5 @@
 import type {Drive} from './save';
-import {COURSE_SMASH} from './smashObjects';
+import {COURSE_SMASH,obstacleActive} from './smashObjects';
 
 // Six takeoffs on open stretches, away from checkpoint posts and pickups.
 // X and Y are in the exact same world space as the truck and its collision sweep.
@@ -11,7 +11,7 @@ export function tickRings(r:Drive, previousX:number, ground:(x:number)=>number) 
   const s=r.survival;
   if (!s || r.ended || r.air<.1 || r.x<=previousX) return;
   for (const gate of RING_GATES) {
-    if (r.x<gate.x || previousX>=gate.x || s.rings.includes(gate.id) || r.smash?.cleared.includes(gate.id)) continue;
+    if (r.x<gate.x || previousX>=gate.x || !obstacleActive(r,gate.id)) continue;
     if (Math.abs(ground(gate.x)-RING_HEIGHT-r.y)>43) continue;
     s.rings.push(gate.id);
     s.ringAt=r.t;
