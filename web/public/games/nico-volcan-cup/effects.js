@@ -3,9 +3,8 @@
 const palettes = [
   ['#ba3600','#ff9600','#fff263'], ['#0c2ab0','#208afa','#69faff'],
   ['#b20d58','#ff3c94','#ffbc65'], ['#ab0830','#ff3a30','#ffc940'],
-  ['#1926b6','#0092f8','#54ffff'], ['#004484','#00cbca','#65ffdc'],
-  ['#07543b','#00dd76','#fbff65'], ['#4c19ac','#9a4dff','#ff9dfc'],
-  ['#991939','#fc5000','#ffde31']
+  ['#1926b6','#0092f8','#54ffff'], ['#07543b','#00dd76','#fbff65'],
+  ['#4c19ac','#9a4dff','#ff9dfc'], ['#991939','#fc5000','#ffde31']
 ];
 const TAU = Math.PI * 2, white = '#fffde8';
 const unit = x => Math.max(0, Math.min(1,x));
@@ -115,7 +114,7 @@ function shot(c,s,clock) {
     c.rotate(t);
     crescent(c,light,30,16,-3,2.9);
     crescent(c,white,24,12,0,4.8);
-  } else if (s.id===8) {
+  } else if (s.id===7) {
     polygon(c,ink,-53,30,-80,-12,-40,-7,-62,-75,-22,-54,-26,-91,20,-54,49,-13,52,21,33,47,-60,49);
     polygon(c,mid,-48,41,-66,-6,-31,9,-56,-62,-15,-36,-21,-73,15,-51,44,-6,44,19,28,44);
     polygon(c,light,-43,40,-15,15,-28,-29,9,-2,3,-40,32,-7,37,21,23,40);
@@ -124,7 +123,7 @@ function shot(c,s,clock) {
       const u=(i*.25+t*.23)%1;
       star(c,light,-31-102*u,-30-Math.sin(Math.PI*u)*60,7*(1-u),4,.6,t);
     }
-  } else if (s.id===7) {
+  } else if (s.id===6) {
     c.rotate(t);
     star(c,ink,0,0,63,5,.58);
     star(c,mid,0,0,56,5,.55);
@@ -179,7 +178,7 @@ function streaks(c,f,t) {
     star(c,ink,0,0,184,16,.43,t*2);
     star(c,mid,0,0,174,16,.42,t*2);
     star(c,light,0,0,156,16,.42,t*2);
-  } else if (f.id===0 || f.id===5 || f.id===6) {
+  } else if (f.id===0 || f.id===5) {
     for (let i=0;i<8;i++) {
       const y=(i-4)*30+7, d=115+(i%3)*30+90*((i*.38+2*t)%1);
       polygon(c,ink,40,y-14,-d,y-2,45,y+18);
@@ -220,18 +219,12 @@ function superMove(c,f,t) {
     crescent(c,mid,220,53,a+2.28,a);
     crescent(c,light,217,31,a+2.04,a);
     crescent(c,white,215,14,a+2,a);
-  } else if (f.id===6) {
+  } else if (f.id===5) {
     for (let i=0;i<3;i++) {
       const a=1.9*p-.48;
       crescent(c,mid,212-i*34,25,a-1.5,a);
       crescent(c,light,209-i*34,16,a-1.3,a);
       crescent(c,white,207-i*34,7,a-1.2,a);
-    }
-  } else if (f.id===5) {
-    for (let i=0;i<3;i++) {
-      const x=204-i*39;
-      polygon(c,mid,x-82,-115,x,-29,x-99,65,x-28,-29);
-      polygon(c,white,x-76,-106,x-5,-29,x-88,55,x-18,-29);
     }
   } else {
     // Flash at the actual launch point when a shot leaves the fighter.
