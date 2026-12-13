@@ -1,3 +1,4 @@
+import {routeScores,routeTrials} from './truckChallenges';
 import {normalizeSurvival,type Survival} from './survival';
 import {normalizeSmash,type SmashState} from './smashObjects';
 import {normalizeSkyState,type SkyState} from './skyObjects';
@@ -42,6 +43,10 @@ export function finishDrive(g:GarageSave,run:Drive):GarageSave{
  const distance=Math.floor(num(run.distance,0,10000)),base=run.practice?0:Math.max(0,Math.floor(distance/5)-Math.floor(num(run.bankedDistance,0,10000)/5)),bonus=!run.practice&&distance>g.best[run.track]?10:0;const goals=[...g.goals];let challenge=run.practice?0:integer(run.smash?.bolts,0,90)+integer(run.survival?.reward,0,125);
  const awards:[number,boolean,number][]=[[1,distance>=50,20],[2,distance>=150,30],[3,distance>=300,40],[4,run.bestJump>=8,25],[5,run.landings>=3,25],[6,distance>=100&&run.build.parts.includes(67)&&run.cargo,30],[7,distance>=100&&!run.broken.some(i=>i<6),20]];
  if(!run.practice)for(const [id,done,amount]of awards)if(done&&!goals.includes(id)){goals.push(id);challenge+=amount;}
+ if(!run.practice){
+  const scores=routeScores(run);
+  routeTrials(run.track).forEach(({id,target},i)=>{if(scores[i]>=target&&!goals.includes(id))goals.push(id);});
+ }
  const best=[...g.best];if(!run.practice)best[run.track]=Math.max(best[run.track],distance);
  return {...g,bolts:Math.min(1e6,g.bolts+base+bonus+challenge),goals,best,paidThrough:run.id,resume:null,last:{distance,bolts:base,bonus,challenge,practice:run.practice}};
 }

@@ -1,5 +1,5 @@
 import type {Drive} from './save';
-import {smashNearby,COURSE_SMASH} from './smashObjects';
+import {smashNearby,COURSE_SMASH,obstacleActive} from './smashObjects';
 import {nextSeed} from './gameplayRng';
 import {rewardAction} from './survival';
 export const SKY_START_METERS=300,SKY_START_SECONDS=20,SKY_WARNING_SECONDS=1.6;
@@ -37,7 +37,7 @@ function contact(r:Drive,a:SkyObject,px:number,py:number,g:SkyGeometry){
 }
 function clearPath(r:Drive,g:SkyGeometry,end:number){
  const left=Math.min(r.x,end)-g.width-10,right=Math.max(r.x,end)+g.width+10;
- if(COURSE_SMASH.some(o=>!r.smash?.cleared.includes(o.id)&&o.x+o.width>left&&o.x-o.width<right))return false;
+ if(COURSE_SMASH.some(o=>obstacleActive(r,o.id)&&o.x+o.width>left&&o.x-o.width<right))return false;
  const start=g.ground(r.x);
  for(let x=left;x<=right;x+=30)if(Math.abs(g.ground(x)-start)>20||Math.abs(g.ground(x+8)-g.ground(x-8))>4)return false;
  return true;

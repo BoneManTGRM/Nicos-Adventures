@@ -3,6 +3,7 @@ import {GROUPS,PARTS,PALETTES,ROUTES} from './catalog';
 import {buyPart,equipPart,finishDrive,normalizeBuild,type Build,type Drive} from './save';
 import {carStats,has} from './carPhysics';
 import {partArt} from './carArt';
+import ImpactBench from './ImpactBench';
 import GarageStand from './GarageStand';
 import {garageArtUrl,illustratedPart,routeArtwork,waitForPart} from './garageArtwork';
 import {useGameSave} from './useGameSave';
@@ -10,6 +11,8 @@ import './creative-games.css';
 import './truck-upgrade.css';
 import TruckDriveStage from './TruckDriveStage';
 import './garage-studio.css';
+import './truck-rally.css';
+import {routeTrials} from './truckChallenges';
 import {findGarageParts,startGarageAttempt,GARAGE_PROJECTS,type PartFilter} from './garageExperience';
 const clone=<T,>(v:T):T=>structuredClone(v);
 function PartPicture({id,paint=0}:{id:number;paint?:number}){
@@ -75,7 +78,7 @@ export default function MonsterGarage({close}:{close:()=>void}){
  return <section className="cg-shell cg-garage" id="mg-truck" tabIndex={-1} data-testid="monster-garage">
  <header className="cg-topbar">
    <button type="button" onClick={back} aria-label={es?'Volver a la sala de juegos':'Back to Arcade'}>← {es?'Juegos':'Arcade'}</button>
-   <h2>{es?'Taller de monstruos':'Monster Garage'}</h2>
+   <h2>{es?'Taller de Nico':'Nico’s Truck Workshop'}</h2>
    <div className="cg-wallet">
      <svg viewBox="0 0 32 34" width="25" height="27" aria-hidden="true">
        <path d="M16 2 29 9.5V25L16 32 3 25V9.5Z" fill="#ab5a1a" stroke="#6c3414" strokeWidth="2"/>
@@ -129,6 +132,19 @@ export default function MonsterGarage({close}:{close:()=>void}){
       </button>
       <button type="button" className="mg-practice" onClick={()=>begin(true)}>{es?'Pista de práctica':'Practice track'}</button>
     </div>
+    <section className="mg-trials" aria-label={es?'Retos de la ruta':'Route challenges'}>
+      <strong>{es?'Estrellas de la ruta':'Route stars'}</strong>
+      <div>{routeTrials(route).map(trial=>{
+        const earned=g.goals.includes(trial.id);
+        return <span key={trial.id} data-earned={earned}>
+          <b aria-hidden="true">{earned?'★':'☆'}</b>
+          <span className="mg-sr">{earned?(es?'Ganada':'Earned'):(es?'Por ganar':'Open')}</span>
+          {trial[lang]}
+        </span>;
+      })}</div>
+      <p>{es?'Acelera para romper obstáculos o salta por los aros dorados. Cada aro vale 8 tornillos.':'Hold gas to smash obstacles or jump through gold rings. Each ring earns 8 bolts.'}</p>
+      <ImpactBench es={es} muted={g.muted}/>
+    </section>
     <div className="mg-tuning" id="mg-tuning" tabIndex={-1}>
       <div className="mg-section-title"><h3>{es?'Ajustes del auto':'Tune your truck'}</h3>
         <button type="button" onClick={()=>jumpTo('mg-truck')}>↑ {es?'Ver auto':'View truck'}</button>

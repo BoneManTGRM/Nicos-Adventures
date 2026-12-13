@@ -1,3 +1,4 @@
+import {tickRings} from './truckChallenges';
 import {num,type Build,type Drive} from './save';
 import {tickSmash,initialSmash} from './smashObjects';
 import {gameplaySeed} from './gameplayRng';
@@ -5,7 +6,7 @@ import {initialSurvival,tickSurvival,damageTruck,rewardAction} from './survival'
 import {coursePosition} from './courseLayout';
 import {tickTurbo} from './turbo';
 import {initialSkyState,tickSkyObjects,type SkyObject} from './skyObjects';
-export type DriveInput={gas:boolean;brake:boolean;tool:boolean;boost?:boolean};
+export type DriveInput={gas:boolean;brake:boolean;tool:boolean;boost?:boolean;jump?:boolean};
 export const has=(b:Build,id:number)=>b.parts.includes(id);
 export function carStats(b:Build){
  const f=b.parts[0]-1,w=b.parts[1]-11,m=b.parts[2]-21,s=b.parts[3]-31;
@@ -68,6 +69,20 @@ export function stepDrive(r:Drive,input:DriveInput,dt=1/120):void{
   if(has(b,61)){const post=Math.ceil((r.x+50)/500)*500;if(post-r.x<300){r.vx+=110;r.vy-=80;r.rope=r.t+.65;r.toolAt=r.t;}}
   if(has(b,62)&&phase>1150&&phase<1720){const cell=Math.floor(((coursePosition(r.x)??r.x)-280)/2000);if(!r.bridges.includes(cell))r.bridges.push(cell);r.bridges=r.bridges.slice(-12);r.toolAt=r.t;}
   if(has(b,70)){r.av=-r.a*3;r.vy=-200;r.toolAt=r.t;}}
+ // A jump is one input edge, resolved on the fixed step. No airborne re-launch.
+ if(input.jump&&r.t-(r.survival?.jumpAt??-100)>1&&r.contacts>0&&r.air===0&&Math.abs(r.a)<.75&&r.vy>=-100){
+  (r.survival??=initialSurvival()).jumpAt=r.t;
+  r.vy=-490;
+  r.av=Math.min(r.av,-.6);
+  r.launchX=r.x;
+  r.boostJump=r.t-(r.lastBoostAt??-100)<.25;
+ }
+ // Cushion only the final approach after a player-triggered spring jump.
+ // Normal ramp impacts, hazards and wheel damage retain their original rules.
+ const jumpAge=r.t-(r.survival?.jumpAt??-100);
+ if(jumpAge>.24&&jumpAge<1.9&&r.air>.2&&r.y>terrainAt(r.x,r.track,r.bridges)-110){
+  r.vy=Math.min(r.vy,260);
+ }
  const inertia=s.mass*(s.width*s.width/3+600),c=Math.cos(r.a),sn=Math.sin(r.a);
  // Stronger pitch damping keeps the small speed increase controllable on landings.
  // Impacts, component loss, braking and signed air-tilt inputs remain active.
@@ -102,6 +117,7 @@ export function stepDrive(r:Drive,input:DriveInput,dt=1/120):void{
   tickSmash(r,previousX,s.width,(x)=>terrainAt(x,r.track,r.bridges));
   if((r.smash?.cleared.length??0)>cleared)for(const id of r.smash!.cleared.slice(cleared))rewardAction(r,'smash',id);
   tickSurvival(r,dt,previousX,(x)=>terrainAt(x,r.track,r.bridges));
+  tickRings(r,previousX,(x)=>terrainAt(x,r.track,r.bridges));
   const skyHit=tickSkyObjects(r,dt,{speed:s.speed,width:s.width,comX:s.comX,comY:s.comY,wheels:wheelPoints(r).filter(w=>!r.broken.includes(w.i)).map(w=>({x:w.x,y:w.y,r:s.radius})),ground:(x)=>terrainAt(x,r.track,r.bridges)});
   if(skyHit)skyImpact(r,s,skyHit);
   if(r.broken.filter(i=>i<3).length>=s.wheelCount){r.ended=true;r.reason=1;}

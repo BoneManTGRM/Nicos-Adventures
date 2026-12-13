@@ -3,12 +3,12 @@ export type SmashKind='crate'|'fence'|'barrel'|'tires'|'scrap'|'ice';
 export type SmashObject={id:number;kind:SmashKind;x:number;width:number;height:number;momentum:number;reward:number;weight:'light'|'medium'|'heavy'};
 export type SmashState={version?:1;paid?:number[];cleared:number[];bolts:number;impactAt:number;last?:number;contact?:number};
 export const SMASH_TYPES:Record<SmashKind,Omit<SmashObject,'id'|'kind'|'x'>>={
- crate:{width:26,height:44,momentum:45,reward:3,weight:'light'},
- fence:{width:14,height:65,momentum:65,reward:3,weight:'light'},
- barrel:{width:28,height:55,momentum:110,reward:4,weight:'medium'},
- tires:{width:35,height:72,momentum:140,reward:5,weight:'medium'},
- scrap:{width:37,height:74,momentum:180,reward:6,weight:'heavy'},
- ice:{width:20,height:88,momentum:80,reward:4,weight:'light'},
+ crate:{width:34,height:64,momentum:45,reward:3,weight:'light'},
+ fence:{width:23,height:72,momentum:65,reward:3,weight:'light'},
+ barrel:{width:30,height:73,momentum:110,reward:4,weight:'medium'},
+ tires:{width:41,height:88,momentum:140,reward:5,weight:'medium'},
+ scrap:{width:50,height:89,momentum:180,reward:6,weight:'heavy'},
+ ice:{width:27,height:88,momentum:80,reward:4,weight:'light'},
 };
 // All required resistance is below the starter's unaided speed. No upgrade gates.
 // Positions protect the original first two ramps and keep their landing runouts.
@@ -30,12 +30,17 @@ export function normalizeSmash(raw:unknown,legacyX?:number):SmashState{
  }
  return {version:1,paid,cleared,bolts:COURSE_SMASH.filter(o=>cleared.includes(o.id)&&!paid.includes(o.id)).reduce((n,o)=>n+o.reward,0),impactAt:typeof v.impactAt==='number'&&Number.isFinite(v.impactAt)?Math.max(-100,Math.min(36000,v.impactAt)):-100,last:COURSE_SMASH.some(o=>o.id===v.last)?v.last:0,contact:0};
 }
-export function smashNearby(r:Drive,x:number,margin:number){return COURSE_SMASH.some(o=>!r.smash?.cleared.includes(o.id)&&Math.abs(o.x-x)<margin+o.width);}
+// A successful aerial pass retires this obstacle without creating a ground payout.
+// Rings and smash credits stay separate in saves and across checkpoint recovery.
+export function obstacleActive(r:Drive,id:number){
+ return !r.smash?.cleared.includes(id)&&!r.survival?.rings?.includes(id);
+}
+export function smashNearby(r:Drive,x:number,margin:number){return COURSE_SMASH.some(o=>obstacleActive(r,o.id)&&Math.abs(o.x-x)<margin+o.width);}
 export function tickSmash(r:Drive,previousX:number,width:number,ground:(x:number)=>number,only?:SmashObject){
  const state=r.smash??(r.smash=initialSmash());state.contact=0;
  if(r.ended)return;
  for(const o of only?[only]:COURSE_SMASH){
-  if(state.cleared.includes(o.id))continue;
+  if(!obstacleActive(r,o.id)||(!r.practice&&o.x>12090))continue;
   const y=ground(o.x);
   if(Math.max(previousX,r.x)+width<o.x-o.width||Math.min(previousX,r.x)-width>o.x+o.width||r.y-30>y||r.y+35<y-o.height)continue;
   if(Math.abs(r.vx)>=o.momentum){
