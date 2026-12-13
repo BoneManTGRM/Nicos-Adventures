@@ -12,7 +12,6 @@ export const STATS = [
   { speed:4, power:3, reach:4, pose:'kick',  special:'Solar Arc',     specialEs:'Arco solar' },
   { speed:3, power:3, reach:5, pose:'punch', special:'Twin Comets',   specialEs:'Cometas gemelos' },
   { speed:2, power:4, reach:5, pose:'punch', special:'Tidal Wave',    specialEs:'Maremoto' },
-  { speed:5, power:3, reach:2, pose:'kick',  special:'Flash Step',    specialEs:'Paso relámpago' },
   { speed:3, power:4, reach:3, pose:'kick',  special:'Jaguar Pounce', specialEs:'Salto jaguar' },
   { speed:5, power:2, reach:3, pose:'kick',  special:'Orbit Blitz',   specialEs:'Ataque orbital' },
   { speed:1, power:5, reach:5, pose:'punch', special:'Lava Surge',    specialEs:'Oleada de lava' }
@@ -26,7 +25,6 @@ const SUPERS = [
   { duration:.89, damage:26, dash:[264,.12,.40], reach:234, leap:[.18,825], launch:true },
   { duration:.79, damage:14, shots:[[.27,875,92,31], [.53,875,160,31]] },
   { duration:.91, damage:27, shots:[[.27,600,93,66]] },
-  { duration:.72, damage:24, dash:[556,.13,.37], reach:218, slip:true },
   { duration:.82, damage:14, dash:[386,.075,.48], reach:221, leap:[.095,690], hits:2 },
   { duration:.85, damage:10, shots:[[.27,1080,90,23], [.40,1100,164,23], [.54,1120,99,23]] },
   { duration:.98, damage:26, shots:[[.34,510,77,74]], breaker:true }
@@ -163,7 +161,6 @@ export class Match {
     this.shots = this.shots.filter(s => {
       s.x += s.dir * s.speed * DT;
       const f = this.fighters[s.side], target = this.fighters[1-s.side];
-      if (target.move?.slip && target.progress > .12 && target.progress < .39) return true;
       // Check the round projectile against the nearest point on the fighter.
       // A leaping player can narrowly clear the curved edge of a large wave.
       const dx = Math.max(0, Math.abs(target.x - s.x) - target.radius);

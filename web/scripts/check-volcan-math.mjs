@@ -5,6 +5,13 @@ import { resolve } from 'node:path';
 const dir = process.argv[2] || resolve(import.meta.dirname, '../public/games/nico-volcan-cup');
 const {MathMatch} = await import(pathToFileURL(resolve(dir,'math.js')));
 const {STATS} = await import(pathToFileURL(resolve(dir,'engine.js')));
+const {rects} = await import(pathToFileURL(resolve(dir,'frames.js')));
+assert.deepEqual(STATS.map(f=>f.special),[
+  'Star Rush','Thunder Break','Solar Arc','Twin Comets',
+  'Tidal Wave','Jaguar Pounce','Orbit Blitz','Lava Surge'
+]);
+assert.equal(rects.length,STATS.length);
+assert(rects.every(r=>r.length===16));
 const seed = x => () => ((x = (1664525*x + 1013904223) >>> 0) / 4294967296);
 const actions = ['punch','kick','special'];
 const manual = {punch:true,kick:true,special:true,left:true,jump:true,guard:true};
@@ -136,7 +143,7 @@ function play(i,j,level,kind,dt,random) {
 }
 
 for(const dual of [false,true]){
-  const m=new MathMatch(0,8,0,dual,seed(4));
+  const m=new MathMatch(0,STATS.length-1,0,dual,seed(4));
   advanceUntil(m,()=>m.asking,1/60,3);
   const q=m.question;
   for(let i=0;i<1500;i++)assert.deepEqual(m.step(.2,manual,manual),[]);

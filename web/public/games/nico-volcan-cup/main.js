@@ -18,13 +18,13 @@ const paths = {
 const icon = id => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[id]+'"/></svg>';
 const sound = new Sound(), controls = new Controls(padMenu, answer);
 const canvas = document.querySelector('canvas'), panel = $('panel');
-const names = ['Nico','Cody','Sara','Mimi','Paco','Sara II','Jaguar','Nova','Volcán'];
+const names = ['Nico','Cody','Sara','Mimi','Paco','Jaguar','Nova','Volcán'];
 const stages = ['plaza','coast','night'];
 let es = window.NicoLocale?.language === 'es-MX';
 const t = (en, mx) => es ? mx : en;
 const ink = side => side ? 'var(--coral)' : 'var(--blue)';
 const playerName = side => side ? (mode === 2 ? t('P2','J2') : 'CPU') : t('P1','J1');
-const pos = id => (id % 3 * 50)+'% '+(Math.floor(id/3)*50)+'%';
+const pos = id => (id % 4 * 100/3)+'% '+(Math.floor(id/4)*100)+'%';
 const face = id => '<span class="face" style="--pos:'+pos(id)+'"></span>';
 const options = () => ({
   mode:t(['Quick match','Cup tour','2 players'],['Duelo','Torneo','2 jugadores']),
@@ -33,7 +33,7 @@ const options = () => ({
 });
 const labels = () => ({mode:t('Mode','Modo'),level:t('Math','Matemáticas'),stage:t('Arena','Escenario')});
 let mute = false, stage = 0, mode = 0, level = 0, editing = 0, bout = 0;
-let picks = [0,6], tour = [], match, renderer, last = 0, loading = false, modalBack;
+let picks = [0,5], tour = [], match, renderer, last = 0, loading = false, modalBack;
 const images = new Map();
 function load(key) {
   if (!images.has(key)) {
@@ -91,7 +91,7 @@ function selectSide(side) {
 }
 function selection() {
   if (mode===1) {
-    tour = [6,7,8].map((id,i)=>id===picks[0]?[2,4,1][i]:id);
+    tour = [5,6,7].map((id,i)=>id===picks[0]?[2,4,1][i]:id);
     picks[1] = tour[0];
   }
   portrait(0); portrait(1);
@@ -347,7 +347,7 @@ function padMenu(command) {
   let i=btns.indexOf(document.activeElement);
   if(i<0)i=picks[editing];
   if(command==='ok')return btns[i].click();
-  const delta={left:-1,right:1,up:-3,down:3}[command]||0;
+  const delta={left:-1,right:1,up:-4,down:4}[command]||0;
   btns[(i+delta+btns.length)%btns.length].focus();
 }
 window.addEventListener('keydown',e=>{

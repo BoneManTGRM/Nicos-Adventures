@@ -9,6 +9,9 @@ test("Number Dash opens Nico’s Volcán Cup with the active language and leaves
   await page.goto("/?play=number-dash", { waitUntil: "commit" });
   await expect(page).toHaveURL(url => url.pathname === "/games/nico-volcan-cup/" && url.searchParams.get("lang") === lang);
   await expect(page.locator('#roster button[data-id="0"]')).toBeVisible();
+  await expect(page.locator("#roster .label")).toHaveText([
+    "Nico", "Cody", "Sara", "Mimi", "Paco", "Jaguar", "Nova", "Volcán",
+  ]);
   await expect(page.locator("#play")).toBeEnabled();
   await expect(page.locator("#classic")).toHaveAttribute("href", /[?&]mode=math\b/);
   await page.goBack();

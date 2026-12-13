@@ -162,8 +162,8 @@ function panel(c,faces,f,state,match,name,tag,es) {
   c.fillRect(15,12,99,108);
   c.fillStyle=color;
   c.fillRect(19,16,91,100);
-  const d=faces.width/3;
-  c.drawImage(faces,d*(f.id%3)+25,d*Math.floor(f.id/3)+4,d-50,d-8,23,20,83,92);
+  const d=faces.width/4;
+  c.drawImage(faces,d*(f.id%4)+25,d*Math.floor(f.id/4)+4,d-50,d-8,23,20,83,92);
   c.restore();
   text(c,tag,side?1052:148,33,23,ink,0,'center',55);
   text(c,name.toUpperCase(),side?1012:188,32,33,white,3,side?'right':'left',254);
