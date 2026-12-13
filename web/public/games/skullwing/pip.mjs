@@ -42,8 +42,8 @@ function prepare(image){
   };
 }
 
-// Rotate each ear out from under the brim at its root. Paint the entire
-// sombrero last, then move this one tile with the head on every pounce.
+// Assemble the face, hat and ears once so they stay together through
+// every turn and pounce.
 function churroHead(image){
   const tile=document.createElement('canvas');
   tile.width=512;tile.height=504;
@@ -59,13 +59,47 @@ function churroHead(image){
     c.restore();
   }
   layer('M213 931Q272 940 290 977L306 987H338V850H213Z',265,957,1.04);
-  layer('M3 1055L37 1039Q87 981 151 937Q178 927 214 931Q271 940 291 978L305 987L353 1020V1231H3Z');
-  layer('M43 1037Q63 1048 102 989Q122 958 152 937L155 850H3V1018Z',89,995,-.88);
+  // Continue the edge of the cheek up to the brim.
+  c.save();
+  c.translate(37,1039);c.transform(1,0,1.11,-1,0,0);c.translate(-37,-1039);
+  layer('M37 1039H118V1138H3V1055Z');
+  c.restore();
+  layer('M3 1055L37 1039Q80 1026 108 984L151 937Q178 927 214 931Q271 940 291 978L305 987L353 1020V1231H3Z');
   c.restore();
   // The fringe rests just above the eyes, leaving room for the rush brows.
-  c.shadowColor='#4d1208aa';c.shadowBlur=10;c.shadowOffsetY=8;
+  c.save();c.shadowColor='#4d1208aa';c.shadowBlur=10;c.shadowOffsetY=8;
   c.drawImage(image,781,863,471,294,-22,-36.3,46,29);
+  c.restore();
+  earThroughBrim(c,image);
   return tile;
+}
+
+// The far side of the opening sits behind the ear. Wrap the front stitching
+// over the root to seat it in the brim even when Churro faces the other way.
+function earThroughBrim(c,image){
+  c.save();
+  c.translate(-13,-20.5);c.rotate(-.36);
+  const rim=(front)=>{
+    c.beginPath();
+    c.ellipse(0,0,7.2,3,0,front?0:pi,front?pi:2*pi);
+    c.strokeStyle='#672407';c.lineWidth=1.9;c.stroke();
+    c.strokeStyle='#f5a821';c.lineWidth=1.42;c.stroke();
+    c.strokeStyle='#fff6a9';c.lineWidth=.87;
+    c.setLineDash([.45,.5]);c.stroke();c.setLineDash([]);
+  };
+  c.beginPath();c.ellipse(0,0,7.2,3,0,0,2*pi);
+  c.fillStyle='#491801';c.fill();
+  rim(false);
+  c.save();
+  c.beginPath();c.ellipse(0,0,7.2,3,0,0,pi);
+  c.lineTo(-17,-20);c.lineTo(17,-20);c.closePath();c.clip();
+  c.rotate(0.08);
+  c.scale(0.094,0.125);c.translate(-67,-972);
+  c.clip(new Path2D('M43 1037Q63 1048 102 989Q122 958 152 937L155 850H3V1018Z'));
+  c.drawImage(image,3,850,152,198,3,850,152,198);
+  c.restore();
+  rim(true);
+  c.restore();
 }
 
 function bone(c,part,p,q,ax,ay,bx,by,thickness){
