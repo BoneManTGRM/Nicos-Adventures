@@ -16,6 +16,7 @@ import { NicoVideoCard } from "./NicoVideoCard";
 import { nextAdventure } from "./journey";
 import { TlalmanalcoEntry } from "./TlalmanalcoEntry";
 import { AppleHollowEntry } from "./AppleHollowEntry";
+import { NicoVolcanCupEntry, nicoVolcanCupTitle } from "./NicoVolcanCupEntry";
 import { MoonpawEntry } from "./MoonpawEntry";
 import { MascarasEntry } from "./MascarasEntry";
 import { SkullwingEntry } from "./SkullwingEntry";
@@ -33,6 +34,7 @@ const LivingWorldAtlas = lazy(() => import("./LivingWorldAtlas").then((module) =
 
 const picks = [
   ["apple-hollow", "Apple Hollow", AppleHollowEntry, "Valle Manzana"],
+  ["nico-volcan-cup", nicoVolcanCupTitle.en, NicoVolcanCupEntry, nicoVolcanCupTitle["es-MX"]],
   ["moonpaw", "Moonpaw: Star Breaker", MoonpawEntry, "Moonpaw · Rompeastros"],
   ["tlalmanalco", "Tlalmanalco", TlalmanalcoEntry],
   ["luma-lagoon", "Luma Lagoon", LumaLagoonEntry, "Laguna Luma"],

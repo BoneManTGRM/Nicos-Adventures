@@ -118,7 +118,9 @@ export default function FullApp() {
  const open = (sectionId: SectionId) => {
   const linked = linkedSection();
   if (linked && (sectionId !== linked || profile.selectedSection === sectionId)) {
-   const url = new URL(window.location.href); url.searchParams.delete("play"); window.history.replaceState(null, "", url);
+   const url = new URL(window.location.href);
+   if (url.searchParams.get("play") === "number-dash") url.searchParams.delete("mode");
+   url.searchParams.delete("play"); window.history.replaceState(null, "", url);
   }
   setBridgeRequested(false); setCreationIntent(null); setMenu(null);
   if (sectionId === "dinosaur-valley" && !hasDinosaurValleyAccess(profile)) { announce(profile.language === "es-MX" ? "Completa El Puente Estelar Roto para desbloquear el Valle de Dinosaurios." : "Complete The Broken Star Bridge to unlock Dinosaur Valley."); return; }
