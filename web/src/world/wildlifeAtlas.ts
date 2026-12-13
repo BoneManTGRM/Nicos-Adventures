@@ -2,6 +2,7 @@ import wildlifeAtlasSource from "../assets/art/wildlife-premium-clean-atlas.webp
 import arcticFoxSource from "../assets/art/arctic-fox-premium-v2.webp";
 import polarBearSource from "../assets/art/polar-bear-premium-v2.webp";
 import { loadPremiumCutout } from "./artCutout";
+import { clearWildlifeOpenings } from "./wildlifeMasks";
 
 export const WILDLIFE_IDS = [
   "jaguar", "toucan", "sloth", "poison-dart-frog", "blue-whale", "giant-pacific-octopus", "sea-turtle", "manta-ray",
@@ -43,6 +44,8 @@ export function loadPremiumWildlifeAtlas(): Promise<HTMLCanvasElement> {
   ]).then(([atlas, polarBear, arcticFox]) => {
     replaceCell(atlas, "polar-bear", polarBear);
     replaceCell(atlas, "arctic-fox", arcticFox);
+    const context = atlas.getContext("2d");
+    if (context) clearWildlifeOpenings(context, WILDLIFE_IDS, COLUMNS);
     return atlas;
   }).catch((error: unknown) => {
     composedAtlas = null;

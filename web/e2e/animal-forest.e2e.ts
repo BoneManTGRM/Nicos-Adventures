@@ -138,3 +138,59 @@ test("the clue fits in landscape and Guide reveals the selected habitat on a sma
   await expect(page.locator(".fw-creature-card")).toHaveCount(4);
   await expect(page.locator(".af-tabs")).toBeInViewport({ ratio: 0.99 });
 });
+
+test("Animal Forest shows the habitat through animal silhouettes in Safari and the Guide", async ({ page }) => {
+  // These are gaps between limbs, not white markings. Coordinates are in the
+  // original 320px cells, before the Guide adds 3.5% padding on each side.
+  const gaps = {
+    sloth: [[265, 118]],
+    "poison-dart-frog": [[213, 224], [157, 249], [110, 264], [226, 265]],
+    "giant-pacific-octopus": [[75, 256], [140, 238], [197, 249], [248, 241]],
+    lion: [[108, 109]],
+    "african-elephant": [[65, 146]],
+    giraffe: [[222, 230]],
+    meerkat: [[132, 279]],
+    roadrunner: [[123, 284]],
+    "gila-monster": [[205, 254]],
+    axolotl: [[271, 163]],
+    flamingo: [[179, 200], [136, 110]],
+    platypus: [[193, 271], [256, 259]],
+    "snow-leopard": [[171, 278], [238, 266]],
+    "mountain-goat": [[98, 47], [105, 45]],
+  };
+
+  // Safari uses the animated CSS sprite, independently of the canvas renderer.
+  for (const [habitat, id] of [
+    ["Jungle", "poison-dart-frog"],
+    ["Ocean", "giant-pacific-octopus"],
+    ["Savanna", "african-elephant"],
+  ] as const) {
+    await page.locator(`button[data-habitat="${habitat}"]`).click();
+    const sprite = page.locator(`.safari-target[data-species="${id}"] i`);
+    const alpha = await sprite.evaluate(async (node, points) => {
+      const url = getComputedStyle(node).maskImage.match(/^url\(["']?(data:image\/svg\+xml,[^"']+)["']?\)$/)?.[1];
+      if (!url) throw new Error("Missing Safari silhouette");
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      const mask = document.createElement("canvas");
+      mask.width = mask.height = 320;
+      const ctx = mask.getContext("2d")!;
+      ctx.drawImage(image, 0, 0);
+      return [[160, 152], ...points].map(([x, y]) => ctx.getImageData(x, y, 1, 1).data[3]);
+    }, gaps[id]);
+    expect(alpha, id).toEqual([255, ...gaps[id].map(() => 0)]);
+  }
+
+  await page.locator('[data-forest-tab="guide"]').click();
+  await page.locator('button[data-habitat="All"]').click();
+  await expect(page.locator('.animal-card-v2 [data-art-state="ready"]')).toHaveCount(32);
+  for (const [id, points] of Object.entries(gaps)) {
+    const alpha = await page.locator(`.animal-card-v2[data-id="${id}"] canvas`).evaluate((node, coords) => {
+      const ctx = (node as HTMLCanvasElement).getContext("2d")!;
+      const padded = (n: number) => Math.round(11.2 + n * .93);
+      return coords.map(([x, y]) => ctx.getImageData(padded(x), padded(y), 1, 1).data[3]);
+    }, points);
+    alpha.forEach((value, i) => expect(value, `${id} gap at ${points[i]}`).toBeLessThan(8));
+  }
+});

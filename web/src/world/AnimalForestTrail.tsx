@@ -3,6 +3,7 @@ import type { AnimalRecord, Language } from "../types";
 import { localizeAnimalCompat } from "../i18n/animalsCompat";
 import wildlife from "../assets/art/wildlife-premium-clean-atlas.webp";
 import { PREMIUM_WILDLIFE_REPLACEMENTS, WILDLIFE_IDS } from "./wildlifeAtlas";
+import { wildlifeMask } from "./wildlifeMasks";
 import { animalForestArtStyle } from "./animalForestArt";
 import { habitatTrail, type AnimalHabitat } from "./animalForestTrail";
 import { habitatTitle, scenes, shuffledTrail, safariText } from "./safari";
@@ -84,6 +85,7 @@ function animalStyle(id: (typeof WILDLIFE_IDS)[number]): CSSProperties {
     : {
         backgroundImage: 'url("' + wildlife + '")',
         backgroundSize: "800% 400%",
+        ...wildlifeMask(id),
         backgroundPosition: ((index % 8) * 100) / 7 + "% " + (Math.floor(index / 8) * 100) / 3 + "%",
       };
 }

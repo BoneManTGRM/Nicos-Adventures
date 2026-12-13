@@ -79,7 +79,7 @@ test('Becca, Lua and every unicorn pose use the corrected native assets',async({
 });
 test('all 32 real wildlife canvases preserve native material without paper floors',async({page},info)=>{
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
-  await open(page,info,'animal-forest');const selector='.animal-field-guide-grid .wildlife-sprite';
+  await page.goto('/?play=animal-forest');const selector='.animal-field-guide-grid .wildlife-sprite';
   await expect(page.locator(selector)).toHaveCount(32);
   await expect(page.locator(selector+'[data-art-state="ready"]')).toHaveCount(32);
   const measurements=await page.locator(selector).evaluateAll(async(nodes,{ids,samples,urls})=>{

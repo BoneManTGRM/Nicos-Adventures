@@ -20,6 +20,7 @@ const bundleUrls = readdirSync(assets, { withFileTypes: true })
     || /^crew-[a-z-]+-v3-.*\.webp$/.test(entry.name)
     || /^sparky-(?:idle|sit|high-five|fetch-tool)-v2-.*\.webp$/.test(entry.name)
     || /^animal-forest-premium-habitats-atlas-.*\.webp$/.test(entry.name)
+    || /^(?:wildlife-premium-clean-atlas|polar-bear-premium-v2|arctic-fox-premium-v2)-.*\.webp$/.test(entry.name)
     || /^(?:alien|aquatic|blob|candy|cloud|cosmic|dinosaur|dragon|ice-beast|jungle-beast|lizard-alien|mecha|royal|spirit|stone-golem|volcano)-.*\.webp$/.test(entry.name)
   ))
   .map((entry) => `/assets/${entry.name}`);
