@@ -8,6 +8,7 @@
   <link rel="preload" href="./art/Oswald-Bold.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="./art/faces.webp" as="image">
   <link rel="stylesheet" href="./arcade.css">
+  <link rel="stylesheet" href="./summit.css">
   <script src="/games/language.js"></script>
 </head>
 <body>
@@ -33,6 +34,7 @@
         <h2 id="prompt" aria-live="polite"></h2>
         <div id="roster"></div>
         <div id="status"></div>
+        <button id="summit"></button>
       </div>
       <button id="opponent" class="portrait second"></button>
     </section>
@@ -47,7 +49,8 @@
   </main>
   <section id="game" hidden>
     <div class="screen"><canvas width="1200" height="675" role="img"></canvas>
-    <button id="pause" class="utility"></button></div>
+    <button id="pause" class="utility"></button>
+    <div id="boost" role="group" hidden><button id="power"></button><button id="shield"></button></div></div>
     <div id="pads"></div>
     <div id="announcer" class="sr" aria-live="polite"></div>
   </section>
