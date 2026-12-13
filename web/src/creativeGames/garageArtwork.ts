@@ -19,6 +19,7 @@ function load(name: string) {
   images.set(name, entry);
   return entry;
 }
+export const waitForProps=()=>load('breakables')?.ready;
 export function artImage(name: string) {
   const image = load(name)?.image;
   return image?.complete && image.naturalWidth ? image : undefined;

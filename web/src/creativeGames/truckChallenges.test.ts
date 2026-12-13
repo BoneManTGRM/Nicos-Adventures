@@ -1,0 +1,70 @@
+import {describe,expect,it} from 'vitest';
+import {makeDrive,stepDrive} from './carPhysics';
+import {STARTER_BUILD,STARTER_PARTS,finishDrive,normalizeDrive,normalizeGames} from './save';
+import {RING_GATES,routeTrials,tickRings} from './truckChallenges';
+import {startGarageAttempt} from './garageExperience';
+import {tickSmash,COURSE_SMASH} from './smashObjects';
+
+describe('ground and air choices',()=>{
+  for(const track of [0,1,2])for(const boost of [false,true]){
+    it('starter can collect six rings and reach the finish on route '+track+' boost '+boost,()=>{
+      const r=makeDrive(STARTER_BUILD,1,track,false,555),tapped=new Set<number>();
+      for(let frame=0;frame<120*75&&!r.ended;frame++){
+        const next=RING_GATES.find(o=>r.x<o.x&&!tapped.has(o.id));
+        const jump=!!next&&next.x-r.x<r.vx*.56&&r.contacts>0&&r.vy>=-100;
+        if(jump&&next)tapped.add(next.id);
+        stepDrive(r,{gas:true,brake:false,tool:false,boost,jump});
+      }
+      expect(r.reason).toBe(4);
+      expect(r.survival!.rings).toEqual(RING_GATES.map(o=>o.id));
+      expect(r.smash!.cleared.some(id=>r.survival!.rings.includes(id))).toBe(false);
+      const paid=finishDrive({...normalizeGames(null).garage,sequence:1},r);
+      for(const trial of routeTrials(track))expect(paid.goals).toContain(trial.id);
+      expect(finishDrive(paid,r)).toBe(paid);
+      expect(normalizeGames({garage:paid}).garage.goals).toEqual(paid.goals);
+    });
+  }
+  it('a collected ring cannot be farmed on reload or recovery',()=>{
+    const r=makeDrive(STARTER_BUILD);
+    Object.assign(r,{x:451,y:158,air:.5});
+    tickRings(r,449,()=>330);
+    expect(r.survival!.reward).toBe(8);
+    r.survival!.rings.push(1,99,2);
+    const loaded=normalizeDrive(JSON.parse(JSON.stringify(r)),STARTER_PARTS)!;
+    expect(loaded.survival!.rings).toEqual([1]);
+    tickRings(loaded,449,()=>330);
+    expect(loaded.survival!.reward).toBe(8);
+    const next=startGarageAttempt({...normalizeGames(null).garage,sequence:1},{track:0,previous:loaded,recovery:true});
+    Object.assign(next.run,{x:451,y:158,air:.5});
+    tickRings(next.run,449,()=>330);
+    expect(next.run.survival!.reward).toBe(0);
+    expect(next.garage.bolts).toBe(8);
+  });
+  it('practice, reverse, ground contact, an airborne miss and a broken gate give no ring payout',()=>{
+    const r=makeDrive(STARTER_BUILD);
+    Object.assign(r,{x:451,y:158,air:0});
+    tickRings(r,449,()=>330);
+    r.air=.5;tickRings(r,454,()=>330);
+    r.y=94;tickRings(r,449,()=>330);
+    r.y=158;r.smash!.cleared=[1];tickRings(r,449,()=>330);
+    expect(r.survival!.rings).toEqual([]);
+    r.smash!.cleared=[];r.practice=true;tickRings(r,449,()=>330);
+    expect(r.survival!.rings).toEqual([1]);
+    expect(r.survival!.reward).toBe(0);
+    expect(finishDrive({...normalizeGames(null).garage,sequence:1},r).goals).toEqual([]);
+  });
+  it('cannot trigger a second jump while airborne',()=>{
+    const r=makeDrive(STARTER_BUILD),idle={gas:false,brake:false,tool:false};
+    for(let i=0;i<100;i++)stepDrive(r,idle);
+    stepDrive(r,{...idle,jump:true});
+    for(let i=0;i<25;i++)stepDrive(r,idle);
+    expect(r.air).toBeGreaterThan(.1);
+    const v=r.vy;stepDrive(r,{...idle,jump:true});expect(r.vy).toBeGreaterThan(v);
+  });
+  it('wide trucks cannot contact a hidden obstacle past the finish line',()=>{
+    const r=makeDrive(STARTER_BUILD);
+    Object.assign(r,{x:12089,y:280,vx:480});
+    tickSmash(r,12084,94,()=>330,COURSE_SMASH[17]);
+    expect(r.smash!.cleared).toEqual([]);
+  });
+});

@@ -1,0 +1,88 @@
+/* Race controls and route stars share the workshop's brass and teal palette. */
+.cg-garage .mg-trials {
+  background:#102336;border-radius:14px;border:1px solid #456279;
+  padding:12px 14px;color:#f6f9ff;line-height:1.3;
+}
+.cg-garage .mg-trials strong {font-size:16px;letter-spacing:-.02em}
+.cg-garage .mg-trials>div:not(.mg-bench) {display:flex;align-items:center;justify-content:space-between;gap:7px;margin:6px 0}
+.cg-garage .mg-trials>div:not(.mg-bench)>span {font-size:12px;font-weight:750;display:flex;align-items:center;gap:4px}
+.cg-garage .mg-trials b {font:900 20px/1 system-ui;color:#9db2c5}
+.cg-garage .mg-trials [data-earned=true] b,.cg-garage .mg-summary {color:#ffcb5f!important}
+.cg-garage .mg-trials p {font-size:13px;margin:6px 0 0;line-height:1.4;color:#c3d8e7}
+.cg-shell.cg-garage .cg-drive-v2 {padding-top:3px}
+.cg-garage .mg-ring-score strong {color:#ffd577}
+.cg-garage .cg-drive-v2 .cg-track-wrap {border-color:#5e8295;box-shadow:0 6px 20px #030a154a}
+.mg-route-progress {position:absolute;bottom:0;left:0;width:100%;height:5px;background:#061021aa;pointer-events:none}
+.mg-route-progress i {display:block;height:100%;background:linear-gradient(90deg,#389fba,#62ffce);box-shadow:0 0 7px #78ffdf}
+.mg-rally-tags {position:absolute;bottom:15px;left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;gap:6px;pointer-events:none}
+.mg-rally-tags span,.mg-rally-tags strong {
+  display:inline-flex;align-items:center;justify-content:center;line-height:1.1;
+  border-radius:8px;padding:6px 10px;box-shadow:0 2px 4px #0414203d;
+}
+.mg-rally-tags span {font:900 17px/1 system-ui;letter-spacing:2px;color:#ffcc44;background:#112133e6}
+.mg-rally-tags i {font-style:normal;color:#d6dfed}
+.mg-rally-tags strong {background:#ffe080;color:#221d18;font-size:13px;font-weight:900}
+.cg-shell.cg-garage .cg-drive-v2 .cg-controls {display:grid;grid-template-columns:1fr .9fr 1.04fr 1.15fr;gap:clamp(5px,1.35vw,12px)}
+.cg-garage .cg-drive-v2 .cg-controls .cg-pedal {
+  min-width:0;padding:5px 3px;gap:5px;line-height:1.15;
+  box-shadow:inset 0 1px #ffffff44,0 4px 5px #040f1c77;
+  font-weight:900;letter-spacing:.025em;touch-action:none;
+}
+.cg-garage .cg-drive-v2 .cg-controls .cg-pedal:active {box-shadow:inset 0 3px 8px #0003}
+.cg-garage .cg-controls .mg-jump {
+  background:linear-gradient(#3875ac,#23476f);border-color:#17324c;flex-direction:column;color:white
+}
+.cg-garage .cg-controls .mg-jump[data-ready=true] {background:#ffe381;color:#16263a;box-shadow:0 0 0 3px #ffe58e!important}
+.cg-garage .cg-controls .cg-gas {background:linear-gradient(#97f4c6,#50c8a6);border-color:#298778}
+.cg-garage .cg-controls [data-control=brake] {background:linear-gradient(#a74849,#752e3c);border-color:#522735;color:#fff}
+.cg-garage .cg-drive-v2 .cg-track-chips {gap:5px;flex-wrap:wrap;justify-content:flex-start}
+.cg-garage .cg-drive-v2 .cg-track-chips span {background:#102337e6;color:#f7faff;border-color:#f6f9ff33}
+.cg-garage .cg-drive-v2 .cg-track-chips .cg-landing-chip {background:#b6ffe4;color:#122037}
+@media(max-width:600px){
+  .cg-garage .cg-drive-v2 .cg-drive-hud {gap:5px;padding:0 0 9px}
+  .cg-garage .cg-drive-v2 .cg-drive-hud strong {font-size:20px;white-space:nowrap}
+  .cg-garage .cg-drive-v2 .cg-drive-hud small {font-size:9px;letter-spacing:0}
+  .cg-garage .cg-drive-v2 .cg-drive-hud strong span {font-size:10px}
+  .cg-garage .cg-drive-v2 .cg-drive-hud button {padding:5px;font-size:11px}
+  .cg-garage .cg-drive-v2 .cg-controls .cg-pedal span {font-size:11px;letter-spacing:0}
+  .cg-garage .cg-controls [data-control=gas]::after,.cg-garage .cg-controls [data-control=brake]::before {display:none}
+  .cg-garage .cg-controls .cg-turbo>span {flex-direction:column}
+  .cg-garage .cg-drive-v2 .cg-track-chips {top:9px;left:8px;right:6px}
+  .cg-garage .cg-drive-v2 .cg-track-chips span {padding:5px 6px;font-size:9px}
+  .cg-garage .mg-trials>div:not(.mg-bench)>span {flex-direction:column;text-align:center}
+  .cg-shell.cg-garage:has(.cg-drive-v2) .cg-track {height:clamp(165px,calc(100dvh - 311px),570px)}
+}
+@media(max-height:600px) and (orientation:landscape){
+  .cg-shell.cg-garage:has(.cg-drive-v2) .cg-topbar {display:none}
+  .cg-shell.cg-garage:has(.cg-drive-v2) .cg-track {height:clamp(118px,calc(100dvh - 181px - env(safe-area-inset-bottom,0px)),370px)}
+  .cg-shell.cg-garage .cg-drive-v2 .cg-controls {margin:6px 0;padding:0}
+  .cg-garage .cg-drive-v2 .cg-drive-hud {padding:0 3px 5px}
+  .cg-garage .cg-drive-v2 .cg-drive-hud>div {display:flex;gap:6px;align-items:baseline}
+  .cg-garage .cg-drive-v2 .cg-drive-hud .cg-health meter {width:55px}
+  .cg-garage .cg-drive-v2 .cg-controls .cg-pedal {min-height:47px;padding:3px;flex-direction:row}
+  .mg-rally-tags {bottom:10px}
+  .mg-rally-tags span,.mg-rally-tags strong {font-size:11px;padding:4px 6px}
+}
+@media(max-width:600px){
+  .cg-garage .cg-drive-v2 .cg-help {font-size:11px;margin:4px 0;line-height:1.35}
+  .cg-garage .cg-drive-v2 .cg-controls {padding:0;margin:10px 0}
+  .cg-shell.cg-garage:has(.cg-drive-v2) {padding-bottom:max(6px,env(safe-area-inset-bottom))}
+}
+@media(max-width:360px){
+  .cg-garage .cg-drive-v2 .cg-drive-hud strong {font-size:16px}
+  .cg-garage .cg-drive-v2 .cg-drive-hud small {font-size:8px}
+  .cg-garage .cg-drive-v2 .cg-controls .cg-pedal span {font-size:10px}
+  .cg-garage .cg-drive-v2 .cg-health meter {max-width:48px}
+}
+.mg-bench {margin-top:10px;border-top:1px solid #365069;padding-top:6px}
+.mg-bench-line,.mg-impact>div {display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;color:#bdd1df}
+.cg-garage .mg-bench-line strong {font-size:14px;color:#f0f4f8}
+.cg-garage .mg-bench-line {min-height:33px;margin-bottom:4px}
+.cg-garage .mg-bench-line button,.cg-garage .mg-impact button {min-height:36px;padding:4px 9px;font-size:13px}
+.mg-props {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.cg-garage .mg-props button {min-height:48px;display:grid;place-items:center;min-width:0;overflow:hidden;padding:3px;border:1px solid #415d73;border-radius:8px;background:linear-gradient(#273f57,#1a2c3b)}
+.cg-garage .mg-props [aria-pressed=true] {background:#49463a;border-color:#ffc567}
+.mg-props i {display:block;height:38px;background-size:400% 200%;background-repeat:no-repeat;filter:drop-shadow(0 2px 2px #0007)}
+.mg-impact canvas {display:block;width:100%;height:auto;border-radius:10px;margin:8px 0;background:radial-gradient(ellipse at 50% 90%,#7c97a855,transparent 68%),linear-gradient(180deg,#0a1422,#305268 87%,#798e98 88%,#253843 92%,#102030)}
+.mg-impact>div {font-size:13px;font-weight:700;color:#ffda8d}
+@media(max-width:370px){.mg-props i {height:30px}.cg-garage .mg-props button {padding:0}}

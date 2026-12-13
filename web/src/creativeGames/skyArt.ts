@@ -1,3 +1,4 @@
+import {propImage} from './obstacleAtlas';
 import {truckCamera} from './truckCamera';
 import type {Drive} from './save';
 import {terrainAt} from './carPhysics';
@@ -6,6 +7,7 @@ type C=CanvasRenderingContext2D;
 function obstacle(c:C,a:SkyObject){
  const r=a.radius;
  c.save();c.translate(a.x,a.y);c.rotate(a.phase==='falling'?a.age*.9:0);c.lineWidth=3;c.lineJoin='round';c.strokeStyle='#24384f';
+ if(a.kind!==3&&propImage(c,(['crate','stone','ice'] as const)[a.kind],-r,-r,r*2,r*2)){c.restore();return;}
  if(a.kind===0){
   c.fillStyle='#e3a862';c.beginPath();c.roundRect(-r,-r,r*2,r*2,5);c.fill();c.stroke();
   c.strokeStyle='#986644';c.lineWidth=4;c.beginPath();c.moveTo(-r+5,-r+5);c.lineTo(r-5,r-5);c.moveTo(r-5,-r+5);c.lineTo(-r+5,r-5);c.stroke();

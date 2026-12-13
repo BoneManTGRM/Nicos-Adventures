@@ -1,13 +1,14 @@
+import {RING_GATES} from './truckChallenges';
 import type {Drive} from './save';
-export type Survival={health:number;shield:boolean;protectedUntil:number;lastDamage:number;checkpoint:0|1|2|3;recoveries:number;stuck:number;pickups:number[];stunts:number[];nearMisses:number[];combo:number;comboUntil:number;comboAwards:number;smashActions:number[];reward:number};
+export type Survival={rings:number[];ringAt:number;jumpAt:number;health:number;shield:boolean;protectedUntil:number;lastDamage:number;checkpoint:0|1|2|3;recoveries:number;stuck:number;pickups:number[];stunts:number[];nearMisses:number[];combo:number;comboUntil:number;comboAwards:number;smashActions:number[];reward:number};
 export const PICKUPS=[{id:1,x:1050,kind:'shield'},{id:2,x:2200,kind:'repair'},{id:3,x:4650,kind:'shield'},{id:4,x:6400,kind:'repair'},{id:5,x:8050,kind:'shield'},{id:6,x:10200,kind:'repair'}] as const;
 export const CHECKPOINT_X=[90,1350,4290,7890] as const;
-export function initialSurvival():Survival{return {health:100,shield:false,protectedUntil:0,lastDamage:-100,checkpoint:0,recoveries:0,stuck:0,pickups:[],stunts:[],nearMisses:[],combo:0,comboUntil:0,comboAwards:0,smashActions:[],reward:0};}
+export function initialSurvival():Survival{return {rings:[],ringAt:-100,jumpAt:-100,health:100,shield:false,protectedUntil:0,lastDamage:-100,checkpoint:0,recoveries:0,stuck:0,pickups:[],stunts:[],nearMisses:[],combo:0,comboUntil:0,comboAwards:0,smashActions:[],reward:0};}
 const bounded=(v:unknown,lo:number,hi:number,fallback=0)=>typeof v==='number'&&Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):fallback;
 const ids=(v:unknown,max:number,count:number)=>Array.isArray(v)?[...new Set(v.filter(x=>Number.isInteger(x)&&x>=1&&x<=max))].slice(0,count) as number[]:[];
 export function normalizeSurvival(raw:unknown):Survival{
  const v=raw&&typeof raw==='object'?raw as Partial<Survival>:{},s=initialSurvival();
- return {...s,health:bounded(v.health,0,100,100),shield:v.shield===true,protectedUntil:bounded(v.protectedUntil,0,36010),lastDamage:bounded(v.lastDamage,-100,36000,-100),checkpoint:Math.floor(bounded(v.checkpoint,0,3)) as Survival['checkpoint'],recoveries:Math.floor(bounded(v.recoveries,0,100)),stuck:bounded(v.stuck,0,10),pickups:ids(v.pickups,6,6),stunts:ids(v.stunts,3,3),nearMisses:ids(v.nearMisses,1000,50),combo:Math.floor(bounded(v.combo,0,4)),comboUntil:bounded(v.comboUntil,0,36010),comboAwards:Math.floor(bounded(v.comboAwards,0,10)),smashActions:ids(v.smashActions,18,18),reward:Math.floor(bounded(v.reward,0,125))};
+ return {...s,rings:ids(v.rings,18,18).filter(id=>RING_GATES.some(g=>g.id===id)),ringAt:bounded(v.ringAt,-100,36000,-100),jumpAt:bounded(v.jumpAt,-100,36000,-100),health:bounded(v.health,0,100,100),shield:v.shield===true,protectedUntil:bounded(v.protectedUntil,0,36010),lastDamage:bounded(v.lastDamage,-100,36000,-100),checkpoint:Math.floor(bounded(v.checkpoint,0,3)) as Survival['checkpoint'],recoveries:Math.floor(bounded(v.recoveries,0,100)),stuck:bounded(v.stuck,0,10),pickups:ids(v.pickups,6,6),stunts:ids(v.stunts,3,3),nearMisses:ids(v.nearMisses,1000,50),combo:Math.floor(bounded(v.combo,0,4)),comboUntil:bounded(v.comboUntil,0,36010),comboAwards:Math.floor(bounded(v.comboAwards,0,10)),smashActions:ids(v.smashActions,18,18),reward:Math.floor(bounded(v.reward,0,125))};
 }
 /** One contact resolves its shield OR damage, followed by a simulation-time guard. */
 export function damageTruck(r:Drive,amount:number){

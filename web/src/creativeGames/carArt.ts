@@ -1,10 +1,10 @@
 import {drawRouteVista, illustratedDriver, illustratedPart, roadTexture} from './garageArtwork';
 import {drawRunMarkers} from './runArt';
 import {truckCamera} from './truckCamera';
-import {rampArtPositions,coursePosition} from './courseLayout';
+import {drawCourseArt} from './courseArt';
 import {drawIntroSmash} from './smashArt';
 import {PALETTES,PARTS} from './catalog';
-import {carStats,has,terrainAt,waterGap,wheelPoints} from './carPhysics';
+import {carStats,has,terrainAt,wheelPoints} from './carPhysics';
 import type {Drive} from './save';
 type C=CanvasRenderingContext2D;
 const ink='#142039';
@@ -161,7 +161,6 @@ export function drawTrack(c:C,r:Drive,width:number,height:number,best:number,red
   if(theme===2)for(let j=0;j<5;j++){const x=start+j*390+150,y=terrainAt(x,theme);shape(c,[[x-28,y],[x-18,y-55],[x,y-84],[x+23,y-32],[x+30,y]],j%2?'#a295ee':'#65c9d0','#d6bcff',2);line(c,x,y-73,x+6,y-6,'#ebd8ff',2);}
   else for(let j=0;j<4;j++){const x=start+j*450-80,y=terrainAt(x,theme);if(theme===0){line(c,x,y,x,y-63,'#304b45',9);shape(c,[[x-32,y-25],[x,y-93],[x+33,y-25]],'#316b65','#295958',2);shape(c,[[x-25,y-51],[x,y-108],[x+25,y-51]],'#52957b','#376e63',2);}else{line(c,x,y,x,y-48,'#476d60',10);line(c,x,y-20,x+22,y-30,'#476d60',9);line(c,x+22,y-30,x+22,y-46,'#476d60',9);}}
  }
- for(const x of rampArtPositions(camera,camera+width)){const y=terrainAt(x,theme);for(let j=0;j<4;j++)line(c,x-j*22,y+j*11,x-j*22,400,'#a47456',4);line(c,x-80,y+40,x+35,y,'#ffd493',6);}
  const left=Math.floor(camera/8)*8-16,right=camera+width+16;
  c.beginPath();c.moveTo(left,height+cy+100);
  for(let x=left;x<=right;x+=8)c.lineTo(x,terrainAt(x,theme,r.bridges));
@@ -175,9 +174,20 @@ export function drawTrack(c:C,r:Drive,width:number,height:number,best:number,red
  for(let x=left;x<=right;x+=8)x===left?c.moveTo(x,terrainAt(x,theme,r.bridges)):c.lineTo(x,terrainAt(x,theme,r.bridges));
  c.strokeStyle=theme===2?'#ba99ee':theme===1?'#ffd5a0':'#b4e295';c.lineWidth=6;c.stroke();
  drawRoadDetail(c,left,right,theme,r.bridges);
- for(let x=left;x<right;x+=24){const y=terrainAt(x,theme,r.bridges);if(waterGap(x)&&!r.bridges.includes(Math.floor(((coursePosition(x)??x)-280)/2000))){box(c,x,347,25,18,'#73d5edb0',0,'#72e8fa',0);line(c,x,349,x+18,349,'#d1fcff',2);}}
- for(let x=Math.ceil(left/500)*500;x<right;x+=500){const y=terrainAt(x,theme,r.bridges);line(c,x,y,x,y-62,'#e4cba9',4);box(c,x-18,y-64,36,23,'#264658',5,'#8dc2c8',2);c.font='bold 12px sans-serif';c.textAlign='center';c.fillStyle='#fff';c.fillText(String(Math.max(0,Math.round((x-90)/12))),x,y-48);}
- if(best>0){const x=90+best*12,y=terrainAt(x,theme);line(c,x,y,x,y-86,'#fff0b5',4);shape(c,[[x,y-86],[x+44,y-76],[x,y-56]],'#ffc765','#fff0b5',2);star(c,x+13,y-74,6,'#fff8d9');}
+ drawCourseArt(c,r,left,right,reduced);
+ // Diffuse underbody shade and tight contact shadows at each tire.
+ const {radius}=carStats(r.build);
+ for(const point of wheelPoints(r)){
+  if(r.broken.includes(point.i))continue;
+  const x=point.x,gy=terrainAt(x,theme,r.bridges);
+  const gap=Math.max(0,gy-point.y-radius);
+  c.save();c.translate(x,gy);c.rotate(Math.atan2(terrainAt(x+9,theme,r.bridges)-terrainAt(x-9,theme,r.bridges),18));
+  c.scale(radius*(1.6+gap/200),6);c.globalAlpha=.85/(1+gap/50);
+  const contact=c.createRadialGradient(0,0,0,0,0,1);
+  contact.addColorStop(0,'#050c19');contact.addColorStop(1,'#0e192b00');c.fillStyle=contact;c.fillRect(-1,-1,2,2);c.restore();
+ }
+ for(let x=Math.max(500,Math.ceil(left/500)*500);x<right;x+=500){if((!r.practice&&x>=12000)||x>=120000)break;const y=terrainAt(x,theme,r.bridges);line(c,x,y,x,y-62,'#e4cba9',4);box(c,x-18,y-64,36,23,'#264658',5,'#8dc2c8',2);c.font='bold 12px sans-serif';c.textAlign='center';c.fillStyle='#fff';c.fillText(String(Math.max(0,Math.round((x-90)/12))),x,y-48);}
+ if(best>0&&(r.practice||best<990)){const x=90+best*12,y=terrainAt(x,theme);line(c,x,y,x,y-86,'#fff0b5',4);shape(c,[[x,y-86],[x+44,y-76],[x,y-56]],'#ffc765','#fff0b5',2);star(c,x+13,y-74,6,'#fff8d9');}
  if(!reduced&&Math.abs(r.vx)>65&&r.contacts>0)for(let i=0;i<6;i++){const t=(r.t*2+i*.19)%1,x=r.x-70-t*60,y=terrainAt(x,theme)-4-t*18;disk(c,x,y,3+t*9,`rgba(238,203,143,${(1-t)*.26})`,ink,0);}
  if(r.rope>r.t){const post=Math.ceil((r.x+50)/500)*500;line(c,r.x+30,r.y,post,terrainAt(post,theme)-60,'#ffe8a7',3);}
  drawIntroSmash(c,r,reduced);drawRunMarkers(c,r,reduced);drawCar(c,r);for(const d of r.debris){c.save();c.translate(d.x,d.y);c.rotate(reduced?0:d.a);if(d.kind<3)wheelArt(c,d.id,0,0,d.r,d.a);else partArt(c,d.id,0,0,.6,r.t,r.build.paint);c.restore();}
