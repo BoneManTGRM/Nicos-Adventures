@@ -24,6 +24,17 @@ describe('ground and air choices',()=>{
       expect(normalizeGames({garage:paid}).garage.goals).toEqual(paid.goals);
     });
   }
+  it('preserves the first safe dodge and eight smash rewards with the starter',()=>{
+    const r=makeDrive(STARTER_BUILD,1,0,false,17);
+    for(let i=0;i<120*25&&!r.sky?.active;i++)stepDrive(r,{gas:true,brake:false,tool:false});
+    const warning=r.sky!.active!;
+    expect(warning.safeAction).toBe('brake');
+    for(let i=0;i<Math.ceil((warning.warning!+1.6)*120);i++)stepDrive(r,{gas:false,brake:true,tool:false});
+    expect(r.sky!.hits).toBe(0);
+    expect(r.sky!.dodged).toBe(1);
+    expect(r.smash!.cleared).toEqual([1,2,3,4,5,6,7,8]);
+    expect(r.smash!.bolts).toBe(31);
+  });
   it('a collected ring cannot be farmed on reload or recovery',()=>{
     const r=makeDrive(STARTER_BUILD);
     Object.assign(r,{x:451,y:158,air:.5});

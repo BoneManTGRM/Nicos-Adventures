@@ -8,7 +8,7 @@ export const SMASH_TYPES:Record<SmashKind,Omit<SmashObject,'id'|'kind'|'x'>>={
  barrel:{width:30,height:73,momentum:110,reward:4,weight:'medium'},
  tires:{width:41,height:88,momentum:140,reward:5,weight:'medium'},
  scrap:{width:50,height:89,momentum:180,reward:6,weight:'heavy'},
- ice:{width:34,height:88,momentum:80,reward:4,weight:'light'},
+ ice:{width:27,height:88,momentum:80,reward:4,weight:'light'},
 };
 // All required resistance is below the starter's unaided speed. No upgrade gates.
 // Positions protect the original first two ramps and keep their landing runouts.

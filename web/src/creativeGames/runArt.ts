@@ -63,10 +63,10 @@ function checkpoint(c:C, reached:boolean, time:number, index:number) {
   }
 }
 
-export function drawRunMarkers(c:C,r:Drive,reduced=false){
+export function drawRunMarkers(c:C,r:Drive,reduced=false,left=r.x-1400,right=r.x+1400){
   const s=r.survival, time=reduced?0:r.t;
   for(const p of PICKUPS){
-    if(s?.pickups.includes(p.id)||Math.abs(p.x-r.x)>1400)continue;
+    if(p.x<left-80||p.x>right+80||s?.pickups.includes(p.id))continue;
     // Some pickups share a position with a breakable. Mount their icon over
     // its resistance symbol, within the existing +/-85 collection window.
     const shared=COURSE_SMASH.find(o=>o.x===p.x&&!r.smash?.cleared.includes(o.id));
@@ -82,7 +82,7 @@ export function drawRunMarkers(c:C,r:Drive,reduced=false){
     powerup(c,p.kind==='shield'); c.restore();
   }
   for(let i=1;i<CHECKPOINT_X.length;i++){
-    const x=CHECKPOINT_X[i]; if(Math.abs(x-r.x)>1400)continue;
+    const x=CHECKPOINT_X[i]; if(x<left-80||x>right+80)continue;
     c.save(); c.translate(x,terrainAt(x,r.track,r.bridges));
     checkpoint(c,(s?.checkpoint??0)>=i,time,i); c.restore();
   }

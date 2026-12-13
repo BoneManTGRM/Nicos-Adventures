@@ -67,7 +67,9 @@ export default function TruckDriveStage(props:Props) {
       if(raw>0&&!pausedRef.current)recordFrame(metrics.current,raw);
       if(audio.current)audio.current.muted=callbacks.current.muted;
       const low=metrics.current.low;
-      const w=el.clientWidth||800,h=el.clientHeight||360,dpr=Math.min(low||reduced.current?1:2,window.devicePixelRatio||1);
+      const w=el.clientWidth||800,h=el.clientHeight||360;
+      // Limit supersampling on big screens without dropping below CSS resolution.
+      const dpr=Math.min(low||reduced.current?1:2,Math.max(1,Math.sqrt(620000/(w*h))),window.devicePixelRatio||1);
       // Keep the ground visible on a short landscape phone as well as portrait.
       const baseScale=Math.min(Math.max(.83,Math.min(1.28,w/740)),h/387);
       // Fit the first obstacle and its ring on narrow screens before rolling out.

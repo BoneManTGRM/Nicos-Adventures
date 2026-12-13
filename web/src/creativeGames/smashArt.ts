@@ -104,11 +104,11 @@ function ring(c:C,age:number,glint:number){
  c.strokeStyle='#593117';c.lineWidth=5;c.stroke();c.fillStyle='#ffdd61';c.fill();
  c.restore();
 }
-export function drawIntroSmash(c:C,r:Drive,reduced=false){
+export function drawIntroSmash(c:C,r:Drive,reduced=false,left=r.x-1400,right=r.x+1400){
  const state=r.smash, s=r.survival;
  const ground=(x:number)=>terrainAt(x,r.track,r.bridges);
  for(const o of COURSE_SMASH){
-  if(Math.abs(o.x-r.x)>1400||(!r.practice&&o.x>12090))continue;
+  if(o.x<left-285||o.x>right+285||(!r.practice&&o.x>12090))continue;
   const y=ground(o.x);
   c.save();c.translate(o.x,y);
   if(!state?.cleared.includes(o.id)){
