@@ -1,3 +1,5 @@
+import {championSound} from './champion-sound.mjs';
+import {stormArt} from './stormwing.mjs';
 import {newBlock,blockPress,blockStep,nextBlock,mate,setupRunPowers,runPowers} from './block-run.mjs';
 import {newHunt,huntStep,huntPress,titans,titanIndex,specials,skins,avoidByJump} from './hunt.mjs';
 import {portrait,loadTitan,atlas,frames} from './titan-art.mjs';
@@ -78,6 +80,8 @@ function crunch(length,cutoff,volume){
 }
 function effect(e){
   if(!sound)return;
+  const id=e.monster ?? (e.kind==='ultimate'?city.cast?.monster:null) ?? city.monster;
+  if(championSound(id,e,tone,crunch))return;
   if(e.kind==='roar'){tone(182,36,.62,.09,'sawtooth');tone(260,72,.48,.04,'triangle',.045);}
   if(e.kind==='flap'||e.kind==='leap')tone(e.kind==='flap'?230:115,365,.16,.034,'triangle');
   if(e.kind==='collapse'&&city.time-audioStamp>.08){tone(118,32,.34,.074,'triangle');tone(195,55,.16,.032,'sawtooth',.06);audioStamp=city.time;}
@@ -168,9 +172,9 @@ const runBest=players=>Number(records[runKey(players)])||0;
 function profile(){
   // The first two strings are the stacked title on the fighter poster.
   return {
-    skullwing:['SKULL','WING',t('Sky titan','Titán alado'),t('Call down lightning and recharge Roar.','Lanza rayos y recarga Rugido.'),t('Stun the titan with lightning.','Aturde al titán con rayos.')],
-    nacho:['','NACHO',t('Heavyweight','Peso pesado'),t('Shake the ground for massive damage.','Sacude el suelo y causa daño masivo.')],
-    gingerbread:[t('GINGERBREAD','HOMBRE DE'),t('MAN','JENGIBRE'),t('Star baker','Dulce cósmico'),t('Rain down stars and restore a heart.','Lanza estrellas y recupera un corazón.')],
+    skullwing:['SKULL','WING',t('Storm king','Rey del trueno'),t('Call down lightning and recharge Roar.','Lanza rayos y recarga Rugido.'),t('Stun the titan with lightning.','Aturde al titán con rayos.')],
+    nacho:['','NACHO',t('Sun champion','Campeón solar'),t('Shake the ground for massive damage.','Sacude el suelo y causa daño masivo.')],
+    gingerbread:[t('GINGERBREAD','HOMBRE DE'),t('MAN','JENGIBRE'),t('Candy brawler','Puño de dulce'),t('Rain down stars and restore a heart.','Lanza estrellas y recupera un corazón.')],
     cinderjaw:['CINDER','JAW',t('Magma brute','Furia volcánica'),t('Blast foes with three lava bursts.','Lanza tres explosiones de lava.')],
     frostfang:['FROST','FANG',t('Glacier cat','Felino polar'),t('Freeze defenses and weaken towers.','Congela defensas y debilita torres.'),t('Block one hit and strike back with ice.','Bloquea un golpe y contraataca con hielo.')],
     voidveil:['VOID','VEIL',t('Rift walker','Ser del vacío'),t('Tear through towers in a single dash.','Atraviesa torres en un solo impulso.'),t('Warp to the titan and recharge Dash.','Aparece junto al titán y recarga Esquiva.')]
@@ -643,8 +647,6 @@ function receive(e){
       crunch(.31,4100,.09);
     }else if(caster==='voidveil'){
       tone(90,940,.24,.065,'triangle');tone(940,44,.52,.065,'triangle',.16);
-    }else{
-      crunch(.4,1650,.15);tone(640,75,.58,.065,'triangle');
     }
   }
   if(city.run){
@@ -923,6 +925,11 @@ el('duo').onclick=el('solo').onclick=el('launchCity').onclick=el('start').onclic
   if(players===2){
     const other=fighterImage(mate[fighter]);
     if(other&&(!other.complete||!other.naturalWidth))pending.push(other.decode());
+  }
+  if(fighter==='skullwing'||(players===2&&mate[fighter]==='skullwing')){
+    const wings=stormArt(true);
+    // The original wing tiles remain usable if the high-resolution art is offline.
+    if(!wings.complete)pending.push(wings.decode().catch(()=>{}));
   }
   if(hunting)pending.push(loadTitan());
   const title=el(players?'runTitle':hunting?'huntTitle':'startText');

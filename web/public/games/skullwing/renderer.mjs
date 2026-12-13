@@ -67,6 +67,12 @@ function interpolate(actor,k){
   return view;
 }
 
+// Reserve space for the highest point in the flight cycle, including the
+// raised wings and the cookie's hat. A co-op tag sits above either player.
+function headroom(monster,base) {
+  return monster==='skullwing'?224:monster==='gingerbread'?209:base;
+}
+
 export class Renderer {
   constructor(canvas,reduced) {
     this.canvas=canvas;this.ctx=canvas.getContext('2d',{alpha:false});
@@ -123,7 +129,7 @@ export class Renderer {
     this.smashFX.reduced=this.reduced;
     this.smashFX.event(e);
     if(e.kind==='wallRip'||e.kind==='wallBreak'){this.burst(e.x,e.y,16,'chips');this.shake=Math.max(this.shake,2.7);}
-    if(e.kind==='stomp'&&e.meteor)this.rings.push({x:e.x+13,y:e.y,age:0,max:.53,size:118,type:'meteor'});
+    if(e.kind==='stomp'&&e.meteor)this.rings.push({x:e.x+13,y:e.y,age:0,max:.53,size:118,type:'meteor',monster:e.monster});
     if(e.kind==='roomOpen')this.burst(e.x,e.y,8,'glass');
     if(e.kind==='planeCrash'){
       this.burst(e.x,e.y,13,'spark');this.burst(e.x,e.y,8,'dust');
@@ -144,7 +150,7 @@ export class Renderer {
         this.rings.push({x:e.x,y:e.y,age:0,max:.45,size:e.belly?154:120,type:'floor'});
         this.shake=Math.max(this.shake,5);
       }
-    }else if(e.kind==='swing')this.rings.push({x:e.x,y:e.y,dir:e.face,age:0,max:.22,size:35,type:'swipe'});
+    }else if(e.kind==='swing')this.rings.push({x:e.x,y:e.y,dir:e.face,age:0,max:.22,size:35,type:'swipe',monster:e.monster});
     else if(e.kind==='flap')this.rings.push({x:e.x,y:e.y,age:0,max:.38,size:65,type:'wind'});
     else if(e.kind==='ricochet')this.burst(e.x,e.y,9,'spark');
     else if(e.kind==='roar')this.shake=Math.max(this.shake,3.5);
@@ -152,8 +158,9 @@ export class Renderer {
   render(s,dt,blend=1){
     this.pace(dt);
     if(s.run){
-      const peak=Math.max(s.actor.y,s.run.partner?.actor.y||0);
-      const target=Math.max(470,(peak+(s.run.partner?204:172))/.845);
+      const other=s.run.partner;
+      const peak=Math.max(s.actor.y+headroom(s.monster,other?188:172),other?other.actor.y+headroom(other.monster,188):0);
+      const target=Math.max(470,(peak+(other?16:0))/.845);
       this.blockHeight=Math.max(target,this.blockHeight-dt*245);
     }
     const factor=s.run?Math.min(this.width/(s.length+72),this.height/this.blockHeight):s.hunt?Math.min(this.width/410,this.height/264):1;
@@ -167,7 +174,9 @@ export class Renderer {
     if(s.hunt)this.camera=(410-W)/2;
     if(s.run)this.camera=(s.length-W)/2;
     const base=H*(s.run?.845:s.hunt?.75:H<W*.63?.84:.78);
-    const up=s.run?0:s.hunt?Math.max(0,a.y+136-base):Math.max(0,a.y+152+36-base);
+    const room=headroom(s.monster,s.hunt?168:188);
+    // Keep the rival's feet on screen in the arena during a high jump.
+    const up=s.run?0:s.hunt?clamp(a.y+room-32-base,0,H-base-9):Math.max(0,a.y+room-base);
     this.lift+=(up-this.lift)*(1-Math.exp(-11*dt));
     const ground=base+this.lift, camera=this.camera,t=s.time;
     this.shake=Math.max(0,this.shake-dt*15);
@@ -201,13 +210,14 @@ export class Renderer {
       if(plane.state!=='held'&&plane.x>=camera-55&&plane.x<=camera+W+55)drawPlane(c,plane,t,this.reduced);
     }
     for(const pulse of s.air.flashes)drawAirFlash(c,pulse);
-    if(a.dive&&a.diveStyle==='meteor')drawMeteorTrail(c,a,t,this.reduced);
+    if(a.dive&&a.diveStyle==='meteor')drawMeteorTrail(c,a,t,this.reduced,s.monster);
     if(s.defense)drawDefense(c,s,this.reduced,'back');
     if(s.hunt)drawTitan(c,s,this.reduced);
     drawAura(c,s,this.reduced);
     const partner=s.run?.partner;
     if(partner){
       const other=interpolate(partner.actor,blend);
+      if(other.dive&&other.diveStyle==='meteor')drawMeteorTrail(c,other,t,this.reduced,partner.monster);
       c.save();c.translate(other.x,-other.y);
       drawFighter(c,other,t,partner.monster,this.reduced);
       c.restore();
@@ -245,6 +255,8 @@ export class Renderer {
       c.lineWidth=2.6*(1-k)+.6;c.strokeStyle=ring.type==='floor'?'#ffe6a2':'#c1faff';
       if(ring.type==='meteor')drawMeteorImpact(c,ring,this.reduced);
       else if(ring.type==='swipe'){
+        if(ring.monster==='nacho')c.strokeStyle='#ffcb4b';
+        if(ring.monster==='gingerbread')c.strokeStyle='#ff95ae';
         c.scale(ring.dir,1);for(let i=0;i<3;i++){c.beginPath();c.moveTo(-24+i*3,-23+i*8);c.quadraticCurveTo(23+k*12,-8+i*7,17+k*10,14+i*6);c.stroke();}
       }else{c.beginPath();c.ellipse(0,0,Math.max(1,ring.size*k),Math.max(1,ring.size*k*(ring.type==='floor'?.14:.29)),0,0,Math.PI*2);c.stroke();}
       c.restore();ring.age+=dt;

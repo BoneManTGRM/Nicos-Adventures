@@ -171,11 +171,273 @@ export function drawTitan(c, s, reduced) {
   }
   c.restore();
 }
+// The large effects sit between the skyline and fighters. Keep only the
+// ground impacts in front, so the caster and co-op partner stay readable.
+function stroke(c, color, width, path) {
+  c.strokeStyle = color;
+  c.lineWidth = width;
+  if (path) c.stroke(path);
+  else c.stroke();
+}
+function glint(c, x, y, r, color) {
+  c.fillStyle = color;
+  c.beginPath();
+  c.moveTo(x - r, y);
+  c.quadraticCurveTo(x, y - r * .1, x, y - r * 1.4);
+  c.quadraticCurveTo(x, y - r * .1, x + r, y);
+  c.quadraticCurveTo(x, y + r * .1, x, y + r * 1.4);
+  c.quadraticCurveTo(x, y + r * .1, x - r, y);
+  c.fill();
+}
+
+function skybreak(c, x, p, reduced) {
+  const time = reduced ? 0 : p * 17;
+  c.lineJoin = c.lineCap = 'round';
+  for (let i = -2; i <= 2; i++) {
+    const age = reduced ? .38 : p - Math.abs(i) * .085;
+    if (age <= 0) continue;
+    c.save();
+    c.globalAlpha *= Math.min(1, age * 17);
+    c.translate(x + i * 104, -12);
+    const field = c.createLinearGradient(-53, 0, 53, 0);
+    field.addColorStop(0, '#673bff00');
+    field.addColorStop(.4, '#7438ff77');
+    field.addColorStop(.5, '#3bedffb0');
+    field.addColorStop(.6, '#3826fa88');
+    field.addColorStop(1, '#653bff00');
+    c.fillStyle = field;
+    c.fillRect(-53, -670, 106, 670);
+    glow(c, 0, -15, 85, '#81ebff');
+    // Deterministic bends keep branches attached as the channel moves.
+    const forks = new Path2D();
+    c.beginPath();
+    c.moveTo(0, 0);
+    for (let j = 1; j <= 44; j++) {
+      const k = j * 39.37 + i * 2.7;
+      const dx = Math.sin(k * k) * 11 + Math.cos(k + time * .24) * 15 + Math.sin(k * 23 + time) * 7;
+      const dy = -j * 15 + Math.sin(k * 6) * 5;
+      c.lineTo(dx, dy);
+      if (j % 5 === 3) {
+        const side = j % 2 ? -1 : 1;
+        const bend = 22 + 9 * Math.sin(k);
+        forks.moveTo(dx, dy);
+        forks.lineTo(dx + side * bend, dy + 6);
+        forks.lineTo(dx + side * (bend - 6), dy + 18);
+        forks.lineTo(dx + side * (bend + 9), dy + 25);
+        forks.lineTo(dx + side * (bend + 18), dy + 42);
+      }
+    }
+    stroke(c, '#6429ffae', 6, forks);
+    stroke(c, '#a1fbff', 1.8, forks);
+    stroke(c, '#7d30ff88', 16);
+    stroke(c, '#429eff', 7);
+    stroke(c, '#97f8ff', 4);
+    stroke(c, '#ffffff', 2);
+    c.restore();
+  }
+}
+function lightningHits(c, x, p, reduced) {
+  for (let i = -2; i <= 2; i++) {
+    const age = reduced ? .38 : p - Math.abs(i) * .085;
+    if (age <= 0) continue;
+    const bx = x + i * 104, r = reduced ? 32 : 60 * Math.sqrt(age);
+    ring(c, bx, 1, r, r * .23, '#3f31ff', 5);
+    ring(c, bx, 1, r, r * .23, '#8dffff', 2);
+    glint(c, bx, -11, reduced ? 12 : 17, '#efffff');
+    if (reduced) continue;
+    for (let j = 1; j <= 9; j++) {
+      const t = (age * 1.6 + j * .334) % 1;
+      const dx = t * 51 * Math.sin(j * 17), dy = t * (37 + 18 * Math.sin(j));
+      glint(c, bx + dx, -10 - dy, (1 - t) * 5, j % 2 ? '#d8b9ff' : '#98ffff');
+    }
+  }
+}
+
+function sunburst(c, actor, p, reduced) {
+  c.translate(actor.x, -actor.y - 75);
+  const size = reduced ? 1 : .65 + .35 * Math.min(1, p * 6);
+  c.scale(size, size);
+  glow(c, 0, 0, 153, '#ff7610');
+  const disc = c.createRadialGradient(0, 0, 25, 0, 0, 74);
+  disc.addColorStop(0, '#fff5a1');
+  disc.addColorStop(.75, '#ff991e');
+  disc.addColorStop(1, '#da3016');
+  oval(c, 0, 0, 74, 74, disc);
+  ring(c, 0, 0, 72, 72, '#fff89e', 4);
+  ring(c, 0, 0, 59, 59, '#ffdd61', 2);
+  c.rotate(reduced ? 0 : p * .85);
+  for (let n = 0; n < 24; n++) {
+    c.rotate(Math.PI / 12);
+    const tip = n % 2 ? -93 : -116;
+    c.beginPath();
+    c.moveTo(-9, -76);
+    c.lineTo(0, tip);
+    c.lineTo(9, -76);
+    c.lineTo(0, -81);
+    c.closePath();
+    c.fillStyle = '#ffaf16';
+    c.fill();
+    stroke(c, '#fff8ab', 1.6);
+    c.beginPath();
+    c.moveTo(-6, -63);
+    c.lineTo(0, -68);
+    c.lineTo(6, -63);
+    stroke(c, '#fff5ac', 2);
+  }
+}
+function fault(c, x, p, reduced) {
+  const reach = reduced ? 240 : 335 * (1 - (1 - p) ** 3);
+  c.translate(x, 0);
+  c.lineJoin = 'round';
+  ring(c, 0, 0, reach, reach * .16, '#fb7d12', 5);
+  ring(c, 0, 0, reach, reach * .16, '#fff5ac', 2.5);
+  for (const side of [-1, 1]) {
+    c.save();
+    c.scale(side, 1);
+    const fractures = new Path2D();
+    c.beginPath();
+    c.moveTo(0, 4);
+    for (let i = 1; i < 24; i++) {
+      const noise = Math.sin(i * i * 3.82 + side * 2.4);
+      const dx = Math.min(reach, i * 15 + 6 * noise), dy = 4 + 8 * Math.cos(i * 17 + side * 3) + noise * 5;
+      c.lineTo(dx, dy);
+      if (dx === reach) break;
+      if (i % 3 === 2) {
+        fractures.moveTo(dx, dy);
+        fractures.lineTo(dx + 15 * noise, dy + 17);
+        fractures.lineTo(dx + 15 * noise - 9, dy + 20);
+        fractures.lineTo(dx + 23 * noise, dy + 34 + 9 * noise);
+      }
+    }
+    stroke(c, '#32142b', 7, fractures);
+    stroke(c, '#ff7117', 4, fractures);
+    stroke(c, '#ffe988', 1.8, fractures);
+    stroke(c, '#32142b', 11);
+    stroke(c, '#ff5914', 7);
+    stroke(c, '#fff588', 3);
+    // Golden fault edges turn into chunks that arc away from the epicenter.
+    for (let i = 1; i <= 14; i++) {
+      const dx = 33 + i * 20 + 6 * Math.sin(i * 5);
+      if (reach < dx) break;
+      const t = reduced ? .32 : Math.min(1, (reach - dx) / 190 + p * p);
+      const rise = Math.sin(Math.PI * t) * (40 + 24 * Math.sin(i * 9 + side));
+      c.save();
+      c.translate(dx + 10 * t, -rise);
+      c.rotate(t * (i % 2 ? -4 : 3));
+      const size = .76 + .33 * Math.cos(i * 28 + side);
+      c.scale(size, size);
+      c.beginPath();
+      c.moveTo(-10, 1);
+      c.lineTo(-3, -13);
+      c.lineTo(8, -6);
+      c.lineTo(5, 6);
+      c.closePath();
+      c.fillStyle = '#5d2740';
+      c.fill();
+      stroke(c, '#ff9418', 2.5);
+      c.beginPath();
+      c.moveTo(-9, 0);
+      c.lineTo(-3, -13);
+      c.lineTo(8, -6);
+      c.fillStyle = '#ffde65';
+      c.fill();
+      c.restore();
+    }
+    c.restore();
+  }
+}
+
+function candyStar(c, spin) {
+  c.save();
+  c.rotate(spin);
+  c.lineJoin = 'round';
+  c.beginPath();
+  for (let j = 0; j < 10; j++) {
+    const r = j % 2 ? 10 : 21;
+    c.lineTo(Math.sin(Math.PI * j / 5) * r, -Math.cos(Math.PI * j / 5) * r);
+  }
+  c.closePath();
+  const sugar = c.createLinearGradient(0, -16, 0, 16);
+  sugar.addColorStop(0, '#fffb9e');
+  sugar.addColorStop(.48, '#ffdf5b');
+  sugar.addColorStop(1, '#fa820b');
+  stroke(c, '#d51468', 7);
+  stroke(c, '#fffce0', 4);
+  c.fillStyle = sugar;
+  c.fill();
+  oval(c, 0, 0, 6, 6, '#ce0646');
+  oval(c, -1, -1, 4.4, 4.4, '#ff3671');
+  oval(c, -2, -2, 1.8, 1.8, '#fff3ce');
+  c.restore();
+}
+function starfall(c, x, p, reduced) {
+  const delay = [0, .37, .105, .225];
+  for (let i = -3; i <= 3; i++) {
+    const age = reduced ? .6 + .17 * Math.sin(i * 9) : (p - delay[Math.abs(i)] + .09) / .47;
+    if (age <= 0 || age >= 1.5) continue;
+    const k = Math.min(1, age);
+    const bx = x + i * 79 + (1 - k) * 139;
+    const by = -20 - (1 - k) * (295 + 40 * Math.sin(i * 23));
+    const scale = Math.min(1, 3 - 2 * age) * (i % 2 ? .84 : 1.06);
+    c.save();
+    c.translate(bx, by);
+    if (age > 1) {
+      const fragment = (age - 1) * 2;
+      for (let n = 0; n < 10; n++) {
+        const dx = 60 * Math.sin(n * 37) * fragment;
+        const dy = -Math.sin(fragment * Math.PI) * (30 + 22 * Math.sin(i + n)) + fragment * 20;
+        glint(c, dx, dy, (1 - fragment) * 10, n % 2 ? '#fff88c' : '#ff7dd5');
+      }
+    }
+    c.scale(scale, scale);
+    glow(c, 0, 0, 62, '#ff3794');
+    // Three ribbons taper into one tail, with sugar glitter along the edges.
+    for (let j = -1; j <= 1; j++) {
+      const trail = c.createLinearGradient(0, 0, 84, -164);
+      trail.addColorStop(0, j ? '#ff1984' : '#ffffad');
+      trail.addColorStop(.5, j ? '#ff4bb5cc' : '#ffb2e7');
+      trail.addColorStop(1, '#ff32bd00');
+      c.beginPath();
+      c.moveTo(j * 10 - 8, 0);
+      c.quadraticCurveTo(22 + j * 20, -52, 95 + j * 7, -168);
+      c.lineTo(j * 10 + 8, 0);
+      c.fillStyle = trail;
+      c.fill();
+    }
+    for (let j = 1; j <= 13; j++) {
+      const t = (k * 1.6 + j * .37) % 1;
+      const drift = (j % 2 ? 1 : -1) * (19 + 14 * Math.sin(j * 54));
+      glint(c, t * 81 + drift, -t * 157, 7 * Math.sin(Math.PI * t), j % 2 ? '#fff3ac' : '#fff7f9');
+    }
+    candyStar(c, reduced ? i * .39 : k * 3 + i);
+    c.restore();
+  }
+}
+
 export function drawAura(c, s, reduced) {
   if (!s.skin && !s.ultimate) return;
   const a = s.ultimate ? s.cast.actor : s.actor;
   const color = s.ultimate ? specials[s.cast.monster][2] : skins[s.skin][2];
   c.save();
+  if (s.ultimate && !titanFighters.includes(s.cast.monster)) {
+    const { monster } = s.cast, progress = 1 - s.ultimate;
+    const x = s.hunt ? s.hunt.x : s.cast.x;
+    c.save();
+    c.globalAlpha = Math.min(1, s.ultimate * 3, progress * 12);
+    if (monster === 'skullwing') skybreak(c, x, progress, reduced);
+    if (monster === 'nacho') {
+      c.save();
+      sunburst(c, a, progress, reduced);
+      c.restore();
+      fault(c, s.cast.x, progress, reduced);
+    }
+    if (monster === 'gingerbread') {
+      // A rooftop or aerial cast should remain in view above the street.
+      if (!s.hunt) c.translate(0, -s.cast.y * .75);
+      starfall(c, x, progress, reduced);
+    }
+    c.restore();
+  }
   const t = reduced ? 0 : s.time;
   ring(c, a.x, -a.y + 1, 49, 8, color, 1.4);
   glow(c, a.x, -a.y - 54, 80, color);
@@ -357,7 +619,7 @@ export function drawSpecial(c, s, reduced) {
   if (s.monster === 'frostfang' || s.run?.partner?.monster === 'frostfang') frozenBuildings(c, s);
   if (!s.ultimate) return;
   const {monster} = s.cast;
-  const color = specials[monster][2], progress = 1 - s.ultimate, t = reduced ? 0 : s.time;
+  const color = specials[monster][2], progress = 1 - s.ultimate;
   const x = s.hunt ? s.hunt.x : s.cast.x;
   c.save();
   c.globalAlpha = Math.min(0.9, s.ultimate * 1.8);
@@ -371,36 +633,6 @@ export function drawSpecial(c, s, reduced) {
       if (Math.abs(i) % 2 === 0) glow(c, at, -13, 52, color);
       crystal(c, at, 1, i * 0.075, size);
     }
-  } else if (monster === 'skullwing') {
-    for (let i = -2; i <= 2; i++)
-      if (progress > Math.abs(i) * 0.12) {
-        const bx = x + i * 97;
-        bolt(c, bx, -45, t * 12 + i, color);
-        glow(c, bx, -42, 70, color);
-      }
-  } else if (monster === 'nacho') {
-    for (let i = 0; i < 3; i++) {
-      const radius = Math.max(1, 350 * progress - 35 * i);
-      ring(c, s.cast.x, 0, radius, radius * 0.21, color, 5 - i);
-      for (const d of [-1, 1]) glow(c, s.cast.x + radius * d, -10, 45, color);
-    }
-  } else
-    for (let i = -3; i <= 3; i++) {
-      const k = Math.min(1, progress * 2.2 - Math.abs(i) * 0.19);
-      const bx = x + i * 73 + (1 - k) * 100,
-        by = -36 - 455 * (1 - k);
-      glow(c, bx, by, 60, color);
-      c.save();
-      c.translate(bx, by);
-      c.rotate(t * 2.88);
-      c.fillStyle = '#fff0ac';
-      c.beginPath();
-      for (let j = 0; j < 10; j++) {
-        const r = j % 2 ? 9 : 22;
-        c.lineTo(Math.sin(0.628 * j) * r, Math.cos(0.628 * j) * r);
-      }
-      c.fill();
-      c.restore();
-    }
+  } else if (monster === 'skullwing') lightningHits(c, x, progress, reduced);
   c.restore();
 }

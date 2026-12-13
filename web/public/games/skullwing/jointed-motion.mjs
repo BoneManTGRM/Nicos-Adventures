@@ -1,3 +1,5 @@
+import {stormArt,stormReady,stormWings,stormHead,thunderFist} from './stormwing.mjs';
+import {drawBracer,drawBelt,drawMantle,drawChampion} from './nacho-regalia.mjs';
 import {climbBody,climbSocket,gingerbreadMouth} from './climb-body.mjs';
 import {parts} from './motion/joints.mjs';
 import {BITE,RELEASE} from './pedestrians.mjs';
@@ -21,7 +23,7 @@ function preloadGrips(){
 }
 export function preloadJoints(monster){
   if(typeof Image!=='function')return null;
-  if(monster==='skullwing')preloadGrips();
+  if(monster==='skullwing'){preloadGrips();stormArt();}
   let image=textures.get(monster);
   if(!image||image.complete&&!image.naturalWidth){
     image=new Image();image.decoding='async';image.src=new URL('./motion/'+monster+'-joints.webp',import.meta.url).href;
@@ -188,7 +190,7 @@ export function jointPose(a,monster,time,reduced=false){
   const eating=h?.phase==='eat';
   const jaw=eating ? weight(h.age/(BITE*.50))*(1-weight((h.age-BITE)/((RELEASE-BITE)*.57))) : 0;
   const chew=eating?Math.sin(Math.PI*clamp((h.age-.29)/.22,0,1)):0;
-  const roar=(ape||cookie||cinder)?Math.sin(Math.PI*(a.roar||0)):0;
+  const roar=Math.sin(Math.PI*(a.roar||0));
   const windup=h?.phase==='throw'?Math.sin(Math.PI*Math.min(1,h.age/.16)):0;
   const crouch=(ape?15:41)*scoop+(ape?5:13)*rip;
   const bob=crouch+breath+meteor*6+stride*(1.2+1.8*Math.cos(2*a.stride))+(ape?6:13)*recoil-3*roar;
@@ -203,7 +205,7 @@ export function jointPose(a,monster,time,reduced=false){
   const grip=eating?1-weight((h.age-.43)/.27):reachIn;
   const pitch=(ape ? .73 : 1.54)*slam*(ape&&h ? .25 : 1);
   const body={x:torsoX,y:bob,tilt};
-  const wingBeat=flight*Math.sin(time*8.4-.5)*.27*(1-slam)+stride*Math.sin(a.stride*2)*.022;
+  const wingBeat=flight*Math.sin(time*8.4-.5)*.32*(1-slam)+stride*Math.sin(a.stride*2)*.061;
   const wing={angle:wingBeat+(a.flap||0)*flight*.11,fold:slam*.38};
   const root={angle:pitch,x:(ape?3:9)*slam,y:-66+(ape?4:42)*slam};
   const mouth=cookie&&eating?gingerbreadMouth(body,root,roar):null;
@@ -223,6 +225,17 @@ export function jointPose(a,monster,time,reduced=false){
     const tuck=flight*(1-.82*slam);
     ankle.x+=tuck*(near?13:-13)-slam*(near?4:11);
     ankle.y-=tuck*(near?26:19)+slam*(near?4:9);
+    if(ape){
+      // Stream the rear legs back in a glide. Keep the two feet separated
+      // throughout the launch instead of sliding both ankles into the pelvis.
+      ankle.x-=tuck*(near?35:20);
+      ankle.y+=tuck*(near?11:16);
+    }
+    if(monster==='nacho'){
+      // Lead with one knee and leave the trailing boot extended at takeoff.
+      ankle.x+=tuck*(near?10:-14);
+      ankle.y+=tuck*(near?4:13);
+    }
     const leg=bend(hip,ankle,...rig.leg,-1);
     const shoulder=socket(rig.shoulder[0]+(near?0:(ape?22:39))+twist*opposite,rig.shoulder[1]+(near?0:2));
     let hand;
@@ -233,14 +246,24 @@ export function jointPose(a,monster,time,reduced=false){
       hand=point(shoulder.x+21-opposite*Math.cos(a.stride)*25*stride,shoulder.y+33+opposite*Math.sin(a.stride+.48)*9*stride);
     }
     if(flight>.001){
-      const level=ape?22:-23,spread=near?1:-1;
-      hand.x=blend(hand.x,shoulder.x+(ape?47:33)+spread*8,flight);
-      hand.y=blend(hand.y,shoulder.y+level+spread*8,flight);
+      const spread=near?1:-1;
+      const reach=ape?(near?31:78):33+spread*8;
+      const height=ape?(near?52:27):-23+spread*8;
+      hand.x=blend(hand.x,shoulder.x+reach,flight);
+      hand.y=blend(hand.y,shoulder.y+height,flight);
     }
     if(slam>.001){
       const reach=ape?point(shoulder.x+(near?45:66),shoulder.y+(near?77:59)):
         point(shoulder.x+(near?12:25),shoulder.y-(near?54:46));
       hand.x=blend(hand.x,reach.x,slam);hand.y=blend(hand.y,reach.y,slam);
+    }
+    if(monster==='nacho'){
+      const guard=(1-stride)*(1-flight)*(1-slam);
+      hand.x+=guard*(near?6:10);
+      hand.y-=guard*(near?20:26);
+      hand.x-=flight*(1-slam)*(near?26:4);
+      hand.y+=flight*(1-slam)*(near?22:4);
+      hand.x+=roar*(near?-53:2);
     }
     if(cinder){
       // Carry both gauntlets forward in flight, then drive them into the street.
@@ -260,15 +283,16 @@ export function jointPose(a,monster,time,reduced=false){
       if(!h&&!slam&&flight){
         const spread=near?-1:1,glide=a.glide||0;
         hand.x+=spread*30*glide;
-        hand.y+=15*glide;
+        hand.y+=15*glide+(near?14:0)*flight;
       }
       if(near&&meteor&&!h){
         hand.x=blend(hand.x,shoulder.x+27,meteor);
         hand.y=blend(hand.y,shoulder.y+49,meteor);
       }
-      hand.x+=roar*(near?-8:8);
+      hand.x+=roar*(near?-59:8);
+      hand.y-=roar*(near?4:10);
     }
-    hand.y-=roar*(near?27:18);
+    hand.y-=roar*(monster==='nacho'?(near?60:46):(near?27:18));
     let elbowSide=1;
     if(anchor&&(near||h.kind!=='person')){
       const spread=(h.kind==='car'||h.kind==='plane')?(ape?8:13):h.kind==='wall'?5:0;
@@ -292,7 +316,7 @@ export function jointPose(a,monster,time,reduced=false){
       hand.x=blend(hand.x,palmX,contact);hand.y=blend(hand.y,palmY,contact);
     }else if(punch&&(near===Boolean(a.hand))){
       hand.x=blend(hand.x-12*wind,shoulder.x+rig.arm[0]+rig.arm[1]-1,drive);
-      hand.y=blend(hand.y+wind*3,shoulder.y+6,drive);
+      hand.y=blend(hand.y+wind*3,shoulder.y+(ape?28:6),drive);
     }else if(release!==null&&(near||a.throwKind!=='person')){
       const extension=Math.sin(Math.PI*Math.min(1,release/.81));
       const rest=1-weight(release);
@@ -312,7 +336,9 @@ export function jointPose(a,monster,time,reduced=false){
     const belly=socket(ape?12:26,ape?-61:-78);
     root.y-=Math.max(0,...contacts,floor(belly,3))*Math.min(1,slam*4);
   }
-  return {body,limbs,root,heldAnchor:anchor,wing,monster,jaw};
+  const nod=ape&&!h ? .052*cycle*stride+.09*recoil-.06*flight+.08*drive :
+    monster==='nacho' ? .05*cycle*stride+.12*recoil+.06*flight-.12*roar+.11*drive : 0;
+  return {body,limbs,root,heldAnchor:anchor,wing,monster,jaw,nod,voice:roar,drive,hand:a.hand};
 }
 function drawBone(c,image,tile,start,end,width,openWrist=false){
   const [sx,sy,sw,sh]=tile.rect,[ox,oy]=tile.start;
@@ -360,9 +386,34 @@ function drawBitingBody(c,image,monster,opening){
   c.translate(hx,hy);c.rotate(rotate);c.translate(-hx,-hy);
   c.clip(jaw);c.drawImage(image,...tile,0,0,tile[2],tile[3]);c.restore();
 }
+// Keep the neck planted beneath the cape clasp while the mask follows a
+// step or rolls back for Quake. Bites use the same pivot as the closed jaw.
+function maskedBody(c,image,tile,core,pose){
+  const [x,y,w,h]=core;
+  const neckY=y+h*68/tile[3];
+  c.save();
+  c.beginPath();c.rect(x,neckY,w,h);c.clip();
+  c.drawImage(image,...tile,...core);
+  c.restore();
+  c.save();
+  c.translate(0,neckY);
+  c.rotate((pose.nod||0)+.12-.28*pose.body.tilt);
+  c.scale(1.14,1.17);
+  c.translate(0,-neckY);
+  if(pose.jaw>0){
+    c.beginPath();c.rect(x,y,w,h*83/tile[3]);c.clip();
+    drawBitingBody(c,image,'nacho',pose.jaw);
+  }else{
+    c.drawImage(image,0,0,tile[2],79,x,y,w,h*79/tile[3]);
+  }
+  c.restore();
+}
+
 export function articulate(image,pose){
   const {monster,body,limbs,root,wing}=pose,rig=build[monster],tiles=parts[monster],ape=monster==='skullwing';
   return {paint(c){
+    const storm=ape&&stormReady()&&c.createRadialGradient;
+    const champion=monster==='nacho'&&c.createLinearGradient;
     c.save();c.translate(root.x,root.y);c.rotate(root.angle);c.translate(0,66);
     function chain(i,arm){
       const {leg,arm:reach,roll}=limbs[i],select=name=>tiles[i?name:'far'+name[0].toUpperCase()+name.slice(1)];
@@ -370,6 +421,8 @@ export function articulate(image,pose){
         drawBone(c,image,select('upper'),reach.start,reach.mid,ape?.36:.27);
         const grip=reach.grip&&wallGrips?.complete&&wallGrips.naturalWidth?reach.grip:null;
         drawBone(c,image,select('fore'),reach.mid,reach.end,ape?.35:.25,Boolean(grip));
+        if(champion)drawBracer(c,reach,i);
+        if(storm&&!grip)thunderFist(c,reach,Math.max(pose.hand===i?pose.drive||0:0,pose.voice||0));
         if(grip){
           const {tile,base}=grip,[,,w,h]=tile.rect,[x,y]=tile.wrist,k=tile.scale;
           c.drawImage(wallGrips,...tile.rect,base.x-x*k,base.y-y*k,w*k,h*k);
@@ -393,7 +446,7 @@ export function articulate(image,pose){
       }
       c.restore();
     }
-    if(climbing){enterBody();wings();c.restore();}
+    if(climbing&&!storm){enterBody();wings();c.restore();}
     chain(0,true);
     if(!climbing)chain(0,false);
     if(!pose.wall)chain(1,false);
@@ -401,39 +454,18 @@ export function articulate(image,pose){
     const feeding=pose.wall&&pose.jaw>0;
     if(feeding)chain(1,true);
     enterBody();
-    if(ape&&!climbing)wings();
-    if(pose.jaw>0)drawBitingBody(c,image,monster,pose.jaw);
+    if(ape&&!climbing&&!storm)wings();
+    if(storm)stormHead(c,image,tiles.body.rect,rig.core,pose);
+    else if(champion)maskedBody(c,image,tiles.body.rect,rig.core,pose);
+    else if(pose.jaw>0)drawBitingBody(c,image,monster,pose.jaw);
     else c.drawImage(image,...tiles.body.rect,...rig.core);
+    if(champion)drawBelt(c);
     c.restore();
     if(climbing)chain(0,false);
     if(pose.wall)chain(1,false);
     if(!feeding)chain(1,true);
     c.restore();
   }};
-}
-
-// At cruising speed the joint solution repeats once per stride. Retain only the
-// selected character's cycle. Custom grips, turns and attacks still solve per draw.
-const strideFrames=96;
-let currentRunner,cycleTiles;
-function cruisingFigure(image,a,monster){
-  if(currentRunner!==monster){currentRunner=monster;cycleTiles=new Array(strideFrames);}
-  const turns=a.stride/tau,nearest=Math.round(turns*strideFrames);
-  const index=(nearest%strideFrames+strideFrames)%strideFrames;
-  const templatePhase=index*tau/strideFrames;
-  let tile=cycleTiles[index];
-  if(!tile){
-    const ape=monster==='skullwing',x=ape?-114:-61,y=ape?-156:-141;
-    const w=ape?236:137,h=-y+12,scale=1.5;
-    const cv=document.createElement('canvas');cv.width=Math.ceil(w*scale);cv.height=Math.ceil(h*scale);
-    const g=cv.getContext('2d');g.setTransform(scale,0,0,scale,-x*scale,-y*scale);
-    const runner={...a,stride:templatePhase,walk:1,flight:0,land:0,slamDrive:0};
-    articulate(image,jointPose(runner,monster,0,true)).paint(g);
-    tile=cycleTiles[index]={cv,x,y,w:cv.width/scale,h:cv.height/scale};
-  }
-  // Cancel the fractional stride displacement at the sole in ground contact.
-  const offset=(nearest/strideFrames-turns)*build[monster].stride;
-  return {paint(c){c.drawImage(tile.cv,tile.x+offset,tile.y,tile.w,tile.h);}};
 }
 
 const playback=new WeakMap();
@@ -461,7 +493,8 @@ function settle(from,to,k){
   const body={...lerpPoint(from.body,to.body,k),tilt:blend(from.body.tilt,to.body.tilt,k)};
   const root={...lerpPoint(from.root,to.root,k),angle:blend(from.root.angle,to.root.angle,k)};
   const wing={angle:blend(from.wing.angle,to.wing.angle,k),fold:blend(from.wing.fold,to.wing.fold,k)};
-  return {monster:to.monster,body,root,wing,limbs,heldAnchor:to.heldAnchor,wall:to.wall,jaw:blend(from.jaw,to.jaw,k)};
+  return {...to,body,root,wing,limbs,jaw:blend(from.jaw,to.jaw,k),
+    nod:blend(from.nod||0,to.nod||0,k),voice:blend(from.voice||0,to.voice||0,k)};
 }
 function action(a){
   if(a.cling)return a.swipe>0?'wallPunch'+a.hand:'climb';
@@ -499,10 +532,12 @@ export function drawMonster(c,a,time,monster,reduced){
   const image=preloadJoints(monster);
   if(!image?.complete||!image.naturalWidth)return;
   const facing=Math.sign(a.yaw??a.face)||a.face;
-  const pose=animatedPose(a,monster,time,reduced),state=playback.get(a);
-  const cruise=state.mode==='stride'&&!state.from&&a.walk>=.8&&a.flight<.005&&a.land<.01&&a.slamDrive<.002&&Math.abs(a.yaw??a.face)>.999;
+  const pose=animatedPose(a,monster,time,reduced);
+  const champion=monster==='nacho'&&c.createLinearGradient;
   c.save();c.scale(facing,1);
-  const figure=cruise?cruisingFigure(image,a,monster):articulate(image,pose);
-  figure.paint(c);
+  if(champion)drawMantle(c,a,pose,time,reduced);
+  if(monster==='skullwing'&&stormReady()&&c.createRadialGradient)stormWings(c,a,pose,time,reduced);
+  articulate(image,pose).paint(c);
+  if(champion)drawChampion(c,a,pose,time,reduced);
   drawHeld(c,a,facing,time,reduced);c.restore();
 }

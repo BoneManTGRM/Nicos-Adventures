@@ -53,7 +53,7 @@ export function newCity(district,difficulty='easy',monster='skullwing') {
     haul:null,cling:null,smashPause:null,climbStride:0,wallDirection:0,throwPose:0,splashPose:0,slamDrive:0,flopWindup:0,grip:null,swipe:0,hand:0,roar:0,land:0,flap:0,slide:0,attackWait:0
   },wrecks:{car:0,police:0,tank:0},score:0,fury:0,ultimate:0,cleared:0,combo:0,maxCombo:0,chainClock:0,charge:1,chunks:[],waves:[],events:[],done:false,finishWait:0};
 }
-function emit(s,kind,props={}) {s.events.push({kind,district:s.district,...props});}
+function emit(s,kind,props={}) {s.events.push({kind,district:s.district,monster:s.monster,...props});}
 function hitBuilding(s,b,amount,direction,worldX,height,style,chunk) {
   if(b.hp<=0) return false;
   if(style==='punch' && b.frozenUntil>s.time)amount*=2;
@@ -135,7 +135,7 @@ function swing(s,bellyFlop=false) {
     const {building,side}=a.cling,edge=building.x+side*building.w/2;
     a.swipe=1;a.hand=1-a.hand;a.attackWait=s.run?.235:.34;
     punchBuilding(s,building,edge,a.y+54,punchRoomTarget(s));
-    emit(s,'swing',{x:building.x+building.hitX,y:building.hitY,face:a.face,hit:true});
+    emit(s,'swing',{hand:a.hand,x:building.x+building.hitX,y:building.hitY,face:a.face,hit:true});
     return;
   }
   if(!a.grounded) {
@@ -156,7 +156,7 @@ function swing(s,bellyFlop=false) {
   if(s.monster!=='skullwing' && a.haul){
     const item=a.haul.kind;
     releaseHaul(s,true);
-    emit(s,'swing',{x:a.x+a.face*40,y:a.y+(item==='car'?108:72),face:a.face,hit:true});
+    emit(s,'swing',{hand:a.hand,x:a.x+a.face*40,y:a.y+(item==='car'?108:72),face:a.face,hit:true});
     return;
   }
   const reach=a.x+a.face*52;
@@ -172,7 +172,7 @@ function swing(s,bellyFlop=false) {
   const peopleHit=s.monster!=='skullwing'&&punchPeople(s,reach);
   const hitX=windowTarget?windowTarget.building.x+windowTarget.room.x:reach;
   const hitY=windowTarget?windowTarget.room.y:a.y+58;
-  emit(s,'swing',{x:hitX,y:hitY,face:a.face,hit:targets.length>0||carsHit>0||peopleHit});
+  emit(s,'swing',{hand:a.hand,x:hitX,y:hitY,face:a.face,hit:targets.length>0||carsHit>0||peopleHit});
 }
 const cityPowers = {
   skullwing:{radius:254,damage:8}, nacho:{radius:216,damage:10}, gingerbread:{radius:282,damage:6},

@@ -1,6 +1,6 @@
 import {describe,it,expect} from 'vitest';
 import {newCity,press,step} from '../public/games/skullwing/simulation.mjs';
-import {jointPose} from '../public/games/skullwing/jointed-motion.mjs';
+import {animatedPose,jointPose} from '../public/games/skullwing/jointed-motion.mjs';
 import {carryAnchor} from '../public/games/skullwing/nacho-moves.mjs';
 
 const idle={left:false,right:false};
@@ -118,5 +118,48 @@ describe('Nacho eating a vehicle',()=>{
     expect(support.mid.y).toBeGreaterThan(support.start.y+8);
     expect(guide.end.y).toBeGreaterThan(support.end.y+14);
     expect(a.haul).toBeNull();expect(s.score).toBe(125);
+  });
+});
+
+describe.each(['skullwing','nacho','gingerbread'])('%s signature poses',monster=>{
+  it('keeps the front fist below the chin through takeoff and flight',()=>{
+    const s=newCity(0,'easy',monster),a=s.actor;
+    for(let i=0;i<25;i++)step(s,right,dt);
+    press(s,'jump');
+    const chin=monster==='skullwing'?-77:monster==='nacho'?-110:-106;
+    let airborne=0;
+    for(let i=0;i<96;i++){
+      if(i===30&&monster!=='nacho')press(s,'jump');
+      step(s,{...right,jump:true},dt);
+      const pose=animatedPose(a,monster,s.time);
+      if(a.flight>.9){
+        expect(pose.limbs[1].arm.end.y).toBeGreaterThan(chin);
+        airborne++;
+      }
+    }
+    expect(airborne).toBeGreaterThan(50);
+  });
+
+  it('raises the arms for a special without snapping the elbows or hiding the face',()=>{
+    const s=newCity(0,'easy',monster),a=s.actor;
+    s.fury=100;
+    let previous,peak;
+    for(let i=0;i<120;i++){
+      if(i===2)press(s,'power');
+      step(s,idle,dt);
+      const {limbs}=animatedPose(a,monster,s.time);
+      if(previous)limbs.forEach(({arm},side)=>{
+        const prior=previous[side].arm.mid;
+        expect(Math.hypot(arm.mid.x-prior.x,arm.mid.y-prior.y)).toBeLessThan(7);
+      });
+      if(Math.abs(a.roar-.5)<.01)peak=limbs;
+      previous=limbs;
+    }
+    expect(peak).toBeDefined();
+    if(monster==='skullwing')expect(peak[1].arm.end.y).toBeGreaterThan(-70);
+    else {
+      expect(peak[1].arm.end.x).toBeLessThan(-30);
+      expect(peak[0].arm.end.x).toBeGreaterThan(30);
+    }
   });
 });

@@ -357,7 +357,7 @@ export function huntStep(s, input, dt) {
       a.swipe = 1;
       a.attackWait = s.monster === 'nacho' ? 0.43 : 0.34;
       const hit = gap <= 118 && h.y < 75;
-      emit(s, 'swing', { x: a.x + a.face * 55, y: 65, face: a.face, hit });
+      emit(s, 'swing', { monster: s.monster, hand: a.hand, x: a.x + a.face * 55, y: 65, face: a.face, hit });
       if (hit) hurtBoss(s, (s.monster === 'nacho' ? 14 : 10) + (h.chain % 3 === 2 ? 7 : 0), 'punch');
     }
   }

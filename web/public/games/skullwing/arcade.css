@@ -117,28 +117,20 @@ body {
 #menu .cover > img,
 #menu .cover > #titanPoster {
   position: absolute;
-  top: 1%;
-  right: 1%;
+  top: 2%;
+  right: 0;
   left: auto;
   bottom: auto;
-  width: 60%;
-  height: 99%;
+  width: 57%;
+  height: 96%;
   object-fit: contain;
-  object-position: center bottom;
+  object-position: center;
   filter: drop-shadow(0 0 13px color-mix(in srgb, var(--glow) 37%, transparent))
     drop-shadow(0 6px 4px #0c0c3099);
   z-index: -1;
 }
-#menu .cover > #skullPoster {
-  width: 71%;
-  height: 98%;
-  top: 2%;
-  right: -6%;
-  object-position: center;
-}
 #menu .cover > #gingerbreadPoster {
-  right: 0;
-  width: 51%;
+  width: 52%;
 }
 #app[data-monster='cinderjaw'] {
   --acid: #ffac59;
@@ -200,14 +192,14 @@ body {
   width: 39px;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: #414176 url(skullwing-champion.webp) 54% 11% /188% no-repeat;
+  background: #414176 url(skullwing-champion.webp) 64% 24% /313% no-repeat;
   border: 1px solid #8880bc;
 }
 #menu #fighters #gingerbread:before {
-  background: #9c4b45 url(gingerbread-champion.webp) 52% 5% /158% no-repeat;
+  background: #9c4b45 url(gingerbread-champion.webp) 66% 12% /213% no-repeat;
 }
 #menu #fighters #nacho:before {
-  background: #874330 url(nacho-champion.webp) 36% 2% /144% no-repeat;
+  background: #874330 url(nacho-champion.webp) 56% 0% /406% no-repeat;
 }
 #menu #fighters #cinderjaw:before {
   background: #944531 url(titans.webp) 3.7% 1% /710% no-repeat;
