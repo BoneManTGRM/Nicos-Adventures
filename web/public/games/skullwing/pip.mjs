@@ -1,7 +1,9 @@
-import {animatedPose} from './jointed-motion.mjs';
-import {churroHome} from './hunt.mjs';
+import {animatedPose,stepPath} from './jointed-motion.mjs';
+import {churroHome,strideLength} from './hunt.mjs';
 
 const pi=Math.PI;
+const dogScale=.9, trotCycles=2.5;
+const dogStride=strideLength('pip')/(trotCycles*dogScale);
 const mix=(a,b,t)=>a+(b-a)*t;
 const point=(x,y)=>({x,y});
 const interpolate=(p,q,t)=>point(mix(p.x,q.x,t),mix(p.y,q.y,t));
@@ -24,6 +26,16 @@ function prepare(image){
     }
     return {x,y,tile};
   }
+  // Feather the fur at the shoulders and ankles once, in atlas space.
+  function blend(piece,from,to){
+    const {tile,y}=piece;
+    const g=tile.getContext('2d');
+    const mask=g.createLinearGradient(0,from-y,0,to-y);
+    mask.addColorStop(0,'transparent');mask.addColorStop(1,'black');
+    g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-in';
+    g.fillStyle=mask;g.fillRect(0,0,tile.width,tile.height);
+    return piece;
+  }
   const limbs=[true,false].map(shade=>({
     upper:part(65,479,176,234,'M65 479H241V594Q204 698 128 687Q80 682 66 611Z',shade),
     tip:part(65,565,172,266,'M65 687Q83 546 189 596Q228 610 232 675V831H65Z',shade),
@@ -37,69 +49,18 @@ function prepare(image){
     beak:part(1017,613,184,86),
     belly:part(651,3,520,481,'M651 3H1171V325C1129 501 709 509 651 325Z'),
     collar:part(651,45,520,216,'M651 47Q808 84 877 95L1000 124L1098 66H1171V256L1097 192L1033 157Q996 214 934 162L651 220Z'),
-    dog:part(350,870,429,362),
-    churro:churroHead(image)
+    dog:part(704,1272,429,362,'M704 1272H1133V1634H712V1398H704Z'),
+    // Each expression includes the entire sombrero, its ear slit and both
+    // ears. They share one pivot, even during the rapid changes of direction.
+    happy:blend(part(0,840,576,432),1280,1220),
+    fierce:blend(part(576,840,576,432),1280,1224),
+    paws:[true,false].map(shade=>({
+      haunch:blend(part(0,1272,384,392,'M0 1272H384V1586L295 1601Q239 1708 126 1630L0 1552Z',shade),1325,1518),
+      hind:blend(part(95,1550,289,158,'M153 1655Q125 1520 292 1573L384 1618V1708H158Z',shade),1560,1625),
+      shoulder:blend(part(400,1272,288,337,'M400 1272H688V1492L608 1540Q554 1649 461 1577L400 1496Z',shade),1330,1517),
+      front:blend(part(427,1480,261,176,'M473 1601Q447 1478 601 1527L688 1558V1656H473Z',shade),1490,1555)
+    }))
   };
-}
-
-// Assemble the face, hat and ears once so they stay together through
-// every turn and pounce.
-function churroHead(image){
-  const tile=document.createElement('canvas');
-  tile.width=512;tile.height=504;
-  const c=tile.getContext('2d');
-  c.scale(8,8);c.translate(32,40);
-  c.save();
-  c.translate(-21,-22);c.scale(42/350,45/381);c.translate(-3,-850);
-  function layer(outline,x=0,y=0,angle=0){
-    c.save();
-    c.translate(x,y);c.rotate(angle);c.translate(-x,-y);
-    c.clip(new Path2D(outline));
-    c.drawImage(image,3,850,350,381,3,850,350,381);
-    c.restore();
-  }
-  layer('M213 931Q272 940 290 977L306 987H338V850H213Z',265,957,1.04);
-  // Continue the edge of the cheek up to the brim.
-  c.save();
-  c.translate(37,1039);c.transform(1,0,1.11,-1,0,0);c.translate(-37,-1039);
-  layer('M37 1039H118V1138H3V1055Z');
-  c.restore();
-  layer('M3 1055L37 1039Q80 1026 108 984L151 937Q178 927 214 931Q271 940 291 978L305 987L353 1020V1231H3Z');
-  c.restore();
-  // The fringe rests just above the eyes, leaving room for the rush brows.
-  c.save();c.shadowColor='#4d1208aa';c.shadowBlur=10;c.shadowOffsetY=8;
-  c.drawImage(image,781,863,471,294,-22,-36.3,46,29);
-  c.restore();
-  earThroughBrim(c,image);
-  return tile;
-}
-
-// The far side of the opening sits behind the ear. Wrap the front stitching
-// over the root to seat it in the brim even when Churro faces the other way.
-function earThroughBrim(c,image){
-  c.save();
-  c.translate(-13,-20.5);c.rotate(-.36);
-  const rim=(front)=>{
-    c.beginPath();
-    c.ellipse(0,0,7.2,3,0,front?0:pi,front?pi:2*pi);
-    c.strokeStyle='#672407';c.lineWidth=1.9;c.stroke();
-    c.strokeStyle='#f5a821';c.lineWidth=1.42;c.stroke();
-    c.strokeStyle='#fff6a9';c.lineWidth=.87;
-    c.setLineDash([.45,.5]);c.stroke();c.setLineDash([]);
-  };
-  c.beginPath();c.ellipse(0,0,7.2,3,0,0,2*pi);
-  c.fillStyle='#491801';c.fill();
-  rim(false);
-  c.save();
-  c.beginPath();c.ellipse(0,0,7.2,3,0,0,pi);
-  c.lineTo(-17,-20);c.lineTo(17,-20);c.closePath();c.clip();
-  c.rotate(0.08);
-  c.scale(0.094,0.125);c.translate(-67,-972);
-  c.clip(new Path2D('M43 1037Q63 1048 102 989Q122 958 152 937L155 850H3V1018Z'));
-  c.drawImage(image,3,850,152,198,3,850,152,198);
-  c.restore();
-  rim(true);
-  c.restore();
 }
 
 function bone(c,part,p,q,ax,ay,bx,by,thickness){
@@ -219,45 +180,61 @@ function head(c,a,t,roar,jaw,reduced){
   c.restore();
 }
 
-function paw(c,x,y,angle,far){
-  c.save();c.translate(x,y);c.rotate(angle);
-  const coat=c.createLinearGradient(-4,-7,3,6);
-  coat.addColorStop(0,far?'#a2490b':'#ef9118');
-  coat.addColorStop(.7,far?'#dc8b3e':'#ffe5b4');
-  coat.addColorStop(1,'#a74514');
-  c.fillStyle=coat;c.strokeStyle='#763009';c.lineWidth=.6;
-  c.beginPath();c.ellipse(0,-3,4.1,7,0,0,2*pi);c.fill();c.stroke();
-  for(let i=0;i<3;i++){
-    c.beginPath();c.ellipse(1+i*1.9,2-i*.3,2.3,2.3,0,0,2*pi);c.fill();c.stroke();
-  }
+// Diagonal pairs trot together. During the stance half of a stride, the
+// toes stay on the street while the leg pivots above the ankle.
+function dogLeg(c,far,front,phase,speed,bob,air){
+  const parts=art.paws[far?0:1];
+  const cycle=phase+(front===far ? .5 : 0);
+  const step=stepPath(cycle,dogStride,7);
+  const swing=-step.y*speed/7;
+  const size=far?.9:1;
+  const x=(front?13:-19)+(far?-11:0);
+  const root=point(x+(far?4:0),(front?-18:-20)+bob);
+  const heel=point(x+(front?1:2.6)+step.x*speed+(front?3:-4)*air,
+    (far?-1.3:0)-5.5*size-5*air-6*swing);
+  const turn=(front?-.32:.53)*air+.42*swing*Math.cos(2*pi*cycle);
+  const scale=(front ? .067 : .065)*size;
+  // Draw the leg back from a planted ankle. When the knee lifts, the
+  // haunch tucks into the body instead of flattening against the paw.
+  const extension=Math.max(1,(front?11:13)*size/Math.max(.1,length(root,heel)));
+  root.x=mix(heel.x,root.x,extension);root.y=mix(heel.y,root.y,extension);
+  if(front)bone(c,parts.shoulder,root,heel,531,1383,546,1568,scale);
+  else bone(c,parts.haunch,root,heel,189,1394,229,1615,scale);
+  const paw=front?parts.front:parts.hind;
+  c.save();c.translate(heel.x,heel.y);c.rotate(turn);c.scale(scale,scale);
+  c.drawImage(paw.tile,paw.x-(front?546:229),paw.y-(front?1568:1615));
   c.restore();
 }
 
-function puppy(c,t,phase,speed,rage){
-  const run=Math.sin(phase),spring=Math.sin(2*phase)*speed;
-  const bounce=1.5*spring+.66*Math.sin(t*3);
-  c.save();c.scale(.9,.9);c.translate(0,1-3*speed*Math.max(0,spring));
-  for(const side of [-1,1])paw(c,side*15-side*6*run*speed,-5-5*Math.max(0,run*side)*speed,side*run*speed*.6,true);
-  c.save();c.translate(-5,-26+bounce);c.rotate(run*speed*.055);
-  c.drawImage(art.dog.tile,-35,-25,70,50);
+function puppy(c,t,phase,speed,rage,air=0){
+  const beat=phase*2*pi;
+  const rise=speed*(1-Math.cos(beat*2));
+  const bob=.62*Math.sin(t*3)-rise;
+  c.save();c.scale(dogScale,dogScale);
+  c.imageSmoothingQuality='medium';
+  dogLeg(c,true,false,phase,speed,bob,air);
+  dogLeg(c,true,true,phase,speed,bob,air);
+  c.save();c.translate(-5,-32+bob);c.rotate(.038*speed*Math.sin(beat));
+  c.drawImage(art.dog.tile,-35,-27,71,54);
   c.restore();
-  paw(c,-17+6*run*speed,-5-6*Math.max(0,-run)*speed,-run*speed*.6,false);
-  paw(c,14-6*run*speed,-5-6*Math.max(0,run)*speed,run*speed*.6,false);
-  c.save();c.translate(6,-40+bounce*.75);c.rotate(.04*Math.sin(t*5)+speed*.08*run);
-  c.drawImage(art.churro,-32,-40,64,63);
-  if(rage){
-    c.fillStyle='#551721';c.beginPath();
-    c.moveTo(-3,-7);c.lineTo(8,-3);c.lineTo(8,-1);c.lineTo(-3,-4);
-    c.moveTo(12,-3);c.lineTo(17,-8);c.lineTo(17,-5);c.lineTo(12,-1);c.fill();
-  }
+  dogLeg(c,false,false,phase,speed,bob,air);
+  dogLeg(c,false,true,phase,speed,bob,air);
+  c.translate(9,-46+.74*bob);
+  c.rotate(.022*Math.sin(t*4)+.052*speed*Math.sin(beat-.4));
+  c.save();c.translate(1,15);c.scale(1,.5);
+  const contact=c.createRadialGradient(0,0,2,0,0,22);
+  contact.addColorStop(0,'#86300580');contact.addColorStop(1,'#86300500');
+  c.fillStyle=contact;c.fillRect(-22,-22,44,44);
   c.restore();
+  c.drawImage((rage?art.fierce:art.happy).tile,-33,-31,66,49.5);
   c.restore();
 }
 
-export function drawChurro(c,time,reduced,image,rage){
+export function drawChurro(c,time,reduced,image,rage,air=0){
   art??=prepare(image);
   const t=reduced?0:time;
-  puppy(c,t,t*(rage?26:13),reduced?0:rage?1:.36,rage);
+  const speed=rage ? 2.6*air*(1-air) : .36;
+  puppy(c,t,t*(rage?4.2:2),reduced?0:speed,rage,reduced?0:air);
 }
 
 // Air currents carry Churro alongside Pip on jumps and vertical climbs.
@@ -277,8 +254,9 @@ function companion(c,a,t,reduced,s){
     if(!reduced)glint(c,18*Math.sin(t*7),9+4*Math.cos(t*7),3);
     c.restore();
   }
-  const phase=a.cling?a.climbStride*1.5:a.stride*2;
-  puppy(c,t,phase+.7,a.cling?.35:a.walk,false);c.restore();
+  const phase=(a.cling?a.climbStride*1.5:a.stride*trotCycles)/(2*pi);
+  const speed=a.cling?.35:Math.min(1,a.walk)*(1-a.flight);
+  puppy(c,t,phase+.1,speed,false,a.flight);c.restore();
 }
 
 const grips=new WeakMap();

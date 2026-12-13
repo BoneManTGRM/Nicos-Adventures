@@ -12,7 +12,7 @@ export function bodyType(id) {
 
 const sheets = new Map();
 export function challengerImage(id, retry = false) {
-  if (!challengers.includes(id) || typeof Image !== 'function') return null;
+  if ((id !== 'nico-ninja' && !challengers.includes(id)) || typeof Image !== 'function') return null;
   let image = sheets.get(id);
   if (!image || (retry && image.complete && !image.naturalWidth)) {
     image = new Image();

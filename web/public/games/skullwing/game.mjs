@@ -337,6 +337,7 @@ function fighterImage(id){
   if(id==='skullwing')return preloadSkullwing();
   if(id==='nacho')return preloadNacho();
   if(id==='gingerbread')return preloadJoints(id);
+  if(id==='nico')challengerImage('nico-ninja',true);
   if(challengers.includes(id))return challengerImage(id,true);
   if(atlas.complete&&!atlas.naturalWidth)atlas.src=new URL('./titans.webp',import.meta.url).href;
   return atlas;
@@ -971,8 +972,9 @@ el('duo').onclick=el('solo').onclick=el('launchCity').onclick=el('start').onclic
     if(other&&(!other.complete||!other.naturalWidth))pending.push(other.decode());
   }
   if(fighter==='nico'||(players===2&&mate[fighter]==='nico')){
-    const dragon=dragonArt(true);
-    if(!dragon.complete||!dragon.naturalWidth)pending.push(dragon.decode());
+    for(const sheet of [challengerImage('nico-ninja',true),dragonArt(true)]){
+      if(!sheet.complete||!sheet.naturalWidth)pending.push(sheet.decode());
+    }
   }
   if(fighter==='skullwing'||(players===2&&mate[fighter]==='skullwing')){
     const wings=stormArt(true);

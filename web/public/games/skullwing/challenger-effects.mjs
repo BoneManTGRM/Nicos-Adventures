@@ -239,7 +239,7 @@ export function pawImpact(c, k, dir, reduced) {
 function rush(c, s, p, reduced) {
   const image = challengerImage('pip');
   if (!image?.naturalWidth) return;
-  const { x, y, face } = churroPosition(s, p);
+  const { x, y, face, arc } = churroPosition(s, p);
   const charge = ease(p * 10) * ease((1 - p) * 10);
   if (!reduced) {
     // Sample the actual pounce path to trail a tricolor streak over the arc.
@@ -275,7 +275,7 @@ function rush(c, s, p, reduced) {
     }
   }
   c.translate(0, 31);
-  drawChurro(c, s.time, reduced, image, true);
+  drawChurro(c, s.time, reduced, image, true, arc);
 }
 
 export function behindChallengers(c, s, reduced) {

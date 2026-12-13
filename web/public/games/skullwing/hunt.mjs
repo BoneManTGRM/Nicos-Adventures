@@ -138,6 +138,7 @@ export function churroPosition(s, progress = 1 - s.ultimate) {
     x: a.x + (b.x - a.x) * ease,
     y: a.y + (b.y - a.y) * ease + arc * (leg % 2 ? 34 : 49),
     face: Math.sign(b.x - a.x) || cast.face,
+    arc,
   };
 }
 

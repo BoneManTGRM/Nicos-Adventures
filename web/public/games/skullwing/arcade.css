@@ -255,7 +255,7 @@ body {
   background: #4e669c url(pip-champion.webp) 50% 1% /104% no-repeat;
 }
 #menu #fighters #nico:before {
-  background: #f7a445 url(nico.webp) 9% 6% / 940% auto no-repeat;
+  background: #f7a445 url(nico-champion.webp) 87% 1% / 190% auto no-repeat;
 }
 #menu #fighters button[aria-pressed='true'] {
   background: var(--acid);
