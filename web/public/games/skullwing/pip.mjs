@@ -24,20 +24,6 @@ function prepare(image){
     }
     return {x,y,tile};
   }
-  // The brim sits between the ears, overlapping the forehead. Bake both
-  // paintings into one head so a bounce or rush can never dislodge the hat.
-  const churro=document.createElement('canvas');
-  churro.width=584;churro.height=464;
-  const head=churro.getContext('2d');
-  head.scale(8,8);head.translate(38,35);
-  head.drawImage(image,781,863,471,294,-38,-35,73,32);
-  head.translate(-21,-22);head.scale(42/350,45/381);head.translate(-3,-850);
-  head.clip(new Path2D('M3 850H142V920Q148 930 154 955Q184 952 212 946Q215 936 226 933L211 931V850H353V1231H3Z'));
-  head.drawImage(image,3,850,350,381,3,850,350,381);
-  head.translate(184,950);head.rotate(-.14);head.scale(1,.4);
-  const shadow=head.createRadialGradient(0,0,0,0,0,49);
-  shadow.addColorStop(0,'#5a1c0088');shadow.addColorStop(1,'#5a1c0000');
-  head.fillStyle=shadow;head.fillRect(-49,-49,98,98);
   const limbs=[true,false].map(shade=>({
     upper:part(65,479,176,234,'M65 479H241V594Q204 698 128 687Q80 682 66 611Z',shade),
     tip:part(65,565,172,266,'M65 687Q83 546 189 596Q228 610 232 675V831H65Z',shade),
@@ -52,8 +38,34 @@ function prepare(image){
     belly:part(651,3,520,481,'M651 3H1171V325C1129 501 709 509 651 325Z'),
     collar:part(651,45,520,216,'M651 47Q808 84 877 95L1000 124L1098 66H1171V256L1097 192L1033 157Q996 214 934 162L651 220Z'),
     dog:part(350,870,429,362),
-    churro
+    churro:churroHead(image)
   };
+}
+
+// Rotate each ear out from under the brim at its root. Paint the entire
+// sombrero last, then move this one tile with the head on every pounce.
+function churroHead(image){
+  const tile=document.createElement('canvas');
+  tile.width=512;tile.height=504;
+  const c=tile.getContext('2d');
+  c.scale(8,8);c.translate(32,40);
+  c.save();
+  c.translate(-21,-22);c.scale(42/350,45/381);c.translate(-3,-850);
+  function layer(outline,x=0,y=0,angle=0){
+    c.save();
+    c.translate(x,y);c.rotate(angle);c.translate(-x,-y);
+    c.clip(new Path2D(outline));
+    c.drawImage(image,3,850,350,381,3,850,350,381);
+    c.restore();
+  }
+  layer('M213 931Q272 940 290 977L306 987H338V850H213Z',265,957,1.04);
+  layer('M3 1055L37 1039Q87 981 151 937Q178 927 214 931Q271 940 291 978L305 987L353 1020V1231H3Z');
+  layer('M43 1037Q63 1048 102 989Q122 958 152 937L155 850H3V1018Z',89,995,-.88);
+  c.restore();
+  // The fringe rests just above the eyes, leaving room for the rush brows.
+  c.shadowColor='#4d1208aa';c.shadowBlur=10;c.shadowOffsetY=8;
+  c.drawImage(image,781,863,471,294,-22,-36.3,46,29);
+  return tile;
 }
 
 function bone(c,part,p,q,ax,ay,bx,by,thickness){
@@ -198,7 +210,7 @@ function puppy(c,t,phase,speed,rage){
   paw(c,-17+6*run*speed,-5-6*Math.max(0,-run)*speed,-run*speed*.6,false);
   paw(c,14-6*run*speed,-5-6*Math.max(0,run)*speed,run*speed*.6,false);
   c.save();c.translate(6,-40+bounce*.75);c.rotate(.04*Math.sin(t*5)+speed*.08*run);
-  c.drawImage(art.churro,-38,-35,73,58);
+  c.drawImage(art.churro,-32,-40,64,63);
   if(rage){
     c.fillStyle='#551721';c.beginPath();
     c.moveTo(-3,-7);c.lineTo(8,-3);c.lineTo(8,-1);c.lineTo(-3,-4);
