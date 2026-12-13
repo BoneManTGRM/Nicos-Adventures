@@ -6,7 +6,8 @@ const WorldHuntProfile = (() => {
     const world = JSON.parse(localStorage.getItem('nicos-world-local-save-v4'));
     player = world?.profiles?.find(p => p.id === world.activeProfileId);
   } catch { /* Guest play also works with browser storage disabled. */ }
-  if (player?.language === 'es-MX') {
+  const spanish = /^es(-|$)/i.test(new URLSearchParams(location.search).get('lang') || player?.language || 'en');
+  if (spanish) {
     document.getElementById('arcade-return').textContent = '‹ Volver a la sala de juegos de Nico';
   }
   function key(name) {
@@ -22,5 +23,5 @@ const WorldHuntProfile = (() => {
     } catch { /* The game handles unavailable storage on its own. */ }
     return personal;
   }
-  return { key };
+  return { key, t: (en, es) => spanish ? es : en };
 })();

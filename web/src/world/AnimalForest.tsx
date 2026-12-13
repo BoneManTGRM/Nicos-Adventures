@@ -7,11 +7,14 @@ import type { Announce, UpdateProfile } from "./common";
 import { EmptyState } from "./common";
 import { completeOnce, fieldMissionId, hasCompleted } from "./progression";
 import { LocalWildlifeArt, type WildlifeMotion } from "./LocalWildlifeArt";
+import { wildlifePose } from "./wildlifeMotion";
 import { WorldIcon } from "./WorldIcon";
+import { animalForestArtStyle } from "./animalForestArt";
 import { ANIMAL_HABITAT_TRAILS } from "./animalForestTrail";
 import { inHabitat, searchKey, safariText, habitatTitle } from "./safari";
 import "./animal-forest-premium.css";
 import "./forest-guide.css";
+import "./wildlife-motion.css";
 
 const AnimalGeneratorGame = lazy(() =>
   import("./AnimalGeneratorGame").then((module) => ({ default: module.AnimalGeneratorGame })),
@@ -101,7 +104,6 @@ export function AnimalForest({
   const [query, setQuery] = useState("");
   const [spotlightId, setSpotlightId] = useState(animals[0]?.id ?? "");
   const [wildlifeMotion, setWildlifeMotion] = useState<WildlifeMotion>("idle");
-  const [motionKey, setMotionKey] = useState(0);
   const spotlightRef = useRef<HTMLDialogElement>(null);
   const habitats = ["All", ...ANIMAL_HABITAT_TRAILS.map((item) => item.id)];
   const stamps = habitats.slice(1).filter((item) => hasCompleted(profile, fieldMissionId("trail-" + item)));
@@ -172,8 +174,27 @@ export function AnimalForest({
       }),
     [animals, habitat, language, query, filter],
   );
+  // Keep long collections inexpensive. Only cards on screen animate.
+  useLayoutEffect(() => {
+    const root = tabs.current?.closest("#root");
+    if (!root || !window.IntersectionObserver || opened || panel === "missions" || panel === "quiz") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) entry.target.toggleAttribute("data-in-view", entry.isIntersecting);
+      },
+      { root },
+    );
+    const cards = root.querySelectorAll(".animal-card-v2");
+    cards.forEach((card) => observer.observe(card));
+    return () => {
+      observer.disconnect();
+      cards.forEach((card) => card.removeAttribute("data-in-view"));
+    };
+  }, [shown, panel, opened]);
   const spotlightSource = animals.find((animal) => animal.id === spotlightId) ?? shown[0] ?? animals[0];
   const spotlightAnimal = spotlightSource ? localizeAnimalCompat(spotlightSource, language) : null;
+  const pose = wildlifePose(spotlightId);
+  const swims = pose === "swim" || pose === "float";
   const discoveredHabitats = new Set(discoveredAnimals.map((animal) => animal.habitat)).size;
   const favoriteCount = animals.filter((animal) => animal.favorite).length;
 
@@ -251,11 +272,24 @@ export function AnimalForest({
 
   const playWildlifeMotion = (motion: WildlifeMotion) => {
     setWildlifeMotion(motion);
-    setMotionKey((current) => current + 1);
+    if (motion === wildlifeMotion) {
+      // Replay without unmounting the artwork or clearing its canvas.
+      spotlightRef.current
+        ?.querySelector("canvas")
+        ?.getAnimations()
+        .forEach((animation) => {
+          animation.currentTime = 0;
+          animation.play();
+        });
+    }
     const labels: Record<WildlifeMotion, { en: string; "es-MX": string }> = {
       idle: { en: "ready", "es-MX": "lista" },
-      walk: { en: "exploring", "es-MX": "explorando" },
-      leap: { en: "leaping", "es-MX": "saltando" },
+      walk: swims ? { en: "swimming", "es-MX": "nadando" } : { en: "exploring", "es-MX": "explorando" },
+      leap: swims
+        ? { en: "diving", "es-MX": "buceando" }
+        : pose === "hang"
+          ? { en: "swinging", "es-MX": "balanceándose" }
+          : { en: "leaping", "es-MX": "saltando" },
       celebrate: { en: "celebrating", "es-MX": "celebrando" },
       sleep: { en: "resting", "es-MX": "descansando" },
     };
@@ -318,6 +352,12 @@ export function AnimalForest({
               {discoveredAnimals.length}/{animals.length}
             </strong>
           </header>
+          <progress
+            className="af-discoveries"
+            max={animals.length}
+            value={discoveredAnimals.length}
+            aria-label={es ? "Animales descubiertos" : "Animals discovered"}
+          />
           <div className="af-tools">
             <label className="sr-only" htmlFor="animal-search">
               {tr(ui.searchAnimals, language)}
@@ -364,6 +404,7 @@ export function AnimalForest({
                   <article
                     key={sourceAnimal.id}
                     data-id={sourceAnimal.id}
+                    data-biome={sourceAnimal.habitat}
                     className={
                       "fw-creature-card animal-card-v2" + (sourceAnimal.discovered ? " is-discovered" : "")
                     }
@@ -379,6 +420,7 @@ export function AnimalForest({
                         {sourceAnimal.habitat === "Arctic"
                           ? habitatTitle("Arctic", language)
                           : animal.habitat}
+                        <WorldIcon name="next" />
                       </small>
                       <h3>{animal.name}</h3>
                       <span>{safariText(sourceAnimal.id, language, true)}</span>
@@ -433,12 +475,18 @@ export function AnimalForest({
         </button>
         {opened && spotlightSource && spotlightAnimal && (
           <section className="animal-field-station" aria-labelledby="animal-field-station-title">
-            <div className="animal-field-station__art">
+            <div
+              className="animal-field-station__art"
+              onAnimationEnd={(event) => {
+                if (event.target instanceof HTMLCanvasElement) setWildlifeMotion("idle");
+              }}
+            >
               <LocalWildlifeArt
-                key={`${spotlightSource.id}-${wildlifeMotion}-${motionKey}`}
+                key={spotlightSource.id}
                 animal={spotlightSource}
                 displayName={spotlightAnimal.name}
                 language={language}
+                spotlight
                 motion={wildlifeMotion}
               />
               <span className="animal-field-station__status">
@@ -478,8 +526,26 @@ export function AnimalForest({
               >
                 {(
                   [
-                    ["walk", "🐾", language === "es-MX" ? "Explorar" : "Explore"],
-                    ["leap", "✨", language === "es-MX" ? "Saltar" : "Leap"],
+                    [
+                      "walk",
+                      swims ? "🌊" : "🐾",
+                      swims ? (es ? "Nadar" : "Swim") : es ? "Explorar" : "Explore",
+                    ],
+                    [
+                      "leap",
+                      "✨",
+                      swims
+                        ? es
+                          ? "Bucear"
+                          : "Dive"
+                        : pose === "hang"
+                          ? es
+                            ? "Mecer"
+                            : "Swing"
+                          : es
+                            ? "Saltar"
+                            : "Leap",
+                    ],
                     ["celebrate", "🎉", language === "es-MX" ? "Celebrar" : "Celebrate"],
                     ["sleep", "🌙", language === "es-MX" ? "Descansar" : "Rest"],
                   ] as Array<[WildlifeMotion, string, string]>
@@ -523,7 +589,7 @@ export function AnimalForest({
                   aria-pressed={spotlightSource.favorite}
                   aria-label={`${spotlightSource.favorite ? tr(ui.removeFavorite, language) : tr(ui.favorite, language)}: ${spotlightAnimal.name}`}
                 >
-                  {spotlightSource.favorite ? "⭐" : "☆"}
+                  <WorldIcon name="heart" />
                 </button>
                 <button
                   type="button"
@@ -638,7 +704,7 @@ export function AnimalForest({
                 }}
                 type="button"
               >
-                <span aria-hidden="true">{item.icon}</span>
+                <span aria-hidden="true" style={animalForestArtStyle(item.id)} />
                 {habitatTitle(item.id, language)}
                 {stamps.includes(item.id) ? " ✓" : ""}
               </button>

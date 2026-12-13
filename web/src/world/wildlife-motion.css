@@ -1,0 +1,126 @@
+/* A shallow layer of air or water. All travel is composited, with the tap
+   targets stationary and no per-frame JavaScript. */
+.af-air {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.af-air i {
+  position: absolute;
+  top: 86%;
+  left: 12%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fffdc4;
+  box-shadow: 0 0 3px #ffc64f, 0 0 9px 3px #ffdb4199;
+  animation: af-flicker 5s ease-in-out infinite;
+}
+.af-air[data-weather="dust"] i {
+  width: 3px;
+  height: 3px;
+  animation-name: af-drift;
+}
+.af-air[data-weather="snow"] i {
+  background: white;
+  box-shadow: 0 0 4px #d6f4ff;
+  animation-name: af-flurry;
+}
+.af-air[data-weather="bubbles"] i {
+  width: 10px;
+  height: 10px;
+  background: radial-gradient(circle at 30% 30%, white, transparent 24%), #87e3ff24;
+  border: 1px solid #d0faffaf;
+  box-shadow: inset 0 -2px 1px #95eeff78;
+  animation-name: af-rise;
+}
+.af-air i:nth-child(2) { left: 48%; top: 51%; animation-delay: -3.2s; scale: .7; }
+.af-air i:nth-child(3) { left: 62%; top: 75%; animation-delay: -2s; animation-duration: 7s; }
+.af-air i:nth-child(4) { left: 89%; top: 60%; animation-delay: -1.5s; scale: .5; }
+.af-air i:nth-child(5) { left: 25%; top: 63%; animation-delay: -4s; animation-duration: 6s; scale: .7; }
+.af-air i:nth-child(6) { left: 52%; top: 84%; animation-delay: -1s; scale: 1.25; }
+.af-air i:nth-child(7) { left: 40%; top: 65%; animation-delay: -2.6s; scale: .6; }
+.af-air i:nth-child(8) { left: 79%; top: 56%; animation-delay: -3.6s; animation-duration: 8s; }
+@keyframes af-flicker {
+  0%, 90%, 100% { opacity: 0; }
+  28%, 60% { opacity: .96; }
+  45% { opacity: .37; transform: translate(7px,-25px); }
+  100% { transform: translate(-10px,-44px); }
+}
+@keyframes af-drift {
+  0%, 100% { opacity: 0; }
+  40% { opacity: .9; }
+  100% { transform: translate(66px, -48px); }
+}
+@keyframes af-flurry {
+  0% { opacity: 0; transform: translate(-24px,-160px); }
+  40%, 70% { opacity: .9; }
+  100% { opacity: 0; transform: translate(24px,48px); }
+}
+@keyframes af-rise {
+  0%, 100% { opacity: 0; }
+  14%, 74% { opacity: .85; }
+  50% { transform: translate(-10px, -82px); }
+  100% { transform: translate(12px, -172px); }
+}
+
+.af-world [data-pose] {
+  --life: af-look;
+  --tempo: 5.3s;
+  --pivot: 50% 92%;
+}
+.af-world [data-pose="swim"] { --life: af-swim; --tempo: 6.7s; --pivot: center; }
+.af-world [data-pose="glide"] { --life: af-swim; --tempo: 4s; --pivot: center; }
+.af-world [data-pose="hang"] { --life: af-swing; --tempo: 6s; --pivot: 50% 18%; }
+.af-world [data-pose="float"] { --life: af-float; --tempo: 4.3s; }
+.af-world [data-pose="perch"] { --life: af-perch; --tempo: 4.5s; }
+.af-world [data-pose="hop"] { --life: af-hop; --tempo: 5s; }
+@media (prefers-reduced-motion: no-preference) {
+  .af-world .safari-target:not([data-answer="wrong"]) i,
+  .af-world .animal-field-station [data-motion="idle"] canvas,
+  .af-world .animal-card-v2[data-in-view] canvas {
+    transform-origin: var(--pivot);
+    animation: var(--life) var(--tempo) var(--phase, 0s) ease-in-out infinite;
+  }
+  .af-world .af-heart[aria-pressed="true"] svg { animation: af-pop .38s ease; }
+  .af-world .af-dialog[open] { animation: af-arrive .2s ease-out; }
+}
+@keyframes af-look {
+  0%, 60%, 100% { rotate: 0deg; }
+  23% { rotate: -.85deg; }
+  75%, 83% { rotate: 1.2deg; }
+}
+@keyframes af-swing {
+  0%, 100% { rotate: -3.2deg; }
+  50% { rotate: 3.2deg; }
+}
+@keyframes af-swim {
+  0%, 100% { translate: -4% -2%; rotate: -2deg; }
+  50% { translate: 4% 3%; rotate: 2.4deg; }
+}
+@keyframes af-float {
+  0%, 100% { translate: 0 -1%; rotate: 1deg; }
+  50% { translate: 0 -6%; rotate: -1deg; }
+}
+@keyframes af-perch {
+  20%, 42%, 80%, 96% { rotate: 0deg; }
+  27%, 33% { rotate: 4deg; }
+  86% { rotate: -2deg; }
+}
+@keyframes af-hop {
+  42%, 57%, 63% { translate: 0; }
+  49% { translate: 0 -13%; }
+  60% { translate: 0 -2%; }
+}
+@keyframes af-arrive {
+  from { opacity: .4; translate: 0 5px; }
+}
+@keyframes af-pop {
+  0% { scale: .68; }
+  45% { scale: 1.25; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .af-air { display: none; }
+}

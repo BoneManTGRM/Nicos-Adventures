@@ -18,19 +18,16 @@ export const PREMIUM_ANIMAL_HABITATS = Object.freeze(Object.keys(HABITAT_CELLS) 
 
 export function animalForestArtStyle(habitat: string, frame?: number): CSSProperties {
   const cell = HABITAT_CELLS[habitat as AnimalHabitat] ?? HABITAT_CELLS.Jungle;
-  if (frame !== undefined) {
-    const scale = 1.7;
-    const offset = (index: number, side: number) =>
-      ((index * scale + side * (scale - 1)) * 100) / (3 * scale - 1);
-    return {
-      backgroundImage: `url("${habitatAtlas}")`,
-      backgroundSize: `${300 * scale}% ${300 * scale}%`,
-      backgroundPosition: `${offset(cell.column, frame % 2)}% ${offset(cell.row, Math.floor(frame / 2))}%`,
-    };
-  }
+  // Keep the pale seams between paintings outside the visible area, including
+  // when a card selects one of the four closer crops of a habitat.
+  const scale = frame === undefined ? 1.035 : 1.66;
+  const offset = (index: number, side: number) =>
+    ((index * scale + 0.0175 + side * (scale - 1.035)) * 100) / (3 * scale - 1);
+  const x = offset(cell.column, frame === undefined ? 0 : frame % 2);
+  const y = offset(cell.row, frame === undefined ? 0 : Math.floor(frame / 2));
   return {
     backgroundImage: `url("${habitatAtlas}")`,
-    backgroundPosition: `${cell.column * 50}% ${cell.row * 50}%`,
-    backgroundSize: "300% 300%",
+    backgroundSize: `${300 * scale}% ${300 * scale}%`,
+    backgroundPosition: `${x}% ${y}%`,
   };
 }

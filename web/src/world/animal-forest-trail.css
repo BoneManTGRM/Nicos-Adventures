@@ -16,7 +16,9 @@
 .af-world .animal-forest-illustration__art {
   position: relative;
   isolation: isolate;
-  aspect-ratio: 1.26;
+  container-type: size;
+  width: 100%;
+  aspect-ratio: 1.33;
   overflow: hidden;
   background-color: #1a494c;
   background-repeat: no-repeat;
@@ -63,85 +65,62 @@
 }
 .af-world button.safari-target {
   position: absolute;
-  display: grid;
-  place-items: stretch;
   isolation: isolate;
-  min-height: 44px;
+  width: calc(var(--size) * 1%);
+  /* Limit height on wide screens to keep both rows of animals clear. */
+  width: calc(var(--size) * min(1cqw, 1.27cqh));
   min-width: 44px;
+  min-height: 44px;
   aspect-ratio: 1;
+  transform: translateX(-50%);
   border: 0;
   background: none;
   padding: 0;
   box-shadow: none;
-  touch-action: manipulation;
-  border-radius: 40%;
+  border-radius: 45%;
 }
-.safari-target span {
+.safari-target span,
+.safari-target i {
   display: block;
   position: absolute;
   inset: 0;
-  filter: drop-shadow(0 4px 3px #0b08117a);
   background-repeat: no-repeat;
-  transition:
-    transform 0.22s ease,
-    filter 0.15s;
 }
-.af-world .safari-target.slot-0 {
-  width: 27%;
-  left: 6%;
-  top: 14%;
+.safari-target span {
+  filter: drop-shadow(0 3px 2px #0b08117a);
+  transition: transform .26s ease, filter .18s;
 }
-.af-world .safari-target.slot-1 {
-  width: 31%;
-  right: 5%;
-  top: 13%;
+.safari-target:is([data-pose="stand"],[data-pose="hop"])::before {
+  content: "";
+  position: absolute;
+  inset: 87% 7% -1%;
+  background: radial-gradient(ellipse closest-side, #0b1020ad, transparent);
 }
-.af-world .safari-target.slot-2 {
-  width: 38%;
-  left: 13%;
-  bottom: 1%;
+.safari-target[data-pose="perch"]::before {
+  content: "";
+  position: absolute;
+  inset: 86% 31% 7% -44%;
+  transform: rotate(-6deg);
+  border-radius: 60% 30%;
+  background: linear-gradient(#bc854a, #56321d 48%, #27170c);
+  box-shadow: 0 3px 4px #17100961;
 }
-.af-world .safari-target.slot-3 {
-  width: 26%;
-  right: 12%;
-  bottom: 1%;
-}
-.af-world button[data-species="giraffe"],
-.af-world button[data-species="flamingo"] {
-  width: 30%;
-  top: 12%;
-  left: 4%;
-}
-.af-world button[data-species="poison-dart-frog"] {
-  width: 23%;
-  right: 12%;
-  bottom: 4%;
-}
-.af-world button[data-species="meerkat"] {
-  width: 22%;
-  right: 12%;
-}
-.af-world button[data-species="blue-whale"] {
-  width: 41%;
-  top: 6%;
-  left: 2%;
-}
-.af-world button[data-species="sloth"] {
-  top: 9%;
-  width: 34%;
-}
-.af-world button[data-species="giant-pacific-octopus"],
-.af-world button[data-species="yak"] {
-  width: 32%;
-  right: 5%;
+.safari-target[data-species="blue-whale"] i {
+  transform: scale(1.27);
 }
 .safari-target[data-answer="wrong"] span {
-  filter: grayscale(0.9) brightness(0.68);
+  filter: grayscale(.94) brightness(.65);
 }
 .safari-target[data-answer="correct"] span {
-  transform: scale(1.09);
-  filter: drop-shadow(0 0 7px #ffe052);
+  transform: translateY(-4%) scale(1.06);
+  filter: drop-shadow(0 0 5px #ffe052) drop-shadow(0 0 1px #fff);
 }
+.af-world button.safari-target:active span {
+  transform: scale(.95);
+}
+.af-world .safari-location { z-index: 2; }
+.safari-stamp { z-index: 3; }
+.safari-target b { z-index: 1; }
 .safari-target b,
 .animal-forest-trail__habitat i {
   position: absolute;
@@ -256,6 +235,7 @@
   gap: 7px;
 }
 .af-world .animal-forest-trail__habitat {
+  transition: background-color .16s ease, border-color .16s ease;
   position: relative;
   padding: 0;
   display: grid;
@@ -326,13 +306,14 @@
   }
   .af-world .safari-play {
     height: 100%;
-    grid-template-rows: 1fr auto;
+    grid-template-rows: minmax(clamp(280px, 100dvh - 440px, 440px), 1fr) auto;
   }
   .af-world .animal-forest-illustration__art {
-    aspect-ratio: 1.55;
+    height: 100%;
+    aspect-ratio: auto;
   }
   .af-world .safari-clue {
-    min-height: 102px;
+    min-height: 88px;
   }
 }
 @media (max-width: 510px) {
@@ -350,4 +331,52 @@
   .safari-target span {
     transition: none;
   }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .safari-target.slot-1 { --phase: -1.2s; }
+  .safari-target.slot-2 { --phase: -2.9s; }
+  .safari-target.slot-3 { --phase: -4s; }
+  .safari-target[data-answer="wrong"] span { animation: af-shake .32s ease; }
+  .safari-target[data-answer="correct"] b,
+  .safari-steps .done { animation: af-pop .38s ease-out; }
+  .safari-stamp { animation: af-stamp .38s ease-out; }
+  .animal-forest-illustration__art { animation: af-reveal .3s ease-out; }
+}
+@keyframes af-reveal { from { opacity: .5; } }
+@keyframes af-shake {
+  25%, 75% { transform: translateX(-4%); }
+  50% { transform: translateX(4%); }
+}
+@keyframes af-stamp {
+  from { scale: 1.4; opacity: 0; }
+  70% { scale: .94; }
+}
+@media (min-width: 850px) and (max-height: 820px) {
+  .af-world .animal-forest-trail__habitat { min-height: 56px; }
+  .af-world .animal-forest-trail__habitats { gap: 7px; }
+  .af-world .safari-clue { padding: 10px 14px; }
+  .af-world .safari-clue h3 { font-size: 19px; }
+}
+@media (min-width: 560px) and (max-height: 540px) {
+  .af-world .animal-forest-trail { grid-template-columns: minmax(0,1fr); gap: 6px; }
+  .af-world .safari-play {
+    grid-template-columns: 48% minmax(0,1fr);
+    grid-template-rows: auto;
+    min-height: clamp(154px, 100dvh - var(--forest-top) - var(--forest-bottom) - 59px, 305px);
+    border-radius: 14px;
+  }
+  .af-world .animal-forest-illustration__art { aspect-ratio: auto; }
+  .af-world .safari-location { inset: 4px 6px auto; }
+  .af-world .safari-location > span { font-size: 12px; padding: 3px 8px; }
+  .af-world .safari-clue { padding: 9px 12px; gap: 6px; border-top: none; }
+  .af-world .safari-clue h3 { font-size: 16px; }
+  .af-world .safari-clue p { font-size: 13px; }
+  .af-world .safari-clue button { padding: 5px 9px; font-size: 14px; }
+  .af-world .animal-forest-trail__habitats { grid-template-columns: repeat(5, minmax(0,1fr)); }
+}
+@media (max-height: 645px) and (max-width: 559px) {
+  .af-world .animal-forest-illustration__art { aspect-ratio: 1.58; }
+  .af-world .safari-clue { padding: 10px 12px; }
+  .af-world .safari-clue h3 { font-size: 16px; }
 }

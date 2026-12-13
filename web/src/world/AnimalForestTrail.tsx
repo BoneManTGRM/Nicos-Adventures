@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { AnimalRecord, Language } from "../types";
 import { localizeAnimalCompat } from "../i18n/animalsCompat";
 import wildlife from "../assets/art/wildlife-premium-clean-atlas.webp";
@@ -7,6 +7,8 @@ import { animalForestArtStyle } from "./animalForestArt";
 import { habitatTrail, type AnimalHabitat } from "./animalForestTrail";
 import { habitatTitle, scenes, shuffledTrail, safariText } from "./safari";
 import { WorldIcon } from "./WorldIcon";
+import { HabitatAir } from "./HabitatAir";
+import { wildlifePose } from "./wildlifeMotion";
 import "./animal-forest-trail.css";
 
 type Props = {
@@ -28,6 +30,52 @@ type Round = {
   hint: boolean;
   result?: { stars: number };
 };
+type Species = (typeof WILDLIFE_IDS)[number];
+// Painted terrain differs from trail to trail. Place each animal by its
+// horizontal center, baseline and size (in percent of the scene).
+const placement: Record<Species, [number, number, number]> = {
+  toucan: [18, 54, 27],
+  sloth: [81, 53, 32],
+  jaguar: [35, 99, 37],
+  "poison-dart-frog": [75, 98, 23],
+  capybara: [30, 99, 36],
+  "blue-whale": [28, 57, 41],
+  "manta-ray": [75, 55, 32],
+  "sea-turtle": [36, 97, 31],
+  "giant-pacific-octopus": [77, 99, 29],
+  giraffe: [16, 64, 34],
+  "african-elephant": [80, 68, 37],
+  lion: [40, 100, 34],
+  meerkat: [67, 99, 22],
+  "arctic-fox": [20, 60, 30],
+  "polar-bear": [80, 88, 37],
+  walrus: [23, 100, 34],
+  "emperor-penguin": [50, 94, 24],
+  camel: [19, 66, 34],
+  roadrunner: [81, 65, 29],
+  "fennec-fox": [43, 100, 33],
+  "gila-monster": [79, 99, 29],
+  "great-horned-owl": [17, 52, 26],
+  "flying-squirrel": [74, 54, 30],
+  "red-panda": [31, 98, 36],
+  beaver: [73, 99, 26],
+  flamingo: [22, 64, 32],
+  axolotl: [41, 98, 31],
+  platypus: [76, 99, 27],
+  "mountain-goat": [17, 59, 29],
+  "andean-condor": [81, 52, 28],
+  "snow-leopard": [39, 100, 36],
+  yak: [76, 99, 32],
+};
+function targetStyle(item: Species, habitat: AnimalHabitat): CSSProperties {
+  const [x, y, width] =
+    habitat === "Rainforest" && item === "jaguar"
+      ? [75, 98, 30]
+      : habitat === "Wetlands" && item === "capybara"
+        ? [78, 62, 33]
+        : placement[item];
+  return { left: x + "%", bottom: 100 - y + "%", "--size": width } as CSSProperties;
+}
 function animalStyle(id: (typeof WILDLIFE_IDS)[number]): CSSProperties {
   const index = WILDLIFE_IDS.indexOf(id);
   const source = PREMIUM_WILDLIFE_REPLACEMENTS[id as keyof typeof PREMIUM_WILDLIFE_REPLACEMENTS];
@@ -57,6 +105,12 @@ function Safari({
     hint: false,
   });
   const [round, setRound] = useState<Round>(() => start());
+  const clue = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    if (round.result || round.hint || round.mistakes.length) {
+      clue.current?.scrollIntoView({ block: "nearest" });
+    }
+  }, [round]);
   const id = round.order[round.index],
     last = round.index === round.order.length - 1;
   const findAnimal = (item: string) => animals.find((a) => a.id === item);
@@ -93,6 +147,7 @@ function Safari({
         role="group"
         aria-label={title}
       >
+        <HabitatAir habitat={active} />
         <div className="safari-location">
           <span>{title}</span>
           <span className="safari-steps" aria-label={es ? "Progreso" : "Progress"}>
@@ -110,6 +165,8 @@ function Safari({
             type="button"
             className={"safari-target slot-" + i}
             data-species={item}
+            data-pose={wildlifePose(item)}
+            style={targetStyle(item, active)}
             data-answer={
               round.result && item === id ? "correct" : round.mistakes.includes(item) ? "wrong" : undefined
             }
@@ -117,7 +174,9 @@ function Safari({
             aria-disabled={!!round.result || round.mistakes.includes(item)}
             onClick={() => guess(item)}
           >
-            <span style={animalStyle(item)} aria-hidden="true" />
+            <span aria-hidden="true">
+              <i style={animalStyle(item)} />
+            </span>
             {round.result && item === id && <b aria-hidden="true">✓</b>}
           </button>
         ))}
@@ -128,7 +187,7 @@ function Safari({
           </div>
         )}
       </div>
-      <figcaption className="safari-clue">
+      <figcaption className="safari-clue" ref={clue}>
         {!round.result ? (
           <>
             <div aria-live="polite">
@@ -198,10 +257,25 @@ export function AnimalForestTrail(props: Props) {
   const { language, habitat, habitats, discovered, total, select, guide, stamps = [] } = props;
   const es = language === "es-MX";
   const active = habitatTrail(habitat).id;
+  const strip = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const row = strip.current;
+    const selected = row?.querySelector('[aria-pressed="true"]');
+    if (!guide || !row || !selected) return;
+    const observer = new ResizeObserver(() => {
+      if (row.scrollWidth <= row.clientWidth) return;
+      const box = selected.getBoundingClientRect();
+      row.scrollLeft += box.left + box.width / 2 - row.getBoundingClientRect().left - row.clientWidth / 2;
+    });
+    observer.observe(row);
+    observer.observe(selected);
+    return () => observer.disconnect();
+  }, [guide, habitat]);
   return (
     <section
       className="animal-forest-trail"
       data-habitat={habitat}
+      data-guide={guide || undefined}
       data-habitat-renderer="premium-2d"
       aria-labelledby="animal-forest-trail-title"
     >
@@ -211,19 +285,20 @@ export function AnimalForestTrail(props: Props) {
       <div hidden={guide}>
         <Safari {...props} key={active} active={active} />
       </div>
-      <div className="af-trail-title">
-        <strong>{guide ? (es ? "Hábitats" : "Habitats") : es ? "Elige otra ruta" : "Choose a trail"}</strong>
-        <span>
-          {guide
-            ? (es ? "Guía de campo" : "Field guide") + " · " + discovered + "/" + total
-            : stamps.length + "/" + (habitats.length - 1) + " " + (es ? "sellos" : "stamps")}
-        </span>
-      </div>
+      {!guide && (
+        <div className="af-trail-title">
+          <strong>{es ? "Elige otra ruta" : "Choose a trail"}</strong>
+          <span>
+            {stamps.length}/{habitats.length - 1} {es ? "sellos" : "stamps"}
+          </span>
+        </div>
+      )}
       <p className="sr-only">
         {es ? "Elige un hábitat abajo" : "Choose a habitat below"}. {es ? "Guía de campo" : "Field guide"} ·{" "}
         {discovered}/{total}
       </p>
       <nav
+        ref={strip}
         className="animal-forest-trail__habitats"
         aria-label={es ? "Senderos de hábitat" : "Habitat trails"}
       >

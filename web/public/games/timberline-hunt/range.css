@@ -62,3 +62,191 @@
 .trail-lead{color:#dce4d2;line-height:1.5;font-size:1rem}.trail-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.trail-choices button,.trail-button{color:#ede6cf;border:1px solid #75806c;background:#26382e;border-radius:5px}.trail-choices button{padding:18px 12px;text-align:left;background:radial-gradient(ellipse at 50% 40%,#495b43,#233027 82%)}.trail-choices button:focus-visible,.trail-choices button:hover,.trail-button:hover{border-color:#f2cc79}.trail-choices canvas{display:block;max-width:100%;margin:auto;image-rendering:pixelated}.trail-choices strong,.trail-prize h2{display:block;font:normal clamp(24px,3.4vw,44px) var(--slab);margin:4px 0}.trail-choices small{display:block;line-height:1.4;color:#d8dfd0;font-size:14px}.trail-button{min-height:44px;padding:8px 14px;font-weight:700}.trail-status,.trail-compass,.trail-actions{display:flex;align-items:center;gap:8px}.trail-status{justify-content:space-between;padding:8px 0 12px;font:600 15px var(--mono);color:#ecd295}.trail-compass{margin:8px 0}.trail-compass button{flex:1;line-height:1.15}.trail-compass [aria-pressed=true]{background:#d6bf85;color:#22291c}.trail-guide{padding:12px 15px;border-left:3px solid #d6bf85;background:#233128}.trail-guide strong{font-size:19px}.trail-guide p{margin:4px 0;color:#d1dacb}.trail-message,.trail-marker{position:absolute;z-index:2;pointer-events:none;background:#17241ee0;color:#f4e5b8;border-radius:3px;padding:6px 10px}.trail-marker{left:12px;top:12px}.trail-message{top:24%;left:50%;transform:translateX(-50%);text-align:center;min-width:48%}.trail-message:empty{display:none}.trail-prize{display:flex;align-items:center;gap:3%;min-height:230px;border-radius:5px;background:linear-gradient(0deg,#142419e8,#16271d6e),var(--land) center/cover;padding:20px}.trail-prize>div{width:48%}.trail-prize canvas{max-width:100%;image-rendering:pixelated}.trail-prize small{color:#ffe2a8;text-transform:uppercase;font-weight:700}.trail-actions{margin:14px 0;flex-wrap:wrap}.trail-scene canvas{touch-action:none}.range-banner>.range-explore{margin-right:8px}
 @media(max-width:650px){.trail-choices{grid-template-columns:1fr;gap:8px}.trail-choices button{display:grid;grid-template-columns:33% 1fr;column-gap:12px;align-items:center;padding:9px 12px}.trail-choices canvas{grid-row:span 2;width:100%}.trail-choices strong{align-self:end}.trail-choices small{align-self:start}.trail-compass button{padding:5px;font-size:14px}.trail-prize{display:block;text-align:center}.trail-prize>div{width:100%}.trail-prize canvas{height:125px;width:auto}.range-banner>.range-explore{font-size:14px}}
 @media(max-width:600px){.rush-deck{display:grid;grid-template-columns:1fr 1fr}.rush-deck>div{grid-column:1/-1}.rush-deck button{min-height:44px}}
+
+.arcade-return {
+  margin-inline-start:max(0px,50% - 760px);
+  padding-inline:clamp(14px,4.5vw,80px);
+}
+
+/* Camp. The habitat gets a separate stage on small screens so its residents
+   are still visible when place names or button labels wrap. */
+.camp-links { display:none }
+.range-hero.deluxe-hero {
+  display:flex;
+  align-items:center;
+  height:auto;
+  min-height:clamp(386px,51svh,560px);
+  padding:clamp(24px,3vw,48px);
+  border-radius:10px;
+  border-color:#857c5e;
+  background:#17251d;
+}
+.camp-view { position:absolute;inset:0 }
+.deluxe-hero .range-hero-shade {
+  background:linear-gradient(90deg,#0a1817f5,#132219cb 30%,#10211b2b 56%,transparent 75%);
+}
+.deluxe-hero .range-banner {
+  position:relative;
+  inset:auto;
+  transform:none;
+  width:min(44%,540px);
+}
+.range-banner small { display:flex;align-items:center;gap:7px;color:var(--tint) }
+.range-banner small svg { width:16px;height:16px }
+.range-banner h1 {
+  margin:10px 0;
+  font:normal clamp(40px,5.8vw,83px)/1 var(--slab);
+  color:#fff2cf;
+  text-transform:uppercase;
+  letter-spacing:-.045em;
+  text-shadow:0 3px #16231880;
+}
+.range-banner p { margin:0 0 16px;max-width:390px }
+.camp-actions {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  max-width:410px;
+}
+.camp-actions button,.camp-actions .primary {
+  margin:0;
+  padding:8px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:46px;
+  gap:8px;
+  border-radius:5px;
+  font-size:15px;
+  font-weight:700;
+  line-height:1.15;
+}
+.camp-actions .primary,.camp-explore { font-size:16px;font-weight:800 }
+.camp-explore {
+  background:#c0e5c3;
+  color:#133629;
+  border:2px solid #dcf1c8;
+  box-shadow:inset 0 -3px #7fa889,0 3px #192c24;
+}
+.camp-actions button:hover { filter:brightness(1.12) }
+.camp-actions button:active { transform:translateY(2px) }
+.range-card { border-radius:7px }
+.range-card[aria-pressed=true] { background:#354034 }
+.range-card-image { position:relative }
+.range-card[aria-pressed=true] .range-card-image::after {
+  content:'✓';
+  position:absolute;
+  left:6px;
+  top:6px;
+  width:22px;
+  height:22px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  font-weight:900;
+  background:#ffda91;
+  color:#1f2d1d;
+}
+@media (min-width:681px) and (max-width:1200px) {
+  .header-wrap { gap:14px }
+  .header-wrap nav { gap:clamp(8px,1.2vw,16px);margin-left:auto }
+  .header-wrap .nav-btn { font-size:14px }
+  .header-wrap .nav-btn:not(#journal-nav) svg { display:none }
+}
+@media (max-width:980px) {
+  .header-wrap #journal-nav span { display:none }
+  .header-wrap #journal-nav { width:42px }
+  .brand b { font-size:20px }
+  .brand small { letter-spacing:.1em }
+  .header-wrap { gap:8px }
+  .header-wrap .nav-btn { font-size:13px }
+}
+@media (max-width:680px) {
+  .arcade-return { font-size:13px }
+  .header-wrap { height:58px;gap:6px }
+  .header-wrap nav { margin-left:auto;align-items:center;gap:4px }
+  .header-wrap #exp-nav,.header-wrap #hunt-nav,.header-wrap #room-nav span { display:none }
+  .header-wrap #room-nav,.header-wrap #journal-nav,.header-wrap #sound {
+    width:42px;
+    height:42px;
+    border-radius:6px;
+    background:#222e27;
+    border:1px solid #425246;
+  }
+  .header-wrap .nav-btn svg,.header-wrap #room-nav svg { display:block;width:19px;height:19px }
+  .header-wrap .brand .crest { width:28px;height:34px }
+  .header-wrap .brand b { font-size:clamp(17px,5.4vw,22px) }
+  main:has(#range-screen:not([hidden]) .camp-links) { padding-top:6px }
+  .camp-links { display:flex;align-items:center;justify-content:space-between;margin-bottom:6px }
+  .camp-links .range-link {
+    min-height:42px;
+    padding:0 2px;
+    color:#f0d8a4;
+    font-size:clamp(13px,3.65vw,15px);
+    text-decoration:none;
+  }
+}
+@media (max-width:700px) {
+  .range-hero.deluxe-hero { display:block;padding:0;min-height:0;background:#1d3026 }
+  .camp-view { position:relative;height:clamp(164px,54vw,300px) }
+  .deluxe-hero .range-hero-shade { background:linear-gradient(0deg,#1d3026,transparent 15%) }
+  .camp-view .hero-model-0 { left:4%;bottom:8%;width:48%;height:50% }
+  .camp-view .hero-model-1 { left:65%;bottom:30%;width:24%;height:26% }
+  .camp-view .hero-model-2 { left:53%;bottom:8%;width:32%;height:30% }
+  .deluxe-hero .range-banner { width:100%;padding:6px clamp(11px,3.8vw,22px) 16px }
+  .range-banner small { font-size:12px }
+  .range-banner h1 { font-size:clamp(26px,8.8vw,48px);margin:7px 0 }
+  .range-banner p { font-size:14px;max-width:none;margin:0 0 12px }
+  .camp-actions { gap:9px;max-width:none }
+  .camp-actions button,.camp-actions .primary { font-size:clamp(13px,3.75vw,16px);gap:6px;padding:7px 4px }
+  .range-prefs { display:grid;grid-template-columns:1fr;margin:0;padding:7px 0 }
+  .range-prefs b { display:none }
+  .range-prefs>div { display:grid;grid-template-columns:repeat(3,1fr);gap:2px }
+  .range-sky { min-height:44px;justify-content:center;padding:2px;font-size:clamp(12px,3.45vw,15px) }
+  .range-section { display:block;margin:10px 0 }
+  .range-section h2 { font-size:24px;margin-bottom:4px }
+  .range-section span { font-size:13px }
+  .range-cards { gap:7px }
+  .range-card { display:flex;flex-direction:column }
+  .range-card-image { height:clamp(54px,16vw,86px);width:100% }
+  .range-card-copy { padding:8px 6px;gap:5px }
+  .range-card-copy small { font-size:clamp(11px,3vw,13px) }
+  .range-card-copy strong { font-size:clamp(15px,4.15vw,20px) }
+}
+@media (max-width:380px) {
+  .range-sky { flex-direction:column;gap:1px }
+  .range-card-copy small { font-size:10px }
+}
+
+.camp-weather { position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated }
+.camp-view .range-model canvas { object-position:center bottom }
+.camp-view .range-model { filter:drop-shadow(0 3px 2px #1a15153d) }
+.camp-savanna .range-hero-art { background-position:63% center }
+.sky-2 .camp-savanna .range-hero-art { background-position:88% center }
+.sky-1 .camp-view .range-hero-art { filter:sepia(.2) saturate(1.4) brightness(.9) }
+.sky-1 .camp-view .range-hero-art::after,.sky-2 .camp-view .range-hero-art::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(#bd405a6b,#fea2394d 45%,#65233052);
+}
+.sky-2 .camp-view .range-hero-art { filter:saturate(.85) }
+.sky-2 .camp-view .range-hero-art::after { background:linear-gradient(#0f2146e6,#22407899 62%,#152b5599) }
+.sky-2 .camp-view .range-hero-cast { filter:saturate(.68) brightness(.95) }
+.range-prefs .range-sky { min-height:44px;gap:6px }
+.range-prefs .range-sky svg { width:17px;height:17px }
+@media (min-width:701px) and (max-width:940px) {
+  .camp-actions button,.camp-actions .primary { padding:7px 4px;font-size:clamp(13px,1.8vw,15px);gap:4px }
+  .range-hero.deluxe-hero { min-height:380px }
+  .camp-actions svg { width:16px;height:16px }
+}
+@media (max-width:380px) {
+  .range-prefs .range-sky { gap:2px }
+}
+
+@media (min-width:941px) and (max-height:810px) {
+  main:has(#range-screen:not([hidden]) .camp-links) { padding-top:16px }
+  .range-hero.deluxe-hero { min-height:clamp(360px,49svh,394px);padding-block:20px }
+  .range-banner h1 { font-size:clamp(48px,5.3vw,66px);margin:6px 0 }
+  .range-section { margin-top:12px }
+}

@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import type {Language} from '../types';
 import type {Drive} from './save';
 import {carStats,has,stepDrive} from './carPhysics';
+import {truckFrame} from './truckMotion';
 import {truckCamera} from './truckCamera';
 import {drawTrack,clearWheelArtCache,wheelArtCacheSize} from './carArt';
 import {drawSkyObjects} from './skyArt';
@@ -38,8 +39,14 @@ export default function TruckDriveStage(props:Props) {
     audio.current=new TruckAudio();audio.current.muted=callbacks.current.muted;
     const unlock=()=>audio.current?.unlock();window.addEventListener('pointerdown',unlock);window.addEventListener('keydown',unlock);
     let raf=0,last=0,accumulator=0,ui=0,save=0,sample=0;
+    const previous={x:initial.x,y:initial.y,a:initial.a,t:initial.t};
     const draw=(now:number)=>{
-      const reset=resetFrameClock.current;resetFrameClock.current=false;if(reset)accumulator=0;
+      const reset=resetFrameClock.current;resetFrameClock.current=false;
+      if(reset){
+        accumulator=0;
+        const r=run.current;
+        previous.x=r.x;previous.y=r.y;previous.a=r.a;previous.t=r.t;
+      }
       const raw=!reset&&last?Math.max(0,(now-last)/1000):0,delta=Math.min(raw,.08);last=now;
       if(raw>0&&!pausedRef.current)recordFrame(metrics.current,raw);
       if(audio.current)audio.current.muted=callbacks.current.muted;
@@ -52,7 +59,9 @@ export default function TruckDriveStage(props:Props) {
       if(replay.current>=0){
         replay.current+=delta*8;
         const index=Math.min(history.current.length-1,Math.floor(replay.current));
-        const replayFrame=history.current[index]??run.current;
+        const frame=history.current[index]??run.current;
+        const next=history.current[index+1];
+        const replayFrame=next?truckFrame(frame,next,replay.current-index):frame;
         drawTrack(c,replayFrame,w/scale,h/scale,recordToBeat.current,true);
         drawSkyObjects(c,replayFrame,w/scale,h/scale,true,scale);
         if(index===history.current.length-1){replay.current=-1;setReplaying(false);}
@@ -62,6 +71,7 @@ export default function TruckDriveStage(props:Props) {
           accumulator+=delta;let steps=0;
           while(accumulator>=1/120&&steps++<10){
             const r=run.current;
+            previous.x=r.x;previous.y=r.y;previous.a=r.a;previous.t=r.t;
             const before={air:r.air,broken:[...r.broken],landings:r.landings,x:r.x,launchX:r.launchX,a:r.a,ended:r.ended};
             stepDrive(r,{gas:!!held.current.gas,brake:!!held.current.brake,tool:!!held.current.tool,boost:!!held.current.boost});
             const meters=landingFeedback(before,r);
@@ -77,10 +87,11 @@ export default function TruckDriveStage(props:Props) {
         if((run.current.survival?.health??100)<healthBefore)audio.current?.play('damage');
         // Show safety-critical phase changes on their simulation frame, not the next 10 Hz HUD sample.
         if(skyPhaseBefore!==run.current.sky?.active?.phase)setView(snapshot(run.current));
-        drawTrack(c,run.current,w/scale,h/scale,recordToBeat.current,reduced.current||low);
-        drawSkyObjects(c,run.current,w/scale,h/scale,reduced.current||low,scale);
+        const visible=run.current.ended||pausedRef.current?run.current:truckFrame(previous,run.current,accumulator*120);
+        drawTrack(c,visible,w/scale,h/scale,recordToBeat.current,reduced.current||low);
+        drawSkyObjects(c,visible,w/scale,h/scale,reduced.current||low,scale);
         if(run.current.boostActive&&!run.current.ended&&!reduced.current&&!low){
-          const r=run.current,cam=truckCamera(r,w/scale,h/scale),camera=cam.x,cy=cam.y,rear=-carStats(r.build).width-8;
+          const r=visible,cam=truckCamera(r,w/scale,h/scale),camera=cam.x,cy=cam.y,rear=-carStats(r.build).width-8;
           c.save();c.translate(r.x-camera,r.y-cy);c.rotate(r.a);
           c.beginPath();c.moveTo(rear,-3);c.lineTo(rear-43-Math.sin(r.t*28)*7,8);c.lineTo(rear,19);c.closePath();c.fillStyle='#ffb361bb';c.fill();
           c.beginPath();c.moveTo(rear,2);c.lineTo(rear-26,8);c.lineTo(rear,14);c.closePath();c.fillStyle='#fff0bb';c.fill();c.restore();
@@ -136,11 +147,11 @@ export default function TruckDriveStage(props:Props) {
       </div>}
     </div>
     <div className="cg-controls">
-      <HoldButton held={held} action="brake" label={es?'Frenar o retroceder':'Brake or reverse'} disabled={paused||view.ended||replaying}>◀ <span>{es?'FRENO':'BRAKE'}</span></HoldButton>
+      <HoldButton held={held} action="brake" label={es?'Frenar o retroceder':'Brake or reverse'} disabled={paused||view.ended||replaying}><span>{es?'FRENO':'BRAKE'}</span></HoldButton>
       <HoldButton held={held} action="boost" label={es?'Turbo: mantener para acelerar':'Turbo: hold to accelerate'} className="cg-turbo" disabled={paused||view.ended||replaying}>
         <span>TURBO <b data-testid="garage-turbo-charge">{view.charge}%</b><i aria-hidden="true" style={{width:`${view.charge}%`}}/></span>
       </HoldButton>
-      <HoldButton held={held} action="gas" label={es?'Acelerar':'Accelerate'} className="cg-gas" disabled={paused||view.ended||replaying}><span>{es?'ACELERAR':'GAS'}</span> ▶</HoldButton>
+      <HoldButton held={held} action="gas" label={es?'Acelerar':'Accelerate'} className="cg-gas" disabled={paused||view.ended||replaying}><span>{es?'ACELERAR':'GAS'}</span></HoldButton>
     </div>
     <div className="cg-drive-support">
       <button type="button" data-testid="garage-mute" aria-label={es?'Silenciar efectos':'Mute effects'} aria-pressed={props.muted} onClick={props.onMute}>{props.muted?'♫ ×':'♫'}</button>

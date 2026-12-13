@@ -69,10 +69,28 @@ export function partArt(c:C,id:number,x:number,y:number,scale=1,t=0,paint?:numbe
  c.restore();
 }
 function driver(c:C,variant:number,t:number){if(illustratedDriver(c,variant,-21,-30,42,42))return;const colors=['#a0ed6a','#b79aff','#7adfed','#ffb578'];disk(c,0,0,14,colors[variant],ink,2);shape(c,[[-11,-8],[-15,-20],[-3,-12]],colors[variant]);shape(c,[[4,-12],[15,-20],[12,-6]],colors[variant]);disk(c,-5,-2,4,'#fff',ink,1);disk(c,6,-2,4,'#fff',ink,1);disk(c,-3,-2,2,ink,ink,0);disk(c,7,-2,2,ink,ink,0);line(c,-4,6,5,7,ink,2);if(t<0)star(c,0,-28,7,'#ffdb7c');}
-export type StandPose = { compression: number; wheelAngle: number; lights: boolean };
+export type StandPose = { compression: number; pitch: number; wheelAngle: number; lights: boolean };
+
+// Reinforced rails join the shell and the suspension. Draw them behind the
+// fitted parts so the selected motor, bodywork and wheel sizes still read.
+function chassis(c:C,width:number,color:string){
+ const side=width*.72;
+ shape(c,[[-side,-15],[side,-15],[side,3],[side*.72,13],[-side*.74,13],[-side,4]],'#142638','#091321',2);
+ for(const dir of [-1,1]){
+  const x=side*dir;
+  line(c,x,-10,x*.45,10,'#596a7b',5);
+  line(c,x,-12,x*.45,8,'#b3c4cb',1.5);
+  line(c,x*.38,-10,x*.84,8,color,3);
+  disk(c,x*.76,8,2.6,'#a7c6ce','#12202e',1);
+ }
+ line(c,-side*.62,10,side*.62,10,'#64778c',2);
+ line(c,-side*.38,8,side*.38,8,color,1.6);
+}
 export function drawCar(c:C,r:Drive,studio=false,stand?:StandPose){
  const b=r.build,s=carStats(b),color=PALETTES[b.paint][0];
- c.save();c.translate(r.x,r.y);c.rotate(r.a);c.translate(-s.comX,-s.comY+(stand?.compression??0));
+ const pitch=r.a+(stand?.pitch??0),rise=-s.comY+(stand?.compression??0);
+ c.save();c.translate(r.x,r.y);c.rotate(pitch);c.translate(-s.comX,rise);
+ chassis(c,s.width,color);
  if(has(b,69)&&has(b,68)&&!r.broken.includes(16)){line(c,-s.width,5,-s.width-53,15,'#8ca7bd',6);partArt(c,69,-s.width-90,8,.82,r.x/30);}
  if(!r.broken.includes(12))partArt(c,b.parts[8],-s.width*.85,-32,.62,r.t);
  partArt(c,b.parts[0],0,7,s.width/64);box(c,-s.width*.72,-6,s.width*1.44,12,'#24343e',4,'#162126',2);line(c,-s.width*.69,-4,s.width*.69,-4,color,2);box(c,s.width*.82,-12,10,24,'#91b2bd',3);for(let i=0;i<3;i++)line(c,s.width*.82+2,-7+i*6,s.width*.82+8,-7+i*6,'#243b50',2);
@@ -96,13 +114,37 @@ export function drawCar(c:C,r:Drive,studio=false,stand?:StandPose){
  for(const slot of [4,10])if(b.parts[slot])partArt(c,b.parts[slot],slot===4?-25:23,6,.33,r.t);
  if(!r.broken.includes(16))for(const slot of [6,11]){const id=b.parts[slot];if(!id||id===69||id===68)continue;if(id===67&&!r.cargo)continue;partArt(c,id,slot===6?-36:28,id===63?25:id===65?-65:-28,id===63?.9:.65,r.t);}
  if(stand?.lights){
-   const start=s.width*.95, beam=c.createLinearGradient(start,0,start+115,0);
+   const start=s.width*.95;
+   const flare=c.createRadialGradient(start,-22,0,start,-22,22);
+   flare.addColorStop(0,'#fffde8');flare.addColorStop(.17,'#fff7b5e0');flare.addColorStop(1,'#ffd26b00');
+   c.fillStyle=flare;c.fillRect(start-22,-44,44,44);
+   const beam=c.createLinearGradient(start,0,start+115,0);
    beam.addColorStop(0,'#fff7b9b0');beam.addColorStop(1,'#fff8bc00');
    c.fillStyle=beam;c.beginPath();c.moveTo(start,-23);c.lineTo(start+115,-47);c.lineTo(start+115,12);c.closePath();c.fill();
    disk(c,start,-22,3,'#fffbdc','#ffe9a3',1);
  }
  c.restore();
- for(const w of wheelPoints(r)){if(r.broken.includes(w.i))continue;const actualY=studio?w.y:Math.min(w.y,terrainAt(w.x,r.track,r.bridges)-s.radius+3);const ax=r.x+Math.cos(r.a)*(w.lx*.78)-Math.sin(r.a)*(-s.comY),ay=r.y+Math.sin(r.a)*(w.lx*.78)+Math.cos(r.a)*(-s.comY+(stand?.compression??0));line(c,ax,ay,w.x,actualY,'#23394d',9);line(c,ax,ay,w.x,actualY,'#dce5f0',3);const dx=w.x-ax,dy=actualY-ay,len=Math.max(1,Math.hypot(dx,dy));c.beginPath();for(let i=0;i<9;i++){const t=i/8,off=i%2?4:-4,xx=ax+dx*t-dy/len*off,yy=ay+dy*t+dx/len*off;i?c.lineTo(xx,yy):c.moveTo(xx,yy);}c.strokeStyle=PARTS[b.parts[3]-1].color;c.lineWidth=4;c.stroke();wheelArt(c,b.parts[1],w.x,actualY,s.radius,stand?.wheelAngle??r.x/s.radius);}
+ // The upper mounts pitch with the cab while the tires follow the ground.
+ for(const wheel of wheelPoints(r)){
+  if(r.broken.includes(wheel.i))continue;
+  const y=studio?wheel.y:Math.min(wheel.y,terrainAt(wheel.x,r.track,r.bridges)-s.radius+3);
+  const mount=wheel.lx*.56;
+  const ax=r.x+Math.cos(pitch)*mount-Math.sin(pitch)*rise;
+  const ay=r.y+Math.sin(pitch)*mount+Math.cos(pitch)*rise;
+  const dx=wheel.x-ax,dy=y-ay,len=Math.max(1,Math.hypot(dx,dy));
+  line(c,ax,ay,wheel.x,y,'#1b283a',10);
+  line(c,ax,ay,wheel.x,y,'#dce5f0',3);
+  c.beginPath();
+  for(let i=0;i<10;i++){
+   const t=i/9,off=i===0||i===9?0:i%2?4:-4;
+   const xx=ax+dx*t-dy/len*off,yy=ay+dy*t+dx/len*off;
+   if(i)c.lineTo(xx,yy);else c.moveTo(xx,yy);
+  }
+  c.strokeStyle='#15202b';c.lineWidth=5;c.stroke();
+  c.strokeStyle=PARTS[b.parts[3]-1].color;c.lineWidth=3;c.stroke();
+  disk(c,ax,ay,3,'#bfcdd9','#162636',1.4);
+  wheelArt(c,b.parts[1],wheel.x,y,s.radius,stand?.wheelAngle??r.x/s.radius);
+ }
  if(r.ended){c.save();c.translate(r.x+25,r.y-105);disk(c,0,0,29,'#d4f7ff88','#abecff',2);driver(c,b.driver,-1);c.restore();}
 }
 export function drawTrack(c:C,r:Drive,width:number,height:number,best:number,reduced=false){
