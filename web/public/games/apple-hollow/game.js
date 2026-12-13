@@ -1,10 +1,25 @@
 (() => {
   'use strict';
 
+  // Every entry is a safe line in hundredths of the playfield and what
+  // surrounds it. Numbered rests separate the three legs of each route.
+  // Apple trails follow the same line as the openings the player aims for.
   const stages = [
-    { name: 'Lantern Orchard', length: 25, goal: 8, pace: 1, thornGap: 6.2 },
-    { name: 'Bramble Brook', length: 29, goal: 12, pace: 1.1, thornGap: 4.5 },
-    { name: 'Moonrise Canopy', length: 33, goal: 15, pace: 1.19, thornGap: 3.6 }
+    {name:'Lantern Orchard', length:75, goal:20, pace:1, legs:[
+      ['Apple Row',      '29p 70b 43f 68m 32p'],
+      ['Honey Hill',     '73p 46d 30f 67b 40m 57d'],
+      ['Lantern Bend',   '32b 66m 54d 42f 71p 36m 52d']
+    ]},
+    {name:'Bramble Brook', length:87, goal:28, pace:1.09, legs:[
+      ['Fern Banks',     '68b 31m 49d 60f 32p 67m 47d'],
+      ['Stone Arches',   '32p 54d 66m 38f 68b 44d 29m 67p'],
+      ['Silver Rapids',  '68m 48d 29b 60m 74f 38p 57d 31m 48d']
+    ]},
+    {name:'Moonrise Canopy', length:99, goal:36, pace:1.18, legs:[
+      ['Dusk Garden',    '35m 69p 45d 27b 46f 73m 51d 33p 69m'],
+      ['Night Bloom',    '68b 43d 28p 60m 74f 47d 27m 56d 66p 35b'],
+      ['Starfall Ridge', '35p 69m 50d 27b 45d 64f 72m 44d 29p 64m 53d']
+    ]}
   ];
   const feats = [
     {type:'lantern', cue:'Fly through the lantern hoops to wake the orchard.', lanes:[.30,.72,.44], color:'#ffe19b'},
@@ -265,14 +280,17 @@
     const missing=Math.max(0,stage.goal-s.apples);
     const hint=s.phase==='forage'
       ? 'The hollow is near! Gather '+missing+' more '+(missing===1?'apple.':'apples.')
-      : s.phase==='return' ? 'Welcome home!' : s.cueEnds>s.time ? feats[s.stage].cue : '';
+      : s.phase==='return' ? 'Welcome home!'
+      : s.bannerUntil>s.time ? 'Checkpoint · '+stage.legs[s.leg][0]+' · Moonburst ready'
+      : s.time<3.6 ? 'Follow the apples. Swing or dodge the thorns!'
+      : s.cueEnds>s.time ? feats[s.stage].cue : '';
     const key=[s.apples,s.hearts,Math.floor(progress*100),s.phase,s.score,s.combo,s.sigils,
-      Math.floor(s.burstCharge*50),s.burstLeft>0,hint].join('/');
+      Math.floor(s.burstCharge*50),s.burstLeft>0,s.cleared,s.dodged,s.leg,hint].join('/');
     if (!force && key===s.hudKey) return;
     s.hudKey=key;
     callbacks.onHud?.({apples:s.apples,goal:stage.goal,hearts:s.hearts,progress,stageIndex:s.stage,
       hint,phase:s.phase,sigils:s.sigils,burstCharge:s.burstCharge,burstActive:s.burstLeft>0,
-      combo:s.combo,score:s.score});
+      combo:s.combo,score:s.score,leg:s.leg,sector:stage.legs[s.leg][0],cleared:s.cleared,dodged:s.dodged});
   }
 
   function waveLane(i,stage) {
@@ -285,24 +303,80 @@
     s.objects.push({type:gold?'gold':'apple',time,lane,seed:time*2.4,dead:false});
   }
   function buildCourse(s) {
-    const stage=stages[s.stage];
-    for(let i=0,time=1.45; time<stage.length-.55; i++,time+=.93) {
-      addApple(s,time,waveLane(i,s.stage),i%10===6);
+    const stage=stages[s.stage], span=stage.length/3;
+    const path=[{time:0,lane:.5}];
+    const place=(type,time,lane,extra={})=>{
+      const o={type,time,lane,seed:time*2.4,dead:false,...extra};
+      s.objects.push(o);return o;
+    };
+    for(const [leg,[,pattern]] of stage.legs.entries()){
+      const base=leg*span, events=pattern.split(' ');
+      const start=base+(leg?2.8:3.25), end=base+span-2.8;
+      for(const [i,token] of events.entries()){
+        const time=lerp(start,end,i/(events.length-1));
+        let lane=parseInt(token,10)/100;
+        const choice=token.slice(-1), sign=lane<.5?1:-1;
+        if(choice==='f'){
+          // Keep an empty approach to each optional mission, even in the final leg.
+          lane=feats[s.stage].lanes[leg];
+          place(feats[s.stage].type,time,lane,{feat:true,done:false,cued:false});
+        }else if(choice==='d'){
+          for(const side of [-1,1]){
+            place('thorn',time,lane+side*.326,{hazard:side<0?'pod':'briar',pair:side,opening:lane});
+          }
+        }else{
+          const kind={p:'pod',b:'briar',m:'moth'}[choice];
+          const offset=kind==='moth'?.41:.34;
+          place('thorn',time,lane+sign*offset,{hazard:kind,opening:lane});
+        }
+        path.push({time,lane});
+      }
+      if(leg<2){
+        const time=base+span;
+        path.push({time,lane:.5});
+        place('flower',time,.5);
+      }
     }
-    for(let i=0,time=5.35;time<stage.length-1; i++,time+=stage.thornGap) {
-      const appleLane=waveLane(Math.round((time-1.45)/.93),s.stage);
-      let lane=appleLane+(i%2 ? -.23 : .23);
-      if(lane<.1 || lane>.9) lane=appleLane+(i%2 ? .23 : -.23);
-      s.objects.push({type:'thorn',time,lane:clamp(lane,.07,.93),seed:time,dead:false});
-    }
-    const feat=feats[s.stage];
-    for(const [i,fraction] of [.24,.53,.82].entries()) {
-      s.objects.push({type:feat.type,feat:true,time:stage.length*fraction,lane:feat.lanes[i],
-        seed:i*2.15+.25,done:false,cued:false,dead:false});
+    path.push({time:stage.length,lane:.5});
+    // A smooth, continuous line avoids leading the player into a hazard.
+    let segment=1;
+    for(let i=0,time=1.15;time<stage.length-.6;i++,time+=.96){
+      while(path[segment].time<time)segment++;
+      const a=path[segment-1],b=path[segment];
+      if(Math.abs(time-a.time)<.64||Math.abs(time-b.time)<.64){
+        const point=time-a.time<b.time-time?a:b;
+        if(s.objects.some(o=>o.time===point.time&&(o.feat||o.type==='flower')))continue;
+      }
+      const lane=lerp(a.lane,b.lane,ease((time-a.time)/(b.time-a.time)));
+      addApple(s,time,lane,i%9===5);
     }
     s.objects.sort((a,b)=>a.time-b.time);
   }
 
+  function checkpoint(s,leg){
+    // Snapshot only the open course and earned credit. No HUD, effects, or
+    // recursive saves. A retry rolls back every pickup after the checkpoint.
+    const rest=s.objects.filter(o=>o.time>s.distance&&!o.dead).map(o=>({...o,magnet:null}));
+    s.anchor={leg,distance:s.distance,time:s.time,apples:s.apples,score:s.score,
+      sigils:s.sigils,cleared:s.cleared,dodged:s.dodged,maxCombo:s.maxCombo,objects:rest,
+      friends:s.friends.map(f=>({...f}))};
+    s.leg=leg;
+    s.bannerUntil=s.time+2.5;
+    s.burstCharge=1;
+    callbacks.onSound?.('gate');
+  }
+  function retry(){
+    const s=state, cp=s?.anchor;
+    if(!cp||s.live||s.phase!=='flight'||s.hearts>0)return false;
+    releaseKeys();
+    Object.assign(s,cp,{live:true,paused:false,px:.25,tx:.25,py:.5,ty:.5,bank:0,
+      objects:cp.objects.map(o=>({...o})),friends:cp.friends.map(f=>({...f})),
+      hearts:3,swing:0,shield:1.45,cooldown:0,shake:0,combo:0,comboLeft:0,
+      burstCharge:1,burstLeft:0,particles:[],labels:[],ripples:[],trail:0,
+      cueEnds:0,bannerUntil:cp.time+1.6,hudKey:''});
+    last=0;hud(true);callbacks.onSound?.('start');frame=requestAnimationFrame(tick);
+    return true;
+  }
   function releaseKeys() { held.clear(); drag=null; }
   function start(stageIndex=0, mode='easy', flicker=false) {
     if(!canvas) throw new Error('Call HollowGame.init(canvas, callbacks) before start.');
@@ -312,7 +386,7 @@
       stage,flicker,mode:mode==='adventure'?'adventure':'easy',live:true,paused:false,phase:'flight',
       distance:0,time:0,px:.25,py:.5,tx:.25,ty:.5,bank:0,apples:0,hearts:3,
       swing:0,cooldown:0,shield:0,shake:0,trail:0,objects:[],particles:[],labels:[],
-      score:0,combo:0,maxCombo:0,comboLeft:0,sigils:0,cueEnds:3.15,
+      leg:0,cleared:0,dodged:0,anchor:null,bannerUntil:0,score:0,combo:0,maxCombo:0,comboLeft:0,sigils:0,cueEnds:3.15,
       burstCharge:1,burstLeft:0,ripples:[],friends:[],
       homeT:0,nextExtra:stages[stage].length+.9,extraCount:0,hudKey:''
     };
@@ -335,7 +409,7 @@
     const s=state;
     stop();
     callbacks.onEnd?.({won,apples:s.apples,stageIndex:s.stage,mode:s.mode,reason,
-      sigils:s.sigils,score:s.score,maxCombo:s.maxCombo});
+      sigils:s.sigils,score:s.score,maxCombo:s.maxCombo,cleared:s.cleared,dodged:s.dodged,checkpoint:s.anchor?.leg||0});
   }
   function slash() {
     if(!state?.live||state.paused||state.cooldown>0||state.phase==='return') return;
@@ -361,10 +435,17 @@
   function objectPos(o,s,l) {
     if(o.magnet) return {x:o.magnet.x*width,y:o.magnet.y*height};
     let lane=o.lane;
+    const phase=s.time*1.7+o.seed;
+    let sway=0;
+    if(o.hazard==='moth')lane+=.122*Math.sin(phase*1.4);
+    if(o.hazard==='pod'){
+      sway=l.dragon*.48*Math.sin(phase);
+      lane-=.018*Math.pow(Math.sin(phase),2);
+    }
     if(o.type==='gate') lane+=.145*Math.sin(s.time*1.65+o.seed);
     else if(o.type!=='lantern') lane+=(o.type==='thorn' ? .019 : .011)*Math.sin(s.time*2.1+o.seed);
     return {
-      x:l.neutral+(o.time-s.distance)*l.speed,
+      x:l.neutral+(o.time-s.distance)*l.speed+sway,
       y:lerp(l.top,l.bottom,lane)
     };
   }
@@ -412,7 +493,7 @@
     const s=state;
     if(!o.cued && dx>=0 && dx<Math.min(width*.82,l.speed*2.15)) {
       o.cued=true;
-      if(!s.sigils) s.cueEnds=Math.max(s.cueEnds,s.time+1.75);
+      s.cueEnds=Math.max(s.cueEnds,s.time+1.75);
     }
     const rescue=o.type==='cocoon';
     const aligned=Math.abs(dx)<l.dragon*.28 && Math.abs(dy)<l.dragon*(o.type==='gate'?.57:.66);
@@ -495,6 +576,7 @@
     } else {
       for(const o of s.objects) {
         if(o.dead) continue;
+        if(o.time>s.distance+(width-l.neutral+l.dragon*1.6)/l.speed)break;
         let p=objectPos(o,s,l);
         if(p.x< -l.dragon) {o.dead=true;continue;}
         if(p.x>width+l.dragon) continue;
@@ -502,24 +584,47 @@
         const dx=p.x-player.x,dy=p.y-player.y;
         const withinSwing=s.swing>0 && dx> -l.dragon*.37 && dx<l.dragon*1.52 && Math.abs(dy)<l.dragon*.89;
         if(o.feat) {touchFeat(o,p,l,dx,dy,withinSwing);continue;}
+        if(o.type==='flower'){
+          if(Math.hypot(dx,dy)<l.dragon*.72){
+            o.dead=true;s.score+=75;
+            const heal=s.mode==='adventure'&&s.hearts<3;
+            if(heal)s.hearts++;
+            s.burstCharge=1;
+            note(p.x,p.y-l.dragon*.5,heal?'+1 heart':'+75','#c1ffe1');
+            ripple(s,p,l.dragon*1.45,'#bfffc8');puff(p.x,p.y,18,'#ffb7d6',l.dragon);
+            callbacks.onSound?.('rescue');
+          }
+          continue;
+        }
         if(o.type!=='thorn') {
           if((dx/(l.dragon*.62))**2+(dy/(l.dragon*.52))**2<1) collect(o,p,l);
           continue;
         }
+        if(o.passed)continue;
+        if(dx < -l.dragon*.65){
+          o.passed=true;
+          if(!o.touched){s.dodged++;s.score+=10;}
+          continue;
+        }
         if(withinSwing) {
-          o.dead=true;s.score+=20;puff(p.x,p.y,20,'#eca3bc',l.dragon*1.2);puff(p.x,p.y,8,'#d6d88c',l.dragon*1.1);
+          o.dead=true;s.cleared++;s.score+=20;puff(p.x,p.y,20,'#eca3bc',l.dragon*1.2);puff(p.x,p.y,8,'#d6d88c',l.dragon*1.1);
           callbacks.onSound?.('cut');continue;
         }
         if(s.burstLeft>0 && Math.hypot(dx,dy)<l.dragon*.68) {
-          o.dead=true;ripple(s,p,l.dragon*.72,'#bdefff');puff(p.x,p.y,18,'#b8e9ff',l.dragon);continue;
+          o.dead=true;s.cleared++;s.score+=20;ripple(s,p,l.dragon*.72,'#bdefff');puff(p.x,p.y,18,'#b8e9ff',l.dragon);continue;
         }
-        if(s.mode==='adventure' && s.shield<=0 && (dx/(l.dragon*.44))**2+(dy/(l.dragon*.4))**2<1) {
+        if((dx/(l.dragon*.5))**2+(dy/(l.dragon*.445))**2<1) {
+          o.touched=true;
+          if(s.mode==='easy'||s.shield>0){
+            o.dead=true;puff(p.x,p.y,8,'#ffd99e',l.dragon*.7);continue;
+          }
           o.dead=true;s.hearts--;s.shield=1.65;s.shake=.24;s.combo=0;s.comboLeft=0;
           puff(player.x,player.y,18,'#ffb2a3',l.dragon*.95);callbacks.onSound?.('hit');
           if(s.hearts<=0) {hud(true);paint();end(false,'brambles');return;}
         }
       }
       s.objects=s.objects.filter(o=>!o.dead);
+      if(s.leg<2&&s.distance>=(s.leg+1)*stage.length/3)checkpoint(s,s.leg+1);
       if(s.distance>=stage.length) {
         if(s.apples>=stage.goal) beginReturn(s);
         else {
@@ -576,12 +681,61 @@
     }
     ctx.restore();
   }
+  function drawHazard(o,p,s,l) {
+    const r=l.dragon*(o.type==='flower'?.42:.454);
+    const warning=p.x>width*s.px&&p.x-width*s.px<l.speed*.98;
+    const a=s.time*1.7+o.seed;
+    // A thin vine indicates the pendulum. Only the spiked fruit can hurt.
+    if(o.hazard==='pod'){
+      const pivot=l.neutral+(o.time-s.distance)*l.speed;
+      ctx.save();ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(pivot,-12);
+      ctx.quadraticCurveTo(pivot,p.y*.62,p.x,p.y-r*.38);
+      ctx.strokeStyle='#272434aa';ctx.lineWidth=4;ctx.stroke();
+      ctx.lineWidth=1.4;ctx.strokeStyle='#d7c48b';ctx.stroke();
+      ctx.translate(p.x,p.y-r*.94);ctx.rotate(-.64+.14*Math.sin(a));
+      ctx.beginPath();ctx.ellipse(r*.18,0,r*.35,r*.118,0,0,TAU);ctx.fillStyle='#b2c970';ctx.fill();ctx.restore();
+    }
+    if(o.hazard==='briar'){
+      const gap=o.opening>o.lane?-1:1;
+      ctx.save();ctx.translate(p.x,p.y);ctx.scale(1,gap);
+      ctx.beginPath();ctx.moveTo(0,r*.3);
+      ctx.bezierCurveTo(r*.16,r*.85,-r*.33,r*1.02,r*.25,r*1.56);
+      ctx.strokeStyle='#29233ad9';ctx.lineWidth=r*.2;ctx.stroke();
+      ctx.strokeStyle='#9dcd7c';ctx.lineWidth=r*.082;ctx.stroke();
+      ctx.restore();
+    }
+    if(o.pair===-1){
+      // Light the clear passage between the two moving ends.
+      const x=l.neutral+(o.time-s.distance)*l.speed,y=lerp(l.top,l.bottom,o.opening);
+      ctx.save();ctx.translate(x,y);ctx.lineJoin='round';ctx.lineCap='round';
+      ctx.globalAlpha=warning?.97:.65;
+      for(let k=0;k<2;k++){
+        const n=-r*(1.42-k*.32);
+        ctx.beginPath();ctx.moveTo(n,-r*.22);ctx.lineTo(n+r*.18,0);ctx.lineTo(n,r*.22);
+        ctx.strokeStyle='#103f3b';ctx.lineWidth=4.6;ctx.stroke();
+        ctx.strokeStyle='#baffea';ctx.lineWidth=2.3;ctx.stroke();
+      }
+      ctx.restore();
+    }
+    const kind=o.hazard||'flower';
+    if(window.HollowHazards)window.HollowHazards.draw(ctx,kind,p.x,p.y,r,s.time,s.stage,.14*Math.sin(a),warning);
+    else ctx.drawImage(art[kind==='flower'?'gold':'thorn'],p.x-r,p.y-r,r*2,r*2);
+  }
+
   function drawObjects(s,l) {
     for(const o of s.objects) {
       if(o.dead) continue;
+      if(o.time>s.distance+(width-l.neutral+l.dragon*1.6)/l.speed)break;
       const p=objectPos(o,s,l);
       if(p.x< -65||p.x>width+65) continue;
       if(o.feat) {drawFeat(o,p,s,l);continue;}
+      if(o.hazard||o.type==='flower'){
+        if(o.passed){ctx.save();ctx.globalAlpha=.45;}
+        drawHazard(o,p,s,l);
+        if(o.passed)ctx.restore();
+        continue;
+      }
       const thorn=o.type==='thorn',gold=o.type==='gold';
       const size = l.dragon * (thorn ? .92 : gold ? .91 : .74);
       ctx.save();ctx.translate(p.x,p.y);
@@ -747,5 +901,10 @@
       canvas.removeEventListener('lostpointercapture',pointerup);observer?.disconnect();
     };
   }
-  window.HollowGame={init,start,pause,resume,slash,burst,stop};
+  const routes=stages.map((s,stage)=>{
+    const preview={stage,objects:[]};buildCourse(preview);
+    return Object.freeze({name:s.name,length:s.length,goal:s.goal,
+      sections:s.legs.map(leg=>leg[0]),obstacles:preview.objects.filter(o=>o.hazard).length});
+  });
+  window.HollowGame={init,start,pause,resume,slash,burst,stop,retry,routes};
 })();
