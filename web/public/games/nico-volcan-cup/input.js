@@ -15,6 +15,11 @@ export class Controls {
         return;
       }
       const key=e.key.toLowerCase();
+      if(!this.dual && (key==='arrowleft'||key==='arrowright')) {
+        e.preventDefault();
+        onMenu(key.slice(5));
+        return;
+      }
       const first='123'.indexOf(key), second='jkl'.indexOf(key);
       if(first>=0||second>=0) {
         e.preventDefault();
@@ -45,7 +50,7 @@ export class Controls {
         held.add(id);
         if(this.held.has(id))return;
         if(this.playing && i<3)this.answer(side,i);
-        else if(!this.playing || i===3)this.onMenu(['ok','back','switch','pause','left','right','up','down'][i]);
+        else if(!this.playing || i===3 || (!this.dual && (i===4 || i===5)))this.onMenu(['ok','back','switch','pause','left','right','up','down'][i]);
       });
     }
     this.held=held;

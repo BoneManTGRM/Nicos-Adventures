@@ -10,6 +10,17 @@ const progression = [
   [31, [55,58,62], [[0,67],[2,70],[3,74,2],[6,77,3],[10,76],[12,74,2],[15,70]]],
   [33, [55,61,64], [[0,69,2],[3,76,2],[6,74],[7,73,3],[11,76],[13,79],[14,81]]],
 ];
+// The boss answers the plaza melody with a lower brass call and a 3+3+2 pulse.
+const bossTheme = [
+  [38, [57,62,65], [[0,62,2],[3,69,2],[6,74,3],[10,77],[11,76],[14,74]]],
+  [39, [58,63,67], [[0,75,3],[5,70],[6,67,2],[11,70,2],[14,75]]],
+  [34, [58,62,65], [[0,74,2],[3,70,2],[6,65,3],[10,70],[11,74],[14,77]]],
+  [33, [57,61,64], [[0,76,4],[6,73,2],[9,69],[11,67],[13,64],[15,61]]],
+  [38, [57,62,65], [[0,62,2],[3,69,2],[6,74,3],[10,77],[11,81,3]]],
+  [41, [57,60,65], [[0,84,3],[5,81],[6,77,2],[11,76,2],[14,72]]],
+  [31, [55,58,62], [[0,70,2],[3,74,2],[6,79,3],[10,77],[11,74],[14,70]]],
+  [33, [55,61,64], [[0,69,4],[6,73,2],[9,76],[11,81,2],[14,73]]],
+];
 const hz = note => 440 * 2 ** ((note - 69) / 12);
 
 // Reuse the same drum transients on every beat. No worklets or audio downloads.
@@ -47,6 +58,8 @@ export class Sound {
   constructor() {
     this.mode = 'off';
     this.muted = false;
+    this.hitIndex = 0;
+    this.lastCombo = -Infinity;
     this.onVisibility = () => {
       if (document.hidden) this._silence();
       else if (this.requested) this.unlock();
@@ -92,6 +105,7 @@ export class Sound {
     this._stop();
     this.mode = mode;
     this.step = 0;
+    this.lastCombo = -Infinity;
     this._start();
   }
 
@@ -109,7 +123,7 @@ export class Sound {
     const schedule = () => {
       const now = this.ctx.currentTime;
       if (this.next < now) this.next = now + .01;
-      const unit = 15 / (this.mode === 'battle' ? 146 : 114);
+      const unit = 15 / (this.mode === 'boss' ? 156 : this.mode === 'battle' ? 146 : 114);
       while (this.next < now + .15) {
         this._beat(this.step++, this.next, unit);
         this.next += unit;
@@ -178,6 +192,26 @@ export class Sound {
   _beat(n, t, unit) {
     const bus = this.backing, fight = this.mode === 'battle';
     const bar = Math.floor(n / 16) % 8, step = n % 16;
+    if (this.mode === 'boss') {
+      const [root, chord, notes] = bossTheme[bar];
+      if ([0,6,8,14].includes(step)) this._drum(bus,t,'bass',.4,.93);
+      if (step === 4 || step === 12) this._drum(bus,t,'snare',.32,.9);
+      if (step % 4 === 2) this._drum(bus,t,'tick',.22);
+      if ([0,3,6,8,11,14].includes(step)) {
+        const bass = root + (step === 6 ? 12 : step === 11 ? 7 : 0);
+        this._tone(bus,t,hz(bass),unit * 2,.32,'lead');
+        if (step === 3 || step === 11) {
+          chord.forEach(pitch => this._tone(bus,t,hz(pitch),unit * 1.65,.082));
+        }
+      }
+      if (bar % 4 === 3 && step >= 13) this._tone(bus,t,240-(step-13)*40,.115,.23,'sine',95);
+      for (const [at,pitch,length=1] of notes) {
+        if (step !== at) continue;
+        this._tone(bus,t,hz(pitch),unit*(length+.2),.17,'lead');
+        if (length >= 3) this._tone(bus,t,hz(pitch-12),unit*length,.11);
+      }
+      return;
+    }
     const [root, guitar, notes] = progression[bar];
     if ([0,6,8].includes(step) || (fight && step === 11)) this._drum(bus,t,'bass',.42);
     if (step === 4 || step === 12) this._drum(bus,t,'snare',fight ? .32 : .19);
@@ -217,15 +251,41 @@ export class Sound {
       case 'select': play(525,.084,.22,'lead',786); break;
       case 'confirm':
         [74,81,86].forEach((m,i) => this._tone(bus,t+.053*i,hz(m),.145,.24,'lead')); break;
+      case 'star':
+        [81,86,93].forEach((m,i) => this._tone(bus,t+.048*i,hz(m),.17,.19-i*.024,'sine'));
+        break;
+      case 'shield':
+        this._drum(bus,t,'air',.31,1.12);
+        play(247,.19,.17,'triangle',494);
+        this._tone(bus,t+.07,740,.23,.16,'sine');
+        this._tone(bus,t+.09,988,.19,.11,'sine');
+        break;
+      case 'crown':
+        [69,74,78,81,86].forEach((m,i) => this._tone(bus,t+.075*i,hz(m),i === 4 ? .42 : .13,.18,'lead'));
+        [62,66,69].forEach(m => this._tone(bus,t+.3,hz(m),.46,.103));
+        this._drum(bus,t+.3,'bass',.34);
+        break;
+      case 'combo': {
+        const gap = t - this.lastCombo;
+        if (gap < .085) break;
+        this.comboIndex = gap > .97 ? 0 : Math.min(4,this.comboIndex+1);
+        this.lastCombo = t;
+        const f = hz([74,77,81,84,86][this.comboIndex]);
+        play(f,.12,.13,'triangle');
+        this._tone(bus,t+.032,f*1.5,.105,.096,'sine');
+        break;
+      }
       case 'jump': play(170,.17,.19,'triangle',490); break;
       case 'swoosh': this._drum(bus,t,'air',.48,1.38); break;
       case 'guard':
         this._drum(bus,t,'smack',.42,1.6);
         play(440,.1,.2,'lead',320);
         play(1100,.14,.14,'sine',840); break;
-      case 'kick': case 'punch': case 'impact': case 'hit':
-        this._drum(bus,t,'smack',.65,name === 'kick' ? .78 : 1.1);
-        play(name === 'kick' ? 146 : 210,.16,.47,'sine',42); break;
+      case 'kick': case 'punch': case 'impact': case 'hit': {
+        const variation = [1,.963,1.048,.986][this.hitIndex++ % 4];
+        this._drum(bus,t,'smack',.62,(name === 'kick' ? .78 : 1.1)*variation);
+        play((name === 'kick' ? 146 : 210)*variation,.16,.44,'sine',42); break;
+      }
       case 'special':
         this._drum(bus,t,'air',.7,.6);
         play(120,.34,.23,'lead',1260);

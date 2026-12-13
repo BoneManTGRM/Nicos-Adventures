@@ -8,6 +8,10 @@ const palettes = [
 ];
 const TAU = Math.PI * 2, white = '#fffde8';
 const unit = x => Math.max(0, Math.min(1,x));
+const auraColors = {
+  ember:['#ff420a','#ffbd42'], tide:['#249dfc','#89fff6'],
+  cosmos:['#8e49fa','#ffbaff'], gold:['#ffd014','#fffabe']
+};
 
 function fill(c, color) {
   c.closePath();
@@ -55,6 +59,108 @@ function dust(c,t) {
     star(c,'#ffdfaf',18+t*33,-29-20*t,5,4,.66);
     c.restore();
   }
+}
+
+// Cosmetics sit behind the fighter and follow the foot anchor. The inner
+// glow and broad arcs remain visible even on a still reduced-motion frame.
+function aura(c,f,kind,t) {
+  const [base,tip]=auraColors[kind], h=f.height;
+  c.save();
+  c.translate(f.x,f.y);
+  const glow=c.createRadialGradient(0,-h*.48,0,0,-h*.48,h*.65);
+  glow.addColorStop(0,base+'bf');
+  glow.addColorStop(.52,base+'86');
+  glow.addColorStop(1,base+'00');
+  c.fillStyle=glow;
+  c.fillRect(-h*.65,-h*1.13,h*1.3,h*1.3);
+  const drift=Math.max(-50,Math.min(50,-f.vx*.07));
+  for(let i=0;i<14;i++) {
+    const u=(i*.313+t*.37)%1;
+    const x=(i%2?-1:1)*h*(.39+.08*Math.cos(i+t*3)-u*.11)+drift*u;
+    const y=-h*(u*1.02+.04), size=(9+i%5)*Math.sin(u*Math.PI);
+    if(kind==='ember') {
+      polygon(c,base,x-size,y,x+4,y-size*2.8,x+size,y,x,y+size);
+      polygon(c,tip,x-size*.55,y,x+1,y-size*1.2,x+size*.5,y,x,y+size*.72);
+    } else if(kind==='tide') {
+      c.beginPath();
+      c.arc(x,y,size*.77,0,TAU);
+      fill(c,base);
+      star(c,tip,x-size*.19,y-size*.24,size*.46,4,.69);
+    } else {
+      const n=kind==='gold'?5:4;
+      star(c,base,x,y,size*1.5,n,.45,t+i);
+      star(c,tip,x,y,size,n,.42,t+i);
+    }
+  }
+  c.scale(1,.16);
+  for (const a of [t*2,t*2+Math.PI]) {
+    crescent(c,base,h*.51,29,a,a+2.9);
+    crescent(c,tip,h*.5,14,a+.35,a+2.9);
+  }
+  c.restore();
+}
+
+function barrier(c,f,t,burst) {
+  const h=f.height;
+  c.save();
+  c.translate(f.x,f.y-h*.51);
+  c.scale(f.dir*h/300,h/300);
+  // Faceted guard, deliberately open on the player's side so the face stays visible.
+  c.globalAlpha*=1-burst;
+  c.translate(burst*33,0);
+  polygon(c,'#143e9f70',19,-136,90,-103,127,-43,127,43,90,103,19,136,65,56,65,-56);
+  for (const s of [-1,1]) {
+    c.save();
+    c.scale(1,s);
+    polygon(c,'#115bbb',16,142,95,108,135,47,135,0,115,0,115,39,84,94);
+    polygon(c,'#35f2ff',16,142,91,106,132,46,132,0,120,0,120,41,87,99);
+    polygon(c,white,57,121,91,105,127,48,127,0,123,0,123,42,86,101);
+    polygon(c,'#68d9ff8a',66,0,109,0,91,83);
+    star(c,white,90,103,9+Math.sin(t*4)*3,4,.28);
+    c.restore();
+  }
+  c.translate(119,0);
+  const size=1+burst*.8;
+  c.scale(size,size);
+  polygon(c,'#122968',0,-42,37,-28,31,15,0,46,-31,15,-37,-28);
+  polygon(c,'#6efaff',0,-36,32,-24,26,13,0,39,-26,13,-32,-24);
+  polygon(c,'#1a68ce',0,-28,24,-19,19,9,0,29,-19,9,-24,-19);
+  star(c,white,0,-2,18,5,.43,-Math.PI/2);
+  c.restore();
+}
+
+function celebration(c,match,reduced) {
+  if (match.phase!=='round' || match.winner<0 || (match.winner===1 && !match.dual)) return;
+  const t=match.phaseTime;
+  const colors=['#ffda2a','#ff457d','#4af7ff','#fff9df'];
+  c.save();
+  if (!reduced) {
+    // Two small confetti fountains at the edges, outside the announcement and HUD.
+    c.globalAlpha*=unit((2.1-t)*2);
+    for(let i=0;i<42;i++) {
+      const age=t-(i%5)*.075;
+      if(age<0) continue;
+      const x=age*(80+(i*67)%245);
+      const y=540-age*(438+(i*31)%248)+325*age*age;
+      if(y>588) continue;
+      c.save();
+      c.translate(i%2?x:1200-x,y);
+      c.rotate(age*(3+i%7)+i);
+      c.fillStyle=colors[i%4];
+      c.fillRect(-5,-10,10,20);
+      c.restore();
+    }
+  }
+  const f=match.fighters[match.winner];
+  for(let i=0;i<6;i++) {
+    const x=f.x+(i%2?-1:1)*(123+19*(i%3));
+    const y=f.y-f.height*(.4+(i%3)*.24);
+    const r=reduced?13:14+Math.sin(t*7+i)*5;
+    star(c,'#e58000',x,y,r+5,5,.43,i);
+    star(c,'#ffdf25',x,y,r+2,5,.43,i);
+    star(c,white,x,y,r*.72,5,.43,i);
+  }
+  c.restore();
 }
 
 function impact(c,e,t,reduced) {
@@ -254,7 +360,10 @@ export class Effects {
       this.match=match;
       this.bursts.length=0;
       this.power=0;
+      this.blockTime=0;
     }
+    if (!match.feedback?.blocked) this.blockTime=0;
+    else if(this.blockTime) this.blockTime+=dt;
     this.time+=dt;
     this.power=Math.max(0,this.power-46*dt);
     for (let i=this.bursts.length-1;i>=0;i--) {
@@ -263,6 +372,7 @@ export class Effects {
     }
     for (const e of events) {
       if (e.type==='hit' || e.type==='block') {
+        if (e.type==='block' && match.feedback?.blocked) this.blockTime=.001;
         const force=e.type==='block' ? 1 : e.move==='special' ? 7 : e.move==='kick' ? 4 : 3;
         this.power=Math.max(this.power,force);
         this.bursts.push({e,age:0,life:e.move==='special' ? .31 : .23});
@@ -276,6 +386,9 @@ export class Effects {
   }
 
   behind(c,match) {
+    const kind=match.aura;
+    if (Object.hasOwn(auraColors,kind)) aura(c,match.fighters[0],kind,this.motion?.matches?0:this.time);
+    celebration(c,match,!!this.motion?.matches);
     if (this.motion?.matches) return;
     for (const f of match.fighters) {
       c.save();
@@ -293,6 +406,9 @@ export class Effects {
 
   front(c,match) {
     const reduced=!!this.motion?.matches;
+    if (match.phase==='fight' && (match.shield || (match.feedback?.blocked && this.blockTime<.38))) {
+      barrier(c,match.fighters[0],reduced?0:this.time,reduced?0:this.blockTime/.38);
+    }
     if (!reduced) for (const f of match.fighters) {
       if (f.action!=='special') continue;
       c.save();

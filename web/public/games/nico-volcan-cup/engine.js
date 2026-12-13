@@ -35,7 +35,7 @@ function fighter(id, side) {
   const arm = 156 + 11 * reach;
   return {
     id, side, x: side ? 811 : 389, y:FLOOR, dir:side ? -1 : 1, vx:0, vy:0,
-    hp:100, energy:50, action:'idle', progress:0, walk:0, air:false, combo:0,
+    hp:100, maxHp:100, energy:50, action:'idle', progress:0, walk:0, air:false, combo:0,
     height:id === 0 ? 245 : 300, speed:225 + 33 * speed, radius:id === 0 ? 57 : 69,
     moves:{
       punch:{ duration:.37 - .018 * speed, damage:4 + power, reach:arm,      dash:[16,.08,.33] },
@@ -79,6 +79,7 @@ export class Match {
     this.random = random;
     this.timed = true;
     this.roundDuration = 2.2;
+    this.winsNeeded = 2;
     this.wins = [0, 0];
     this.round = 0;
     this.remainder = 0;
@@ -136,7 +137,7 @@ export class Match {
         this.gravity(f);
       }
       if (this.phase === 'round' && this.phaseTime >= this.roundDuration - 1e-8) {
-        if (this.wins.includes(2)) {
+        if (this.wins.includes(this.winsNeeded)) {
           this.phase = 'end';
           this.phaseTime = 0;
           this.emit('end', this.fighters[this.winner]);
@@ -317,9 +318,13 @@ export class Match {
     return Math.max(1, Math.round(data.damage * Math.max(.7, 1 - f.combo * .07)));
   }
 
+  perfectGuard(target) {
+    return target.action === 'guard' && target.age < .11;
+  }
+
   resolve({f,target,move,data,dir,y}) {
     const special = move === 'special';
-    const perfect = target.action === 'guard' && target.age < .11;
+    const perfect = this.perfectGuard(target);
     const block = target.action === 'guard' && (!data.breaker || perfect);
     let damage;
     if (block) {
