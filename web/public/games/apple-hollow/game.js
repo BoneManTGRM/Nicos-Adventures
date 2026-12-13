@@ -6,19 +6,19 @@
   // Apple trails follow the same line as the openings the player aims for.
   const stages = [
     {name:'Lantern Orchard', length:75, goal:20, pace:1, legs:[
-      ['Apple Row',      '29p 70b 43f 68m 32p'],
-      ['Honey Hill',     '73p 46d 30f 67b 40m 57d'],
-      ['Lantern Bend',   '32b 66m 54d 42f 71p 36m 52d']
+      ['Apple Row',      '29p 76c 43f 68m 24s'],
+      ['Honey Hill',     '76s 46d 30f 76c 40m 57d'],
+      ['Lantern Bend',   '24c 66m 54d 42f 76s 36m 52d']
     ]},
     {name:'Bramble Brook', length:87, goal:28, pace:1.09, legs:[
-      ['Fern Banks',     '68b 31m 49d 60f 32p 67m 47d'],
-      ['Stone Arches',   '32p 54d 66m 38f 68b 44d 29m 67p'],
-      ['Silver Rapids',  '68m 48d 29b 60m 74f 38p 57d 31m 48d']
+      ['Fern Banks',     '76c 31m 49d 60f 24s 67m 47d'],
+      ['Stone Arches',   '24s 54d 66m 38f 76c 44d 29m 76s'],
+      ['Silver Rapids',  '68m 48d 24c 60m 74f 24s 57d 31m 48d']
     ]},
     {name:'Moonrise Canopy', length:99, goal:36, pace:1.18, legs:[
-      ['Dusk Garden',    '35m 69p 45d 27b 46f 73m 51d 33p 69m'],
-      ['Night Bloom',    '68b 43d 28p 60m 74f 47d 27m 56d 66p 35b'],
-      ['Starfall Ridge', '35p 69m 50d 27b 45d 64f 72m 44d 29p 64m 53d']
+      ['Dusk Garden',    '35m 76s 45d 24c 46f 73m 51d 24s 69m'],
+      ['Night Bloom',    '76c 43d 24s 60m 74f 47d 27m 56d 76s 24c'],
+      ['Starfall Ridge', '24s 69m 50d 24c 45d 64f 72m 44d 24s 64m 53d']
     ]}
   ];
   const feats = [
@@ -325,9 +325,11 @@
             place('thorn',time,lane+side*.326,{hazard:side<0?'pod':'briar',pair:side,opening:lane});
           }
         }else{
-          const kind={p:'pod',b:'briar',m:'moth'}[choice];
+          // Center crossings force a change in altitude even on tall screens.
+          const crossing=choice==='c'||choice==='s';
+          const kind={p:'pod',b:'briar',m:'moth',c:'briar',s:'pod'}[choice];
           const offset=kind==='moth'?.41:.34;
-          place('thorn',time,lane+sign*offset,{hazard:kind,opening:lane});
+          place('thorn',time,crossing?.5:lane+sign*offset,{hazard:kind,opening:lane});
         }
         path.push({time,lane});
       }
