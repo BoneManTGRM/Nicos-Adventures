@@ -3,18 +3,22 @@ import { expect, test } from "@playwright/test";
 test.use({ serviceWorkers: "block" });
 
 test("a favorite follows the player between home and the arcade in both languages", async ({ page }, info) => {
-  await page.goto("/");
+  const es = info.project.metadata.language === "es-MX";
+  await page.goto(es ? "/?lang=en" : "/?lang=es-MX");
   const shelf = page.locator(".world-game-shelf");
-  const heart = page.getByRole("button", { name: /^(Favorite|Favorito) · Apple Hollow$/ });
-  await expect(heart).toHaveAttribute("aria-pressed", "false");
-  await heart.click();
-  await expect(heart).toHaveAttribute("aria-pressed", "true");
+  const favorite = (spanish: boolean) => page.getByRole("button", {
+    name: spanish ? "Favorito · Valle Manzana" : "Favorite · Apple Hollow", exact: true,
+  });
+  const original = favorite(!es);
+  await expect(original).toHaveAttribute("aria-pressed", "false");
+  await original.click();
+  await expect(original).toHaveAttribute("aria-pressed", "true");
 
   const language = page.locator(".world-lang");
-  const es = info.project.metadata.language === "es-MX";
   await language.click();
+  const heart = favorite(es);
+  await expect(heart).toHaveAttribute("aria-pressed", "true");
   const all = shelf.getByRole("button", { name: es ? "Todos los juegos" : "All games" });
-  if (!(await all.isVisible())) await language.click();
   await all.click();
   await page.reload();
   await page.getByRole("button", { name: es ? "Favoritos" : "Favorites", exact: true }).click();
@@ -69,7 +73,7 @@ test("featured games can be paged on desktop and reached on phones", async ({ pa
 
 test("different local players see their own favorites", async ({ page }) => {
   await page.goto("/");
-  const apple = page.getByRole("button", { name: /^(Favorite|Favorito) · Apple Hollow$/ });
+  const apple = page.getByRole("button", { name: /^(Favorite · Apple Hollow|Favorito · Valle Manzana)$/ });
   const profile = page.locator(".world-profile");
   await apple.click();
   await expect(apple).toHaveAttribute("aria-pressed", "true");

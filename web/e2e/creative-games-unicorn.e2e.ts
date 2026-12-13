@@ -24,7 +24,7 @@ test('the real site unicorn is painted in the game, portrait and card; poses and
   } as CanvasRenderingContext2D['drawImage'];
  });
  await enterArcade(page,info);
- await expect(page.locator('.cg-unicorn-card img')).toHaveAttribute('src',/unicorn-prance-v2/);
+ await expect(page.locator('[data-game="rainbow-kingdom"] img.ac-unicorn')).toHaveAttribute('src',/unicorn-prance-v2/);
  await page.getByTestId('open-rainbow-kingdom').click();await expect(page.getByTestId('kingdom-ride')).toBeVisible();
  const portrait=page.locator('.cg-intro > canvas');await expect(portrait).toHaveAttribute('data-test-unicorn-source',/unicorn-turn-v2/);
  const palettes:string[]=[];
