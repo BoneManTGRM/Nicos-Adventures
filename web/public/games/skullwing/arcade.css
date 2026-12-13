@@ -62,7 +62,7 @@ body {
 #menu .cover {
   border-radius: 19px;
   min-height: 0;
-  height: clamp(224px, min(26vw, 100svh - 505px), 354px);
+  height: clamp(210px, min(26vw, 100svh - 550px), 354px);
   box-shadow: inset 0 0 0 1px #fff3;
   display: flex;
   align-items: center;
@@ -144,6 +144,22 @@ body {
   --acid: #efa4ff;
   --sky: url(orbit.webp);
 }
+#app[data-monster='axel'] {
+  --acid: #5affce;
+  --sky: url(canopy.webp);
+}
+#app[data-monster='crocwing'] {
+  --acid: #d5a5ff;
+  --sky: url(orbit.webp);
+}
+#app[data-monster='pip'] {
+  --acid: #ffce50;
+  --sky: url(coral.webp);
+}
+#app[data-monster='pip'] #menu h1 {
+  font-size: 24cqw;
+}
+#menu .cover:has(#challengerPoster:not([hidden])) .cover-art,
 #menu .cover:has(#titanPoster:not([hidden])) .cover-art {
   background-image: linear-gradient(120deg, #100a3a88, transparent), var(--sky);
 }
@@ -177,7 +193,7 @@ body {
   gap: 7px;
   font-size: clamp(13px, 1.15vw, 16px);
   text-align: left;
-  min-height: 56px;
+  min-height: 52px;
   line-height: 1.07;
   border-radius: 12px;
   font-weight: 950;
@@ -209,6 +225,15 @@ body {
 }
 #menu #fighters #voidveil:before {
   background: #58235d url(titans.webp) 6.8% 80% /620% no-repeat;
+}
+#menu #fighters #axel:before {
+  background: #185f62 url(axel-champion.webp) 66% 5% /220% no-repeat;
+}
+#menu #fighters #crocwing:before {
+  background: #502067 url(crocwing-champion.webp) 75% 18% /190% no-repeat;
+}
+#menu #fighters #pip:before {
+  background: #4e669c url(pip-champion.webp) 50% 1% /104% no-repeat;
 }
 #menu #fighters button[aria-pressed='true'] {
   background: var(--acid);

@@ -7,8 +7,8 @@ export function SkullwingEntry({ es }: { es: boolean }) {
       <div className="starfall-entry__copy">
         <h2 id="skullwing-title">Skullwing</h2>
         <p>{es
-          ? "¡Elige entre seis monstruos! Cinderjaw, Frostfang y Voidveil se unen a Skullwing, Nacho y el Hombre de Jengibre. Usa sus superpoderes para derribar torres y vencer a los titanes."
-          : "Pick from six monsters! Cinderjaw, Frostfang and Voidveil join Skullwing, Nacho and the Gingerbread Man. Unleash their superpowers to topple towers and take down titans."}</p>
+          ? "¡Elige entre nueve luchadores! Invoca el escudo de Axel, desata el torbellino de Crocwing o juega con Pip y su chihuahua Churro para derribar torres y vencer a los titanes."
+          : "Choose from nine fighters! Summon Axel’s shield, stir up a tornado with Crocwing, or play as Pip and send his Chihuahua Churro bouncing through towers and titans."}</p>
         <a data-testid="open-skullwing" href={es ? "/games/skullwing/?lang=es-MX" : "/games/skullwing/?lang=en"}>
           {es ? "Jugar Skullwing" : "Play Skullwing"}
         </a>

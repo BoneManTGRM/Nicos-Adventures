@@ -1,3 +1,4 @@
+import { bodyType } from './fighters.mjs';
 const ramp=n=>{const t=Math.max(0,Math.min(1,n));return t*t*(3-2*t);};
 
 // The body uses the same pelvis pivot on the street and wall. All movement
@@ -38,7 +39,7 @@ export function climbSocket(body,x,y) {
 
 export function climbMouth(a,monster) {
   const ape=monster==='skullwing';
-  const mouth=climbSocket(climbBody(a,monster),ape?68:monster==='cinderjaw'?40:10,ape?-96:-116);
+  const mouth=climbSocket(climbBody(a,monster),ape?68:bodyType(monster)==='cinderjaw'?40:10,ape?-96:-116);
   return {x:mouth.x,y:-mouth.y};
 }
 

@@ -2,7 +2,7 @@ import {punchBlock} from './block-items.mjs';
 import {releaseWall,toggleWallGrip,climbWall} from './climb.mjs';
 import {makeAirPatrol,stepPlanes} from './planes.mjs';
 import {isFighter} from './fighters.mjs';
-import {advanceCast,beginCast,warpStep,strideLength,specials} from './hunt.mjs';
+import {advanceCast,beginCast,churroHits,warpStep,strideLength,specials} from './hunt.mjs';
 import {makeRooms,punchRoomTarget,openRoom,clearRooms} from './residents.mjs';
 import {grabSpecial,liftOrThrow,releaseHaul,punchPeople,stepHauls,chooseHeld,attackThrows} from './nacho-moves.mjs';
 import {makePedestrians,stepPedestrians} from './pedestrians.mjs';
@@ -65,14 +65,15 @@ function hitBuilding(s,b,amount,direction,worldX,height,style,chunk) {
   b.hp=remaining; b.impact=1; b.tilt=direction; s.charge=clamp(s.charge+.05,0,1);
   b.hitX=clamp(worldX-b.x,-b.w*.49,b.w*.49);b.hitY=clamp(height,4,b.h-2);
   b.breakStyle=style;b.damageSites.push({x:b.hitX,y:b.hitY,side:Math.sign(b.hitX)||-direction,chunk});
-  emit(s,'hit',{b,x:b.x+b.hitX,y:b.hitY,direction,style});s.score+=8;
+  const monster=style==='ultimate'?s.cast.monster:s.monster;
+  emit(s,'hit',{b,x:b.x+b.hitX,y:b.hitY,direction,style,monster});s.score+=8;
   if(style!=='ultimate')s.fury=Math.min(100,s.fury+(b.hp===0?18:3));
   if(b.hp===0){
     clearRooms(b);
     b.fall=.0001;b.fallDir=direction||1;s.cleared++;s.combo=s.chainClock>0?s.combo+1:1;
     s.maxCombo=Math.max(s.combo,s.maxCombo);s.chainClock=7;
     s.score+=100*s.combo+b.collapsePoints+(b.landmark?250:0);
-    emit(s,'collapse',{b,direction:b.fallDir,style,combo:s.combo});
+    emit(s,'collapse',{b,direction:b.fallDir,style,combo:s.combo,monster});
     if(s.run&&s.cleared<s.buildings.length&&style!=='stomp'){
       for(const a of new Set([s.actor,s.run.partner?.actor,s.run.first])){
         if(a&&a.y>=68&&(a.cling?.building===b||a.support===b)){
@@ -176,22 +177,43 @@ function swing(s,bellyFlop=false) {
 }
 const cityPowers = {
   skullwing:{radius:254,damage:8}, nacho:{radius:216,damage:10}, gingerbread:{radius:282,damage:6},
-  cinderjaw:{radius:177,damage:4}, frostfang:{radius:258,damage:6}, voidveil:{radius:180,damage:9}
+  cinderjaw:{radius:177,damage:4}, frostfang:{radius:258,damage:6}, voidveil:{radius:180,damage:9},
+  axel:{radius:213,damage:9}, crocwing:{radius:180,damage:3}, pip:{radius:64,damage:6}
 };
-function powerHit(s){
-  const {monster,face,center,radius}=s.cast;
+// Choose a compact route once so a tower falling mid-pounce never teleports Churro.
+function pounceTargets(s){
+  const {x,y,face}=s.cast;
+  const nearby=s.buildings.filter(b=>b.hp&&Math.abs(b.x-x)<=245+b.w/2)
+    .sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x)).slice(0,3)
+    .sort((a,b)=>face*(a.x-b.x));
+  const path=nearby.length===3?[0,1,2,1,0]:nearby.length===2?[0,1,0,1,0]:[0,0,0,0,0];
+  return churroHits.map((_,i)=>{
+    const b=nearby[path[i]];
+    const at=b?b.x+(i%2?16:-16)*face:x+(i%2?154:72)*face;
+    const height=b?Math.min(y,b.h-54):0;
+    return {x:clamp(at,26,s.length-26),y:height+(i%2?46:8)};
+  });
+}
+function powerHit(s,pounce){
+  const {monster,face,radius}=s.cast;
+  const center=pounce?.x??s.cast.center;
+  const pull=monster==='crocwing';
   for(const b of s.buildings){
     if(!b.hp || Math.abs(center-b.x)>radius+b.w*.5)continue;
     if(monster==='frostfang')b.frozenUntil=s.time+4;
-    hitBuilding(s,b,cityPowers[monster].damage,Math.sign(b.x-center)||face,center,b.h*.68,'ultimate');
+    const dir=Math.sign(b.x-center)||face;
+    hitBuilding(s,b,cityPowers[monster].damage,pull?-dir:dir,center,pounce?.y??b.h*.68,'ultimate');
   }
-  hitTraffic(s,center,10,radius,4,0);
+  hitTraffic(s,center,pounce?.y??10,radius,4,0);
+  if(pull)disruptDrone(s,center,104,radius);
 }
 function cityPower(s){
   const cast=beginCast(s), a=s.actor;
   const {monster,x,y,face}=cast;
   cast.center=x;
   cast.radius=cityPowers[monster].radius;
+  if(monster==='pip')cast.pounces=pounceTargets(s);
+  if(monster==='crocwing')cast.center=clamp(x+72*face,26,s.length-26);
   if(monster==='voidveil'){
     // Aim the rift down the street. At the city limits, travel back into play.
     const dir=(face===1?s.length-24-x:x-26)<88?-face:face;
@@ -212,8 +234,15 @@ function cityPower(s){
   if(monster==='gingerbread'&&s.defense)s.defense.hp=Math.min(s.defense.maxHp,s.defense.hp+1);
   if(monster!=='nacho')s.charge=1;
   emit(s,'ultimate',{x,y:y+60});
-  powerHit(s);
+  if(monster!=='pip')powerHit(s);
 }
+const roarStats = {
+  cinderjaw: {speed:320,radius:158,force:3},
+  voidveil: {speed:645,radius:314},
+  axel: {speed:540,radius:136,force:4},
+  crocwing: {speed:580,radius:270,pull:true},
+  pip: {speed:610,radius:192},
+};
 export function press(s,action,input={}){
   if(s.done || s.outcome || s.finishWait>0) return;
   const a=s.actor;
@@ -263,11 +292,12 @@ export function press(s,action,input={}){
   }
   if(action==='flop' && s.monster==='gingerbread' && !a.grounded) swing(s,true);
   if(action==='roar' && s.charge>=.999 && !a.dive){
-    const blaze=s.monster==='cinderjaw', pulse=s.monster==='voidveil';
-    s.charge=0;a.roar=1;s.waves.push({
+    // Pip's quick honk takes less charge than a full roar.
+    s.charge=s.monster==='pip'?.35:0;
+    a.roar=1;s.waves.push({
       x:a.x,y:a.y+68,age:0,hit:new Set(),vehicles:new Set(),
-      color:specials[s.monster][2],speed:pulse?645:blaze?320:470,radius:pulse?314:blaze?158:225,
-      force:blaze?3:2,chill:s.monster==='frostfang'
+      color:specials[s.monster][2],speed:470,radius:225,force:2,
+      chill:s.monster==='frostfang',...roarStats[s.monster]
     });
     emit(s,'roar',{x:a.x,y:a.y+68});
   }
@@ -316,7 +346,8 @@ export function step(s,input,dt) {
       const dx=Math.max(0,Math.abs(b.x-wave.x)-b.w/2),dy=Math.max(0,wave.y-b.h);
       if(Math.hypot(dx,dy)<Math.min(wave.radius,wave.age*wave.speed)){
         if(wave.chill)b.frozenUntil=Math.max(b.frozenUntil||0,s.time+2);
-        wave.hit.add(b);hitBuilding(s,b,wave.force,Math.sign(b.x-wave.x)||a.face,wave.x,wave.y,'roar');
+        const dir=Math.sign(b.x-wave.x)||a.face;
+        wave.hit.add(b);hitBuilding(s,b,wave.force,wave.pull?-dir:dir,wave.x,wave.y,'roar');
       }
     }
     const radius=Math.min(wave.radius-5,wave.age*wave.speed);

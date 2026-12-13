@@ -67,7 +67,7 @@ function stamp(c, tile, x, y, angle, scale, length = scale) {
 
 // Solve the elbow or hock, keeping the toe planted while the body travels.
 // Allow slight extension at full reach instead of disconnecting from a prop.
-function leg(c, tiles, front, near, joint, paw) {
+function leg(front, joint, paw) {
   const dx = paw.x - joint.x, dy = paw.y - joint.y;
   const length = Math.max(1, Math.hypot(dx, dy));
   const upper = front ? 32 : 34, lower = front ? 39 : 33;
@@ -78,10 +78,13 @@ function leg(c, tiles, front, near, joint, paw) {
   const angle = Math.atan2(dy, dx);
   const kneeX = joint.x + (along * dx - offset * dy) / length;
   const kneeY = joint.y + (along * dy + offset * dx) / length;
-  const scale = (near ? 1 : .87) * (front ? .41 : .45);
-  stamp(c, tiles[1], kneeX, kneeY, angle - Math.atan2(offset, length - along), scale, Math.hypot(offset, length - along));
-  stamp(c, tiles[0], joint.x, joint.y, angle + Math.atan2(offset, along), scale, Math.hypot(offset, along));
-  stamp(c, tiles[2], paw.x, paw.y, paw.angle, scale);
+  return {
+    joint, paw, kneeX, kneeY,
+    upperAngle: angle + Math.atan2(offset, along),
+    lowerAngle: angle - Math.atan2(offset, length - along),
+    upperLength: Math.hypot(offset, along),
+    lowerLength: Math.hypot(offset, length - along),
+  };
 }
 
 // Diagonal pairs alternate in a trot. The swing returns to ground at the
@@ -168,8 +171,8 @@ function clawMarks(c, x, strike) {
   c.restore();
 }
 
-export function drawFrostfang(c, a, time, reduced, atlas) {
-  coat ??= cutCoat(atlas);
+// Both feline fighters share the same paw contacts and carry sockets.
+export function catPose(a, time, reduced) {
   const air = a.flight, dive = a.slamDrive, roar = Math.sin(Math.PI * a.roar);
   const walk = ease(a.walk / .82) * (1 - air);
   const stride = Math.sin(a.stride), bounce = Math.cos(2 * a.stride);
@@ -207,7 +210,6 @@ export function drawFrostfang(c, a, time, reduced, atlas) {
   }
 
   function limb(front, near) {
-    const tiles = front ? (near ? coat.fore : coat.farFore) : (near ? coat.hind : coat.farHind);
     const side = near ? 1 : -1;
     const joint = front ? socket(near ? 8 : 35, near ? -5 : 1) : socket(near ? -34 : -21, 2);
     const offset = (front === near ? 0 : .5) + (front ? 0 : .045);
@@ -252,9 +254,23 @@ export function drawFrostfang(c, a, time, reduced, atlas) {
       }
     }
     const target = transition((front ? 1 : 3) + Number(near), paw.x, paw.y, roll);
-    leg(c, tiles, front, near, joint, target);
+    return leg(front, joint, target);
   }
+  return { bodyX, bodyY, tilt, socket, limb, wall, edge, breath, walk, bounce, sway, leap, dive, roar, feed, strike, attack };
+}
 
+export function drawFrostfang(c, a, time, reduced, atlas) {
+  coat ??= cutCoat(atlas);
+  const pose = catPose(a, time, reduced);
+  const { bodyX, bodyY, tilt, socket, wall, edge, breath, walk, bounce, sway, leap, roar, feed, strike } = pose;
+  function limb(front, near) {
+    const tiles = front ? (near ? coat.fore : coat.farFore) : (near ? coat.hind : coat.farHind);
+    const { joint, paw, kneeX, kneeY, upperAngle, lowerAngle, upperLength, lowerLength } = pose.limb(front, near);
+    const scale = (near ? 1 : .87) * (front ? .41 : .45);
+    stamp(c, tiles[1], kneeX, kneeY, lowerAngle, scale, lowerLength);
+    stamp(c, tiles[0], joint.x, joint.y, upperAngle, scale, upperLength);
+    stamp(c, tiles[2], paw.x, paw.y, paw.angle, scale);
+  }
   const tail = socket(-46, -4);
   stamp(c, coat.tail, tail.x, tail.y, tilt + .18 * breath + .2 * sway - .48 * leap, .42);
   limb(false, false);

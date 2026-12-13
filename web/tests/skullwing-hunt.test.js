@@ -43,6 +43,10 @@ describe('Titan Hunt', () => {
       s.fury = 100;
       press(s, 'power');
       expect(s.fury).toBe(0);
+      if (monster === 'pip') {
+        expect(health()).toBe(max);
+        for (let i = 0; i < 20; i++) step(s, {}, dt);
+      }
       expect(health()).toBeLessThan(max);
       expect(s.defense.hp).toBe(monster === 'gingerbread' ? 4 : 3);
       const after = health();

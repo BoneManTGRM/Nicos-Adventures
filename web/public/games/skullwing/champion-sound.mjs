@@ -44,7 +44,134 @@ function starfall(tone, crunch) {
   tone(294, 295, 0.53, 0.043, 'triangle', 0.225);
 }
 
+// Open fifths and a slightly flat attack give Axel's horn its brassy lift.
+function horn(tone, pitch, at, duration, level) {
+  tone(pitch * 0.97, pitch, duration, level, 'sawtooth', at);
+  tone(pitch * 1.49, pitch * 1.5, duration, level * 0.8, 'triangle', at + 0.009);
+}
+function runebreak(tone, crunch) {
+  crunch(0.36, 3400, 0.13);
+  tone(182, 36, 0.55, 0.1, 'sine');
+  horn(tone, 147, 0, 0.49, 0.044);
+  horn(tone, 220, 0.145, 0.42, 0.036);
+  horn(tone, 294, 0.29, 0.88, 0.04);
+  // The shield rings out after the blast.
+  tone(110, 49, 0.5, 0.073, 'sine', 0.29);
+  chime(tone, 587, 0.32, 0.028);
+  chime(tone, 880, 0.49, 0.021);
+  chime(tone, 1175, 0.66, 0.015);
+}
+
+// Two rough, beating voices with an octave of bass underneath.
+function growl(tone, pitch, at, duration, level) {
+  tone(pitch, pitch * 0.42, duration, level, 'sawtooth', at);
+  tone(pitch * 1.09, pitch * 0.43, duration, level * 0.72, 'sawtooth', at + 0.008);
+  tone(pitch / 2, pitch * 0.23, duration, level * 1.65, 'sine', at);
+}
+function vortex(tone, crunch) {
+  crunch(0.54, 2100, 0.14);
+  growl(tone, 176, 0, 0.58, 0.052);
+  growl(tone, 204, 0.2, 0.73, 0.038);
+  // Each pass of the vortex whips past at a higher pitch.
+  [0, 0.2, 0.4, 0.6].forEach((at, n) => {
+    const pitch = 360 + n * 180;
+    tone(pitch, pitch * 0.24, 0.37, 0.027, 'triangle', at);
+    tone(140, pitch, 0.24, 0.019, 'sine', at);
+  });
+  growl(tone, 142, 0.72, 0.42, 0.048);
+}
+
+// A clipped intake, a falling yap and a brief high overtone for Churro.
+function yip(tone, pitch, at, level) {
+  tone(pitch * 0.48, pitch * 1.15, 0.074, level, 'triangle', at);
+  tone(pitch, pitch * 0.32, 0.145, level * 0.78, 'sawtooth', at + 0.027);
+  tone(pitch * 1.97, pitch * 0.68, 0.103, level * 0.39, 'sine', at + 0.03);
+}
+function churroRush(tone, crunch) {
+  crunch(0.26, 2800, 0.085);
+  tone(200, 46, 0.37, 0.09, 'sine');
+  tone(740, 1360, 0.16, 0.031, 'triangle');
+  yip(tone, 720, 0.016, 0.039);
+}
+
+function challengerSound(id, event, tone, crunch) {
+  const goat = id === 'axel', croc = id === 'crocwing';
+  switch (event.kind) {
+    case 'ultimate':
+      if (goat) runebreak(tone, crunch);
+      else if (croc) vortex(tone, crunch);
+      else churroRush(tone, crunch);
+      break;
+    case 'churroHit':
+      // Follow the actual pounces so the flurry stops on a knockout or pause.
+      yip(tone, (event.face < 0 ? 870 : 712) + Math.min(205, (event.y ?? 0) * 1.5), 0, 0.039);
+      tone(151, 48, 0.17, 0.06, 'triangle');
+      break;
+    case 'runeBlock':
+      crunch(0.15, 4800, 0.079);
+      tone(294, 116, 0.29, 0.05, 'triangle');
+      chime(tone, 1175, 0.01, 0.032);
+      chime(tone, 587, 0.1, 0.026);
+      break;
+    case 'swing':
+      if (!event.hit) {
+        tone(goat ? 670 : croc ? 188 : 430, 85, 0.14, 0.023, 'triangle');
+      } else if (goat) {
+        crunch(0.094, 3900, 0.078);
+        tone(186, 44, 0.24, 0.068, 'sine');
+        tone(event.hand ? 880 : 660, 578, 0.18, 0.028, 'triangle', 0.013);
+        tone(1810, 1710, 0.105, 0.012, 'sine');
+      } else if (croc) {
+        crunch(0.091, 1550, 0.067);
+        growl(tone, event.hand ? 182 : 146, 0, 0.19, 0.03);
+      } else {
+        tone(245, 71, 0.16, 0.053, 'triangle');
+        tone(event.hand ? 530 : 390, 877, 0.111, 0.024, 'sine', 0.033);
+      }
+      break;
+    case 'leap':
+    case 'flap': {
+      const pitch = event.kind === 'leap' ? 147 : 220;
+      if (goat) tone(pitch, pitch * 2, 0.23, 0.033, 'triangle');
+      else if (croc) {
+        crunch(0.24, 1780, 0.066);
+        tone(pitch, 76, 0.24, 0.044, 'triangle');
+      } else tone(pitch * 2, pitch * 5, 0.22, 0.032, 'sine');
+      break;
+    }
+    case 'dive':
+      if (goat) tone(660, 73, 0.31, 0.035, 'sawtooth');
+      else if (croc) growl(tone, 260, 0, 0.31, 0.027);
+      else tone(1320, 180, 0.29, 0.032, 'triangle');
+      break;
+    case 'stomp':
+      crunch(0.28, goat ? 3510 : croc ? 1410 : 2460, 0.11);
+      tone(142, 33, 0.43, 0.097, 'sine');
+      if (goat) horn(tone, 147, 0.045, 0.41, 0.033);
+      else if (croc) growl(tone, 164, 0.053, 0.34, 0.033);
+      else yip(tone, 727, 0.092, 0.03);
+      break;
+    case 'roar':
+      if (goat) {
+        horn(tone, 147, 0, 0.49, 0.044);
+        horn(tone, 220, 0.13, 0.59, 0.041);
+      } else if (croc) {
+        growl(tone, 149, 0, 0.38, 0.038);
+        growl(tone, 217, 0.11, 0.62, 0.05);
+      } else {
+        tone(359, 918, 0.2, 0.046, 'triangle');
+        yip(tone, 822, 0.14, 0.039);
+        yip(tone, 685, 0.31, 0.039);
+      }
+      break;
+    default:
+      return false;
+  }
+  return true;
+}
+
 export function championSound(id, event, tone, crunch) {
+  if (id === 'axel' || id === 'crocwing' || id === 'pip') return challengerSound(id, event, tone, crunch);
   const wing = id === 'skullwing', nacho = id === 'nacho';
   if (!wing && !nacho && id !== 'gingerbread') return false;
   switch (event.kind) {

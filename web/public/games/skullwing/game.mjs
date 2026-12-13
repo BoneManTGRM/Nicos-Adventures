@@ -8,7 +8,7 @@ import {preloadSkullwing} from './skullwing-art.mjs';
 import {preloadJoints} from './jointed-motion.mjs';
 import {preloadNacho} from './nacho-art.mjs';
 import {cities} from './cities.mjs';
-import {fighters,isFighter,titanFighters} from './fighters.mjs';
+import {fighters,isFighter,titanFighters,challengers,challengerImage} from './fighters.mjs';
 import {newCity,step,press} from './simulation.mjs';
 import {Renderer,captureMotion} from './renderer.mjs';
 import {attackThrows} from './nacho-moves.mjs';
@@ -177,7 +177,10 @@ function profile(){
     gingerbread:[t('GINGERBREAD','HOMBRE DE'),t('MAN','JENGIBRE'),t('Candy brawler','Puño de dulce'),t('Rain down stars and restore a heart.','Lanza estrellas y recupera un corazón.')],
     cinderjaw:['CINDER','JAW',t('Magma brute','Furia volcánica'),t('Blast foes with three lava bursts.','Lanza tres explosiones de lava.')],
     frostfang:['FROST','FANG',t('Glacier cat','Felino polar'),t('Freeze defenses and weaken towers.','Congela defensas y debilita torres.'),t('Block one hit and strike back with ice.','Bloquea un golpe y contraataca con hielo.')],
-    voidveil:['VOID','VEIL',t('Rift walker','Ser del vacío'),t('Tear through towers in a single dash.','Atraviesa torres en un solo impulso.'),t('Warp to the titan and recharge Dash.','Aparece junto al titán y recarga Esquiva.')]
+    voidveil:['VOID','VEIL',t('Rift walker','Ser del vacío'),t('Tear through towers in a single dash.','Atraviesa torres en un solo impulso.'),t('Warp to the titan and recharge Dash.','Aparece junto al titán y recarga Esquiva.')],
+    axel:['','AXEL',t('Rune keeper','Guardián rúnico'),t('Blast nearby towers and block the next hit.','Sacude las torres y bloquea el siguiente golpe.'),t('Strike the titan and shield yourself for one hit.','Ataca al titán y bloquea el siguiente golpe.')],
+    crocwing:['CROC','WING',t('Sky predator','Rey del cielo'),t('Rip through towers with a four-hit tornado.','Azota las torres con un tornado de cuatro golpes.'),t('Stun the titan with a swirling tornado.','Aturde al titán con un tornado.')],
+    pip:['PIP &','CHURRO',t('Polar duo','Dúo polar'),t('Unleash Churro for five wild pounces.','Suelta a Churro para dar cinco saltos feroces.')]
   }[monster];
 }
 function powerTip(hunting=false){
@@ -331,6 +334,7 @@ function fighterImage(id){
   if(id==='skullwing')return preloadSkullwing();
   if(id==='nacho')return preloadNacho();
   if(id==='gingerbread')return preloadJoints(id);
+  if(challengers.includes(id))return challengerImage(id,true);
   if(atlas.complete&&!atlas.naturalWidth)atlas.src=new URL('./titans.webp',import.meta.url).href;
   return atlas;
 }
@@ -349,8 +353,8 @@ function updateFighter(){
   el('fighters').setAttribute('aria-label',t('Choose your monster','Elige tu monstruo'));
   for(const id of fighters)el(id).setAttribute('aria-pressed',String(id===monster));
   el('heroTitle').setAttribute('aria-label',el(monster).textContent);
-  el('heroFirst').hidden=nacho;
   const [first,last]=profile();
+  el('heroFirst').hidden=!first;
   el('heroFirst').textContent=first;
   el('heroLast').textContent=last;
   paintPoster();
@@ -359,6 +363,9 @@ function updateFighter(){
   const poster=el('gingerbreadPoster');
   if(cookie&&!poster.hasAttribute('src'))poster.src='./gingerbread-champion.webp';
   poster.hidden=!cookie;
+  const guest=el('challengerPoster');
+  guest.hidden=!challengers.includes(monster);
+  if(!guest.hidden)guest.src='./'+monster+'-champion.webp';
   fighterImage(monster);
   el('chargeBar').hidden=nacho;
   const flop=buttons.get('flop');
@@ -401,6 +408,12 @@ function setHint(intro=false){
     else hint(t(touch?'Tap Eat or Throw.':'Press E to eat or F to throw.',touch?'Toca Comer o Lanzar.':'Pulsa E para comer o F para lanzar.'),6);
     return;
   }
+  if(intro&&challengers.includes(monster)){
+    const name=t(...specials[monster]);
+    hint(t(touch?'Smash towers, then tap '+name+' at 100%!':'Smash towers, then press Q at 100% for '+name+'!',
+      touch?'¡Golpea torres y toca '+name+' al llegar al 100%!':'¡Golpea torres y pulsa Q al llegar al 100% para usar '+name+'!'),7);
+    return;
+  }
   if(intro&&!city.defense){
     hint(t(touch?'Press ↑ by a tower to climb. Smash a lit window, then tap Grab.':'↑ or W climbs a tower. Smash a lit window with X, then grab with E.',
       touch?'Pulsa ↑ junto a una torre para trepar. Rompe una ventana iluminada y toca Agarrar.':'↑ o W para trepar. Rompe una ventana iluminada con X y agarra al residente con E.'),7);
@@ -420,7 +433,7 @@ function setHint(intro=false){
   else if(helpStage===0)hint(t(touch?'Grab a person or car. Jump, then tap Meteor in the air.':'E grabs people, F grabs cars, R rips walls. Jump with Space and press X for Meteor.',touch?'Agarra personas o autos. Salta y toca Meteoro en el aire.':'E agarra personas, F autos y R arranca muros. Salta con Espacio y pulsa X para Meteoro.'),8);
   else if(helpStage===1)hint(t(touch?'Tap Flap twice to fly. Hold it to glide.':'Tap Space twice to fly. Hold it to glide.',touch?'Toca Volar dos veces. Mantenlo para planear.':'Pulsa Espacio dos veces. Mantenlo para planear.'),6);
   else if(helpStage===2)hint(t(touch?'Tap Smash in midair to dive.':'Press X in midair to dive.',touch?'Toca Golpe en el aire para caer con fuerza.':'Pulsa X en el aire para caer con fuerza.'),5);
-  else if(titanFighters.includes(monster))hint(citySkill(touch),6);
+  else if(titanFighters.includes(monster)||challengers.includes(monster))hint(citySkill(touch),6);
   else hint(t(touch?'Roar shakes every nearby building.':'Press C to roar through nearby buildings.',touch?'Ruge para sacudir los edificios cercanos.':'Pulsa C para sacudir los edificios cercanos.'),6);
 }
 function citySkill(touch){
@@ -428,7 +441,10 @@ function citySkill(touch){
   const effect={
     cinderjaw:t('Blast nearby towers.','Daña las torres cercanas.'),
     frostfang:t('Freeze towers for double punch damage.','Congela las torres para golpear el doble de fuerte.'),
-    voidveil:t('Hit distant towers with a shockwave.','Golpea torres lejanas con una onda.')
+    voidveil:t('Hit distant towers with a shockwave.','Golpea torres lejanas con una onda.'),
+    axel:t('Hit nearby towers extra hard.','Golpea más fuerte a corta distancia.'),
+    crocwing:t('Pull distant towers inward.','Atrae las torres más lejanas.'),
+    pip:t('Blast towers with a quick-charging honk.','Sacude las torres y recarga más rápido.')
   };
   return action+' · '+effect[monster];
 }
@@ -521,7 +537,7 @@ function updateGrabButton(){
     person.setAttribute('aria-disabled',String(clinging||!!held&&!tossing));
     person.classList.toggle('carrying',tossing);
   }else{
-    const name={cinderjaw:t('Blaze','Llama'),frostfang:t('Chill','Frío'),voidveil:t('Pulse','Pulso')}[monster]||t('Roar','Rugir');
+    const name={cinderjaw:t('Blaze','Llama'),frostfang:t('Chill','Frío'),voidveil:t('Pulse','Pulso'),axel:t('Rune','Runa'),crocwing:t('Gust','Ráfaga'),pip:t('Honk','Grito')}[monster]||t('Roar','Rugir');
     el('roarName').textContent=name;person.setAttribute('aria-label',name);
     person.classList.remove('carrying');
   }
@@ -797,7 +813,7 @@ function showDialog(which){
       t(touch?'Punch on the ground. Jump, then tap Flop over a car or rooftop. Tap Grab near a car or Walker near a pedestrian. Tap again to throw.':'Move with A/D or the arrows. Space jumps. X punches on the ground or belly flops in the air. E lifts cars and C grabs people. Press the same key again to throw.',
       touch?'Golpea en el suelo. Salta y toca Plancha sobre un auto o un techo. Toca Agarrar cerca de un auto o Peatón junto a alguien en la calle. Toca otra vez para lanzar.':'Muévete con A/D o las flechas. Espacio salta. X golpea en el suelo o hace una plancha en el aire. E levanta autos y C agarra personas. Repite la tecla para lanzar.');
   }
-  if(titanFighters.includes(city.monster)&&!done){
+  if((titanFighters.includes(city.monster)||challengers.includes(city.monster))&&!done){
     el('dialogText').textContent=lost?t('Jump when the amber target locks on.','Salta cuando aparezca la mira ámbar.'):
       t(touch?'Tap Flap twice to fly. Hold to glide. Tap Smash to dive. ':'Move with A/D or arrows. Space to fly, X to smash or dive. ',
         touch?'Toca Volar dos veces para subir. Mantén para planear. Toca Golpe para caer. ':'Muévete con A/D o flechas. Espacio para volar y X para golpear o caer. ')+citySkill(touch);

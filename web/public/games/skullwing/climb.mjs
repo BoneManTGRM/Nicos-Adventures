@@ -1,3 +1,4 @@
+import { bodyType } from './fighters.mjs';
 // The grip belongs to one facade. Releasing the movement controls holds its current height.
 export function releaseWall(city, jumpGrace=false) {
   const actor=city.actor;
@@ -43,7 +44,7 @@ function gripWall(city,descending,announce) {
     return false;
   }
   const {building,side}=face;
-  const wallDistance=city.monster==='skullwing'||city.monster==='frostfang'?47:24;
+  const wallDistance=city.monster==='skullwing'||bodyType(city.monster)==='frostfang'?47:24;
   actor.cling=face;
   actor.x=building.x+side*(building.w/2+wallDistance);
   actor.y=Math.max(actor.y,Math.min(9,building.h*.25));

@@ -18,12 +18,17 @@ import {drawMeteorTrail,drawMeteorImpact} from './meteor-art.mjs';
 import {clamp} from './simulation.mjs';
 
 import {drawHeld} from './held-art.mjs';
+import {behindChallengers,inFrontOfChallengers,pawImpact,rushView} from './challenger-effects.mjs';
+import {challengers,challengerImage} from './fighters.mjs';
+import {drawAxel} from './axel.mjs';
+import {drawCrocwing} from './crocwing.mjs';
+import {drawPip} from './pip.mjs';
 import {drawCinderjaw} from './cinderjaw.mjs';
 import {drawFrostfang} from './frostfang.mjs';
 import {drawVoidveil} from './voidveil.mjs';
 
-const rigs={cinderjaw:drawCinderjaw, frostfang:drawFrostfang, voidveil:drawVoidveil};
-function drawFighter(c,a,time,monster,reduced){
+const rigs={cinderjaw:drawCinderjaw, frostfang:drawFrostfang, voidveil:drawVoidveil,axel:drawAxel,crocwing:drawCrocwing,pip:drawPip};
+function drawFighter(c,a,time,monster,reduced,s){
   const facing=Math.sign(a.yaw??a.face)||a.face;
   // Compress into the pivot, then open the stance in the new direction.
   const pivot=reduced||a.haul?0:1-Math.abs(a.yaw??a.face);
@@ -31,9 +36,11 @@ function drawFighter(c,a,time,monster,reduced){
   if(monster==='gingerbread')drawGingerbread(c,a,time,a.face,reduced);
   else if(monster==='nacho')drawNacho(c,a,time,a.face,reduced);
   else if(monster==='skullwing')drawSkullwing(c,a,time,a.face,reduced);
-  else if(atlas.naturalWidth){
+  else {
+    const sheet=challengerImage(monster)??atlas;
+    if(!sheet.naturalWidth)return;
     c.scale(facing,1);
-    rigs[monster](c,a,time,reduced,atlas);
+    rigs[monster](c,a,time,reduced,sheet,s);
     drawHeld(c,a,facing,time,reduced);
   }
 }
@@ -70,7 +77,9 @@ function interpolate(actor,k){
 // Reserve space for the highest point in the flight cycle, including the
 // raised wings and the cookie's hat. A co-op tag sits above either player.
 function headroom(monster,base) {
-  return monster==='skullwing'?224:monster==='gingerbread'?209:base;
+  if(monster==='crocwing'||monster==='skullwing')return 224;
+  if(monster==='axel'||monster==='pip'||monster==='gingerbread')return 209;
+  return base;
 }
 
 export class Renderer {
@@ -80,7 +89,7 @@ export class Renderer {
     this.sampleSeconds=0;this.sampleFrames=0;this.stableSeconds=0;
     this.reduced=reduced;this.smashFX=new SmashFX(reduced);this.reset();
   }
-  reset(){this.smashFX.clear();this.camera=0;this.blockHeight=470;this.lift=0;this.shake=0;this.parts=[];this.rings=[];this.labels=[];this.frame=0;this.foot=0;this.turnFace=1;}
+  reset(){this.smashFX.clear();this.camera=0;this.blockHeight=470;this.arenaHeight=264;this.lift=0;this.shake=0;this.parts=[];this.rings=[];this.labels=[];this.frame=0;this.foot=0;this.turnFace=1;}
   resize(){
     const box=this.canvas.getBoundingClientRect();if(!box.width||!box.height)return;
     this.maxRatio=Math.min(window.devicePixelRatio||1,1.75);
@@ -117,6 +126,10 @@ export class Renderer {
     if(this.parts.length>205)this.parts.splice(0,this.parts.length-205);
   }
   event(e){
+    if(e.kind==='churroHit'){
+      this.rings.push({type:'paw',x:e.x,y:e.y,dir:e.face,age:0,max:.29});
+      this.shake=Math.max(this.shake,2);
+    }
     if(e.kind==='pickup'){
       this.labels.push({x:e.x,y:e.y,age:0,text:e.item==='zap'?'−1 ♥':e.item==='burger'?'+150 ♥':' +500'});
       this.burst(e.x,e.y,11,e.item==='zap'?'glass':'spark');
@@ -163,22 +176,40 @@ export class Renderer {
       const target=Math.max(470,(peak+(other?16:0))/.845);
       this.blockHeight=Math.max(target,this.blockHeight-dt*245);
     }
-    const factor=s.run?Math.min(this.width/(s.length+72),this.height/this.blockHeight):s.hunt?Math.min(this.width/410,this.height/264):1;
+    // Follow a double jump without cropping the horns or the warning cues.
+    // The slower return keeps the camera stable through an immediate dive.
+    const a=interpolate(s.actor,blend);
+    const room=headroom(s.monster,s.hunt?168:188);
+    if(s.hunt){
+      const needed=a.y+room+26;
+      this.arenaHeight=this.reduced?Math.max(360,needed):Math.max(264,needed,this.arenaHeight-dt*168);
+    }
+    const rush=rushView(s,this.width,this.height);
+    const edges=s.run&&challengers.includes(s.monster)?136:72;
+    const factor=s.run?Math.min(this.width/(s.length+edges),this.height/this.blockHeight):
+      s.hunt?Math.min(this.width/410,this.height/this.arenaHeight):rush?.scale??1;
     const c=this.ctx,W=this.width/factor,H=this.height/factor;if(!W||!H)return;
-    this.frame+=dt;const a=interpolate(s.actor,blend), look=W*.42-clamp(a.vx*.15,-27,27);
+    this.frame+=dt;
+    const trackingWidth=rush?this.width:W;
+    const look=trackingWidth*.42-clamp(a.vx*.15,-27,27);
     // Leave enough street in view for a full wingspan or a sweeping tail at the boundary.
     const margin=96;
-    const target=clamp(a.x-look,-margin,Math.max(0,s.length-W+margin));
+    const target=clamp(a.x-look,-margin,Math.max(0,s.length-trackingWidth+margin));
     if(this.frame===0)this.camera=target;
     this.camera+=(target-this.camera)*(1-Math.exp(-7.5*dt));
     if(s.hunt)this.camera=(410-W)/2;
     if(s.run)this.camera=(s.length-W)/2;
     const base=H*(s.run?.845:s.hunt?.75:H<W*.63?.84:.78);
-    const room=headroom(s.monster,s.hunt?168:188);
     // Keep the rival's feet on screen in the arena during a high jump.
-    const up=s.run?0:s.hunt?clamp(a.y+room-32-base,0,H-base-9):Math.max(0,a.y+room-base);
+    const up=s.run?0:s.hunt?clamp(a.y+room+Math.max(0,a.vy)*.045-base,0,H-base-9):Math.max(0,a.y+room-base);
     this.lift+=(up-this.lift)*(1-Math.exp(-11*dt));
-    const ground=base+this.lift, camera=this.camera,t=s.time;
+    const ground=base+this.lift*(1-(rush?.k??0)),t=s.time;
+    let camera=this.camera;
+    if(rush){
+      const framed=clamp(rush.midpoint-W*.5,-margin,Math.max(0,s.length-W+margin));
+      const normal=camera+(this.width-W)*.5;
+      camera=normal+(framed-normal)*rush.k;
+    }
     this.shake=Math.max(0,this.shake-dt*15);
     c.setTransform(this.pixel,0,0,this.pixel,0,0);
     c.save();c.scale(factor,factor);
@@ -212,6 +243,7 @@ export class Renderer {
     for(const pulse of s.air.flashes)drawAirFlash(c,pulse);
     if(a.dive&&a.diveStyle==='meteor')drawMeteorTrail(c,a,t,this.reduced,s.monster);
     if(s.defense)drawDefense(c,s,this.reduced,'back');
+    behindChallengers(c,s,this.reduced);
     if(s.hunt)drawTitan(c,s,this.reduced);
     drawAura(c,s,this.reduced);
     const partner=s.run?.partner;
@@ -219,7 +251,7 @@ export class Renderer {
       const other=interpolate(partner.actor,blend);
       if(other.dive&&other.diveStyle==='meteor')drawMeteorTrail(c,other,t,this.reduced,partner.monster);
       c.save();c.translate(other.x,-other.y);
-      drawFighter(c,other,t,partner.monster,this.reduced);
+      drawFighter(c,other,t,partner.monster,this.reduced,s);
       c.restore();
     }
     const shadeHeight=a.support?.h||0;
@@ -236,7 +268,7 @@ export class Renderer {
     }
     c.save();c.translate(a.x,-a.y);
     if(s.outcome==='defeat')c.rotate(a.face*Math.min(1,(s.downTime||0)*1.65)*(this.reduced?.13:.52));
-    drawFighter(c,a,t,s.monster,this.reduced);
+    drawFighter(c,a,t,s.monster,this.reduced,s);
     c.restore();
     if(partner){
       c.save();playerTag(c,a,1);playerTag(c,partner.actor,2);c.restore();
@@ -253,8 +285,12 @@ export class Renderer {
     for(const ring of this.rings){
       const k=ring.age/ring.max;c.save();c.translate(ring.x,-ring.y);c.globalAlpha=1-k;
       c.lineWidth=2.6*(1-k)+.6;c.strokeStyle=ring.type==='floor'?'#ffe6a2':'#c1faff';
-      if(ring.type==='meteor')drawMeteorImpact(c,ring,this.reduced);
+      if(ring.type==='paw')pawImpact(c,k,ring.dir,this.reduced);
+      else if(ring.type==='meteor')drawMeteorImpact(c,ring,this.reduced);
       else if(ring.type==='swipe'){
+        if(ring.monster==='axel')c.strokeStyle='#42ffcc';
+        if(ring.monster==='crocwing')c.strokeStyle='#e38dff';
+        if(ring.monster==='pip')c.strokeStyle='#ffcb4b';
         if(ring.monster==='nacho')c.strokeStyle='#ffcb4b';
         if(ring.monster==='gingerbread')c.strokeStyle='#ff95ae';
         c.scale(ring.dir,1);for(let i=0;i<3;i++){c.beginPath();c.moveTo(-24+i*3,-23+i*8);c.quadraticCurveTo(23+k*12,-8+i*7,17+k*10,14+i*6);c.stroke();}
@@ -272,6 +308,7 @@ export class Renderer {
       c.restore();
     }this.parts=this.parts.filter(p=>p.life>0);
     drawSpecial(c,s,this.reduced);
+    inFrontOfChallengers(c,s,this.reduced);
     for(const label of this.labels){
       label.age+=dt;
       c.save();c.font='19px Anton, sans-serif';c.fillStyle='#fff1a8';c.strokeStyle='#2a173d';c.lineWidth=4;c.textAlign='center';c.globalAlpha=clamp((.77-label.age)*3,0,1);

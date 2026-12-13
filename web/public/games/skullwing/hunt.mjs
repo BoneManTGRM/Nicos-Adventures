@@ -12,8 +12,16 @@ export const specials = {
   cinderjaw: ['Eruption', 'Erupción', '#ff7136'],
   frostfang: ['Ice Age', 'Era glacial', '#67edff'],
   voidveil: ['Warp', 'Portal', '#ec89ff'],
+  axel: ['Runebreak', 'Runa', '#53ffce'],
+  crocwing: ['Vortex', 'Vórtice', '#cf96ff'],
+  pip: ['Churro Rush', 'Furia de Churro', '#ffce50'],
 };
-const superDamage = { skullwing: 44, nacho: 53, gingerbread: 36, cinderjaw: 19, frostfang: 28, voidveil: 47 };
+// Damage per impact, including the delayed hits scheduled below.
+const superDamage = {
+  skullwing: 44, nacho: 53, gingerbread: 36,
+  cinderjaw: 19, frostfang: 28, voidveil: 47,
+  axel: 42, crocwing: 9, pip: 12,
+};
 export const skins = [
   ['Original', 'Original', '#b9edff', 0],
   ['Solar', 'Solar', '#ffd551', 2],
@@ -25,7 +33,7 @@ const clamp = (x, l, r) => Math.min(r, Math.max(l, x));
 const direction = (a, b) => Math.sign(b - a) || 1;
 // Stride is signed: when backing away in an arena, planted feet stay in world space.
 export function strideLength(monster) {
-  return monster === 'skullwing' || monster === 'frostfang' ? 110 : 96;
+  return monster === 'skullwing' || monster === 'frostfang' || monster === 'crocwing' ? 110 : 96;
 }
 
 // Keep the origin and caster even when co-op switches control to the other player.
@@ -34,19 +42,83 @@ export function beginCast(s) {
   s.fury = 0;
   s.ultimate = actor.roar = 1;
   s.cast = { actor, monster, x: actor.x, y: actor.y, face: actor.face };
+  if (monster === 'pip') s.cast.start = churroHome(actor, s);
+  if (monster === 'axel') {
+    s.runeOwner = actor;
+    s.runeShield = true;
+    s.runeShatter = 0;
+  }
   return s.cast;
 }
 
-// The first eruption hits on press. Fire two more pulses on the simulation clock.
 export const pulseDelay = 0.3;
-export function advanceCast(s, dt, erupt) {
+export const churroHits = [0.16, 0.32, 0.48, 0.64, 0.8];
+const followUps = {
+  cinderjaw: [pulseDelay, pulseDelay * 2],
+  crocwing: [0.2, 0.4, 0.6],
+  pip: churroHits,
+};
+
+export function churroHome(actor, s) {
+  // The city camera allows more room behind the player than the fixed arenas.
+  const inset = s.hunt ? 40 : s.run ? -28 : -56;
+  const x = actor.x - (actor.yaw ?? actor.face) * 66;
+  return { x: clamp(x, inset, s.length - inset), y: actor.y };
+}
+
+// Both collision and drawing sample this same path at the appropriate time.
+// Heights are measured up from the street, at Churro's paws.
+export function churroPosition(s, progress = 1 - s.ultimate) {
+  const { cast } = s;
+  const p = clamp(progress, 0, 1);
+  const leg = Math.min(churroHits.length, Math.floor(p / churroHits[0]));
+  const start = churroHits[leg - 1] ?? 0, end = churroHits[leg] ?? 1;
+  const u = (p - start) / (end - start);
+  const ease = u * u * (3 - 2 * u);
+  function point(i) {
+    if (i < 0) return cast.start;
+    if (i === churroHits.length) return churroHome(cast.actor, s);
+    if (!s.hunt) return cast.pounces[i];
+    // Stick to a moving titan. Leave room for Churro's larger size in flight.
+    return {
+      x: clamp(s.hunt.x + (i % 2 ? 32 : -32) * cast.face, 68, s.length - 68),
+      y: s.hunt.y + (i % 2 ? 66 : 37),
+    };
+  }
+  const a = point(leg - 1), b = point(leg);
+  const arc = 4 * u * (1 - u);
+  return {
+    x: a.x + (b.x - a.x) * ease,
+    y: a.y + (b.y - a.y) * ease + arc * (leg % 2 ? 34 : 49),
+    face: Math.sign(b.x - a.x) || cast.face,
+  };
+}
+
+export function blockRune(s) {
+  if (!s.runeShield) return false;
+  s.runeShield = false;
+  s.runeShatter = 0.42;
+  emit(s, 'runeBlock', { monster: 'axel', x: s.runeOwner.x, y: s.runeOwner.y + 60 });
+  return true;
+}
+
+// Keep the original caster on the event even if P2 has given control back to P1.
+export function advanceCast(s, dt, hit) {
   const previous = s.ultimate;
-  s.ultimate = Math.max(0, previous - dt);
-  if (previous && s.cast?.monster === 'cinderjaw' && !s.outcome) {
-    for (let n = 1; n <= 2; n++) {
-      const at = 1 - n * pulseDelay;
-      if (previous > at && s.ultimate <= at && !s.outcome) erupt(s);
-    }
+  s.ultimate = previous - dt < 1e-9 ? 0 : previous - dt;
+  if (s.runeShatter) s.runeShatter = Math.max(0, s.runeShatter - dt);
+  if (!previous || s.outcome) return;
+  const times = followUps[s.cast?.monster];
+  if (!times) return;
+  for (const at of times) {
+    // Allow for rounding when a tick lands right on an impact.
+    const threshold = 1 - at + 1e-9;
+    if (previous <= threshold || s.ultimate > threshold || s.outcome) continue;
+    if (s.cast.monster === 'pip') {
+      const pos = churroPosition(s, at);
+      emit(s, 'churroHit', { ...pos, monster: 'pip' });
+      hit(s, pos);
+    } else hit(s);
   }
 }
 
@@ -118,7 +190,7 @@ function phase(h, key, time) {
   h.duration = time;
   h.timer = time;
 }
-function hurtBoss(s, power, kind) {
+function hurtBoss(s, power, kind, point) {
   const h = s.hunt;
   if (s.outcome) return;
   const guard = h.phase === 'warn' || h.phase === 'attack';
@@ -130,7 +202,7 @@ function hurtBoss(s, power, kind) {
   s.maxCombo = Math.max(s.maxCombo, h.chain);
   s.score += damage * 5 + Math.min(h.chain, 10) * 10;
   if (kind !== 'super') s.fury = Math.min(100, s.fury + (kind === 'slam' ? 23 : 11));
-  emit(s, 'titanHit', { x: h.x, y: h.y + 88, damage, chain: h.chain, move: kind });
+  emit(s, 'titanHit', { x: point?.x ?? h.x, y: point?.y ?? h.y + 88, damage, chain: h.chain, move: kind });
   if (!h.hp) {
     s.score += Math.max(0, 1200 - Math.floor(s.time * 15)) + h.life * 100;
     s.outcome = 'clear';
@@ -141,8 +213,8 @@ function hurtBoss(s, power, kind) {
     emit(s, 'enrage');
   }
 }
-function eruptionHit(s) {
-  hurtBoss(s, superDamage.cinderjaw, 'super');
+function superHit(s, point) {
+  hurtBoss(s, superDamage[s.cast.monster], 'super', point);
 }
 export function huntPress(s, key, input = {}) {
   const h = s.hunt,
@@ -153,7 +225,11 @@ export function huntPress(s, key, input = {}) {
     h.superCount++;
     h.invincible = Math.max(0.55, h.invincible);
     emit(s, 'ultimate', { x: h.x, y: h.y + 58 });
-    hurtBoss(s, superDamage[s.monster], 'super');
+    if (s.monster !== 'pip') superHit(s);
+    if (s.monster === 'crocwing' && !s.outcome) {
+      phase(h, 'rest', 1.75);
+      h.y = 0;
+    }
     if (s.monster === 'gingerbread') h.life = Math.min(h.maxLife, h.life + 1);
     if (s.monster === 'skullwing' && !s.outcome) phase(h, 'rest', 1.5);
     if (s.monster === 'frostfang') h.iceArmor = true;
@@ -217,6 +293,10 @@ function hitPlayer(s) {
     s.fury = Math.min(100, s.fury + 27);
     h.cooldown = 0.35;
     emit(s, 'perfect');
+    return;
+  }
+  if (blockRune(s)) {
+    h.invincible = 0.75;
     return;
   }
   if (h.iceArmor) {
@@ -318,7 +398,7 @@ export function huntStep(s, input, dt) {
   const h = s.hunt,
     a = s.actor;
   s.time += dt;
-  advanceCast(s, dt, eruptionHit);
+  advanceCast(s, dt, superHit);
   h.shatter = Math.max(0, h.shatter - dt);
   h.hit = Math.max(0, h.hit - dt);
   if (s.outcome) {

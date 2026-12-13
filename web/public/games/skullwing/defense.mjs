@@ -1,3 +1,5 @@
+import {blockRune} from './hunt.mjs';
+
 // Arcade defense targets the last warned position. Every shot has a visible windup.
 const patterns={
   drone:{warning:1.05,travel:.62},
@@ -51,6 +53,7 @@ function incoming(s){
 function hurt(s,p){
   const d=s.defense;
   if(d.hurt>0)return;
+  if(blockRune(s)){d.hurt=1.05;return;}
   d.hp=Math.max(0,d.hp-1);d.hurt=1.05;
   s.events.push({kind:'hurt',x:p.x,y:p.y});
   if(!d.hp){

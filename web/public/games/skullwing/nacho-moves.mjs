@@ -1,3 +1,4 @@
+import { bodyType } from './fighters.mjs';
 import {stepWallTear} from './wall-tear.mjs';
 import {BITE,RELEASE,BITE_POINTS,grabTarget} from './pedestrians.mjs';
 import {planeTarget} from './planes.mjs';
@@ -46,7 +47,7 @@ export function nachoCarBite(h) {
 export function carryAnchor(a,carBite=nachoCarBite(a.haul),mouth=null) {
   const h=a.haul,ape=h.monster==='skullwing',car=h.kind==='car'||h.kind==='plane';
   const direction=Math.sin((a.yaw??a.face)*Math.PI/2);
-  const frost=h.monster==='frostfang', cinder=h.monster==='cinderjaw';
+  const rig=bodyType(h.monster), frost=rig==='frostfang', cinder=rig==='cinderjaw';
   const wallMouth=a.cling?(frost?{x:8,y:112}:climbMouth(a,h.monster)):null;
   let rest=ape?{x:91,y:101}:car?{x:1,y:146}:h.kind==='wall'?{x:23,y:81}:{x:51,y:101};
   if(frost)rest=car?{x:25,y:142}:{x:80,y:69};
