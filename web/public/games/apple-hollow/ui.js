@@ -2,8 +2,9 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const all = (s, root=document) => [...root.querySelectorAll(s)];
-  const routes = ['Lantern Orchard', 'Bramble Brook', 'Moonrise Canopy'];
-  const goals = [8, 12, 15];
+  const flights=HollowGame.routes;
+  const routes=flights.map(s=>s.name);
+  const duration=seconds=>Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
   const missions = [
     {icon:'lantern', name:'Lantern hoops', action:'Fly through three lantern hoops to wake the orchard.'},
     {icon:'firefly', name:'Fireflies freed', action:'Swing your sword at three thorn cocoons to free the fireflies.'},
@@ -124,7 +125,7 @@
   function toggleSound(){sound=!sound;syncSound();HollowAudio.unlock();if(sound) HollowAudio.play('choose');persist();}
   function chooseMode(next, audible=true){
     mode=next;all('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
-    $('mode-note').textContent=mode==='easy'?'A peaceful flight with no damage.':'Three hearts. Slice brambles with your sword.';
+    $('mode-note').textContent=mode==='easy'?'No damage. Explore at your own pace.':'Three hearts. Dodge, swing or use Moonburst.';
     if(audible){HollowAudio.unlock();HollowAudio.play('choose');persist();}
   }
   function setScreen(next){
@@ -172,7 +173,9 @@
     const key=mode+':'+selected,info=missions[selected];
     const best=number(bestScores[key]), feats=number(featBests[key]);
     $('map-route-title').textContent=routes[selected];$('map-mission').textContent=info.action;
-    $('map-basket').textContent=goals[selected]+' apples';$('map-found').textContent=feats+' / 3';
+    const infoRoute=flights[selected];
+    $('map-time').textContent=duration(infoRoute.length)+' flight · '+infoRoute.obstacles+' obstacles';
+    $('map-basket').textContent=infoRoute.goal+' apples';$('map-found').textContent=feats+' / 3';
     $('map-best').textContent=best ? 'Best '+pretty(best)+' pts' : 'No score yet';
     if(number(records[key]))$('map-best').textContent+=' · Best harvest '+pretty(records[key]);
     all('.route-pin').forEach((pin,i)=>pin.setAttribute('aria-pressed',String(i===selected)));
@@ -182,11 +185,11 @@
     selected=stage;
     const pins=routes.map((name,i)=>'<button class="route-pin pin-'+i+'" data-act="route" data-index="'+i+'" aria-label="'+name+'" aria-pressed="'+(i===stage)+'">'+icon(missions[i].icon)+'<span>'+name+'</span></button>').join('');
     const record=number(bestCircuits[mode]);
-    modal('map','Flight map','<div class="atlas-map">'+pins+'</div><div class="route-detail"><h3 id="map-route-title"></h3><p id="map-mission"></p><div class="route-stats"><span>'+icon('apple')+'<b id="map-basket"></b></span><span><canvas id="map-feat-icon" data-icon="lantern"></canvas><b id="map-found"></b></span><small id="map-best"></small></div></div><div class="map-actions">'+btn('flyroute','Fly this route','gold','play')+btn('circuit','Orchard circuit','ghost','map')+'</div><p class="circuit-note">In a circuit, fly all three routes for one score.'+(record?' Best '+pretty(record)+' points.':'')+'</p>','wide atlas-dialog');
+    modal('map','Flight map','<div class="atlas-map">'+pins+'</div><div class="route-detail"><h3 id="map-route-title"></h3><b id="map-time"></b><p id="map-mission"></p><div class="route-stats"><span>'+icon('apple')+'<b id="map-basket"></b></span><span><canvas id="map-feat-icon" data-icon="lantern"></canvas><b id="map-found"></b></span><small id="map-best"></small></div></div><div class="map-actions">'+btn('flyroute','Fly this route','gold','play')+btn('circuit','Orchard circuit','ghost','map')+'</div><p class="circuit-note">All three flights · 4 min 21 sec · Two checkpoints each.'+(record?' Best '+pretty(record)+' points.':'')+'</p>','wide atlas-dialog');
     routeDetails();
   }
   function showHelp(){
-    const lines=[['wind','Drag anywhere to steer, or use the arrow keys or WASD. Fly into apples. A golden apple counts as three.'],['eye','Tap Moonburst or press E. Your third eye pulls nearby apples toward you and shields you while it glows.'],['sword','Tap Swing or press Space to cut brambles and open firefly cocoons.'],['star','Each route has three optional challenges. Collect apples quickly for a combo and a higher score.'],['home','Reach home with a full basket to bank your apples. Spend them decorating your treehouse.']];
+    const lines=[['wind','Drag anywhere to steer, or use the arrow keys or WASD. Fly into apples. A golden apple counts as three.'],['eye','Tap Moonburst or press E. Your third eye pulls nearby apples toward you and shields you while it glows.'],['sword','Follow the apple trail past bobbing pods, brambles and moths. Tap Swing or press Space to clear them and open cocoons.'],['lantern','The two glowing flowers mark checkpoints. Fly into one to heal a heart. In Adventure you can retry the last leg you reached.'],['star','Each route has three optional challenges. Collect apples quickly for a combo and a higher score.'],['home','Reach home with a full basket to bank your apples. Spend them decorating your treehouse.']];
     modal('help','How to play','<div class="how-list">'+lines.map(([i,l])=>'<div class="how-row">'+icon(i)+'<span>'+l+'</span></div>').join('')+'</div><div class="dialog-actions">'+btn('dismiss','Got it')+'</div>');
   }
   function startRoute(i){
@@ -210,6 +213,7 @@
     setScreen('home');HollowAudio.setScene('home',stage);pantryBadge();$('play').focus({preventScroll:true});
   }
   function onHud(s){
+    $('leg-title').textContent=(s.leg+1)+'/3 · '+s.sector;
     $('apple-count').textContent=s.apples+' / '+s.goal;
     $('feat-count').textContent=number(s.sigils)+' / 3';
     $('flight-score').textContent=pretty(s.score)+' pts';
@@ -226,7 +230,8 @@
       $('health').setAttribute('aria-label',s.hearts+' hearts remaining');
     }
     const percent=Math.max(0,Math.min(100,Math.round(s.progress*100)));
-    const track=document.querySelector('.track');track.setAttribute('aria-valuenow',percent);track.firstElementChild.style.width=percent+'%';
+    const track=document.querySelector('.track');
+    track.dataset.leg=String(s.leg);track.setAttribute('aria-valuenow',percent);track.firstElementChild.style.width=percent+'%';
     $('hint').textContent=s.hint||'';$('hint').hidden=!s.hint;
   }
   function result(r){
@@ -247,9 +252,11 @@
     const title=r.won?(circuit&&stage===2?'Circuit complete!':'Home with the harvest!'):'Caught in the brambles';
     const lead=r.won?'<strong>'+number(r.apples)+' apples</strong> delivered to your treehouse.':'Your dragon can try again. Use Moonburst to shield him when the brambles close in.';
     const rec=r.won&&score>previous&&previous>0?' · New route best!':'';
-    const summary='<div class="result-art"></div><p class="result-note">'+routes[stage]+' · '+(mode==='easy'?'Easy':'Adventure')+rec+'</p><p>'+lead+'</p><div class="scoreboard">'+stat(pretty(total),circuit&&stage===2&&r.won?'Circuit points':'Flight points')+stat('×'+number(r.maxCombo),'Best combo')+stat(feats+'/3',missions[stage].name)+'</div>';
+    const summary='<div class="result-art"></div><p class="result-note">'+routes[stage]+' · '+(mode==='easy'?'Easy':'Adventure')+rec+'</p><p>'+lead+'</p><p class="clear-report">'+number(r.dodged)+' dodged · '+number(r.cleared)+' cleared</p><div class="scoreboard">'+stat(pretty(total),circuit&&stage===2&&r.won?'Circuit points':'Flight points')+stat('×'+number(r.maxCombo),'Best combo')+stat(feats+'/3',missions[stage].name)+'</div>';
     let action;
-    if(!r.won)action=btn('again','Try again','gold','play');
+    if(!r.won){
+      action=r.checkpoint?btn('retry-leg','From checkpoint','gold','play')+btn('again','Restart flight','ghost'):btn('again','Try again','gold','play');
+    }
     else if(stage<2)action=btn('next',circuit?'Continue circuit':'Next flight','gold','play');
     else action=btn('map-return','Flight map','gold','map');
     modal('result',title,summary+'<div class="dialog-actions">'+action+btn('house','Treehouse','ghost','home')+'</div>','result-dialog',false);
@@ -269,6 +276,10 @@
     else if(a==='map-return'){goHome();map();}
     else if(a==='house')openHouse();
     else if(a==='next')startRoute(Math.min(2,stage+1));
+    else if(a==='retry-leg'){
+      hideSheet();setScreen('flight');HollowAudio.unlock();HollowAudio.setScene('flight',stage);
+      if(!HollowGame.retry())startRoute(stage);
+    }
     else if(a==='again')startRoute(stage);
     else if(a==='dismiss')dismiss();
     else if(a==='resume')resume();
@@ -323,6 +334,9 @@
   pantryBadge();persist();paintIcons();syncSound();chooseMode(mode,false);HollowAudio.setScene('home',stage);
   HollowGame.init($('field'),{onHud,onEnd:result,onSound:name=>HollowAudio.play(name)});
   const launchMode=new URLSearchParams(location.search).get('play');
+  if(launchMode==='flight-map')map();
+  if(launchMode==='lantern-trail')$('quest').click();
+  if(launchMode==='race-wisp')$('play').click();
   if (launchMode==='wildwood'||launchMode==='lantern-rescue') $('wildwood').click();
   if (launchMode==='lantern-rescue') document.querySelector('.ww-mission').click();
 })();
