@@ -228,8 +228,13 @@ function updateMath(){
   const eq=f?q.prompt.replace('?',q.answer):q.prompt;
   const info='<div class="problem"><span class="instruction">'+hint+'</span><b id="equation">'+eq+'</b></div>';
   function choices(side) {
-    const tag=mode===2?playerName(side)+' · '+names[match.ids[side]]:f?names[match.ids[Number(!f.correct)]]:t('Next move','Siguiente ataque');
-    const note=f? (f.correct?t('Attack!','¡Ataque!'):t('Counterattack','Contraataque')):moveName(side);
+    const attacker=f && (f.correct?f.side:1-f.side);
+    const tag=mode===2?playerName(side)+' · '+names[match.ids[side]]:f?names[match.ids[attacker]]:t('Next move','Siguiente ataque');
+    let note=moveName(side);
+    if(f) {
+      if(mode===2 && side!==attacker) note=f.correct?t('Rival hit','Golpe rival'):t('Miss','Error');
+      else note=f.correct?t('Attack!','¡Ataque!'):t('Counterattack','Contraataque');
+    }
     const group=document.createElement('div');
     group.className='answers side'+side;
     group.innerHTML='<div class="move-label"><b>'+tag+'</b>'+icon('bolt')+note+'</div>';
