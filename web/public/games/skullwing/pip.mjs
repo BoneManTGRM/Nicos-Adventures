@@ -24,6 +24,20 @@ function prepare(image){
     }
     return {x,y,tile};
   }
+  // The brim sits between the ears, overlapping the forehead. Bake both
+  // paintings into one head so a bounce or rush can never dislodge the hat.
+  const churro=document.createElement('canvas');
+  churro.width=584;churro.height=464;
+  const head=churro.getContext('2d');
+  head.scale(8,8);head.translate(38,35);
+  head.drawImage(image,781,863,471,294,-38,-35,73,32);
+  head.translate(-21,-22);head.scale(42/350,45/381);head.translate(-3,-850);
+  head.clip(new Path2D('M3 850H142V920Q148 930 154 955Q184 952 212 946Q215 936 226 933L211 931V850H353V1231H3Z'));
+  head.drawImage(image,3,850,350,381,3,850,350,381);
+  head.translate(184,950);head.rotate(-.14);head.scale(1,.4);
+  const shadow=head.createRadialGradient(0,0,0,0,0,49);
+  shadow.addColorStop(0,'#5a1c0088');shadow.addColorStop(1,'#5a1c0000');
+  head.fillStyle=shadow;head.fillRect(-49,-49,98,98);
   const limbs=[true,false].map(shade=>({
     upper:part(65,479,176,234,'M65 479H241V594Q204 698 128 687Q80 682 66 611Z',shade),
     tip:part(65,565,172,266,'M65 687Q83 546 189 596Q228 610 232 675V831H65Z',shade),
@@ -38,9 +52,7 @@ function prepare(image){
     belly:part(651,3,520,481,'M651 3H1171V325C1129 501 709 509 651 325Z'),
     collar:part(651,45,520,216,'M651 47Q808 84 877 95L1000 124L1098 66H1171V256L1097 192L1033 157Q996 214 934 162L651 220Z'),
     dog:part(350,870,429,362),
-    cheeks:part(3,850,350,381),
-    ears:part(3,850,325,200,'M3 850H328V997L210 933L153 944Q128 996 14 1045Z'),
-    hat:part(781,863,471,294)
+    churro
   };
 }
 
@@ -186,15 +198,12 @@ function puppy(c,t,phase,speed,rage){
   paw(c,-17+6*run*speed,-5-6*Math.max(0,-run)*speed,-run*speed*.6,false);
   paw(c,14-6*run*speed,-5-6*Math.max(0,run)*speed,run*speed*.6,false);
   c.save();c.translate(6,-40+bounce*.75);c.rotate(.04*Math.sin(t*5)+speed*.08*run);
-  c.drawImage(art.cheeks.tile,-21,-22,42,45);
+  c.drawImage(art.churro,-38,-35,73,58);
   if(rage){
     c.fillStyle='#551721';c.beginPath();
     c.moveTo(-3,-7);c.lineTo(8,-3);c.lineTo(8,-1);c.lineTo(-3,-4);
     c.moveTo(12,-3);c.lineTo(17,-8);c.lineTo(17,-5);c.lineTo(12,-1);c.fill();
   }
-  c.save();c.translate(0,-14);c.rotate(.07*Math.sin(t*4+.8)+.09*run*speed);
-  c.drawImage(art.hat.tile,-36,-26,73,32);c.restore();
-  c.drawImage(art.ears.tile,-21,-22,39,24);
   c.restore();
   c.restore();
 }

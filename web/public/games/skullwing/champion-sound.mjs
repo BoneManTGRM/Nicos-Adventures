@@ -170,7 +170,79 @@ function challengerSound(id, event, tone, crunch) {
   return true;
 }
 
+// A rising run of plucked notes gives way to the dragon drawing breath.
+function summonDragon(tone, crunch) {
+  crunch(0.18, 3500, 0.073);
+  tone(164, 43, 0.46, 0.089, 'sine');
+  [294, 311, 440, 587].forEach((pitch, i) => {
+    tone(pitch * 1.04, pitch, 0.41, 0.04, 'triangle', i * 0.09);
+    tone(pitch * 2.01, pitch * 2, 0.105, 0.019, 'sine', i * 0.09);
+  });
+  tone(93, 382, 0.46, 0.039, 'sawtooth', 0.31);
+  tone(131, 493, 0.29, 0.032, 'triangle', 0.46);
+}
+
+// The five fire pulses follow the simulation clock so pausing stops the blast.
+function firePulse(tone, crunch, index) {
+  const pitch = [215, 171, 148, 136, 112][index] ?? 112;
+  const cutoff = [5300, 3200, 4100, 2630, 1870][index] ?? 1870;
+  crunch(0.49, cutoff, index === 0 ? 0.17 : 0.115);
+  growl(tone, pitch, 0, 0.49, index === 0 ? 0.054 : 0.041);
+  tone(pitch * 1.51, 65, 0.32, 0.024, 'sawtooth', 0.082);
+  if (index === 0 || index === 4) tone(119, 32, 0.42, 0.076, 'sine', 0.017);
+}
+
+function ninjaSound(event, tone, crunch) {
+  switch (event.kind) {
+    case 'ultimate':
+      summonDragon(tone, crunch);
+      break;
+    case 'dragonHit':
+      firePulse(tone, crunch, event.index);
+      break;
+    case 'swing': {
+      // A short snap on the jab, a longer sweep and deeper impact on the kick.
+      const jab = event.hand === 1;
+      tone(jab ? 590 : 850, 112, jab ? 0.087 : 0.16, 0.028, 'triangle');
+      if (event.hit) {
+        crunch(jab ? 0.068 : 0.119, jab ? 4600 : 2700, 0.089);
+        tone(jab ? 225 : 165, 47, jab ? 0.14 : 0.25, 0.074, 'sine');
+        tone(jab ? 411 : 280, 107, 0.098, 0.022, 'square', 0.01);
+      }
+      break;
+    }
+    case 'roar':
+      crunch(0.22, 2700, 0.071);
+      for (const at of [0, 0.21]) {
+        tone(at ? 980 : 735, 88, 0.24, 0.036, 'triangle', at);
+        tone(185, 48, 0.21, 0.058, 'sine', at + 0.037);
+        tone(255, 437, 0.12, 0.018, 'sawtooth', at + 0.088);
+      }
+      break;
+    case 'leap':
+    case 'flap':
+      crunch(0.13, 4300, 0.045);
+      tone(220, event.kind === 'flap' ? 880 : 587, 0.17, 0.03, 'triangle');
+      if (event.kind === 'flap') tone(587, 194, 0.24, 0.026, 'triangle', 0.135);
+      break;
+    case 'dive':
+      tone(1175, 155, 0.29, 0.038, 'triangle');
+      tone(670, 90, 0.21, 0.021, 'sawtooth', 0.049);
+      break;
+    case 'stomp':
+      crunch(0.23, 3750, 0.12);
+      tone(191, 34, 0.43, 0.096, 'sine');
+      tone(382, 71, 0.12, 0.049, 'triangle');
+      tone(98, 39, 0.27, 0.064, 'sine', 0.058);
+      break;
+    default:
+      return false;
+  }
+  return true;
+}
+
 export function championSound(id, event, tone, crunch) {
+  if (id === 'nico') return ninjaSound(event, tone, crunch);
   if (id === 'axel' || id === 'crocwing' || id === 'pip') return challengerSound(id, event, tone, crunch);
   const wing = id === 'skullwing', nacho = id === 'nacho';
   if (!wing && !nacho && id !== 'gingerbread') return false;

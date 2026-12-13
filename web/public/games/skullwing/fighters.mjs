@@ -1,5 +1,5 @@
 export const titanFighters = ['cinderjaw', 'frostfang', 'voidveil'];
-export const challengers = ['axel', 'crocwing', 'pip'];
+export const challengers = ['axel', 'crocwing', 'pip', 'nico'];
 export const fighters = ['skullwing', 'nacho', 'gingerbread', ...titanFighters, ...challengers];
 export const isFighter = value => fighters.includes(value);
 

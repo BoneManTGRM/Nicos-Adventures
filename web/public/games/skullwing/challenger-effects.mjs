@@ -299,7 +299,16 @@ export function inFrontOfChallengers(c, s, reduced) {
 // In a narrow city view, frame Pip and all five landing points together.
 // The camera returns to its normal position on Churro's final leap.
 export function rushView(s, width, height) {
-  if (!s.ultimate || s.cast.monster !== 'pip' || s.run || s.hunt) return null;
+  if (!s.ultimate || s.run || s.hunt) return null;
+  if (s.cast.monster === 'nico') {
+    // Frame both ends of the breath and follow Nico if he runs past them.
+    const left = Math.min(s.cast.center - 195, s.actor.x - 88);
+    const right = Math.max(s.cast.center + 195, s.actor.x + 88);
+    const k = ease((1 - s.ultimate) / .31) * ease(s.ultimate / .2);
+    const scale = Math.min(1, width / Math.max(536, right - left), height / Math.max(374, (s.actor.y + 196) / .75));
+    return { midpoint: (left + right) / 2, k, scale: 1 + (scale - 1) * k };
+  }
+  if (s.cast.monster !== 'pip') return null;
   const { cast, actor } = s;
   let left = Math.min(cast.start.x, actor.x), right = Math.max(cast.start.x, actor.x);
   for (const target of cast.pounces) {

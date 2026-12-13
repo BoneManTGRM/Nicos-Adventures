@@ -28,7 +28,7 @@ describe('Runebreak', () => {
   });
 
   it('keeps P2’s rune active after a partner power and saves the last shared heart', () => {
-    const s = newBlock(newCity(0, 'hard', 'pip'), 2);
+    const s = newBlock(newCity(0, 'hard', 'nico'), 2);
     s.cars = [];
     s.defense.hp = 1;
     s.fury = 100;

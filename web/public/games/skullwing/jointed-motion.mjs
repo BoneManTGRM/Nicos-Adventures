@@ -34,13 +34,13 @@ export function preloadJoints(monster){
 
 // Coordinates run from heel strike through toe-off to the next heel strike.
 // During contact, the foot moves backwards exactly as far as the body advances.
-function stepPath(phase,length,height){
+export function stepPath(phase,length,height){
   const u=phase-Math.floor(phase);
   if(u<.5)return point(length*(.25-u),0);
   const t=(u-.5)*2;
   return point(length*(-.25+.5*t*(-1+t*(6-4*t))),-height*Math.sin(t*Math.PI)**1.5);
 }
-function bend(start,target,upper,lower,side){
+export function bend(start,target,upper,lower,side){
   const x=target.x-start.x,y=target.y-start.y;
   const distance=Math.max(.01,Math.hypot(x,y)),ux=x/distance,uy=y/distance;
   const d=clamp(distance,Math.abs(upper-lower)+.01,upper+lower-.01);
@@ -491,9 +491,9 @@ function settle(from,to,k){
     leg:connectedChain(from.limbs[i].leg,limb.leg,k),roll:blend(from.limbs[i].roll,limb.roll,k)
   }));
   const body={...lerpPoint(from.body,to.body,k),tilt:blend(from.body.tilt,to.body.tilt,k)};
-  const root={...lerpPoint(from.root,to.root,k),angle:blend(from.root.angle,to.root.angle,k)};
-  const wing={angle:blend(from.wing.angle,to.wing.angle,k),fold:blend(from.wing.fold,to.wing.fold,k)};
-  return {...to,body,root,wing,limbs,jaw:blend(from.jaw,to.jaw,k),
+  const root={...lerpPoint(from.root,to.root,k),angle:angleMix(from.root.angle,to.root.angle,k)};
+  const wing=to.wing&&from.wing&&{angle:blend(from.wing.angle,to.wing.angle,k),fold:blend(from.wing.fold,to.wing.fold,k)};
+  return {...to,body,root,wing,limbs,jaw:blend(from.jaw||0,to.jaw||0,k),
     nod:blend(from.nod||0,to.nod||0,k),voice:blend(from.voice||0,to.voice||0,k)};
 }
 function action(a){
@@ -508,8 +508,11 @@ function action(a){
 }
 
 export function animatedPose(a,monster,time,reduced){
-  const mode=action(a);
-  let pose=jointPose(a,monster,time,reduced),state=playback.get(a);
+  return transitionPose(a,time,jointPose(a,monster,time,reduced),action(a));
+}
+
+export function transitionPose(a,time,pose,mode){
+  let state=playback.get(a);
   if(!state){state={mode};playback.set(a,state);}
   if(mode!==state.mode){
     state.from=time-state.time<.09?state.pose:null;

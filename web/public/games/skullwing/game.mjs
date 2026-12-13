@@ -1,4 +1,5 @@
 import {championSound} from './champion-sound.mjs';
+import {dragonArt} from './fire-dragon.mjs';
 import {stormArt} from './stormwing.mjs';
 import {newBlock,blockPress,blockStep,nextBlock,mate,setupRunPowers,runPowers} from './block-run.mjs';
 import {newHunt,huntStep,huntPress,titans,titanIndex,specials,skins,avoidByJump} from './hunt.mjs';
@@ -180,6 +181,7 @@ function profile(){
     voidveil:['VOID','VEIL',t('Rift walker','Ser del vacío'),t('Tear through towers in a single dash.','Atraviesa torres en un solo impulso.'),t('Warp to the titan and recharge Dash.','Aparece junto al titán y recarga Esquiva.')],
     axel:['','AXEL',t('Rune keeper','Guardián rúnico'),t('Blast nearby towers and block the next hit.','Sacude las torres y bloquea el siguiente golpe.'),t('Strike the titan and shield yourself for one hit.','Ataca al titán y bloquea el siguiente golpe.')],
     crocwing:['CROC','WING',t('Sky predator','Rey del cielo'),t('Rip through towers with a four-hit tornado.','Azota las torres con un tornado de cuatro golpes.'),t('Stun the titan with a swirling tornado.','Aturde al titán con un tornado.')],
+    nico:['','NICO',t('Dragon ninja','Ninja dragón'),t('Summon a giant dragon for five blasts of fire.','Invoca a un dragón gigante que lanza cinco llamaradas.')],
     pip:['PIP &','CHURRO',t('Polar duo','Dúo polar'),t('Unleash Churro for five wild pounces.','Suelta a Churro para dar cinco saltos feroces.')]
   }[monster];
 }
@@ -259,6 +261,7 @@ function huntHud(){
  let title;
  if(warn)title=move+' · '+(jump?t('Jump','Salta'):t('Dash','Esquiva'))+(touch?'':jump?' [Space]':' [Shift]')+(now?t(' now!',' ¡ya!'):'');
  else if(active)title=h.damaged?(h.evade>0?t('Perfect dash!','¡Esquiva perfecta!'):t('Get ready','Prepárate')):move;
+ else if(monster==='nico')title=touch?t('Hold Combo to punch and kick','Mantén Combo para golpear y patear'):t('Hold X to punch and kick','Mantén X para golpear y patear');
  else if(h.phase==='rest')title=t('Exposed · Smash!','¡Vulnerable! Golpea');
  else title=touch?t('Hold Smash to close in','Mantén Golpe para acercarte'):t('Hold X to close in','Mantén X para acercarte');
  const danger=warn||active;
@@ -266,7 +269,7 @@ function huntHud(){
  status.classList.toggle('urgent',warn&&now);
  if(status.firstElementChild.textContent!==title)status.firstElementChild.textContent=title;
  status.lastElementChild.style.width=Math.max(0,h.timer/h.duration*100)+'%';
- for(const [key,id,name] of [['jump','jumpName',t('Jump','Saltar')],['attack','smashName',a.grounded?t('Smash','Golpe'):t('Slam','Caer')]]){
+ for(const [key,id,name] of [['jump','jumpName',t('Jump','Saltar')],['attack','smashName',monster==='nico'?ninjaAttack(a):a.grounded?t('Smash','Golpe'):t('Slam','Caer')]]){
    label(id,name);buttons.get(key).setAttribute('aria-label',name);
  }
  buttons.get('jump').classList.toggle('cue',warn&&jump&&now);
@@ -350,7 +353,7 @@ atlas.addEventListener('load',paintPoster);
 function updateFighter(){
   const nacho=monster==='nacho',cookie=monster==='gingerbread';
   el('app').dataset.monster=monster;
-  el('fighters').setAttribute('aria-label',t('Choose your monster','Elige tu monstruo'));
+  el('fighters').setAttribute('aria-label',t('Choose your fighter','Elige a tu luchador'));
   for(const id of fighters)el(id).setAttribute('aria-pressed',String(id===monster));
   el('heroTitle').setAttribute('aria-label',el(monster).textContent);
   const [first,last]=profile();
@@ -389,6 +392,13 @@ function syncInput(){
 }
 function clearInput(){keys.clear();pointers.clear();syncInput();if(city)city.actor.pendingPunch=null;}
 function hint(text,seconds){el('hint').textContent=text;hintUntil=(city?.time||0)+seconds;}
+function ninjaAttack(actor){
+  return actor&&!actor.grounded?t('Kick','Patada'):'Combo';
+}
+function ninjaHelp(touch){
+  return t(touch?'Hold Combo to punch and kick. Double jump to flip, then tap Kick.':'Hold X to punch and kick. Press Space twice to flip, then X to dive kick.',
+    touch?'Mantén Combo para golpear y patear. Salta dos veces para girar y toca Patada.':'Mantén X para golpear y patear. Pulsa Espacio dos veces para girar y X para una patada aérea.');
+}
 function setHint(intro=false){
   if(city.hunt||city.run)return;
   const touch=matchMedia('(pointer: coarse)').matches;
@@ -406,6 +416,10 @@ function setHint(intro=false){
     else if(city.monster==='gingerbread')hint(t(touch?'Tap Eat, Throw or Punch.':'E eats. F throws. X punches it across the street.',touch?'Toca Comer, Lanzar o Golpe.':'E para comer, F para lanzar o X para lanzar de un golpe.'),6);
     else if(city.monster==='nacho')hint(t(touch?'Tap Throw or Eat.':'Press '+(h.kind==='car'?'E':'C')+' to throw, or F to eat.',touch?'Toca Lanzar o Comer.':'Pulsa '+(h.kind==='car'?'E':'C')+' para lanzar o F para comer.'),6);
     else hint(t(touch?'Tap Eat or Throw.':'Press E to eat or F to throw.',touch?'Toca Comer o Lanzar.':'Pulsa E para comer o F para lanzar.'),6);
+    return;
+  }
+  if(monster==='nico'){
+    hint(intro?ninjaHelp(touch):citySkill(touch),7);
     return;
   }
   if(intro&&challengers.includes(monster)){
@@ -444,6 +458,7 @@ function citySkill(touch){
     voidveil:t('Hit distant towers with a shockwave.','Golpea torres lejanas con una onda.'),
     axel:t('Hit nearby towers extra hard.','Golpea más fuerte a corta distancia.'),
     crocwing:t('Pull distant towers inward.','Atrae las torres más lejanas.'),
+    nico:t('Spin twice to hit towers on both sides.','Gira dos veces para golpear las torres a ambos lados.'),
     pip:t('Blast towers with a quick-charging honk.','Sacude las torres y recarga más rápido.')
   };
   return action+' · '+effect[monster];
@@ -514,9 +529,9 @@ function updateGrabButton(){
   grab.setAttribute('aria-disabled',String(wall||nacho&&held==='person'));
 
   const away=clinging&&(Number(!!input.right)-Number(!!input.left))===actor.cling.side;
-  el('jumpName').textContent=away?t('Jump off','Saltar'):clinging?t('Climb','Trepar'):nacho?t('Jump','Saltar'):t('Flap','Volar');
-  el('smashName').textContent=attackThrows(held)?t('Throw','Lanzar'):breach?t('Smash','Romper'):clinging?t('Smash','Golpe'):
-    airborne?(nacho?t('Flop','Plancha'):t('Meteor','Meteoro')):nacho||cookie?t('Punch','Golpe'):t('Smash','Golpe');
+  el('jumpName').textContent=away?t('Jump off','Saltar'):clinging?t('Climb','Trepar'):nacho||monster==='nico'?t('Jump','Saltar'):t('Flap','Volar');
+  el('smashName').textContent=attackThrows(held)?t('Throw','Lanzar'):breach&&monster!=='nico'?t('Smash','Romper'):clinging?t('Smash','Golpe'):
+    monster==='nico'?ninjaAttack(actor):airborne?(nacho?t('Flop','Plancha'):t('Meteor','Meteoro')):nacho||cookie?t('Punch','Golpe'):t('Smash','Golpe');
   const attack=buttons.get('attack');
   attack.classList.toggle('at-window',breach);
   attack.classList.toggle('window-open',exposed);
@@ -537,7 +552,7 @@ function updateGrabButton(){
     person.setAttribute('aria-disabled',String(clinging||!!held&&!tossing));
     person.classList.toggle('carrying',tossing);
   }else{
-    const name={cinderjaw:t('Blaze','Llama'),frostfang:t('Chill','Frío'),voidveil:t('Pulse','Pulso'),axel:t('Rune','Runa'),crocwing:t('Gust','Ráfaga'),pip:t('Honk','Grito')}[monster]||t('Roar','Rugir');
+    const name={cinderjaw:t('Blaze','Llama'),frostfang:t('Chill','Frío'),voidveil:t('Pulse','Pulso'),axel:t('Rune','Runa'),crocwing:t('Gust','Ráfaga'),pip:t('Honk','Grito'),nico:t('Spin Kick','Giro')}[monster]||t('Roar','Rugir');
     el('roarName').textContent=name;person.setAttribute('aria-label',name);
     person.classList.remove('carrying');
   }
@@ -598,16 +613,19 @@ function runHud(){
  el('battery').classList.toggle('low',d.hp<4);
  el('energyFill').style.setProperty('--left',(d.hp/d.maxHp*100)+'%');
  set('bestRun','HI '+digits(Math.max(s.score,recordBefore)));
- set('runHint',touch?(s.actor.cling?t('Jump off or keep smashing!','¡Salta o sigue golpeando!'):t('↑ Climb  •  Hold Smash','↑ Trepa  •  Mantén Golpe')):pair?t('P1 WASD + F G   /   P2 Arrows + , .','P1 WASD + F G   /   P2 Flechas + , .'):t('Arrows to climb  •  Z Jump  •  X Smash','Flechas para trepar  •  Z Saltar  •  X Golpe'));
+ const ninja=s.monster==='nico'||r.partner?.monster==='nico';
+ set('runHint',ninja&&touch?t('Jump twice to flip  •  Kick in midair','Doble salto para girar  •  Patada en el aire'):touch?(s.actor.cling?t('Jump off or keep smashing!','¡Salta o sigue golpeando!'):t('↑ Climb  •  Hold Smash','↑ Trepa  •  Mantén Golpe')):pair?t('P1 WASD + F G   /   P2 Arrows + , .','P1 WASD + F G   /   P2 Flechas + , .'):t('Arrows to climb  •  Z Jump  •  X Smash','Flechas para trepar  •  Z Saltar  •  X Golpe'));
  buttons.get('jump').classList.toggle('escape',!!s.actor.escape&&!s.finishWait);
  buttons.get('p2jump').classList.toggle('escape',!!r.partner?.actor.escape&&!s.finishWait);
- set('jumpName',t('Jump','Salta'));set('smashName',t('Smash','Golpe'));
- set('p2jump',el('jumpName').textContent);set('p2attack',el('smashName').textContent);
+ const attackLabel=(id,actor)=>id==='nico'&&!actor.cling?ninjaAttack(actor):t('Smash','Golpe');
+ set('jumpName',t('Jump','Salta'));set('smashName',attackLabel(s.monster,s.actor));
+ set('p2jump',el('jumpName').textContent);set('p2attack',attackLabel(r.partner?.monster,r.partner?.actor));
  for(const key of ['jump','attack']){
   buttons.get(key).setAttribute('aria-label',el(key==='jump'?'jumpName':'smashName').textContent);
  }
  for(const key of ['left','right','up','down','jump','attack']){
-  buttons.get('p2'+key).setAttribute('aria-label','P2 '+buttons.get(key).getAttribute('aria-label'));
+  const label=key==='attack'?el('p2attack').textContent:buttons.get(key).getAttribute('aria-label');
+  buttons.get('p2'+key).setAttribute('aria-label','P2 '+label);
  }
  const sign=el('runSign');
  sign.hidden=s.time>3.3||s.finishWait>0||!!s.outcome;
@@ -781,6 +799,9 @@ function runDialog(which){
  moves.hidden=!paused;
  moves.textContent=pair?t('P1 uses WASD, F and G. P2 uses arrows, comma and period. Share energy and points.','P1 usa WASD, F y G. P2 usa flechas, coma y punto. Comparten energía y puntos.'):t('Move with arrows. Z jumps and X smashes. Finish within 30 seconds for a speed bonus.','Muévete con flechas. Z salta y X golpea. Termina en menos de 30 segundos para ganar puntos extra.');
  moves.textContent+=pair?t(' Share a power meter. Q for P1, / for P2.',' Comparten la barra de poder. Q para P1, / para P2.'):t(' Press Q at full charge.',' Pulsa Q con la carga completa.');
+ if(paused&&(city.monster==='nico'||r.partner?.monster==='nico')){
+   moves.textContent+=t(' Nico can flip with a double jump and kick in midair.',' Nico puede dar una voltereta con un salto doble y patear en el aire.');
+ }
  el('mission').textContent=paused?t('Burgers +2 energy • Gems +500 • Red sparks −1 energy','Hamburguesas +2 de energía • Gemas +500 • Chispas rojas −1 de energía'):t('Burgers ','Hamburguesas ')+r.food+'  ·  '+t('Gems ','Gemas ')+r.loot+'  ·  '+t('Time bonus +','Bono de tiempo +')+r.bonus;
  el('results').hidden=false;
  el('results').textContent=score+' '+'PTS'+'  ·  '+(city.score>recordBefore&&!paused?t('New high score!','¡Nuevo récord!'):'HI '+digits(recordBefore));
@@ -818,6 +839,9 @@ function showDialog(which){
       t(touch?'Tap Flap twice to fly. Hold to glide. Tap Smash to dive. ':'Move with A/D or arrows. Space to fly, X to smash or dive. ',
         touch?'Toca Volar dos veces para subir. Mantén para planear. Toca Golpe para caer. ':'Muévete con A/D o flechas. Espacio para volar y X para golpear o caer. ')+citySkill(touch);
   }
+  if(city.monster==='nico'&&!done&&!lost){
+    el('dialogText').textContent=ninjaHelp(touch)+' '+citySkill(touch);
+  }
   if(city.monster==='gingerbread'&&!done&&!lost){
     el('dialogText').textContent=t(
       touch?'Tap Flap twice to fly. Hold to glide. In the air, tap Meteor or Flop. Roar shakes towers. Grab a person or lift a Car, then Eat, Throw or Punch. Rip wall tears off a piece to hurl.':'Move with A/D or the arrows. Press Space twice to fly and hold it to glide. X punches on the ground or dives in the air. V belly flops and C roars. E grabs people, F lifts cars and R rips walls. With a person or car in hand, E eats, F throws and X power-punches on the ground.',
@@ -846,6 +870,10 @@ function showDialog(which){
     el('dialogTitle').textContent=done?t('Titan defeated!','¡Titán vencido!'):lost?t('Try another round','Inténtalo de nuevo'):t('Titan Hunt','Caza titán');
     el('dialogText').textContent=done?titans[h.id].name+'  ·  '+city.time.toFixed(1)+'s  ·  '+t('Best combo ×','Mejor combo ×')+city.maxCombo:t('Hold Smash to rush in. Jump above low attacks. Dash through marked zones just before impact. Strike after a miss.','Mantén Golpe para acercarte. Salta sobre ataques bajos y esquiva justo antes del impacto. Ataca cuando falle.');
     if(!done)moves.textContent=touch?t('Tap Jump, then Smash in the air for a slam. Time a dash just before impact for bonus points.','Salta y pulsa Golpe en el aire para caer. Esquiva justo antes del impacto para sumar puntos.'):t('Arrows to move, Space to jump, X to smash or slam, Shift to dash and Q for your special.','Flechas para moverte, Espacio para saltar, X para golpear o caer, Shift para esquivar y Q para el especial.');
+    if(!done&&city.monster==='nico'){
+      el('dialogText').textContent=ninjaHelp(touch);
+      moves.textContent=touch?t('Dash just before impact.','Esquiva justo antes del impacto.'):t('Dodge with Shift just before impact.','Usa Mayús para esquivar justo antes del impacto.');
+    }
     if(lost)el('results').textContent=t('Titan health ','Vida del titán ')+Math.ceil(100*h.hp/h.max)+'% · '+city.score+' '+t('points','puntos');
   }
   if(which==='pause'){
@@ -941,6 +969,10 @@ el('duo').onclick=el('solo').onclick=el('launchCity').onclick=el('start').onclic
   if(players===2){
     const other=fighterImage(mate[fighter]);
     if(other&&(!other.complete||!other.naturalWidth))pending.push(other.decode());
+  }
+  if(fighter==='nico'||(players===2&&mate[fighter]==='nico')){
+    const dragon=dragonArt(true);
+    if(!dragon.complete||!dragon.naturalWidth)pending.push(dragon.decode());
   }
   if(fighter==='skullwing'||(players===2&&mate[fighter]==='skullwing')){
     const wings=stormArt(true);

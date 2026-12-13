@@ -22,12 +22,14 @@ import {behindChallengers,inFrontOfChallengers,pawImpact,rushView} from './chall
 import {challengers,challengerImage} from './fighters.mjs';
 import {drawAxel} from './axel.mjs';
 import {drawCrocwing} from './crocwing.mjs';
+import {drawNico} from './nico.mjs';
+import {drawDragon} from './fire-dragon.mjs';
 import {drawPip} from './pip.mjs';
 import {drawCinderjaw} from './cinderjaw.mjs';
 import {drawFrostfang} from './frostfang.mjs';
 import {drawVoidveil} from './voidveil.mjs';
 
-const rigs={cinderjaw:drawCinderjaw, frostfang:drawFrostfang, voidveil:drawVoidveil,axel:drawAxel,crocwing:drawCrocwing,pip:drawPip};
+const rigs={cinderjaw:drawCinderjaw, frostfang:drawFrostfang, voidveil:drawVoidveil,axel:drawAxel,crocwing:drawCrocwing,pip:drawPip,nico:drawNico};
 function drawFighter(c,a,time,monster,reduced,s){
   const facing=Math.sign(a.yaw??a.face)||a.face;
   // Compress into the pivot, then open the stance in the new direction.
@@ -48,7 +50,7 @@ function drawFighter(c,a,time,monster,reduced,s){
 // Render between the last two 120 Hz physics samples. The view copies
 // current actions and holds, without ever writing visual positions to physics.
 // Its identity is stable across frames for the rig's pose transition cache.
-const motionKeys=['x','y','yaw','walk','stride','climbStride','flight','glide','slamDrive'];
+const motionKeys=['x','y','yaw','walk','stride','climbStride','flight','glide','slamDrive','ninjaFlip','spinKick'];
 const samples=new WeakMap();
 function capture(actor){
   let pair=samples.get(actor);
@@ -70,7 +72,11 @@ function interpolate(actor,k){
   Object.assign(view,actor);
   // Grabbing a facade and stepping onto its roof both move the local origin.
   if(pair.cling!==actor.cling)k=1;
-  for(const key of motionKeys)view[key]=previous[key]+(actor[key]-previous[key])*k;
+  for(const key of motionKeys){
+    // New flips and kicks start at 1. Never tween backwards through an action.
+    if((key==='ninjaFlip'||key==='spinKick') && (actor[key]>previous[key]||!actor[key]))continue;
+    view[key]=previous[key]+(actor[key]-previous[key])*k;
+  }
   return view;
 }
 
@@ -79,6 +85,7 @@ function interpolate(actor,k){
 function headroom(monster,base) {
   if(monster==='crocwing'||monster==='skullwing')return 224;
   if(monster==='axel'||monster==='pip'||monster==='gingerbread')return 209;
+  if(monster==='nico')return 190;
   return base;
 }
 
@@ -135,7 +142,13 @@ export class Renderer {
       this.burst(e.x,e.y,11,e.item==='zap'?'glass':'spark');
     }
     if(e.kind==='titanHit'||e.kind==='collapse'){
-      this.labels.push({x:e.b?.x??e.x,y:e.b?e.b.h*.7:e.y,age:0,text:e.b?'+'+(100*e.combo+e.b.collapsePoints):'−'+e.damage});
+      // Five fast hits would stack numbers on top of the titan's face.
+      if(e.dragon){
+        let tally=this.labels.find(label=>label.dragon);
+        if(!tally){tally={dragon:true,total:0};this.labels.push(tally);}
+        tally.total+=e.damage;
+        Object.assign(tally,{x:e.x,y:e.y,age:0,text:'−'+tally.total});
+      }else this.labels.push({x:e.b?.x??e.x,y:e.b?e.b.h*.7:e.y,age:0,text:e.b?'+'+(100*e.combo+e.b.collapsePoints):'−'+e.damage});
       if(!e.b){this.shake=Math.max(this.shake,2.8);this.burst(e.x,e.y,10,'spark');}
     }
     if(e.kind==='vanquish'||e.kind==='ultimate'){this.shake=5;this.burst(e.x,e.y,36,'spark');}
@@ -181,7 +194,8 @@ export class Renderer {
     const a=interpolate(s.actor,blend);
     const room=headroom(s.monster,s.hunt?168:188);
     if(s.hunt){
-      const needed=a.y+room+26;
+      const dragon=s.ultimate&&s.cast.monster==='nico'?Math.min(1,(1-s.ultimate)/.3,s.ultimate/.22):0;
+      const needed=Math.max(a.y+room+26,264+90*dragon*dragon*(3-2*dragon));
       this.arenaHeight=this.reduced?Math.max(360,needed):Math.max(264,needed,this.arenaHeight-dt*168);
     }
     const rush=rushView(s,this.width,this.height);
@@ -245,6 +259,7 @@ export class Renderer {
     if(s.defense)drawDefense(c,s,this.reduced,'back');
     behindChallengers(c,s,this.reduced);
     if(s.hunt)drawTitan(c,s,this.reduced);
+    drawDragon(c,s,this.reduced,v);
     drawAura(c,s,this.reduced);
     const partner=s.run?.partner;
     if(partner){
@@ -276,10 +291,10 @@ export class Renderer {
     this.smashFX.draw(c,dt,v);
     for(const wave of s.waves){
       const r=Math.max(2,wave.age*(wave.speed||470));
-      c.save();c.globalAlpha=clamp(1-wave.age/.62,0,1);
+      c.save();c.globalAlpha=clamp(1-wave.age/(wave.spin?.24:.62),0,1);
       for(let i=0;i<3;i++){
-        c.strokeStyle=[wave.color||'#dffcff','#a8a9ff','#f5ceff'][i];c.lineWidth=3-i*.55;
-        c.beginPath();c.ellipse(wave.x,-wave.y,Math.max(1,r-i*8),Math.max(1,r*.62-i*5),0,0,Math.PI*2);c.stroke();
+        c.strokeStyle=wave.spin?['#ff5b1f','#ffd957','#fff9a9'][i]:[wave.color||'#dffcff','#a8a9ff','#f5ceff'][i];c.lineWidth=3-i*.55;
+        c.beginPath();c.ellipse(wave.x,-wave.y,Math.max(1,r-i*8),Math.max(1,r*(wave.spin?.3:.62)-i*5),wave.spin?-.16:0,0,Math.PI*2);c.stroke();
       }c.restore();
     }
     for(const ring of this.rings){
@@ -288,6 +303,7 @@ export class Renderer {
       if(ring.type==='paw')pawImpact(c,k,ring.dir,this.reduced);
       else if(ring.type==='meteor')drawMeteorImpact(c,ring,this.reduced);
       else if(ring.type==='swipe'){
+        if(ring.monster==='nico')c.strokeStyle='#ffb039';
         if(ring.monster==='axel')c.strokeStyle='#42ffcc';
         if(ring.monster==='crocwing')c.strokeStyle='#e38dff';
         if(ring.monster==='pip')c.strokeStyle='#ffcb4b';

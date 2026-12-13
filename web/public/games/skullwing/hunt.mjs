@@ -15,12 +15,13 @@ export const specials = {
   axel: ['Runebreak', 'Runa', '#53ffce'],
   crocwing: ['Vortex', 'Vórtice', '#cf96ff'],
   pip: ['Churro Rush', 'Furia de Churro', '#ffce50'],
+  nico: ['Fire Dragon', 'Dragón de fuego', '#ff903d'],
 };
 // Damage per impact, including the delayed hits scheduled below.
 const superDamage = {
   skullwing: 44, nacho: 53, gingerbread: 36,
   cinderjaw: 19, frostfang: 28, voidveil: 47,
-  axel: 42, crocwing: 9, pip: 12,
+  axel: 42, crocwing: 9, pip: 12, nico: 12,
 };
 export const skins = [
   ['Original', 'Original', '#b9edff', 0],
@@ -36,12 +37,41 @@ export function strideLength(monster) {
   return monster === 'skullwing' || monster === 'frostfang' || monster === 'crocwing' ? 110 : 96;
 }
 
+// Hand 1 starts the combination. Hand 0 is the longer roundhouse.
+export function startSwing(s) {
+  const a = s.actor;
+  a.hand = 1 - a.hand;
+  a.swipe = 1;
+  if (s.monster === 'nico') {
+    a.attackWait = s.run ? (a.hand ? 0.2 : 0.265) : (a.hand ? 0.26 : 0.36);
+    a.swipeRate = 1 / a.attackWait;
+  } else a.attackWait = s.run ? 0.235 : s.hunt && s.monster === 'nacho' ? 0.43 : 0.34;
+}
+
+export function stepMoves(a, dt) {
+  a.swipe = Math.max(0, a.swipe - dt * (a.swipeRate ?? 2.8));
+  a.attackWait = Math.max(0, a.attackWait - dt);
+  if (a.ninjaFlip) a.ninjaFlip = Math.max(0, a.ninjaFlip - dt / 0.42);
+}
+
+export function diveKick(a) {
+  a.ninjaFlip = a.spinKick = a.swipe = 0;
+  a.dive = true;
+  a.diveStyle = 'kick';
+  a.vx = a.face * 310;
+  a.vy = -510;
+}
+
 // Keep the origin and caster even when co-op switches control to the other player.
 export function beginCast(s) {
   const { actor, monster } = s;
   s.fury = 0;
   s.ultimate = actor.roar = 1;
   s.cast = { actor, monster, x: actor.x, y: actor.y, face: actor.face };
+  if (monster === 'nico') {
+    // Bias the sweep forward but keep all five fire impacts on the street.
+    s.cast.center = s.hunt?.x ?? clamp(actor.x + 100 * actor.face, 210, s.length - 210);
+  }
   if (monster === 'pip') s.cast.start = churroHome(actor, s);
   if (monster === 'axel') {
     s.runeOwner = actor;
@@ -53,11 +83,28 @@ export function beginCast(s) {
 
 export const pulseDelay = 0.3;
 export const churroHits = [0.16, 0.32, 0.48, 0.64, 0.8];
+export const dragonDuration = 1.8;
+export const dragonHits = [0.64, 0.84, 1.04, 1.24, 1.44];
 const followUps = {
   cinderjaw: [pulseDelay, pulseDelay * 2],
   crocwing: [0.2, 0.4, 0.6],
   pip: churroHits,
+  nico: dragonHits.map(t => t / dragonDuration),
 };
+
+// The renderer and hit detection aim the breath at the same point, even
+// when a titan charges or the caster turns and moves during the flyby.
+export function dragonFire(s, progress = 1 - s.ultimate) {
+  const first = dragonHits[0], last = dragonHits.at(-1);
+  const p = clamp((progress * dragonDuration - first) / (last - first), 0, 1);
+  const sweep = s.cast.face * (2 * p - 1);
+  if (s.hunt) return {
+    x: clamp(s.hunt.x + sweep * 36, 26, s.length - 26),
+    y: s.hunt.y + 63,
+    radius: 50,
+  };
+  return { x: s.cast.center + sweep * 160, y: 16, radius: s.cast.radius };
+}
 
 export function churroHome(actor, s) {
   // The city camera allows more room behind the player than the fixed arenas.
@@ -105,18 +152,24 @@ export function blockRune(s) {
 // Keep the original caster on the event even if P2 has given control back to P1.
 export function advanceCast(s, dt, hit) {
   const previous = s.ultimate;
-  s.ultimate = previous - dt < 1e-9 ? 0 : previous - dt;
+  const left = previous - dt / (s.cast?.monster === 'nico' ? dragonDuration : 1);
+  s.ultimate = left < 1e-9 ? 0 : left;
   if (s.runeShatter) s.runeShatter = Math.max(0, s.runeShatter - dt);
   if (!previous || s.outcome) return;
   const times = followUps[s.cast?.monster];
   if (!times) return;
-  for (const at of times) {
+  for (let index = 0; index < times.length; index++) {
+    const at = times[index];
     // Allow for rounding when a tick lands right on an impact.
     const threshold = 1 - at + 1e-9;
     if (previous <= threshold || s.ultimate > threshold || s.outcome) continue;
     if (s.cast.monster === 'pip') {
       const pos = churroPosition(s, at);
       emit(s, 'churroHit', { ...pos, monster: 'pip' });
+      hit(s, pos);
+    } else if (s.cast.monster === 'nico') {
+      const pos = dragonFire(s, at);
+      emit(s, 'dragonHit', { ...pos, index, monster: 'nico' });
       hit(s, pos);
     } else hit(s);
   }
@@ -202,7 +255,8 @@ function hurtBoss(s, power, kind, point) {
   s.maxCombo = Math.max(s.maxCombo, h.chain);
   s.score += damage * 5 + Math.min(h.chain, 10) * 10;
   if (kind !== 'super') s.fury = Math.min(100, s.fury + (kind === 'slam' ? 23 : 11));
-  emit(s, 'titanHit', { x: point?.x ?? h.x, y: point?.y ?? h.y + 88, damage, chain: h.chain, move: kind });
+  emit(s, 'titanHit', { x: point?.x ?? h.x, y: point?.y ?? h.y + 88, damage, chain: h.chain, move: kind,
+    dragon: kind === 'super' && s.cast?.monster === 'nico' });
   if (!h.hp) {
     s.score += Math.max(0, 1200 - Math.floor(s.time * 15)) + h.life * 100;
     s.outcome = 'clear';
@@ -225,7 +279,7 @@ export function huntPress(s, key, input = {}) {
     h.superCount++;
     h.invincible = Math.max(0.55, h.invincible);
     emit(s, 'ultimate', { x: h.x, y: h.y + 58 });
-    if (s.monster !== 'pip') superHit(s);
+    if (s.monster !== 'pip' && s.monster !== 'nico') superHit(s);
     if (s.monster === 'crocwing' && !s.outcome) {
       phase(h, 'rest', 1.75);
       h.y = 0;
@@ -264,6 +318,7 @@ export function huntPress(s, key, input = {}) {
     } else if (a.airFlaps > 0) {
       a.airFlaps--;
       a.vy = 335;
+      if (s.monster === 'nico') a.ninjaFlip = 1;
       emit(s, 'flap', { x: a.x, y: a.y + 56 });
     }
     a.flap = 1;
@@ -272,10 +327,13 @@ export function huntPress(s, key, input = {}) {
   }
   if (key === 'attack' && !a.dive) {
     if (!a.grounded) {
-      a.dive = true;
-      a.diveStyle = s.monster === 'skullwing' ? 'meteor' : 'belly';
-      a.vy = -550;
-      a.vx += a.face * 62;
+      if (s.monster === 'nico') diveKick(a);
+      else {
+        a.dive = true;
+        a.diveStyle = s.monster === 'skullwing' ? 'meteor' : 'belly';
+        a.vy = -550;
+        a.vx += a.face * 62;
+      }
       emit(s, 'dive', { style: a.diveStyle });
       return;
     }
@@ -413,32 +471,35 @@ export function huntStep(s, input, dt) {
   for (const k of ['chainTime', 'stun', 'evade', 'cooldown', 'invincible', 'buffer', 'rush'])
     h[k] = Math.max(0, h[k] - dt);
   if (!h.chainTime) h.chain = 0;
+  stepMoves(a, dt);
   for (const [key, rate] of Object.entries({
-    swipe: 2.8,
     roar: 1.32,
     land: 3.3,
     flap: 2.45,
     splashPose: 3,
-    attackWait: 1,
   }))
     a[key] = Math.max(0, a[key] - rate * dt);
   const dx = Number(!!input.right) - Number(!!input.left);
   const gap = Math.abs(h.x - a.x);
-  a.face = direction(a.x, h.x);
+  const divingKick = a.dive && a.diveStyle === 'kick';
+  if (!divingKick) a.face = direction(a.x, h.x);
   a.yaw += clamp(a.face - a.yaw, -dt * 13, dt * 13);
   if (!h.stun && !h.evade && a.grounded && !a.attackWait && (h.buffer || input.attack)) {
-    if (gap > 111 && dx !== -a.face) {
+    const nico = s.monster === 'nico', kick = nico && a.hand === 1;
+    const range = kick ? 146 : nico ? 111 : 118;
+    if (gap > range - 7 && dx !== -a.face) {
       h.rush = 0.72;
       h.buffer = 0.12;
     } else {
       h.rush = 0;
       h.buffer = 0;
-      a.hand = 1 - a.hand;
-      a.swipe = 1;
-      a.attackWait = s.monster === 'nacho' ? 0.43 : 0.34;
-      const hit = gap <= 118 && h.y < 75;
-      emit(s, 'swing', { monster: s.monster, hand: a.hand, x: a.x + a.face * 55, y: 65, face: a.face, hit });
-      if (hit) hurtBoss(s, (s.monster === 'nacho' ? 14 : 10) + (h.chain % 3 === 2 ? 7 : 0), 'punch');
+      startSwing(s);
+      const hit = gap <= range && h.y < (kick ? 98 : 75);
+      const x = a.x + a.face * (kick ? 81 : nico ? 52 : 55);
+      const y = kick ? 85 : nico ? 58 : 65;
+      emit(s, 'swing', { monster: s.monster, hand: a.hand, x, y, face: a.face, hit, kick });
+      const damage = nico ? (kick ? 15 : 8) : s.monster === 'nacho' ? 14 : 10;
+      if (hit) hurtBoss(s, damage + (h.chain % 3 === 2 ? 7 : 0), kick ? 'kick' : 'punch');
     }
   }
   if (s.outcome) return;
@@ -447,7 +508,7 @@ export function huntStep(s, input, dt) {
     h.buffer = 0;
   }
   if (h.evade > 0) a.vx = h.evade > 0.19 ? h.dashDir * 344 : 0;
-  else if (!h.stun) {
+  else if (!h.stun && !divingKick) {
     const goal = h.rush ? a.face * 367 : dx * 242;
     a.vx += clamp(goal - a.vx, -dt * 1800, dt * 1800);
   }
@@ -476,12 +537,16 @@ export function huntStep(s, input, dt) {
       a.vy = 0;
       a.grounded = true;
       a.land = 1;
+      a.ninjaFlip = 0;
       if (a.dive) {
         a.splashPose = 1;
         const belly = a.diveStyle === 'belly';
-        emit(s, 'stomp', { x: a.x, y: 0, belly, meteor: !belly, monster: s.monster });
-        if (Math.abs(h.x - a.x) < (belly ? 148 : 132) && h.y < 62) hurtBoss(s, belly ? 29 : 25, 'slam');
-        a.attackWait = 0.38;
+        const x = a.x + (divingKick ? a.face * 36 : 0);
+        emit(s, 'stomp', { x, y: 0, belly, kick: divingKick, meteor: !belly && !divingKick, monster: s.monster });
+        if (Math.abs(h.x - x) < (divingKick ? 106 : belly ? 148 : 132) && h.y < 62) {
+          hurtBoss(s, divingKick ? 31 : belly ? 29 : 25, 'slam');
+        }
+        a.attackWait = divingKick ? 0.29 : 0.38;
       } else emit(s, 'land', { x: a.x, y: 0 });
       a.dive = false;
     }

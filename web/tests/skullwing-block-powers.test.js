@@ -31,6 +31,7 @@ describe('Arcade Run powers', () => {
     blockPress(s, 'power', {});
     expect(s.fury).toBe(0);
     if (other.monster === 'pip') advance(s, 20);
+    if (other.monster === 'nico') advance(s, 77);
     expect(s.score).toBeGreaterThan(before);
     expect(s.actor).toBe(first);
     expect(s.monster).toBe(id);

@@ -17,7 +17,8 @@ export const mate = {
   voidveil: 'cinderjaw',
   axel: 'crocwing',
   crocwing: 'pip',
-  pip: 'axel',
+  pip: 'nico',
+  nico: 'axel',
 };
 export const pads = ['left', 'right', 'up', 'down', 'jump', 'attack'];
 export function newBlock(s, players, previous) {
