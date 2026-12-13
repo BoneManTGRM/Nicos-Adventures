@@ -49,5 +49,8 @@
 /games/moonpaw/*
   Cache-Control: public, max-age=0, must-revalidate, no-transform
 
+/games/nico-volcan-cup/*
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
 /games/tlalmanalco/*
   Cache-Control: public, max-age=0, must-revalidate, no-transform

@@ -11,7 +11,7 @@ const source = read('public/games/language.js');
 const entries = {
   AppleHollow: 'apple-hollow', Moonpaw: 'moonpaw', Timberline: 'timberline-hunt',
   Tlalmanalco: 'tlalmanalco', Mascaras: 'mascaras-del-volcan', LumaLagoon: 'luma-lagoon',
-  Starfall: 'starfall-anglers', Skullwing: 'skullwing',
+  Starfall: 'starfall-anglers', Skullwing: 'skullwing', NicoVolcanCup: 'nico-volcan-cup',
 };
 
 function load(storage, search = '', browser = 'en-US') {

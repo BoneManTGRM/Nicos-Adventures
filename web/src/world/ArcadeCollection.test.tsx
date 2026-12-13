@@ -25,14 +25,14 @@ describe('arcade library', () => {
   });
 
   for (const language of ['en', 'es-MX'] as const) {
-    it(`passes ${language} to all eight standalone games in either view`, () => {
+    it(`passes ${language} to all nine standalone games in either view`, () => {
       for (const detailed of [false, true]) {
         const html = render({ detailed }, language);
         const links = [...html.matchAll(/<a\b[^>]*\bhref="(\/games\/[^"]+)"/g)]
           .map(([, href]) => new URL(href.replaceAll('&amp;', '&'), 'https://example.org'));
         expect(links.map(url => url.pathname).sort()).toEqual([
           '/games/apple-hollow/', '/games/luma-lagoon/', '/games/mascaras-del-volcan/',
-          '/games/moonpaw/', '/games/skullwing/', '/games/starfall-anglers/',
+          '/games/moonpaw/', '/games/nico-volcan-cup/', '/games/skullwing/', '/games/starfall-anglers/',
           '/games/timberline-hunt/', '/games/tlalmanalco/',
         ]);
         for (const link of links) expect(link.searchParams.get('lang')).toBe(language);
@@ -41,6 +41,22 @@ describe('arcade library', () => {
       }
     });
   }
+
+  it('keeps the new fighter in Action and the original math game in Learn', () => {
+    const action = render({ filter: 'action', query: 'number dash' });
+    expect(action).toContain('Copa Volcán de Nico');
+    expect(action).toContain('data-testid="open-nico-volcan-cup"');
+    expect(action).toContain('/games/nico-volcan-cup/art/cover.webp');
+    expect(action).not.toContain('open-signal-run');
+    expect(render({ filter: 'action', query: 'carrera de numeros' }, 'en')).toContain('Nico’s Volcán Cup');
+    expect(render({ query: 'copa volcan' })).toContain('open-nico-volcan-cup');
+    expect(render({ filter: 'action', query: 'matematicas' })).toContain('carga tu ataque especial');
+    expect(render({ filter: 'action', query: 'math' }, 'en')).toContain('charges your special move');
+    const practice = render({ filter: 'learn', query: 'carrera de numeros' }, 'en');
+    expect(practice).toContain('Number Dash · Classic Math');
+    expect(practice).toContain('data-testid="open-signal-run"');
+    expect(practice).not.toContain('open-nico-volcan-cup');
+  });
 
   it('searches both languages, including unaccented names', () => {
     expect(render({ query: 'mascaras' })).toContain('open-mascaras');

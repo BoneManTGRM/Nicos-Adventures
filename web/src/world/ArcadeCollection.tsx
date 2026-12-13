@@ -12,6 +12,7 @@ import { WorldIcon } from './WorldIcon';
 import { useArcadeFavorites } from './ArcadeFavorites';
 import { TlalmanalcoEntry } from './TlalmanalcoEntry';
 import { AppleHollowEntry } from './AppleHollowEntry';
+import { NicoVolcanCupEntry, nicoVolcanCupTitle } from './NicoVolcanCupEntry';
 import { MoonpawEntry } from './MoonpawEntry';
 import { MascarasEntry } from './MascarasEntry';
 import { SkullwingEntry } from './SkullwingEntry';
@@ -52,6 +53,8 @@ type Poster = {
 const games: Poster[] = [
   { id: 'friends-map', genre: 'explore', title: 'Nico & Friends', spanish: 'Nico y sus amigos', art: friends,
     keywords: 'clockwork canopy owls búhos', description: ['Swing through the treetops with five friends. Can you rescue all nine owlets?', 'Recorre las copas de los árboles con cinco amigos. ¿Podrás rescatar a los nueve búhos?'] },
+  { id: 'nico-volcan-cup', genre: 'action', title: nicoVolcanCupTitle.en, spanish: nicoVolcanCupTitle['es-MX'], entry: NicoVolcanCupEntry,
+    keywords: 'Number Dash Carrera de números math matemáticas arithmetic aritmética sums sumas restas operaciones fighting fighter battle combo pelea luchador combate' },
   { id: 'apple-hollow', genre: 'explore', title: 'Apple Hollow', spanish: 'Valle Manzana', entry: AppleHollowEntry, keywords: 'wildwood dragon dragón aldea' },
   { id: 'monster-garage', genre: 'create', title: 'Nico’s Truck Workshop', spanish: 'Taller de Nico', art: garage, keywords: 'Nico’s Monster Garage truck car auto camión taller',
     description: ['Build a truck and test it on the ramps.', 'Arma un camión y pruébalo en las rampas.'] },
@@ -62,7 +65,7 @@ const games: Poster[] = [
   { id: 'starfall-anglers', genre: 'explore', title: 'Starfall Anglers', entry: StarfallEntry, keywords: 'fishing pescar pesca acuario' },
   { id: 'rainbow-kingdom', genre: 'create', title: 'Becca’s Rainbow Kingdom', spanish: 'El reino arcoíris de Becca', art: rainbow, keywords: 'unicorn unicornio reino jardín',
     description: ['Design a trail and ride your unicorn.', 'Diseña un sendero y cabalga en tu unicornio.'] },
-  { id: 'signal-run', genre: 'learn', title: 'Number Dash', spanish: 'Carrera de números', art: numbers, keywords: 'math matemáticas robot boltbot' },
+  { id: 'signal-run', genre: 'learn', title: 'Number Dash · Classic Math', spanish: 'Carrera de números · Matemáticas clásicas', art: numbers, keywords: 'math matemáticas robot boltbot' },
   { id: 'skullwing', genre: 'action', title: 'Skullwing', entry: SkullwingEntry,
     keywords: 'nacho gingerbread man hombre de jengibre cinderjaw frostfang voidveil monsters monstruos titans titanes' },
   { id: 'monster-rift', genre: 'action', title: 'Monster Rift Rescue', spanish: 'Rescate del portal monstruoso', art: rescue, keywords: 'monstruos',
