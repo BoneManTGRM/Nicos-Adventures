@@ -2,13 +2,17 @@ import { expect, test } from "@playwright/test";
 
 test.use({ serviceWorkers: "block" });
 
-test("the world map opens a styled and playable fishing game if external code requests fail", async ({ page }) => {
-  await page.goto("/");
+test("the world map opens a styled and playable fishing game if external code requests fail", async ({ page }, info) => {
+  const es = info.project.metadata.language === "es-MX";
+  const lang = es ? "es-MX" : "en";
+  await page.goto("/?lang=" + lang);
   const fishing = page.getByTestId("open-starfall-anglers");
   await expect(fishing).toBeVisible();
   await page.route(/\/games\/starfall-anglers\/[^/?]+\.(js|css)(\?|$)/, route => route.abort());
   await fishing.click();
-  await expect(page).toHaveURL(/\/games\/starfall-anglers\/$/);
+  await expect(page).toHaveURL("/games/starfall-anglers/?lang=" + lang);
+  await expect(page.locator("html")).toHaveAttribute("lang", lang);
+  await expect(page).toHaveTitle(es ? "Starfall Anglers · El Mundo de Nico" : "Starfall Anglers · Nico’s World");
   await expect(page.locator("#spotPicker option").first()).toBeAttached();
   const narrow = await page.evaluate(() => window.matchMedia("(max-width: 560px)").matches);
   await expect(page.locator(".top-inner")).toHaveCSS("display", narrow ? "grid" : "flex");
