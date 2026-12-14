@@ -113,3 +113,37 @@ test("Measure a horizon, launch stars and light, tilt the gas disk and compare t
   await checkScene(1, "size");
   expect(await page.pageErrors()).toEqual([]);
 });
+
+test("Five checkpoints in any order unlock a card that survives reload and a language change", async ({ page }, info) => {
+  const es = info.project.metadata.language === "es-MX";
+  await page.goto("/?play=nico-labs&lab=blackhole&lang=" + (es ? "es-MX" : "en"));
+  const progress = page.locator("[data-bh-progress]");
+  const award = page.locator("[data-bh-award]");
+  const card = award.locator("canvas[data-bh-card]");
+  await expect(progress).toContainText(/0\s*\/\s*5/);
+  for (const [i, lesson] of [3, 1, 2, 4, 5].entries()) {
+    await expect(award).toBeHidden();
+    await page.locator('[data-bh-tab="' + lesson + '"]').click();
+    const answer = [0, 1, 0, 1, 0][lesson - 1];
+    await page.locator('[data-bh-answer="' + answer + '"]').click();
+    await expect(progress).toContainText(new RegExp((i + 1) + "\\s*/\\s*5"));
+  }
+  await expect(card).toBeVisible();
+  const pending = page.waitForEvent("download");
+  await award.locator("[data-bh-download]").click();
+  const download = await pending;
+  expect(download.suggestedFilename()).toBe("Nico-Labs-Black-Hole.png");
+  const png = await readFile(await download.path());
+  expect(png.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 1600]);
+
+  await page.reload();
+  await expect(progress).toContainText(/5\s*\/\s*5/);
+  await expect(card).toBeVisible();
+  const label = await award.locator("[data-bh-download]").innerText();
+  await page.locator(".world-lang").click();
+  await expect(page.locator("html")).toHaveAttribute("lang", es ? "en" : "es-MX");
+  await expect(progress).toContainText(/5\s*\/\s*5/);
+  await expect(card).toBeVisible();
+  await expect(award.locator("[data-bh-download]")).not.toHaveText(label);
+});
