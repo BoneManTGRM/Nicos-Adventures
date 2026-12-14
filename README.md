@@ -39,11 +39,17 @@ See [`docs/NICO_LAYERED_WARDROBE.md`](docs/NICO_LAYERED_WARDROBE.md).
 
 ### Nico Labs
 
-Open **Nico Labs** from the World Map, the Create menu, the Destination guide, or [the direct link](https://nicos-world.com/?play=nico-labs). Each bilingual workshop includes an idea for two people to try together.
+Open **Nico Labs** from the World Map, the Create menu, the Destination guide, or [the direct link](https://nicos-world.com/?play=nico-labs). Filter the 20 English and Mexican Spanish workshops by subject. In any workshop, select **Class / Clase** for a student activity sheet to print, separate teacher notes and a QR code for that lesson in the selected language.
+
+- [Moon phases](https://nicos-world.com/?play=nico-labs&lab=moon) lets students compare eight phases, change hemispheres, and print a monthly chart and observation log. The chart estimates the phase at local noon. Actual visibility and the Moon's tilt depend on location, time and weather.
+- [Clock](https://nicos-world.com/?play=nico-labs&lab=clock) links the hour and minute hands, digital time and elapsed time. [Calendar](https://nicos-world.com/?play=nico-labs&lab=calendar) explores weekdays, leap years and counting days between dates.
+- Practice fractions, place value and equal groups, measure objects on a metric ruler, or graph a class survey without collecting names.
+- Compare how a bean plant grows with different amounts of light and water, explore the water cycle, and follow directions on a town map. Plant growth and water flow are simplified classroom models.
+- Read illustrated stories, find evidence for answers and build sentences in either language.
 
 Build a planet or a creature, program Draw Bot, add superpowers to a photo, make a beat, compare gravity, mix colored lights or paint a constellation. The browser keeps the working draft only while its workshop is open. Use the picture or music download before leaving to keep a copy. The photo workshop includes a sample scene and can read a selected image locally. It never uploads photos or requests a live camera or microphone stream.
 
-Workshop links open directly in the selected language. They only identify the workshop and never include a photo or a project.
+Workshop links accept `&lang=en` or `&lang=es-MX`. They never include a photo or a project. After changing workshop IDs or the public URL, update the classroom links and regenerate the checked-in QR symbols with `python3 web/scripts/classroom-codes.py` from the repository root with Segno installed.
 
 - [Superpower Camera](https://nicos-world.com/?play=nico-labs&lab=camera) has 28 effects. Stack up to 12, use two fingers to rotate or resize, and export a PNG up to 3,072 pixels on the long side.
 - [Gravity Lab](https://nicos-world.com/?play=nico-labs&lab=gravity) compares drops and jumps on eight planets, five moons and Pluto. The simulation uses constant gravity, ignores air resistance and places an imaginary platform at cloud level on giant planets.

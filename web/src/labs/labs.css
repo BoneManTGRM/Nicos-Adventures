@@ -72,3 +72,24 @@
 .fw-app[data-active-section=nico-labs]:has(.nl-workshop) .fw-bottom-nav.journey-nav,
 #root:has(.nl-workshop) .nico-guide { position:absolute; bottom:calc(12px + env(safe-area-inset-bottom)) }
 .nl-workshop :is(button,select,summary,input,canvas) { scroll-margin-block:90px 24px }
+
+.nl-subjects {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.nl-subjects button,.nl-class-open {
+  background:#242e53;color:#eff4ff;border:1px solid #55608b;min-height:45px;
+  font-weight:900;border-radius:15px;line-height:1.1;padding:6px 8px;touch-action:manipulation
+}
+.nl-subjects button:hover,.nl-class-open:hover { border-color:#8ef8f3 }
+.nl-subjects [aria-pressed=true],.nl-class-open[aria-expanded=true] {background:#8aefdc;color:#122847;border-color:#9ffff6}
+.nl-directory-info {display:flex;justify-content:space-between;align-items:center;gap:8px;color:#ccd4f4;font-weight:750;font-size:.96rem;line-height:1.18;margin:14px 0}
+.nl-directory-info [role=status] {color:#ffe082;white-space:nowrap;font-weight:900}
+.nl-directory-info span+span {text-align:right;text-wrap:balance}
+.nl-class-open {display:flex;align-items:center;justify-content:center;gap:6px;margin-left:auto;min-width:90px;background:#ffda76;color:#141f3c;border-color:#ffe18d}
+.nl-class-open svg {width:21px}
+.nl-top h2 {line-height:1.1;text-wrap:balance}
+@media(max-width:670px){
+  .nl-subjects {grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .nl-directory-info {font-size:.83rem;margin:12px 1px}
+  .nl-top {display:grid;grid-template-columns:1fr auto;gap:9px}
+  .nl-top h2 {grid-row:2;grid-column:1/-1;font-size:1.64rem}
+  .nl-back {justify-self:start}
+}

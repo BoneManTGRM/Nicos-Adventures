@@ -1,0 +1,53 @@
+.nl-clock { container-type:inline-size; color:#162642; font-weight:850 }
+.nt-layout { max-width:480px; margin:auto; display:grid; gap:12px; align-items:center }
+.nl-clock button {
+  min-width:0; min-height:44px; padding:5px; text-align:center; font:inherit; font-weight:900; line-height:1.12;
+  background:#fff; color:inherit; border:2px solid #cbd9e4; border-radius:13px; cursor:pointer; touch-action:manipulation;
+}
+.nl-clock button[aria-pressed=true] { border-color:#162642; background:#91f1de }
+.nl-clock button:active { transform:translateY(2px) }
+.nt-modes,.nt-options,.nt-task>div,.nt-elapsed>div { display:grid; gap:6px }
+.nt-modes { grid-template-columns:.77fr 1fr 1.25fr; border-radius:18px; background:#e0e8f1; padding:4px; gap:2px }
+.nt-modes button { color:#3a5370; font-size:clamp(.86rem,4cqw,1.05rem); padding:0 2px; border-color:transparent; background:transparent }
+.nt-modes button[aria-pressed=true] { background:#162642; color:white }
+.nt-stage { position:relative; isolation:isolate; text-align:center; overflow:hidden; border-radius:22px; background:#16304d }
+.nt-face { position:relative; z-index:1; display:block; margin:8px auto 0; width:min(84%,43svh,400px); height:auto; touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
+.nt-face text { font-family:var(--display,sans-serif); fill-opacity:1 }
+.nt-face:active { cursor:grabbing }
+.nt-readout { padding:0 10px 10px; margin-top:-3px; display:flex; justify-content:center }
+.nt-sky { position:absolute; z-index:-1; width:100%; height:100%; inset:0 }
+.nt-readout strong { position:relative; z-index:2; display:inline-block; background:#122846; color:white; border-radius:13px; padding:6px 18px; font:900 clamp(1.5rem,7.6cqw,2.4rem)/1.15 var(--display,sans-serif); letter-spacing:.015em; font-variant-numeric:tabular-nums; box-shadow:0 3px 0 #09172b }
+.nt-controls { display:grid; gap:10px; min-width:0 }
+.nt-words { text-align:center; font:800 clamp(1.24rem,5cqw,1.7rem)/1.1 var(--display,sans-serif) }
+.nt-options { grid-template-columns:1.32fr .84fr .9fr }
+.nt-options button { font-size:clamp(.84rem,4cqw,1rem) }
+.nt-adjust { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px }
+.nt-adjust>div { border-radius:14px; padding:6px 5px 7px; background:#ffe1dc; color:#9a1944; display:grid; grid-template-columns:1fr 1fr; gap:4px }
+.nt-adjust>div:first-child { background:#deedff; color:#164490 }
+.nt-adjust span { grid-column:1/-1; text-align:center; font-weight:1000 }
+.nt-adjust button { font-size:1.55rem; font-weight:900; padding:0; border:1px solid #fff; box-shadow:0 2px 0 #182a542c; border-radius:10px }
+.nt-controls p { font-size:.96rem; line-height:1.35; color:#354c64; margin:0; font-weight:760 }
+.nt-controls summary { color:#056757; cursor:pointer; font-size:.97rem; padding:6px 0; font-weight:900 }
+.nt-controls details p { margin-top:6px }
+.nt-task,.nt-elapsed { display:grid; gap:7px; border-radius:16px; background:#e1f4f2; padding:9px; text-align:center }
+.nt-task>div,.nt-elapsed>div { grid-template-columns:1fr 1fr }
+.nt-task button:first-child { background:#ffcf50; border-color:#172643 }
+.nt-task b,.nt-elapsed strong { font:800 1.19rem/1.14 var(--display,sans-serif) }
+.nt-task [role=status]:empty { display:none }
+.nt-elapsed b { font:800 1.18rem/1.05 var(--display,sans-serif); display:block; margin-top:3px }
+.nt-elapsed small { color:#1b4d5d; font-size:.92rem }
+@media (hover:hover) { .nl-clock button:hover { border-color:#047c77 } }
+@container (min-width:690px) {
+  .nt-layout { max-width:none; grid-template-columns:minmax(0,1.1fr) minmax(315px,1fr); grid-template-rows:auto 1fr; gap:2cqw 3cqw }
+  .nt-stage { grid-row:1/3; align-self:center }
+  .nt-face { width:min(89%,56svh,430px); margin-top:16px }
+  .nt-readout { margin-top:6px; padding-bottom:18px }
+  .nt-controls { gap:13px }
+  .nt-task,.nt-elapsed { gap:10px; padding:13px }
+}
+@container (max-width:330px) {
+  .nt-adjust { gap:4px }
+  .nt-adjust>div { padding:4px 3px 6px; gap:3px }
+  .nt-options { gap:4px }
+  .nt-controls { gap:8px }
+}

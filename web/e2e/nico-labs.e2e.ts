@@ -2,16 +2,16 @@ import { expect, test } from "@playwright/test";
 
 test.use({ serviceWorkers: "block" });
 
-test("Nico Labs is open from home and Create, with eight working bilingual workshops", async ({ page }, info) => {
+test("Nico Labs is open from home and Create, with 20 bilingual workshops", async ({ page }, info) => {
   const es = info.project.metadata.language === "es-MX";
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(es ? "/?lang=es-MX" : "/?lang=en");
   await page.getByTestId("world-labs").click();
   const grid = page.locator(".nl-grid");
-  await expect(grid.getByRole("button")).toHaveCount(8);
+  await expect(grid.getByRole("button")).toHaveCount(20);
   await expect.poll(() => grid.locator("img").evaluateAll(imgs =>
-    imgs.filter(i => (i as HTMLImageElement).naturalWidth > 0).length)).toBe(8);
+    imgs.filter(i => (i as HTMLImageElement).naturalWidth > 0).length)).toBe(20);
 
   async function enter(id: string) {
     await page.locator("#lab-" + id).click();

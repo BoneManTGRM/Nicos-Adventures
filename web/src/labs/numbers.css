@@ -1,0 +1,41 @@
+.nl-numbers { max-width:680px }
+.nn-lessons,.nn-actions,.nn-columns { display:flex; gap:8px }
+.nn-lessons button,.nn-actions button,.nn-columns>div { flex:1; min-width:0 }
+.nn-board {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:9px;
+  padding:clamp(8px,3cqw,16px); border-radius:23px; color:#faffff;
+  background:radial-gradient(circle at 50% 40%,#293f70,#0d1837 85%);
+  border:3px solid #132241; box-shadow:0 4px #1c2a3f20;
+}
+.nn-units { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(4px,1.5cqw,9px) }
+.nn-units > div {
+  display:grid; gap:6px; padding:8px 3px; grid-template-columns:minmax(0,1fr);
+  border-radius:14px; background:#30446b;
+}
+.nn-units strong { font-size:clamp(.81rem,4.2cqw,1.2rem); font-weight:900 }
+.nn-units button { padding:4px 0; font-size:clamp(.96rem,4.4cqw,1.2rem); border-width:0 }
+.nn-units [data-place=hundreds] button:first-of-type { background:#78f7e4 }
+.nn-units [data-place=tens] button:first-of-type { background:#ffcf55 }
+.nn-units [data-place=ones] button:first-of-type { background:#ffabda }
+.nn-blocks { display:block; width:100%; max-height:185px }
+.nn-equation,.nn-units b { font:800 clamp(1.28rem,6.8cqw,2.2rem)/1.08 var(--display) }
+.nn-equation { padding-top:3px; font-variant-numeric:tabular-nums }
+.nn-equation b { color:#ffe259; font-weight:800 }
+.nn-stars { display:block; width:100%; height:clamp(206px,50cqw,312px); overflow:visible }
+.nn-add { font-size:clamp(.86rem,4cqw,1.16rem); color:#a7f6f3; text-wrap:balance }
+.nn-actions input { width:30%; min-width:0; text-align:center; font:900 1.2rem/1 var(--display); padding:5px; border:2px solid #62769f; border-radius:14px; background:white; color:#142241 }
+.nn-columns >div {
+  display:grid; gap:4px; align-items:center; grid-template-columns:repeat(3, minmax(0,1fr));
+  padding:8px; border-radius:14px; background:#e2ebf6;
+}
+.nn-columns strong { grid-column:1/-1 }
+.nn-columns b { grid-area:2/2; font-size:1.28rem }
+.nn-columns button { padding:0; font-size:1.28rem }
+@container (min-width:490px) {
+  .nn-units>div { padding:10px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .nn-units :is(strong,svg,b) { grid-column:1/-1 }
+}
+@container (max-width:320px) {
+  .nn-units strong { font-size:.73rem }
+  .nn-actions button { font-size:.88rem }
+}

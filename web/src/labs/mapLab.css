@@ -1,0 +1,27 @@
+.nl-map {display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);align-items:center;gap:clamp(16px,3vw,32px);font-weight:850}
+.nmap-view,.nmap-panel {display:grid;gap:11px;min-width:0}
+.nmap-town {position:relative}
+.nmap-town svg {display:block;width:100%;height:auto}
+.nmap-here {display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:space-between;font-size:1rem}
+.nmap-here strong {font:800 1.22rem/1.1 var(--display);color:#224ac1}
+.nmap-cells {position:absolute;inset:5.556% 1.852% 1.852% 5.556%;display:grid;grid-template-columns:repeat(5,1fr)}
+.nmap-cells button {background:transparent;border-radius:10%;padding:0}
+.nmap-cells button:hover {box-shadow:inset 0 0 0 3px #ffffffaa}
+.nmap-view p {font-size:.93rem;line-height:1.23;margin:0;color:#405571}
+.nmap-pad {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:5px;width:100%;max-width:365px;margin:auto}
+.nmap-pad svg {grid-area:2/2;max-width:68px;margin:auto;width:100%}
+.nmap-pad [data-move=north] {grid-area:1/2}
+.nmap-pad [data-move=west] {grid-area:2/1}
+.nmap-pad [data-move=east] {grid-area:2/3}
+.nmap-pad [data-move=south] {grid-area:3/2}
+.nmap-actions {display:grid;gap:8px;grid-template-columns:1fr 1fr}
+.nmap-panel label {display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.nmap-panel button,.nmap-panel select {font:inherit;min-height:45px;padding:6px 8px;background:white;color:#172a4b;border:2px solid #a3b9c7;border-radius:13px;touch-action:manipulation}
+.nmap-panel select {min-width:0;flex:1 0 auto;max-width:100%}
+.nmap-panel button:disabled {opacity:.44}
+.nmap-pad button {background:#9eece0;border-color:#142b4b;box-shadow:0 3px #142b4b;line-height:1.16}
+.nmap-pad span {display:block;font-size:1.65rem;font-weight:bold;line-height:1}
+.nmap-guide {text-align:center}
+.nmap-guide button,.nmap-guide b {display:block;background:#ffdd78;border-radius:14px;width:100%;border-color:#142b4b;min-height:46px;padding:10px}
+.nmap-guide b {background:#aff2d1}
+@media(max-width:760px){.nl-map {grid-template-columns:minmax(0,1fr);max-width:470px;margin:auto;gap:12px}.nmap-view,.nmap-panel {gap:7px}.nmap-pad button{padding:4px 1px;font-size:.94rem}.nmap-pad span{font-size:1.35rem}}
