@@ -28,13 +28,13 @@ function School(){
  const plan={lab:w.id,es,level:Number(params.get("level")??1),count:Number(params.get("count")??3),seed:Number(params.get("seed")??42)};
  useEffect(()=>{
    document.documentElement.lang=lang;
-   document.title=(lab?w.title[+es]+" · ":"")+t("Nico Classroom","Aula de Nico")+" · Nico’s World";
+   document.title=(lab?w.title[+es]+" · ":"")+t("Nico’s Classroom","Aula de Nico")+" · Nico’s World";
    const url=new URL(location.href);url.searchParams.set("lang",lang);history.replaceState(null,"",url);
  },[es,lang,lab,w]);
  const home="/school/?lang="+lang;
  return <>
   <header className="sch-header"><div>
-   <a className="sch-brand" href={home}><img width="48" height="48" src="/orbit.svg" alt=""/>{es?<>Aula de <em>Nico</em></>:<>Nico <em>Classroom</em></>}</a>
+   <a className="sch-brand" href={home}><img width="48" height="48" src="/orbit.svg" alt=""/>{es?<>Aula de <em>Nico</em></>:<>Nico’s <em>Classroom</em></>}</a>
    <nav>{!student&&<a href={roomLink("",es)}>{t("Join class","Entrar a clase")}</a>}
     <button data-lang onClick={()=>setEs(v=>!v)} aria-label={es?"Switch to English":"Cambiar a español"}>{es?"EN":"ES"}</button></nav>
   </div></header>
