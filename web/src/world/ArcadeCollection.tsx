@@ -18,7 +18,7 @@ import { MascarasEntry } from './MascarasEntry';
 import { SkullwingEntry } from './SkullwingEntry';
 import { LumaLagoonEntry } from './LumaLagoonEntry';
 import { StarfallEntry } from './StarfallEntry';
-import { TimberlineEntry } from './TimberlineEntry';
+import { TimberlineEntry, safariTitle } from './TimberlineEntry';
 import friends from '../assets/canopy/cover.webp';
 import garage from '../assets/art/garage/garage-cover.webp';
 import rainbow from '../assets/art/kingdom/kingdom-cloud.webp';
@@ -70,7 +70,8 @@ const games: Poster[] = [
     keywords: 'nacho gingerbread man hombre de jengibre cinderjaw frostfang voidveil monsters monstruos titans titanes' },
   { id: 'monster-rift', genre: 'action', title: 'Monster Rift Rescue', spanish: 'Rescate del portal monstruoso', art: rescue, keywords: 'monstruos',
     description: ['Rescue hatchlings with your own monster.', 'Rescata a las crías con tu propio monstruo.'] },
-  { id: 'timberline-hunt', genre: 'explore', title: 'Timberline Hunt', entry: TimberlineEntry, keywords: 'animales animals rastrear' },
+  { id: 'timberline-hunt', genre: 'explore', title: safariTitle.en, spanish: safariTitle['es-MX'], entry: TimberlineEntry,
+    keywords: 'animales animals cámara camera photos fotos álbum elephant elefante bear oso zebra cebra' },
   { id: 'star-tag', genre: 'action', title: 'Star Tag Adventure', spanish: 'Aventura de Estrellas', art: stars, keywords: 'boltbot sparky aliens',
     description: ['Dodge bubbles with BoltBot and Sparky.', 'Esquiva burbujas con BoltBot y Sparky.'] },
 ];

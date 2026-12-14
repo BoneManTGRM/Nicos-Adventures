@@ -20,7 +20,8 @@ describe("Star Bridge living map", () => {
     );
     expect(markup.match(/class="fw-destination(?: |")/g)).toHaveLength(WORLD_SECTIONS.length - 1);
     expect(markup).toContain("class=\"fw-star-bridge is-broken\"");
-    expect(markup).toContain("Complete The Broken Star Bridge to unlock");
+    expect(markup).toContain("Play the shadow game, then fix the Star Bridge to enter.");
+    expect(markup).toContain('aria-haspopup="dialog"');
   });
 
   it("shows the broken bridge and bilingual mission entry", () => {

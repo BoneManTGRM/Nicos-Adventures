@@ -22,10 +22,11 @@ import { MoonpawEntry } from "./MoonpawEntry";
 import { MascarasEntry } from "./MascarasEntry";
 import { SkullwingEntry } from "./SkullwingEntry";
 import { LumaLagoonEntry } from "./LumaLagoonEntry";
-import { TimberlineEntry } from "./TimberlineEntry";
+import { TimberlineEntry, safariTitle } from "./TimberlineEntry";
 import { StarfallEntry } from "./StarfallEntry";
 import { StarBridgeMap } from "./StarBridgeMap";
 
+const DinoPreview = lazy(() => import("./DinoPreview"));
 const BrokenStarBridge = lazy(() => import("./BrokenStarBridge").then((module) => ({
   default: module.BrokenStarBridge,
 })));
@@ -42,7 +43,7 @@ const picks = [
   ["starfall-anglers", "Starfall Anglers", StarfallEntry],
   ["mascaras", "Máscaras del Volcán", MascarasEntry],
   ["skullwing", "Skullwing", SkullwingEntry],
-  ["timberline-hunt", "Timberline Hunt", TimberlineEntry],
+  ["timberline-hunt", safariTitle.en, TimberlineEntry, safariTitle["es-MX"]],
 ] as const;
 
 function GameShelf({profile, allGames}: {profile:LocalProfile; allGames:()=>void}) {
@@ -106,6 +107,19 @@ export function WorldMap({
   const [bridgeOpen, setBridgeOpen] = useState(initialBridgeOpen);
   const discovered = mergeAnimalLibrary(profile.animals).filter((animal) => animal.discovered).length;
   const dinosaurValleyAvailable = hasDinosaurValleyAccess(profile);
+  const [preview,setPreview] = useState(false);
+  const visit = (id:SectionId) => {
+    if (id==="dinosaur-valley"&&!dinosaurValleyAvailable) setPreview(true);
+    else open(id);
+  };
+  function travel(){
+    setPreview(false);
+    if(next.action==="begin")beginStarBridge();
+    else if(next.action==="bridge"){
+      window.scrollTo(0,0);
+      setBridgeOpen(true);
+    }else open(next.action==="home"?"robot-home":"robo-lab");
+  }
   useEffect(() => {
     const anchor = window.location.hash;
     if (!["#destinations", "#star-bridge", "#nico-tv"].includes(anchor)) return;
@@ -135,11 +149,7 @@ export function WorldMap({
           <h2 id="quest-title">{es?"El Puente":dinosaurValleyAvailable?"The shining":"The Broken"} <em>{es?(dinosaurValleyAvailable?"Estelar":"Estelar Roto"):"Star Bridge"}</em></h2>
           <p>{dinosaurValleyAvailable?(es?"¡Lo lograste! Ya puedes explorar el Valle de Dinosaurios.":"You lit the way! Dinosaur Valley is open."):(es?"Ayuda a BoltBot a iluminar el camino al Valle de Dinosaurios.":"Help BoltBot light the way to Dinosaur Valley.")}</p>
           <div className="quest-buttons">
-            <button type="button" data-testid="continue-world" data-next-objective={profile.adventures.starBridge.step} onClick={()=>{
-              if(next.action==='begin') beginStarBridge();
-              else if(next.action==='bridge') setBridgeOpen(true);
-              else open(next.action==='home'?'robot-home':'robo-lab');
-            }}><WorldIcon name="play"/>{next.label}</button>
+            <button type="button" data-testid="continue-world" data-next-objective={profile.adventures.starBridge.step} onClick={travel}><WorldIcon name="play"/>{next.label}</button>
             <button type="button" data-testid="world-explore" onClick={()=>{const target=document.getElementById('world-atlas-title');target?.scrollIntoView({block:'start',behavior:'auto'});target?.focus({preventScroll:true});}}><WorldIcon name="map"/>{es?'Mapa':'World map'}</button>
             <button type="button" data-testid="world-create" onClick={event=>{event.currentTarget.focus({preventScroll:true});if(onCreate)onCreate();else open('art-studio');}}><WorldIcon name="create"/>{es?'Crear':'Create'}</button>
           </div>
@@ -159,7 +169,7 @@ export function WorldMap({
         <a href="#nico-tv"><WorldIcon name="tv"/>Nico TV</a>
       </nav>
       <Suspense fallback={<div className="fw-empty" role="status">{language === "es-MX" ? "Despertando el Mundo de Nico…" : "Waking up Nico's World…"}</div>}>
-        <LivingWorldAtlas language={language} dinosaurValleyAvailable={dinosaurValleyAvailable} open={open} />
+        <LivingWorldAtlas language={language} dinosaurValleyAvailable={dinosaurValleyAvailable} open={visit} />
       </Suspense>
       <StarBridgeMap
         state={profile.adventures.starBridge}
@@ -169,7 +179,10 @@ export function WorldMap({
         openBridge={() => setBridgeOpen(true)}
         openDinosaurValley={() => open("dinosaur-valley")}
       />
-      <DestinationDirectory profile={profile} open={open} valleyUnlocked={dinosaurValleyAvailable} />
+      <DestinationDirectory profile={profile} open={visit} valleyUnlocked={dinosaurValleyAvailable} />
+      {preview&&<Suspense fallback={<div role="status">{es?"Abriendo…":"Opening…"}</div>}>
+        <DinoPreview es={es} go={travel} action={next.label} close={()=>setPreview(false)}/>
+      </Suspense>}
       <NicoVideoCard language={language} />
       <article className="fw-hero-card" aria-label={language === "es-MX" ? "Equipo de aventura" : "Adventure team"}>
         <RobotStage

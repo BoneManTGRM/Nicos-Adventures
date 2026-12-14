@@ -21,8 +21,8 @@ export const lessons: Record<LabId, [Activity,Activity]> = {
     ["Predice el efecto de un interruptor.","Abre el interruptor del circuito virtual. ¿Qué pasa con el foco?","Cierra el interruptor. Explica qué cambió.","Dibuja el camino de la pila al foco y de regreso. Marca el interruptor.","Al abrir el interruptor se interrumpe el circuito. Al cerrarlo pasa corriente. Pidan que señalen dónde se corta el camino."]
   ],
   microscope: [
-    ["Compare structures at two magnifications.","Choose the woven cloth. What pattern do you see?","Zoom in. What detail can you see more clearly?","Draw threads next to plant cells. Circle a difference.","Threads cross over and under. Cells have walls. Magnification makes details look larger without changing the object."],
-    ["Compara estructuras con dos aumentos.","Elige la tela. ¿Qué patrón ves?","Aumenta la imagen. ¿Qué detalle ves mejor?","Dibuja los hilos junto a las células vegetales. Encierra una diferencia.","Los hilos se cruzan por encima y por debajo. Las células tienen paredes. El aumento cambia lo que vemos sin cambiar el tamaño real."]
+    ["Compare structures at two magnifications.","Choose Cloth. What pattern do you see?","Zoom in. What detail can you see more clearly?","Draw threads next to plant cells. Circle a difference.","The thread forms loops. Cells have walls. Magnification makes details look larger without changing the object."],
+    ["Compara estructuras con dos aumentos.","Elige Tela. ¿Qué patrón ves?","Aumenta la imagen. ¿Qué detalle ves mejor?","Dibuja los hilos junto a las células vegetales. Encierra una diferencia.","El hilo forma lazos. Las células tienen paredes. El aumento cambia lo que vemos sin cambiar el tamaño real."]
   ],
   fluency: [
     ["Use pauses to make a story clear.","Read One more sound aloud. What did the cat lift?","Read again with a pause at each period. What sounded different?","Draw the cat and its singing partner. Write a sentence about the ending.","The cat lifted a paw and sang with the sea. Model pausing at punctuation. Compare the reader’s two attempts without ranking children."],

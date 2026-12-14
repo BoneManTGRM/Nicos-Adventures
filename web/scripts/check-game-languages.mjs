@@ -43,7 +43,7 @@ for (const [entry, slug] of Object.entries(entries)) {
   const example = {
     AppleHollow: ['Apple Hollow', 'Valle Manzana'],
     Moonpaw: ['Difficulty', 'Dificultad'],
-    Timberline: ['Quick hunt', 'Caza rápida'],
+    Timberline: ['Wildlife Photo Safari', 'Safari fotográfico'],
   }[entry];
   const data = new Map([[key, JSON.stringify(world())]]);
   const ctx = load(data, '?play=wildwood&lang=es-MX');
@@ -52,6 +52,15 @@ for (const [entry, slug] of Object.entries(entries)) {
     runInNewContext(read('public/' + route + file), ctx);
   const locale = ctx.NicoLocale;
   assert.equal(locale.text(example[0]), example[1]);
+  if (entry === 'Timberline') {
+    const { animals, places } = await import('../public/games/timberline-hunt/field-guide.js');
+    for (const { name } of Object.values(places)) assert.notEqual(locale.text(name), name, name);
+    for (const { name, clue, fact, question, options } of Object.values(animals)) {
+      for (const line of [name, clue, fact, question, ...options]) {
+        assert.notEqual(locale.text(line), line, 'Missing Spanish in photo safari: ' + line);
+      }
+    }
+  }
   for (const language of ['en','es-MX']) {
     locale.choose(language);
     assert.equal(locale.text(example[0]), example[Number(language !== 'en')]);

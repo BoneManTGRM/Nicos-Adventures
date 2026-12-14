@@ -1,7 +1,7 @@
 import {Component,StrictMode,useEffect,useState,type ReactNode} from "react";
 import {createRoot} from "react-dom/client";
-import {language,memory,params,roomLink,tFor,validCode,workshop} from "./common";
-import {Join,Student} from "./Student";
+import {language,memory,params,tFor,validCode,workshop} from "./common";
+import {Student,type Membership} from "./Student";
 import {Builder,Directory} from "./Teacher";
 import {Live} from "./Live";
 import {Reports} from "./Reports";
@@ -23,7 +23,10 @@ function School(){
  const t=tFor(es), lang=language(es);
  const resume=memory("resume");
  const code=params.get("board");
- const student=params.has("join")||params.has("do");
+ const invite=Boolean(params.get("join")?.trim());
+ const [room,setRoom]=useState<Membership>();
+ const student=invite||!!room||params.has("do");
+ function enter(room:Membership){setRoom(room);window.scrollTo(0,0);}
  const lab=params.get("do")||params.get("teach")||"";
  const w=workshop(lab);
  const [lesson,setLesson]=useState(Number(params.get("lesson")??1));
@@ -38,20 +41,21 @@ function School(){
  return <>
   <header className="sch-header"><div>
    <a className="sch-brand" href={home}><img width="48" height="48" src="/orbit.svg" alt=""/>{es?<>Aula de <em>Nico</em></>:<>Nico’s <em>Classroom</em></>}</a>
-   <nav>{!student&&<a href={roomLink("",es)}>{t("Join class","Entrar a clase")}</a>}
+   <nav>
     <button data-lang onClick={()=>setEs(v=>!v)} aria-label={es?"Switch to English":"Cambiar a español"}>{es?"EN":"ES"}</button></nav>
   </div></header>
   <main className="sch-main">
-   {!student&&<div className="sch-nav">
-    {lab||params.has("reports")||code?<a href={home}>‹ {t("All lessons","Todas las clases")}</a>:<a href={"/?play=nico-labs&lang="+lang}>‹ Nico Labs</a>}
-    {validCode(resume)&&resume!==code&&<a className="sch-active" href={"/school/?board="+resume+"&lang="+lang}>{t("Resume room","Volver a la sala")} ●</a>}
-    {!params.has("reports")&&<a href={"/school/?reports&lang="+lang}>{t("Weekly reports","Informes semanales")} ↗</a>}
-   </div>}
+   <nav className="sch-nav" aria-label={t("Explore","Explorar")}>
+    <a href={"/?play=nico-labs&lang="+lang}>‹ Nico Labs</a>
+    {(student||lab||params.has("reports")||code)&&<a href={home+"#lessons"}>{t("All lessons","Lecciones")} →</a>}
+    {!student&&validCode(resume)&&resume!==code&&<a className="sch-active" href={"/school/?board="+resume+"&lang="+lang}>{t("Resume room","Volver a la sala")} ●</a>}
+    {!student&&!params.has("reports")&&<a href={"/school/?reports&lang="+lang}>{t("Weekly reports","Informes semanales")} ↗</a>}
+   </nav>
    <Boundary es={es}>
-    {params.has("join")?<Join es={es}/>:lab&&w.id!==lab||lab&&!validPlan(plan)?
+    {room?<Student {...room} es={es}/>:invite?<Directory es={es} invite onJoin={enter}/>:lab&&w.id!==lab||lab&&!validPlan(plan)?
      <a href={home} className="sch-btn">{t("Check this link. Choose another lesson.","Revisa el enlace. Elige otra clase.")}</a>:
      params.has("do")?<Student key={lesson} plan={plan} es={es} onLesson={pick}/>:code?<Live code={code} es={es}/>:params.has("reports")?<Reports es={es}/>:
-     params.has("teach")?<Builder w={w} es={es} lesson={lesson} onLesson={pick}/>:<Directory es={es}/>}
+     params.has("teach")?<Builder w={w} es={es} lesson={lesson} onLesson={pick}/>:<Directory es={es} onJoin={enter}/>}
    </Boundary>
   </main>
  </>;

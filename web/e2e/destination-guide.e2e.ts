@@ -42,7 +42,7 @@ test("destination filters, illustrated cards and passport survive a return visit
   const studio = guide.getByRole("button", { name: es ? /^Laboratorio de monstruos/ : /^Monster Lab/ });
   await expect(studio).toContainText(es ? "Visitado" : "Visited");
   await expect(guide.locator(".nico-world-destination")).toContainText(es ? "Visitado" : "Visited");
-  await expect(guide.locator(".is-locked")).toBeDisabled();
+  await expect(guide.locator(".is-locked")).toHaveAttribute("aria-haspopup","dialog");
   await expect(page.locator(".atlas-passport b")).toHaveText(/^3\//);
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   await studio.scrollIntoViewIfNeeded();

@@ -80,9 +80,9 @@ export function LivingWorldAtlas({
                 className={`world-atlas__landmark${locked ? " is-locked" : ""}`}
                 style={{ "--landmark-accent": accent, "--pin-x": x + "%", "--pin-y": y + "%" } as CSSProperties}
                 key={id}
-                disabled={locked}
+                aria-haspopup={locked?"dialog":undefined}
                 onClick={() => open(id)}
-                aria-label={`${tr(copy.visit, language)} ${name}. ${description}`}
+                aria-label={`${locked?(language==="es-MX"?"Vista previa":"Preview"):tr(copy.visit, language)} ${name}. ${description}`}
               >
                 {/* Pin and legend row share a single hit target in the tab order. */}
                 <span className="world-atlas__overlay" aria-hidden="true">
@@ -91,7 +91,7 @@ export function LivingWorldAtlas({
                 <span className="world-atlas__icon"><SymbolIcon name={symbol} /></span>
                 <span className="world-atlas__place">
                   <strong>{name}</strong>
-                  {locked && <small>{tr(copy.route, language)}</small>}
+                  {locked && <small>{language==="es-MX"?"Juega con sombras":"Play shadow game"}</small>}
                 </span>
               </button>
             );

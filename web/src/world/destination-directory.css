@@ -244,3 +244,6 @@
     border-width:3px 3px 0 0;
   }
 }
+#atlas-places .atlas-place.is-locked{cursor:pointer;border:1px solid #fcda71}
+#atlas-places .atlas-place.is-locked .atlas-place__picture img{filter:none}
+#atlas-places .dv-try{padding:7px 12px;margin:10px 11px 0;border-radius:11px;background:#ffdd75;color:#193050;text-align:center;font-weight:900}

@@ -159,7 +159,7 @@
 .world-atlas__pin svg { width: 50%; height: 50%; }
 .world-atlas .world-atlas__landmark.is-locked {
   opacity: 1;
-  cursor: not-allowed;
+  cursor: pointer;
   background: #141a36;
   color: #d6daf4;
   border-style: dashed;

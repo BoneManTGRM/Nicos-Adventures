@@ -11,8 +11,7 @@ export function projectAt(x:number,y:number,z:number,yaw:number,tilt:number):Poi
 
 // Render Three.js meshes into a CPU depth buffer. This keeps one model, one
 // picking pass and identical controls even on devices without WebGL.
-export function bodyRenderer(ctx:CanvasRenderingContext2D,layer:Layer){
- const surface=makeBody(layer);
+export function bodyRenderer(ctx:CanvasRenderingContext2D,layer:Layer,surface=makeBody(layer)){
  const names=atlas[layer].map(p=>p.key);
  const items=surface.map(m=>({...m,id:names.indexOf(m.key)+1}));
  const screen=new Float32Array(Math.max(...items.map(m=>m.xyz.length))/3*5);
@@ -28,16 +27,51 @@ export function bodyRenderer(ctx:CanvasRenderingContext2D,layer:Layer){
      b[axis]=Math.max(b[axis],m.xyz[v]);
    }
    const center=a.map((p,i)=>(p+b[i])/2) as Point;
-   const span=Math.hypot(...a.map((p,i)=>b[i]-p));
+   // A bounding sphere around the actual vertices fills the turntable without
+   // clipping long bones or making rounded organs look tiny in isolation.
+   let radius2=0;
+   for(const m of items) if(m.key===name)for(let i=0;i<m.xyz.length;i+=3){
+     radius2=Math.max(radius2,(m.xyz[i]-center[0])**2+(m.xyz[i+1]-center[1])**2+(m.xyz[i+2]-center[2])**2);
+   }
+   const span=2*Math.sqrt(radius2);
    return {center,span};
  });
+
+ // Two radii for contact shadows, reused for every rotation and every breath.
+ const spread=Math.max(2,Math.round(height*.008));
+ const samples=[-1,1,width,-width,spread*(width-1),spread*(width+1),-spread*(width-1),-spread*(width+1)];
+ function shade(scale:number,highlight:number){
+   const bias=1.4/scale;
+   for(let j=0;j<depth.length;j++){
+     const z=depth[j];
+     if(z===-Infinity)continue;
+     const q=j*4,marked=hits[j]===highlight;
+     let dark=0, edge=false;
+     for(let k=0;k<8;k++){
+       const tap=j+samples[k];
+       const dz=depth[tap]-z;
+       if(k<4&&marked&&hits[tap]!==highlight)edge=true;
+       // Nearby surfaces occlude each other. Distant surfaces cast no
+       // shadow here, even if they overlap in this particular projection.
+       if(dz>bias&&dz<.65)dark+=Math.min(1,(dz-bias)*25)*(1-dz/.65);
+     }
+     const ao=1-dark*.098;
+     if(edge){
+       px[q]=255;px[q+1]=221;px[q+2]=121;
+     }else{
+       px[q]*=ao;
+       px[q+1]*=ao;
+       px[q+2]*=.28+.72*ao;
+     }
+   }
+ }
 
  function draw({view,yaw,tilt,selected,quiz}:Pose,time:number){
    const pick=names.indexOf(selected),box=bounds[pick];
    const focus=atlas[layer][pick].point;
    const [cx,cy,cz]=view==="solo"?box.center:view==="focus"?focus:[0,5.12,0];
    const scale=view==="full"?Math.min(height/11.1,width/9.65):
-     Math.min(width,height)/(view==="solo"?box.span*1.06:3.51);
+     Math.min(width,height)/(view==="solo"?box.span*1.19:3.05);
    const c=Math.cos(yaw),s=Math.sin(yaw),u=Math.cos(tilt),v=Math.sin(tilt);
    const breath=.5-.5*Math.cos(time*1.49);
    const phase=time*1.32%1;
@@ -56,7 +90,7 @@ export function bodyRenderer(ctx:CanvasRenderingContext2D,layer:Layer){
      const xy=1+move;
      // The heart contracts around its center. The lungs expand downward.
      const ax=cx+move*(heart?.106:0),ay=cy+move*(heart?7.06:7.79),az=cz+move*(heart?.312:.08);
-     const ll=selectedPart&&view!=="solo"?1.115:1;
+     const ll=view==="solo"||quiz?1:selectedPart?1.08:.91;
      for(let i=0,j=0;i<xyz.length;i+=3,j+=5){
        const x=xyz[i]*xy-ax,y=xyz[i+1]*xy-ay,z=xyz[i+2]*xy-az;
        const dz=z*c-x*s;
@@ -69,8 +103,9 @@ export function bodyRenderer(ctx:CanvasRenderingContext2D,layer:Layer){
        const keyLight=Math.max(0,-.47*nx+.65*py+.59*pz);
        const spec=Math.max(0,-.272*nx+.358*py+.892*pz);
        const f=spec*spec*spec*spec;
-       screen[j+3]=film?rim:ll*(.56+.48*keyLight+.087*py);
-       screen[j+4]=.19*rim+.36*f*f*f*f*f*f+(selectedPart?.055:0);
+       const fill=Math.max(0,.8*nx+.38*py-.43*pz);
+       screen[j+3]=film?rim:ll*(.43+.56*keyLight+.1*py+.12*fill);
+       screen[j+4]=.09*rim+.18*fill*fill+.23*f*f*f*f*f*f+(selectedPart?.018:0);
      }
      for(let i=0;i<triangles.length;i+=3){
        const a=triangles[i]*5,b=triangles[i+1]*5,d=triangles[i+2]*5;
@@ -92,28 +127,31 @@ export function bodyRenderer(ctx:CanvasRenderingContext2D,layer:Layer){
            if(film){glass[j]=z;light[j]=l;continue;}
            depth[j]=z;hits[j]=id;
            const q=j*4,reflection=255*(t0*screen[a+4]+t1*screen[b+4]+t2*screen[d+4]);
-           px[q]=l*rgb[0]+reflection;
-           px[q+1]=l*rgb[1]+reflection;
-           px[q+2]=l*rgb[2]+reflection*1.12;
+           // Cool bounce light lifts the shadows without washing out warm tissue.
+           const shade=Math.max(0,.91-l);
+           px[q]=l*rgb[0]+reflection*.92;
+           px[q+1]=l*rgb[1]+reflection+16*shade;
+           px[q+2]=l*rgb[2]+reflection*1.18+42*shade;
            px[q+3]=255;
          }
        }
      }
    }
+   shade(scale,quiz||view==="solo"?-1:pick+1);
    if(layer!=="bones"&&view!=="solo"){
      for(let j=0;j<glass.length;j++){
        if(glass[j]<=depth[j])continue;
        const q=j*4,r=light[j];
        if(px[q+3]){
-         const k=.035+r*.29;
+         const k=.015+r*.19;
          px[q]+=k*(86-px[q]);
          px[q+1]+=k*(203-px[q+1]);
          px[q+2]+=k*(255-px[q+2]);
        } else {
-         px[q]=49+132*r;
-         px[q+1]=155+97*r;
-         px[q+2]=238+17*r;
-         px[q+3]=79+220*r;
+         px[q]=33+153*r;
+         px[q+1]=138+126*r;
+         px[q+2]=229+35*r;
+         px[q+3]=66+246*r;
        }
      }
    }

@@ -252,7 +252,7 @@ test("all destinations keep their main local interactions working", async ({ pag
   }
   await expect(page.locator("html")).toHaveAttribute("lang", language);
   await expect(page.locator(".fw-destination-grid .fw-destination")).toHaveCount(17);
-  await expect(page.locator(".fw-destination.is-locked").filter({ hasText: text.dinosaurValley })).toBeDisabled();
+  await expect(page.locator(".fw-destination.is-locked").filter({ hasText: text.dinosaurValley })).toHaveAttribute("aria-haspopup","dialog");
   await attachVisual(page, testInfo, "world-map");
 
   await openDestination(page, text.world, text.roboLab, `${testInfo.project.name} Robo Lab`);

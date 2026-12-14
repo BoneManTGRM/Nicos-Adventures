@@ -14,6 +14,11 @@ const topics = {
 type Topic = keyof typeof topics;
 
 
+function linkedLesson(workshop: Workshop | null) {
+  const n=Number(new URLSearchParams(location.search).get("lesson"));
+  return workshop&&Number.isInteger(n)&&n>=1&&n<=lessonCount(workshop.id)?n:1;
+}
+
 function linkedWorkshop() {
   if (typeof window === "undefined") return null;
   const query = new URLSearchParams(window.location.search);
@@ -24,10 +29,7 @@ function linkedWorkshop() {
 export default function NicoLabs({ es }: { es: boolean }) {
   const lang = es ? 1 : 0;
   const [active, setActive] = useState<Workshop | null>(linkedWorkshop);
-  const [lesson,setLesson]=useState(()=>{
-    const n=Number(new URLSearchParams(location.search).get("lesson"));
-    return active&&Number.isInteger(n)&&n>=1&&n<=lessonCount(active.id)?n:1;
-  });
+  const [lesson,setLesson]=useState(()=>linkedLesson(active));
   const [topic, setTopic] = useState<Topic>("all");
   const [teaching, setTeaching] = useState(lesson>1);
   const visible = workshops.filter(item => topic === "all" || topic === item.topic);
@@ -38,13 +40,34 @@ export default function NicoLabs({ es }: { es: boolean }) {
     setLesson(1);
     url.searchParams.delete("lesson");
     url.searchParams.set("play", "nico-labs");
-    if (next) url.searchParams.set("lab", next.id);
-    else url.searchParams.delete("lab");
-    window.history.replaceState(window.history.state, "", url);
+    url.searchParams.delete("lab");
+    if (next) {
+      // Give the directory a real history entry even when opened from the map.
+      history.replaceState(history.state, "", url);
+      url.searchParams.set("lab", next.id);
+      history.pushState({...history.state,fromLabs:true}, "", url);
+    } else if (history.state?.fromLabs) {
+      history.back();
+      return;
+    } else {
+      history.replaceState(history.state, "", url);
+    }
     if (active) lastCard.current = "lab-" + active.id;
     setTeaching(false);
     setActive(next);
   }
+  useLayoutEffect(() => {
+    function follow() {
+      if (new URLSearchParams(location.search).get("play")!=="nico-labs") return;
+      if (active) lastCard.current="lab-"+active.id;
+      const next=linkedWorkshop(), n=linkedLesson(next);
+      setLesson(n);
+      setTeaching(n>1);
+      setActive(next);
+    }
+    window.addEventListener("popstate",follow);
+    return ()=>window.removeEventListener("popstate",follow);
+  },[active]);
   useLayoutEffect(() => {
     if (active) {
       window.scrollTo(0, 0);
@@ -60,7 +83,7 @@ export default function NicoLabs({ es }: { es: boolean }) {
     <section className="nl-directory">
     <div className="nl-school-nav">
       <a href={"/school/?lang="+(es?"es-MX":"en")}><img src="/orbit.svg" width="37" height="37" alt=""/>{es?"Aula de Nico":"Nico’s Classroom"}</a>
-      <a href={"/school/?join=&lang="+(es?"es-MX":"en")}>{es?"Entrar con código":"Join with code"} →</a>
+      <a href={"/school/?lang="+(es?"es-MX":"en")+"#lessons"}>{es?"Ver lecciones":"Browse lessons"} →</a>
     </div>
     <div className="nl-subjects" role="group" aria-label={es ? "Materias" : "Subjects"}>
       {(Object.keys(topics) as Topic[]).map(id =>

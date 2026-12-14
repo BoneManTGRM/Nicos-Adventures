@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import type { DinosaurRecord, LocalProfile } from "../types";
 import { tr, ui } from "../i18n/core";
 import { optionLabel } from "../i18n/display";
@@ -8,6 +8,8 @@ import { DinosaurArt } from "./DinosaurArt";
 import { DinosaurValleyOverlook } from "./DinosaurValleyOverlook";
 import { BrachiosaurusFossilExpedition } from "./BrachiosaurusFossilExpedition";
 import "./dinosaur-valley-premium.css";
+
+const DinoDash = lazy(() => import("./DinoDash"));
 
 const periods = ["Triassic", "Jurassic", "Cretaceous"] as const;
 
@@ -48,6 +50,11 @@ export function DinosaurValley({ profile, update, announce }: { profile: LocalPr
 
   const openExpedition = (dinosaur: DinosaurRecord) => {
     setActiveId(dinosaur.id);
+    window.requestAnimationFrame(() => {
+      const heading = document.getElementById(dinosaur.id === "brachiosaurus" ? "fossil-expedition-title" : "dino-expedition-heading");
+      heading?.focus({ preventScroll: true });
+      heading?.scrollIntoView({ block: "center" });
+    });
     setAnswer(null);
     setFeedback("");
   };
@@ -57,8 +64,8 @@ export function DinosaurValley({ profile, update, announce }: { profile: LocalPr
     setAnswer(period);
     if (period !== active.period) {
       const message = language === "es-MX"
-        ? "Todavía no. Observa la forma del dinosaurio y las pistas del periodo, luego inténtalo otra vez."
-        : "Not yet. Study the dinosaur shape and period clues, then try again.";
+        ? "Busca el nombre en la línea del tiempo e inténtalo otra vez."
+        : "Find the name on the timeline and try again.";
       setFeedback(message);
       announce(message);
       return;
@@ -89,6 +96,13 @@ export function DinosaurValley({ profile, update, announce }: { profile: LocalPr
 
   return (
     <>
+      <Suspense fallback={<p role="status">{language === "es-MX" ? "Abriendo la pista…" : "Opening the trail…"}</p>}>
+        <DinoDash key={profile.id} profile={profile} update={update} announce={announce}
+          expedition={id => {
+            const dinosaur = profile.dinosaurs.find(item => item.id === id);
+            if (dinosaur) openExpedition(dinosaur);
+          }} />
+      </Suspense>
       <DinosaurValleyOverlook language={language} announce={announce} />
       <section className="dino-progress-panel" aria-label={language === "es-MX" ? "Progreso de dinosaurios" : "Dinosaur progress"}>
         <div>
@@ -115,9 +129,10 @@ export function DinosaurValley({ profile, update, announce }: { profile: LocalPr
           <DinosaurArt dinosaur={active} language={language} discovered={active.discovered} />
           <div>
             <small>{active.discovered ? tr(ui.fieldGuideUnlocked, language) : tr(ui.expedition, language)}</small>
-            <h2 id="dino-expedition-heading">{active.name}</h2>
+            <h2 id="dino-expedition-heading" tabIndex={-1}>{active.name}</h2>
             {active.discovered ? (
               <>
+                {feedback && answer === active.period && <div className="dino-feedback correct" role="status">{feedback}</div>}
                 <p>{facts[active.id]?.[language] ?? tr(ui.fieldGuideUnlocked, language)}</p>
                 <button type="button" onClick={nextUndiscovered} disabled={discoveredCount >= profile.dinosaurs.length}>
                   {language === "es-MX" ? "Buscar otro dinosaurio" : "Find another dinosaur"} →
@@ -126,8 +141,16 @@ export function DinosaurValley({ profile, update, announce }: { profile: LocalPr
             ) : (
               <>
                 <p>{language === "es-MX"
-                  ? `¿En qué periodo vivió ${active.name}? Identifica la era correcta para completar la expedición.`
-                  : `Which period did ${active.name} live in? Identify the correct era to complete the expedition.`}</p>
+                  ? `¿En qué periodo vivió ${active.name}?`
+                  : `Which period did ${active.name} live in?`}</p>
+                <details className="dd-time" open={answer !== null}>
+                  <summary>{language === "es-MX" ? "Ver la línea del tiempo" : "See the timeline"}</summary>
+                  {periods.map(period => <p key={period}>
+                    <strong>{optionLabel(period, language)}</strong>{" · "}
+                    {profile.dinosaurs.filter(item => item.period === period).map(item => item.name).join(", ")
+                      || (language === "es-MX" ? "Ninguno de estos seis" : "None of these six")}
+                  </p>)}
+                </details>
                 <div className="dino-period-options" role="group" aria-label={language === "es-MX" ? "Periodos geológicos" : "Geological periods"}>
                   {periods.map((period) => {
                     const selected = answer === period;

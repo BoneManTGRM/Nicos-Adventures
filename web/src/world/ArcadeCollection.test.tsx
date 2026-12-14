@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, it, expect, vi } from 'vitest';
 import { createProfile } from '../storage';
+import { posterSubjects } from './posterSubjects';
 import { ArcadeCollection, type ArcadeView } from './ArcadeCollection';
 
 vi.mock('./ArcadeFavorites', () => ({
@@ -41,6 +42,24 @@ describe('arcade library', () => {
       }
     });
   }
+
+  it('finds the safari by either language and keeps saved photo subjects across languages', () => {
+    const profile = createProfile('Nico');
+    for (const lang of ['en', 'es-MX'] as const) {
+      const es = lang === 'es-MX';
+      const title = es ? 'Safari fotográfico' : 'Wildlife Photo Safari';
+      const results = render({ filter: 'explore', query: es ? 'wildlife photo' : 'safari fotografico' }, lang);
+      expect(results).toContain(title);
+      expect(results).toContain('open-timberline-hunt');
+      expect(results).toContain('assets/trails/tusk.webp');
+      expect(results).toContain((es ? 'Favorito' : 'Favorite') + ' · ' + title);
+      const subjects = posterSubjects({ ...profile, language: lang }).filter(s => s.group === title);
+      expect(subjects).toHaveLength(12);
+      expect(subjects.find(s => s.key === 'arcade:Elephant')).toMatchObject({
+        name: es ? 'Elefante africano' : 'Elephant', aliases: ['Elephant', 'Elefante africano'],
+      });
+    }
+  });
 
   it('keeps the new fighter in Action and the original math game in Learn', () => {
     const action = render({ filter: 'action', query: 'number dash' });

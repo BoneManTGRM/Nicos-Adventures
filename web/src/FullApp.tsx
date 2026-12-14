@@ -66,6 +66,20 @@ export default function FullApp() {
  const lastNavigationInput = useRef<"keyboard" | "pointer">("pointer");
  const announce = (message: string) => setAnnouncement(current => ({ id: current.id + 1, message }));
  useEffect(() => {
+  // A workshop can be in the browser history even after leaving Labs for the map.
+  const restoreLabs = () => {
+   if (linkedSection()==="nico-labs" && profile.selectedSection!=="nico-labs")
+    commitProfile(current=>({...current,selectedSection:"nico-labs"}));
+   else if (!linkedSection() && profile.selectedSection==="nico-labs" && history.state?.afterLabs) {
+    const destination=WORLD_SECTIONS.find(s=>s.id===history.state.afterLabs)?.id;
+    if (destination && (destination!=="dinosaur-valley"||hasDinosaurValleyAccess(profile)))
+     commitProfile(current=>({...current,selectedSection:destination}));
+   }
+  };
+  window.addEventListener("popstate",restoreLabs);
+  return ()=>window.removeEventListener("popstate",restoreLabs);
+ }, [profile,commitProfile]);
+ useEffect(() => {
   const followMapLink = () => {
    if (["#destinations", "#star-bridge", "#nico-tv"].includes(window.location.hash) && profile.selectedSection !== "world-map") {
     commitProfile(current => ({ ...current, selectedSection: "world-map" }));
@@ -128,8 +142,8 @@ export default function FullApp() {
   if (linked && (sectionId !== linked || profile.selectedSection === sectionId)) {
    const url = new URL(window.location.href);
    if (url.searchParams.get("play") === "number-dash") url.searchParams.delete("mode");
-   if (linked === "nico-labs") url.searchParams.delete("lab");
-   url.searchParams.delete("play"); window.history.replaceState(null, "", url);
+   if (linked === "nico-labs") {url.searchParams.delete("lab");url.searchParams.delete("lesson");}
+   url.searchParams.delete("play"); window.history.replaceState(linked==="nico-labs"?{afterLabs:sectionId}:null, "", url);
   }
   setBridgeRequested(false); setCreationIntent(null); setMenu(null);
   if (sectionId === "dinosaur-valley" && !hasDinosaurValleyAccess(profile)) { announce(profile.language === "es-MX" ? "Completa El Puente Estelar Roto para desbloquear el Valle de Dinosaurios." : "Complete The Broken Star Bridge to unlock Dinosaur Valley."); return; }

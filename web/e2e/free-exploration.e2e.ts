@@ -1,0 +1,118 @@
+import {test,expect} from "@playwright/test";
+
+test("a blank class code opens the library, practice and Labs work both ways", async ({page},info)=>{
+  const es=info.project.metadata.language==="es-MX",lang=es?"es-MX":"en";
+  const requests:string[]=[];
+  await page.route("**/api/school",r=>{requests.push(r.request().method());return r.abort();});
+  await page.goto("/school/?join=&lang="+lang);
+  await expect(page.locator("[data-code]")).toHaveCount(0);
+  await expect(page.locator("[data-practice=body]")).toBeVisible();
+  await page.locator("[data-open-code]").click();
+  await expect(page.locator("[data-code]")).toBeFocused();
+  await page.locator(".sch-close-code").click();
+  await expect(page.locator("[data-code]")).toHaveCount(0);
+  await page.locator("[data-practice=body]").click();
+  await expect(page.locator("[data-body-system=organs]")).toBeVisible();
+  await page.locator("[data-lesson-next]").click();
+  await expect(page.locator("[data-pick-lesson]")).toHaveValue("2");
+  await page.locator("[data-lesson-prev]").click();
+  await page.locator(".sch-nav a[href*=nico-labs]").click();
+  await expect(page.locator(".nl-school-nav a[href*=join]")).toHaveCount(0);
+  await page.locator(".nl-school-nav a").last().click();
+  await expect(page.locator("[data-practice=microscope]")).toBeVisible();
+  await expect(page.locator("[data-code]")).toHaveCount(0);
+  await page.goBack();
+  await expect(page.locator(".nl-school-nav")).toBeVisible();
+  await page.goForward();
+  await expect(page.locator("[data-practice=body]")).toBeVisible();
+  await page.goto("/school/?join=ABCD2345&lang="+lang);
+  await expect(page.locator("[data-code]")).toHaveValue("ABCD2345");
+  await page.locator(".sch-nav a[href*='#lessons']").click();
+  await expect(page.locator("[data-practice=body]")).toBeVisible();
+  await expect(page.locator("[data-code]")).toHaveCount(0);
+  expect(requests).toEqual([]);
+});
+
+test("play shadows before the bridge, then start the real adventure without skipping any unlocks", async ({page},info)=>{
+  const lang=info.project.metadata.language==="es-MX"?"es-MX":"en";
+  await page.goto("/?lang="+lang+"#destinations");
+  const entry=page.locator(".fw-destination.is-locked");
+  await entry.click();
+  const peek=page.locator(".dv-preview");
+  await expect(peek).toBeVisible();
+  const state=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("nicos-world-local-save-v4")!).profiles[0]);
+  const initial=await state();
+  await peek.locator('[data-shadow-choice="2"]').click();
+  await expect(peek.locator("[data-result=no]")).toHaveCount(1);
+  for(let i=0;i<6;i++){
+    await peek.locator('[data-shadow-choice="'+i+'"]').click();
+    await expect(peek.locator("[data-result=yes]")).toHaveCount(1);
+    await peek.locator("[data-shadow-next]").click();
+  }
+  expect((await state()).stars).toBe(initial.stars);
+  expect((await state()).sectionVisits["dinosaur-valley"]).toBeFalsy();
+  await peek.locator("[data-close-preview]").click();
+  await page.locator(".world-atlas__landmark.is-locked").click();
+  await peek.locator("[data-valley-mission]").click();
+  await expect(page.locator("#main-content")).toHaveAttribute("data-section-id","robo-lab");
+  await expect.poll(async()=>(await state()).adventures.starBridge.step).toBe("map_revealed");
+});
+
+test("joining a teacher room is optional and still has both exits",async({page},info)=>{
+ const es=info.project.metadata.language==="es-MX";
+ const calls:string[]=[];
+ await page.route("**/api/school",r=>{
+   const {action,code}=r.request().postDataJSON();
+   calls.push(action+" "+code);
+   return r.fulfill({json:{plan:{lab:"body",level:1,count:3,seed:42,es},seat:{num:4,answers:[]}}});
+ });
+ await page.goto("/school/?lang="+(es?"es-MX":"en"));
+ await page.locator("[data-open-code]").click();
+ await page.locator("[data-code]").fill("ABCD 2345");
+ await page.locator(".sch-join .sch-yellow").click();
+ await expect(page.locator(".sch-status")).toContainText(es?"Lugar 4":"Seat 4");
+ await expect(page.locator(".sch-nav a[href*=nico-labs]")).toBeVisible();
+ await expect(page.locator(".sch-nav a[href*=reports]")).toHaveCount(0);
+ await page.locator(".sch-nav a[href*='#lessons']").click();
+ await expect(page.locator("[data-code]")).toHaveCount(0);
+ await expect(page.locator("[data-practice=body]")).toBeVisible();
+ expect(calls).toEqual(["join ABCD2345"]);
+});
+
+test("workshop history, 3D layers, labels, close-ups and all seven clues",async({page},info)=>{
+ const es=info.project.metadata.language==="es-MX";
+ await page.goto("/?play=nico-labs&lang="+(es?"es-MX":"en"));
+ await page.locator("#lab-body").click();
+ const model=page.locator(".nb-stage");
+ await expect(model).toBeVisible();
+ await page.goBack();
+ await expect(page.locator("#lab-body")).toBeFocused();
+ await page.goForward();
+ await expect(model).toBeVisible();
+ for(const system of ["bones","muscles","organs"]){
+   await page.locator("[data-body-system="+system+"]").click();
+   await expect(model.locator("[data-body-part]")).toHaveCount(7);
+   await model.locator("[data-body-labels]").click();
+   await expect(model.locator(".nb-tag")).toHaveCount(0);
+   await model.locator("[data-body-labels]").click();
+   await model.locator(".nb-tag").nth(2).click();
+   await expect(page.locator(".nb-fact h3")).toHaveText(await model.locator(".nb-tag").nth(2).innerText());
+   await page.locator("[data-body-detail]").click();
+   await expect(model).toHaveAttribute("data-view","solo");
+   await model.locator("[data-body-rotate=left]").click();
+   await model.locator("[data-body-reset]").click();
+   await page.locator("[data-body-detail]").click();
+   await expect(model).toHaveAttribute("data-view","full");
+   expect(await model.evaluate(e=>e.scrollWidth<=e.clientWidth+1 && e.querySelector("canvas")!.getBoundingClientRect().bottom<=e.querySelector(".nb-controls")!.getBoundingClientRect().top+1)).toBe(true);
+ }
+ await page.locator("[data-body-quiz]").click();
+ await model.locator("[data-body-part=brain]").click();
+ await expect(model.locator("[data-error=true]")).toHaveCount(1);
+ for(const key of ["lungs","stomach","brain","kidneys","heart","gut","liver"]){
+   await model.locator("[data-body-part="+key+"]").click();
+   await page.locator("[data-body-next]").click();
+ }
+ await expect(page.locator(".nb-win")).toBeVisible();
+ await page.locator(".nl-back").click();
+ await expect(page.locator("#lab-body")).toBeFocused();
+});
