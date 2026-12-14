@@ -1,9 +1,10 @@
 import {useEffect,useLayoutEffect,useRef,useState,type PointerEvent} from "react";
+import {makeBody} from "./bodyModel";
 import {atlas,layers,type Layer} from "./bodyParts";
 import {bodyRenderer,projectAt,type View} from "./bodyRenderer";
 import "./body.css";
 
-const width=648,height=720;
+const width=756,height=840;
 const order=[2,4,1,5,0,6,3];
 const viewIds=["full","focus","solo"] as const;
 const names={organs:["Organs","Órganos"],bones:["Bones","Huesos"],muscles:["Muscles","Músculos"]};
@@ -29,6 +30,7 @@ export default function Body({es}:{es:boolean}){
  const [layer,setLayer]=useState<Layer>("organs");
  const [part,setPart]=useState(0);
  const [view,setView]=useState<View>("full");
+ const [labels,setLabels]=useState(true);
  const [yaw,setYaw]=useState(0);
  const [tilt,setTilt]=useState(0);
  const [playing,setPlaying]=useState(()=>typeof matchMedia!=="undefined"&&!matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -38,6 +40,8 @@ export default function Body({es}:{es:boolean}){
  const [onScreen,setOnScreen]=useState(true);
  const [hidden,setHidden]=useState(false);
  const canvas=useRef<HTMLCanvasElement>(null);
+ const inset=useRef<HTMLCanvasElement>(null);
+ const surfaces=useRef<ReturnType<typeof makeBody>|null>(null);
  const clue=useRef<HTMLDivElement>(null);
  const proceed=useRef<HTMLButtonElement>(null);
  const progress=useRef<HTMLParagraphElement>(null);
@@ -60,9 +64,19 @@ export default function Body({es}:{es:boolean}){
  },[question,correct,layer,finished]);
  useLayoutEffect(()=>{
    const ctx=canvas.current?.getContext("2d");
-   if(ctx) graphics.current=bodyRenderer(ctx,layer);
-   return ()=>{ graphics.current=null; };
+   if(ctx){
+     surfaces.current=makeBody(layer);
+     graphics.current=bodyRenderer(ctx,layer,surfaces.current);
+   }
+   return ()=>{ graphics.current=null;surfaces.current=null; };
  },[layer]);
+ useLayoutEffect(()=>{
+   const ctx=inset.current?.getContext("2d");
+   if(!ctx||!surfaces.current)return;
+   // Use the same anatomical surfaces as the main scene, in close-up.
+   const detail=bodyRenderer(ctx,layer,surfaces.current.filter(m=>m.key===selected.key));
+   detail.draw({view:"solo",selected:selected.key,yaw:selected.reverse?Math.PI+.18:-.24,tilt:-.06,quiz:false},0);
+ },[layer,part,asking]);
  useLayoutEffect(()=>{
    graphics.current?.draw(pose,clock.current);
  },[view,yaw,tilt,part,layer,asking]);
@@ -112,7 +126,7 @@ export default function Body({es}:{es:boolean}){
    setView("full");setAttempt(null);setYaw(0);setTilt(0);
  }
  function startQuiz(){
-   setView("full");setQuestion(quiz?null:0);setAttempt(null);setYaw(0);setTilt(0);setFinished(false);
+   setLabels(true);setView("full");setQuestion(quiz?null:0);setAttempt(null);setYaw(0);setTilt(0);setFinished(false);
  }
  function pointerDown(e:PointerEvent<HTMLCanvasElement>){
    if(!e.isPrimary||e.button!==0)return;
@@ -163,41 +177,50 @@ export default function Body({es}:{es:boolean}){
            {question===order.length-1?t("Finish","Terminar"):t("Next","Sigue")} <Icon name="next"/>
          </button>}
        </div>}
-       <div className="nb-stage" data-view={view}>
-         <canvas ref={canvas} width={width} height={height} tabIndex={0} aria-label={names[layer][lang]+". "+explain}
-           onKeyDown={e=>{
-             if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
-               e.preventDefault();setYaw(yaw+(e.key==="ArrowLeft"?-1:1)*Math.PI/8);
-             }else if(e.key==="Home"){e.preventDefault();setYaw(0);setTilt(0);}
-           }} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp}
-           onLostPointerCapture={()=>{drag.current=null;}}/>
-         {view==="full"&&<>
-          <svg className="nb-lines" aria-hidden="true" viewBox="0 0 540 600">
-           {data.map((p,i)=>{
-             const [x,y]=anchor(i),left=(p.side<0)!==reverse;
-             const highlight=!asking&&part===i;
-             const color=highlight?"#ffda72":"#acf9ff";
-             return <g key={p.key} opacity={highlight?1:.8}>
-               <polyline points={[(left?133:407)+","+p.row*6,(left?154:386)+","+p.row*6,
-                 (x+(left?-15:15))+","+y,x+","+y].join(" ")}
-                 fill="none" strokeWidth={highlight?3:1.9} strokeLinejoin="round" stroke={color}/>
-               <circle cx={x} cy={y} r={highlight?7:5} stroke="#0d2640" strokeWidth="2" fill={color}/>
-             </g>;
-           })}
-          </svg>
-          {data.map((p,i)=><button key={p.key} type="button" className="nb-tag" data-body-part={p.key}
-             aria-pressed={!asking&&part===i} data-error={asking&&i===attempt}
-             style={{top:p.row+"%",[(p.side<0)!==reverse?"left":"right"]:"1.5%"}}
-             disabled={correct} onClick={()=>pick(i)}>{p.name[lang]}</button>)}
-         </>}
-         <div className="nb-turn">
-           <button type="button" data-body-rotate="left" aria-label={t("Turn left","Girar a la izquierda")} onClick={()=>setYaw(yaw-Math.PI/6)}><Icon name="left"/></button>
-           <button type="button" data-body-rotate="right" aria-label={t("Turn right","Girar a la derecha")} onClick={()=>setYaw(yaw+Math.PI/6)}><Icon name="right"/></button>
+       <div className="nb-stage" data-view={view} data-layer={layer}>
+         <div className="nb-figure">
+           <span className="nb-orientation">{Math.abs(Math.cos(yaw))<.36?t("Side","Perfil"):reverse?t("Back","Atrás"):t("Front","Frente")}</span>
+           <canvas ref={canvas} width={width} height={height} tabIndex={0} aria-label={names[layer][lang]+". "+explain}
+             onKeyDown={e=>{
+               if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+                 e.preventDefault();setYaw(yaw+(e.key==="ArrowLeft"?-1:1)*Math.PI/8);
+               }else if(e.key==="Home"){e.preventDefault();setYaw(0);setTilt(0);}
+             }} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp}
+             onLostPointerCapture={()=>{drag.current=null;}}/>
+           {view==="full"&&(labels||quiz)&&<>
+            <svg className="nb-lines" aria-hidden="true" viewBox="0 0 540 600">
+             {data.map((p,i)=>{
+               const [x,y]=anchor(i),left=(p.side<0)!==reverse;
+               const highlight=!asking&&part===i;
+               const behind=Boolean(p.reverse)!==reverse;
+               const color=highlight?"#ffe77e":behind?"#c0c9ef":"#97f7ff";
+               return <g key={p.key} opacity={highlight?1:behind?.63:.82}>
+                 <polyline points={[(left?133:407)+","+p.row*6,(left?154:386)+","+p.row*6,
+                   (x+(left?-15:15))+","+y,x+","+y].join(" ")}
+                   fill="none" strokeDasharray={behind?"5 5":undefined} strokeWidth={highlight?3:1.9} strokeLinejoin="round" stroke={color}/>
+                 {highlight&&<circle cx={x} cy={y} r="11" fill="none" stroke="#fff2ba" strokeWidth="2"/>}
+                 <circle cx={x} cy={y} r={highlight?6:4.5} stroke={behind?color:"#0d2640"} strokeWidth="2" fill={behind?"#132847":color}/>
+               </g>;
+             })}
+            </svg>
+            {data.map((p,i)=><button key={p.key} type="button" className="nb-tag" data-body-part={p.key}
+               aria-pressed={!asking&&part===i} data-error={asking&&i===attempt}
+               style={{top:p.row+"%",[(p.side<0)!==reverse?"left":"right"]:"1.5%"}}
+               disabled={correct} onClick={()=>pick(i)}>{p.name[lang]}</button>)}
+           </>}
          </div>
-         <div className="nb-stage-tools">
-           <button type="button" data-body-reset aria-label={t("Front view","Vista frontal")} onClick={()=>{setYaw(0);setTilt(0);}}><Icon name="reset"/></button>
-           {layer==="organs"&&(view!=="solo"||["lungs","heart"].includes(selected.key))&&
-            <button type="button" data-body-play aria-pressed={playing} aria-label={t("Animate heartbeat and breathing","Animar los latidos y la respiración")} onClick={()=>setPlaying(!playing)}><Icon name={playing?"pause":"play"}/></button>}
+         <div className="nb-controls">
+           <div className="nb-turn">
+             <button type="button" data-body-rotate="left" aria-label={t("Turn left","Girar a la izquierda")} onClick={()=>setYaw(yaw-Math.PI/6)}><Icon name="left"/></button>
+             <button type="button" data-body-rotate="right" aria-label={t("Turn right","Girar a la derecha")} onClick={()=>setYaw(yaw+Math.PI/6)}><Icon name="right"/></button>
+           </div>
+           {view==="full"&&!quiz&&<button type="button" data-body-labels aria-pressed={labels} onClick={()=>setLabels(!labels)}>
+             {t("Labels","Nombres")}</button>}
+           <div className="nb-stage-tools">
+             <button type="button" data-body-reset aria-label={t("Front view","Vista frontal")} onClick={()=>{setYaw(0);setTilt(0);}}><Icon name="reset"/></button>
+             {layer==="organs"&&(view!=="solo"||["lungs","heart"].includes(selected.key))&&
+              <button type="button" data-body-play aria-pressed={playing} aria-label={t("Animate heartbeat and breathing","Animar los latidos y la respiración")} onClick={()=>setPlaying(!playing)}><Icon name={playing?"pause":"play"}/></button>}
+           </div>
          </div>
        </div>
        <p className="nb-tip">{explain}</p>
@@ -213,7 +236,17 @@ export default function Body({es}:{es:boolean}){
             <h3>{selected.name[lang]}</h3>
             {!quiz&&<button type="button" aria-label={t("Next part","Parte siguiente")} onClick={()=>pick((part+1)%data.length)}><Icon name="next"/></button>}
            </div>
-           <p>{selected.fact[lang]}</p>
+           <div className="nb-detail">
+            <button type="button" disabled={quiz} data-body-detail aria-label={view==="solo"?t("Show body","Ver cuerpo"):t("Isolate","Aislar")+" · "+selected.name[lang]}
+             onClick={()=>{
+               setView(view==="solo"?"full":"solo");setYaw(selected.reverse?Math.PI:0);setTilt(0);
+               canvas.current?.focus({preventScroll:true});canvas.current?.scrollIntoView({block:"center"});
+             }}>
+             <canvas ref={inset} width={260} height={260} aria-hidden="true"/>
+             {!quiz&&<Icon name={view==="solo"?"reset":"find"}/>}
+            </button>
+            <p>{selected.fact[lang]}</p>
+           </div>
          </article>
        </>}
        {finished&&<p ref={progress} tabIndex={-1} role="status" className="nb-win">{t("You found all seven! Try another system.","¡Encontraste las siete partes! Explora otro sistema.")}</p>}
@@ -221,6 +254,13 @@ export default function Body({es}:{es:boolean}){
          <Icon name="find"/>{quiz?t("Back to exploring","Volver a explorar"):t("Find it · 7 clues","Encuéntralo · 7 pistas")}
        </button>
        <small>{t("Simplified 3D model. Some parts are left out so you can see inside.","Modelo 3D simplificado. Se omiten algunas partes para que veas el interior.")}</small>
+       <details className="nb-sources">
+        <summary>{t("About the model","Sobre el modelo")}</summary>
+        <p>{t("Dotted lines point to parts on the far side. Tap a label to turn the model.","Las líneas punteadas indican partes del otro lado. Toca su nombre para girar el modelo.")}</p>
+        <p>{t("Some models adapted, simplified, mirrored and colored from","Algunos modelos adaptados, simplificados, reflejados y coloreados de")}{" "}
+          <a href="https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20130619/README_e.html" target="_blank" rel="noopener noreferrer">BodyParts3D</a>, © The Database Center for Life Science licensed under{" "}
+          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC Attribution 4.0 International</a>.</p>
+       </details>
      </div>
    </div>
  </div>;

@@ -199,3 +199,17 @@ small{color:#305395;font-size:.97rem;letter-spacing:.045em}
 #sheet h1{font-size:20pt;margin:4pt 0}
 #sheet .sch-blank{height:78pt}
 #sheet li{margin-bottom:7pt}}
+
+/* Both routes stay in the current tab. Live rooms are opt-in. */
+.sch-nav a{min-height:44px;display:inline-flex;align-items:center}
+.sch-choice{border-radius:20px;display:flex;flex-direction:column;overflow:hidden;background:white;border:1px solid #cbd4ec;box-shadow:0 4px 0 #1e356014}
+.sch-choice a[data-lesson]{display:block;flex:1}
+.sch-grid .sch-choice a{box-shadow:none;border:none;border-radius:0}
+.sch-grid .sch-choice a:focus-visible{outline-offset:-4px}
+.sch-grid .sch-choice a:hover{transform:none;background:#f4f8ff}
+.sch-grid .sch-choice .sch-practice{background:#b4f6e9;color:#0c4052;min-height:48px;display:flex;align-items:center;justify-content:center;font:800 1.12rem var(--display);gap:8px}
+.sch-grid .sch-choice .sch-practice:hover{background:#8ce7dc}
+.sch-join{position:relative;margin:18px auto;scroll-margin:14px}
+.sch-join h2{padding-inline:18px}
+.sch-close-code{position:absolute;right:6px;top:6px;font-size:1.7rem;width:44px;height:44px;line-height:1}
+@media(max-width:380px){.sch-grid .sch-choice .sch-practice{font-size:1rem}}

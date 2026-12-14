@@ -29,8 +29,8 @@ export const bank:Record<LabId,string[]>={
   "Two equal weights sit on opposite sides of a seesaw. Which side tips down?~Dos pesos iguales están en lados opuestos de un subibaja. ¿Qué lado baja?|Farther from the pivot~El más alejado del apoyo|Closer to the pivot~El más cercano|Always the left~Siempre el izquierdo"],
  microscope:[
   "What lets us see tiny details?~¿Qué nos permite ver detalles diminutos?|Microscope~Microscopio|Compass~Brújula|Clock~Reloj",
-  "Which sample shows woven threads?~¿Qué muestra tiene hilos tejidos?|Cloth~Tela|Leaf~Hoja|Wing~Ala",
-  "Which sample has tiny scales?~¿Qué muestra tiene escamas diminutas?|Butterfly wing~Ala de mariposa|Woven cloth~Tela|Plant stem~Tallo",
+  "Which sample shows loops of thread?~¿Qué muestra tiene lazos de hilo?|Cloth~Tela|Leaf~Hoja|Wing~Ala",
+  "Which sample has tiny scales?~¿Qué muestra tiene escamas diminutas?|Butterfly wing~Ala de mariposa|Knitted cloth~Tela de punto|Plant stem~Tallo",
   "Zoom from 1× to 4×. What happens?~Cambia de 1× a 4×. ¿Qué pasa?|Details look bigger~Los detalles se ven más grandes|Sample grows~Crece la muestra|Details shrink~Se ven más pequeños",
   "A magnified picture is blurry. What should you adjust?~La imagen ampliada está borrosa. ¿Qué ajustas?|Focus~Enfoque|The date~La fecha|The label~La etiqueta"],
  fluency:[

@@ -47,7 +47,7 @@ describe("Living world navigation", () => {
     expect(markup.match(/class="world-atlas__pin"/g)).toHaveLength(6);
     expect(markup).toContain('href="#star-bridge"');
     expect(markup).toContain(route);
-    const locked = markup.match(/<button [^>]*disabled[^>]*>/g) ?? [];
+    const locked = markup.match(/<button [^>]*aria-haspopup="dialog"[^>]*>/g) ?? [];
     expect(locked).toHaveLength(available ? 0 : 1);
     if (!available) expect(locked[0]).toContain(valley);
   });

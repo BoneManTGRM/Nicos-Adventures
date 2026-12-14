@@ -13,6 +13,7 @@ import sparky from "../assets/pets/sparky-idle-v2.webp";
 import castAtlas from "../assets/art/studio-arcade-cast.webp";
 import fishNames from "./posterFish.json";
 import castNames from "./posterCast.json";
+import { safariTitle } from "./TimberlineEntry";
 
 export type PosterSubject = RenderableMovieCharacter & { group: string; aliases?: string[] };
 export function posterSubjects(profile: LocalProfile): PosterSubject[] {
@@ -32,8 +33,14 @@ export function posterSubjects(profile: LocalProfile): PosterSubject[] {
   add("Arcade","friend","starwhale",es ? "Ballena estelar" : "Starwhale",{portrait:{source:starwhale}});
   add("Arcade","friend","flame-dragon",es ? "Dragón de fuego" : "Flame Dragon",{portrait:{source:"/games/moonpaw/assets/flame-dragon.webp"}});
   add("Arcade","friend","world-eater",es ? "Devoramundos" : "World Eater",{portrait:{source:"/games/moonpaw/assets/world-eater.webp",rect:[0,0,800,530]}});
-  castNames.forEach(([group,name],i)=>add(es && group==="Dinosaurs" ? "Dinosaurios" : group,"friend","arcade:"+name,name,
-    {portrait:{source:castAtlas,rect:[i%8*256,Math.floor(i/8)*320,256,320]}}));
+  castNames.forEach(([group,name,spanish],i)=>{
+    const heading=group==="Safari" ? safariTitle[lang] : es && group==="Dinosaurs" ? "Dinosaurios" : group;
+    // Keep saved poster keys stable across languages and the game rename.
+    add(heading,"friend","arcade:"+name,es && spanish ? spanish : name,{
+      aliases:spanish ? [name,spanish] : undefined,
+      portrait:{source:castAtlas,rect:[i%8*256,Math.floor(i/8)*320,256,320]},
+    });
+  });
   for (const outfit of [...professions,...extraProfessions]) add(es?"Vestuario de Nico":"Nico’s outfits","nico","outfit:"+outfit.id,
     "Nico · "+outfit.name[lang],{profession:outfit.id as NicoProfessionId});
   for (const [species,source] of Object.entries(PET_SPRITES)) add(es?"Mascotas":"Pets","friend","species:"+species,optionLabel(species,lang),{portrait:{source}});

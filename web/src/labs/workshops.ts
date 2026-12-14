@@ -59,7 +59,7 @@ export const workshops = [
   {
     id: "microscope", topic: "science", art: microscope, Panel: lazy(() => import("./Microscope")),
     title: ["Microscope", "Microscopio"],
-    hint: ["Zoom in on tiny structures.", "Acércate para ver detalles diminutos."],
+    hint: ["Explore four real microscope photos.", "Explora cuatro fotos reales al microscopio."],
     together: ["Sketch a detail without naming the object. Can someone identify it?", "Dibuja un detalle sin decir el nombre del objeto. ¿Alguien lo reconoce?"],
   },
   {

@@ -4,11 +4,12 @@ import {LessonPicker} from "./LessonPicker";
 import {api,explain,levels,localLink,memory,params,secret,tFor,validCode,workshop} from "./common";
 import {score,validPlan,type Plan,type Seat,type Picked} from "./model";
 
-export function Join({es}:{es:boolean}){
+export type Membership={plan:Plan;seat:Seat;token:string;code:string};
+export function Join({es,onJoin,close}:{es:boolean;onJoin:(room:Membership)=>void;close:()=>void}){
  const [code,setCode]=useState((params.get("join")||"").toUpperCase());
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState("");
- const [joined,setJoined]=useState<{plan:Plan;seat:Seat;token:string}>();
+
  const t=tFor(es);
  async function enter(){
    if(!validCode(code)){setError(t("Enter the 8 characters on the board.","Escribe los 8 caracteres del pizarrón."));return;}
@@ -18,16 +19,15 @@ export function Join({es}:{es:boolean}){
     const token=memory(key)||memory(key,secret());
     const result=await api<{plan:Plan;seat:Seat}>("join",token,{code});
     if(!validPlan(result.plan))throw Error("lesson");
-    setJoined({...result,token});
-    const url=new URL(location.href);url.searchParams.set("join",code);history.replaceState(null,"",url);
+    onJoin({...result,token,code});
+    const url=new URL(location.href);url.searchParams.set("join",code);url.hash="";history.replaceState(null,"",url);
    }catch(e){setError(explain(e,es));}finally{setBusy(false);}
  }
- if(joined)return <Student {...joined} code={code} es={es}/>;
  return <form className="sch-card sch-join" onSubmit={e=>{e.preventDefault();void enter();}}>
-   <img src="/orbit.svg" width="76" height="76" alt=""/>
-   <h1>{t("Join your class","Entra a tu clase")}</h1>
+   <button className="sch-close-code" type="button" disabled={busy} onClick={close} aria-label={t("Close","Cerrar")}>×</button>
+   <h2>{t("Have a class code?","¿Tienes un código de clase?")}</h2>
    <label>{t("Class code","Código de clase")}
-    <input data-code value={code} maxLength={10} autoComplete="off" spellCheck={false} autoCapitalize="characters" placeholder="ABCD 2345"
+    <input data-code disabled={busy} value={code} maxLength={10} autoComplete="off" spellCheck={false} autoCapitalize="characters" placeholder="ABCD 2345"
        onChange={e=>setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8))}/>
    </label>
    <button className="sch-btn sch-yellow" disabled={busy}>{busy?"…":t("Join class","Entrar a clase")} →</button>

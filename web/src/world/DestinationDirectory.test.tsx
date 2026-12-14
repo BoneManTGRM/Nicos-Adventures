@@ -39,7 +39,7 @@ describe("destination guide", () => {
     const locked = render(false);
     expect(locked).toContain('aria-label="Buscar destinos"');
     expect(locked).toContain('aria-label="Filtrar por visitas"');
-    expect(locked).toContain("Completa El Puente Estelar Roto para desbloquearlo.");
+    expect(locked).toContain("Juega con sombras y repara el Puente Estelar para entrar.");
     expect(locked).toContain("atlas-place is-locked");
     expect(render(true)).not.toContain("atlas-place is-locked");
   });

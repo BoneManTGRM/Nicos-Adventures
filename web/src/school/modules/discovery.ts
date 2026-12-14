@@ -143,16 +143,16 @@ export const discovery = {
     {
       title: "Inside a green cell~Dentro de una célula verde",
       steps: [
-        "Match three parts of a plant cell to their jobs.~Relaciona tres partes de una célula vegetal con sus funciones.",
-        "Choose Cells. Tap Cell wall, then Nucleus. Which one forms the outer edge?~Elige Células. Toca Pared celular y luego Núcleo. ¿Qué parte forma el borde exterior?",
+        "Find the outlines of plant cells and the green parts inside.~Encuentra los bordes de las células vegetales y las partes verdes de adentro.",
+        "Choose Cells. Tap Cell wall, then Corner. Follow the wall around a single cell.~Elige Células. Toca Pared celular y luego Esquina. Sigue la pared alrededor de una sola célula.",
         "Tap Chloroplast and choose 6×. Look for more of these little green shapes in the same cell.~Toca Cloroplasto y elige 6×. Busca más de estas figuras verdes en la misma célula.",
-        "Draw one cell. Label its wall, nucleus and a chloroplast. Add sunlight beside the part that uses it.~Dibuja una célula. Señala la pared, el núcleo y un cloroplasto. Añade luz solar junto a la parte que la usa.",
-        "The wall gives the cell shape. The purple nucleus in this drawing holds instructions. Green chloroplasts use light to help make sugar.~La pared da forma a la célula. El núcleo morado de este dibujo guarda instrucciones. Los cloroplastos verdes usan luz para ayudar a producir azúcar."
+        "Draw one cell. Label its wall and a chloroplast. Add sunlight beside the part that uses it.~Dibuja una célula. Señala la pared y un cloroplasto. Añade luz solar junto a la parte que la usa.",
+        "The wall gives the cell shape. Look for green ovals inside. These chloroplasts use light to help make sugar.~La pared da forma a la célula. Busca los óvalos verdes adentro. Estos cloroplastos usan luz para ayudar a producir azúcar."
       ],
       questions: [
         "Which part outlines a plant cell?~¿Qué parte marca el borde de una célula vegetal?|Cell wall~Pared celular|Nucleus~Núcleo|Chloroplast~Cloroplasto",
-        "What color is the nucleus in this drawing?~¿De qué color es el núcleo en este dibujo?|Purple~Morado|Green~Verde|Orange~Naranja",
-        "Which part stores instructions for the cell?~¿Qué parte guarda instrucciones para la célula?|Nucleus~Núcleo|Wall~Pared|Pore~Poro",
+        "What color are the little ovals in the photo?~¿De qué color son los óvalos pequeños de la foto?|Green~Verde|Purple~Morado|Orange~Naranja",
+        "What do you see at Corner?~¿Qué ves al tocar Esquina?|Walls meeting~Paredes que se juntan|A thread~Un hilo|A wing~Un ala",
         "What do chloroplasts use to help make sugar?~¿Qué usan los cloroplastos para ayudar a producir azúcar?|Light~Luz|Sound~Sonido|Wind~Viento",
         "What label fits the many little green ovals inside one cell?~¿Qué nombre les pondrías a los pequeños óvalos verdes dentro de una célula?|Chloroplasts~Cloroplastos|Cell walls~Paredes celulares|Veins~Nervaduras"
       ]
@@ -161,15 +161,15 @@ export const discovery = {
       title: "Tiny leaf doors~Puertas de la hoja",
       steps: [
         "Discover how a leaf controls openings for gases.~Descubre cómo controla una hoja sus aberturas para los gases.",
-        "Open Leaf and tap Pore. Look for a dark opening. What shapes sit to its left and right?~Abre Hoja y toca Poro. Busca una abertura oscura. ¿Qué figuras hay a la izquierda y a la derecha?",
+        "Open Leaf and tap Pore. Look for a tiny slit. What shapes sit on either side?~Abre Hoja y toca Poro. Busca una ranura diminuta. ¿Qué figuras hay a cada lado?",
         "Tap Guard cells and read their job. Return to 1×. Look for another pair around a different pore.~Toca Células oclusivas y lee su función. Vuelve a 1×. Busca otra pareja alrededor de un poro distinto.",
         "Draw a pore between two guard cells. Add one arrow in and one out to show gas movement.~Dibuja un poro entre dos células oclusivas. Añade una flecha de entrada y otra de salida para los gases.",
         "A stoma includes a pore between two curved guard cells. They control the size of the opening. Gases move through it in both directions.~Un estoma incluye un poro entre dos células oclusivas curvas. Estas controlan el tamaño de la abertura. Los gases pasan por ella en ambos sentidos."
       ],
       questions: [
-        "Where does the Leaf slide take us?~¿Qué parte vemos en la muestra Hoja?|Under a leaf~El envés de una hoja|Inside a root~El interior de una raíz|On a flower~Una flor",
+        "Where does the Leaf slide take us?~¿Qué parte vemos en la muestra Hoja?|Leaf surface~Superficie de una hoja|Inside a root~El interior de una raíz|On a flower~Una flor",
         "What is the tiny opening called?~¿Cómo se llama la abertura diminuta?|Pore~Poro|Vein~Nervadura|Nucleus~Núcleo",
-        "How many guard cells flank each pore in the illustration?~¿Cuántas células oclusivas rodean cada poro del dibujo?|2|4|1",
+        "How many guard cells flank each pore?~¿Cuántas células oclusivas rodean cada poro?|2|4|1",
         "What do guard cells adjust?~¿Qué ajustan las células oclusivas?|Width of the opening~Ancho de la abertura|Length of the leaf~Largo de la hoja|Number of veins~Cantidad de nervaduras",
         "Which arrows show how gases can move through an open pore?~¿Qué flechas muestran cómo pueden pasar los gases por un poro abierto?|In and out~Entrada y salida|Only in~Solo entrada|Only out~Solo salida"
       ]
@@ -178,14 +178,14 @@ export const discovery = {
       title: "A roof on a wing~Un techo en el ala",
       steps: [
         "Find repeating patterns on a butterfly wing.~Encuentra patrones que se repiten en el ala de una mariposa.",
-        "Open Wing. Tap Scale. Follow the curved edge of one scale. Does it cover part of the next one?~Abre Ala. Toca Escama. Sigue el borde curvo de una escama. ¿Cubre parte de la siguiente?",
-        "Choose Ridges, then 6×. Trace the thin lines with your eyes. Tap Check my idea to check the row pattern.~Elige Crestas y luego 6×. Sigue las líneas finas con la mirada. Toca Comparar mi idea para revisar el patrón de las filas.",
-        "Draw two rows of scales. Show which edge is on top. Add fine lines to one scale.~Dibuja dos filas de escamas. Muestra qué borde está encima. Añade líneas finas a una escama.",
+        "Open Wing. Tap Scale and return to 1×. Follow the blue scale from its wide tip to its narrow base.~Abre Ala. Toca Escama y vuelve a 1×. Sigue la escama azul desde su punta ancha hasta la base angosta.",
+        "Choose Ridges, then 6×. Trace the thin lines with your eyes. Tap Overlap. Which lines disappear?~Elige Crestas y luego 6×. Sigue las líneas finas con la mirada. Toca Superposición. ¿Qué líneas desaparecen?",
+        "Draw two scales. Show which one is on top. Add fine lines to each one.~Dibuja dos escamas. Muestra cuál está encima. Añade líneas finas a cada una.",
         "Scales overlap like roof tiles. Ridges run along each scale. These tiny structures can affect the way light reflects.~Las escamas se enciman como tejas. Las crestas recorren cada escama. Estas estructuras diminutas pueden cambiar cómo se refleja la luz."
       ],
       questions: [
         "Whose wing is shown?~¿De quién es el ala que vemos?|Butterfly~Mariposa|Bird~Ave|Bat~Murciélago",
-        "What shape are the edges of the scales here?~¿Cómo se ven las puntas de las escamas en esta muestra?|Curved edges~Bordes curvos|Square blocks~Bloques cuadrados|Long needles~Agujas largas",
+        "Which scale covers part of a purple one at Overlap?~En Superposición, ¿qué escama tapa parte de una morada?|Gold~Dorada|Green~Verde|White~Blanca",
         "How do neighboring rows of scales fit?~¿Cómo se acomodan las filas vecinas de escamas?|They overlap~Se enciman|They have wide gaps~Dejan huecos grandes|They meet only at their tips~Solo se tocan las puntas",
         "What are the fine lines along one scale?~¿Qué son las líneas finas que recorren una escama?|Ridges~Crestas|Guard cells~Células oclusivas|Fibers of cloth~Fibras de tela",
         "Which detail can change how light bounces off a scale?~¿Qué detalle puede cambiar cómo rebota la luz en una escama?|Its tiny ridges~Sus crestas diminutas|The slide name~El nombre de la muestra|The zoom button~El botón de aumento"
@@ -195,17 +195,17 @@ export const discovery = {
       title: "The mystery line~La línea misteriosa",
       steps: [
         "Identify a sample using clues around a line.~Identifica una muestra con las pistas que rodean una línea.",
-        "Choose Leaf and tap Vein. Use 3× and Save view. Find one clue near the vein that shows this is a leaf.~Elige Hoja y toca Nervadura. Usa 3× y Guardar vista. Busca una pista cerca de la nervadura que indique que es una hoja.",
-        "Choose Wing and tap Vein. Save another 3× view. What surrounds this line instead? Read what each line does.~Elige Ala y toca Vena. Guarda otra vista a 3×. ¿Qué rodea esta línea? Lee la función de cada una.",
-        "Sketch the two lines with nearby details. Cover the names and ask a partner to identify each slide.~Dibuja las dos líneas y sus detalles cercanos. Tapa los nombres y pide a alguien que identifique cada muestra.",
-        "Leaf veins contain tubes that carry water and sugars. The wing vein supports the wing. Look for green cells near the first line and overlapping scales near the second.~Las nervaduras de la hoja contienen tubos que llevan agua y azúcares. La vena del ala le da soporte. Busca células verdes junto a la primera línea y escamas encimadas junto a la segunda."
+        "Choose Cloth and tap Fibers. Use 3× and Save view. Where do the shiny strands go?~Elige Tela y toca Fibras. Usa 3× y Guardar vista. ¿A dónde van las hebras brillantes?",
+        "Choose Wing and tap Ridges. Save another 3× view. What surrounds these lines?~Elige Ala y toca Crestas. Guarda otra vista a 3×. ¿Qué rodea estas líneas?",
+        "Sketch the two sets of lines with nearby details. Cover the names and ask a partner to identify each sample.~Dibuja los dos grupos de líneas y sus detalles cercanos. Tapa los nombres y pide a alguien que identifique cada muestra.",
+        "On the cloth, fibers form a thread that loops around other threads. On the wing, ridges follow each colorful scale. Matching digital zoom does not tell us which object is bigger.~En la tela, las fibras forman hilos que hacen lazos. En el ala, las crestas recorren cada escama de color. El mismo zoom digital no nos dice qué objeto es más grande."
       ],
       questions: [
-        "Which slide has a vein among green cells?~¿Qué muestra tiene una nervadura entre células verdes?|Leaf~Hoja|Wing~Ala|Cloth~Tela",
-        "What travels through tubes in a leaf vein?~¿Qué viaja por los tubos de una nervadura de la hoja?|Water and sugars~Agua y azúcares|Scales and ridges~Escamas y crestas|Threads and fibers~Hilos y fibras",
-        "What does the sturdy line on the wing help do?~¿Qué hace la línea resistente del ala?|Support the wing~Sostener el ala|Open leaf pores~Abrir poros de la hoja|Make sugar~Producir azúcar",
-        "Which settings give both pictures the same zoom?~¿Qué ajustes dan el mismo aumento a las dos imágenes?|3× + 3×|3× + 6×|1× + 3×",
-        "A cropped view shows a thick line beside overlapping scales. What is the line?~Una vista recortada muestra una línea gruesa junto a escamas encimadas. ¿Qué es la línea?|Wing vein~Vena del ala|Leaf vein~Nervadura de la hoja|Cloth thread~Hilo de tela"
+        "Which sample has shiny loops?~¿Qué muestra tiene lazos brillantes?|Cloth~Tela|Wing~Ala|Leaf~Hoja",
+        "What runs side by side in a thread?~¿Qué va lado a lado en un hilo?|Fibers~Fibras|Scales~Escamas|Pores~Poros",
+        "Where are the purple ridges?~¿Dónde están las crestas moradas?|Wing~Ala|Leaf~Hoja|Cloth~Tela",
+        "Which settings give both pictures the same digital zoom?~¿Qué ajustes dan el mismo zoom digital a las dos imágenes?|3× + 3×|3× + 6×|1× + 3×",
+        "Can we tell which object is bigger from its zoom number alone?~¿Basta el número de zoom para saber qué objeto es más grande?|No, the photos use different scales~No, las fotos usan escalas distintas|Yes, the larger number always wins~Sí, siempre gana el número mayor|Yes, the objects are equal~Sí, los objetos son iguales"
       ]
     }
   ],

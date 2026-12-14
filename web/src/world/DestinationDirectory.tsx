@@ -121,11 +121,11 @@ export function DestinationDirectory({ profile, open, valleyUnlocked }: {
         const locked = place.id === "dinosaur-valley" && !valleyUnlocked;
         const title = tr(place.name, language);
         const description = locked
-          ? es ? "Completa El Puente Estelar Roto para desbloquearlo." : "Complete The Broken Star Bridge to unlock."
+          ? es ? "Juega con sombras y repara el Puente Estelar para entrar." : "Play the shadow game, then fix the Star Bridge to enter."
           : tr(place.description, language);
         const stamped = !!profile.sectionVisits[place.id];
         return <button type="button" className={`fw-destination atlas-place${locked ? " is-locked" : ""}`} data-group={place.group} key={place.id}
-          disabled={locked} onClick={() => open(place.id)} aria-label={`${title}. ${description}${stamped ? es ? " Ya visitado." : " Visited." : ""}`}>
+          aria-haspopup={locked?"dialog":undefined} onClick={() => open(place.id)} aria-label={`${title}. ${description}${stamped ? es ? " Ya visitado." : " Visited." : ""}`}>
           <span className="atlas-place__picture" aria-hidden="true">
             <img src={destinationArt(place.id)} alt="" loading="lazy" decoding="async" width="380" height="252" />
             {locked ? <span className="atlas-place__stamp"><Icon name="lock" />{es ? "Bloqueado" : "Locked"}</span>
@@ -133,6 +133,7 @@ export function DestinationDirectory({ profile, open, valleyUnlocked }: {
           </span>
           <strong>{title}</strong>
           <small>{description}</small>
+          {locked&&<span className="dv-try">{es?"Jugar ahora":"Play now"} →</span>}
         </button>;
       })}
       {/* A stable end to the list keeps new results ahead of the portaled Clubhouse. */}

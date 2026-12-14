@@ -17,6 +17,7 @@ const bundleUrls = readdirSync(assets, { withFileTypes: true })
     || (entry.name.endsWith(".webp") && atlasPaintings.has(entry.name.replace(/-[a-zA-Z0-9_-]{8}\.webp$/, "")))
     || /^(?:roost-|grove-|cover-|story-star-2-|garage-|kingdom-|unicorn-(?:turn|float|prance|rest)-v2).*\.webp$/.test(entry.name)
     || /^nico-(?:explorer-atlas|professions(?:-[a-z]+)?-atlas|librarian)-.*\.webp$/.test(entry.name)
+    || /^(?:dash-(?:babies|valley|goodies|slide)|premium-dinosaur-(?:overlook|species)-atlas|premium-fossil-expedition-atlas|cells|leaf|wing|cloth)-.*\.webp$/.test(entry.name)
     || /^wild-\d{2}-.*\.webp$/.test(entry.name)
     || /^boltbot-premium-poses-atlas-.*\.webp$/.test(entry.name)
     || /^crew-[a-z-]+-v3-.*\.webp$/.test(entry.name)
@@ -45,13 +46,11 @@ const fishingRoot = "games/starfall-anglers";
 const fishingFiles = readdirSync(path.join(dist, fishingRoot), { recursive: true, withFileTypes: true })
   .filter(entry => entry.isFile() && entry.name !== "index.html")
   .map(entry => "/" + path.relative(dist, path.join(entry.parentPath, entry.name)).split(path.sep).join("/"));
-// Cache the hunting shell and built-in wildlife. Additional landscape and
-// animation sheets enter the runtime cache as the player explores.
-const hunt = "/games/timberline-hunt/";
-const huntHtml = readFileSync(path.join(dist, hunt, "index.html"), "utf8");
-const huntAssets = [...huntHtml.matchAll(/<(?:script|link)\b[^>]+?(?:src|href)="([^"]+)"/g)]
-  .map(([, url]) => url.startsWith("/") ? url : hunt + url);
-huntAssets.push(hunt, hunt + "assets/trails/north.webp");
+// Old bookmarks now open the complete offline photo safari, including the album.
+const safari = "/games/timberline-hunt/";
+const safariAssets = readdirSync(path.join(dist,safari),{recursive:true,withFileTypes:true})
+  .filter(entry => entry.isFile() && entry.name !== "index.html")
+  .map(entry => "/" + path.relative(dist,path.join(entry.parentPath,entry.name)).split(path.sep).join("/"));
 const lagoon = "/games/luma-lagoon/";
 const lagoonFiles = readdirSync(path.join(dist, lagoon), { withFileTypes: true })
   .filter(entry => entry.isFile() && entry.name !== "index.html")
@@ -76,7 +75,7 @@ const nicoVolcanCupFiles = readdirSync(path.join(dist, nicoVolcanCup), { recursi
   .map(entry => "/" + path.relative(dist, path.join(entry.parentPath, entry.name)).split(path.sep).join("/"));
 const manifest = {
   version: 1,
-  assets: [...new Set([...bundleUrls, "/games/language.js", "/games/language.css", "/orbit.svg", "/orbit-192.png", "/orbit-512.png", orchard, ...orchardFiles, nicoVolcanCup, ...nicoVolcanCupFiles, ...canonicalAssets, "/games/tlalmanalco/", "/games/tlalmanalco/cover.webp", "/" + fishingRoot + "/", ...fishingFiles, ...huntAssets, lagoon, ...lagoonFiles, skullwing, ...skullwingFiles, mascaras, ...mascarasFiles, moonpaw, ...moonpawFiles])].sort(),
+  assets: [...new Set([...bundleUrls, "/games/language.js", "/games/language.css", "/orbit.svg", "/orbit-192.png", "/orbit-512.png", orchard, ...orchardFiles, nicoVolcanCup, ...nicoVolcanCupFiles, ...canonicalAssets, "/games/tlalmanalco/", "/games/tlalmanalco/cover.webp", "/" + fishingRoot + "/", ...fishingFiles, safari, ...safariAssets, lagoon, ...lagoonFiles, skullwing, ...skullwingFiles, mascaras, ...mascarasFiles, moonpaw, ...moonpawFiles])].sort(),
 };
 writeFileSync(path.join(dist, "offline-assets.json"), `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
 console.log(`Generated offline-assets.json with ${manifest.assets.length} Golden Adventure assets.`);

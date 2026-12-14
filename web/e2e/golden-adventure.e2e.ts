@@ -263,12 +263,12 @@ test("Golden Adventure passes the production browser matrix", async ({ page, con
   await expect(page.locator(".world-atlas canvas")).toHaveCount(0);
   await expect(page.locator(".world-atlas__landmark")).toHaveCount(6);
   const lockedAtlasValley = page.locator(".world-atlas__landmark.is-locked").filter({ hasText: text.dinosaur });
-  await expect(lockedAtlasValley).toBeDisabled();
+  await expect(lockedAtlasValley).toHaveAttribute("aria-haspopup","dialog");
   await expect(page.locator(".fw-destination-grid .fw-destination")).toHaveCount(17);
   await expect(page.locator(".fw-destination-grid .fw-destination:not(.nico-world-destination)")).toHaveCount(16);
   await expect(page.locator(".nico-world-destination")).toHaveCount(1);
   const lockedValley = page.locator(".fw-destination.is-locked").filter({ hasText: text.dinosaur });
-  await expect(lockedValley).toBeDisabled();
+  await expect(lockedValley).toHaveAttribute("aria-haspopup","dialog");
   await assertLayout(page, `${testInfo.project.name} initial map`);
   await testInfo.attach("living-world-atlas-locked", {
     body: await page.screenshot({ fullPage: true, animations: "disabled" }),

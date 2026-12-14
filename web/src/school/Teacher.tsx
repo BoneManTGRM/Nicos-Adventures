@@ -1,8 +1,9 @@
-import {useState} from "react";
+import {useEffect,useRef,useState} from "react";
+import {Join,type Membership} from "./Student";
 import {flushSync} from "react-dom";
 import {workshops,type Workshop} from "../labs/workshops";
 import {lessonCount,stepsFor,lessonTitle,titlesFor,lessonParam} from "./course";
-import {api,explain,levels,language,localLink,memory,QR,roomLink,secret,tFor,workshop} from "./common";
+import {api,explain,levels,language,localLink,memory,QR,secret,tFor,workshop} from "./common";
 import {paperItems,type Plan} from "./model";
 
 const subjects={
@@ -10,7 +11,21 @@ const subjects={
  time:["Time","Tiempo"],world:["World","Mundo"],create:["Create","Creación"]
 };
 const plain=(s:string)=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-export function Directory({es}:{es:boolean}){
+export function Directory({es,invite=false,onJoin}:{es:boolean;invite?:boolean;onJoin:(room:Membership)=>void}){
+ const [showCode,setShowCode]=useState(invite);
+ const trigger=useRef<HTMLButtonElement>(null);
+ const entry=useRef<HTMLDivElement>(null);
+ useEffect(()=>{
+   if(showCode&&!invite)entry.current?.querySelector("input")?.focus();
+ },[showCode,invite]);
+ useEffect(()=>{
+   if(location.hash==="#lessons")document.getElementById("lessons")?.scrollIntoView();
+ },[]);
+ function closeCode(){
+   if(invite){ location.assign("/school/?lang="+language(es)+"#lessons"); return; }
+   setShowCode(false);
+   trigger.current?.focus();
+ }
  const t=tFor(es),l=+es;
  const [topic,setTopic]=useState("all"),[filter,setFilter]=useState("");
  const query=plain(filter.trim());
@@ -22,14 +37,15 @@ export function Directory({es}:{es:boolean}){
  });
  const total=list.reduce((s,x)=>s+x.selections.length,0);
  return <>
-  <section className="sch-banner">
+  {!invite&&<section className="sch-banner">
     <img alt="" src={workshop("fluency").art}/>
-    <div><b>{t("TEACHER DESK","PARA DOCENTES")}</b>
+    <div><b>{t("LESSONS & ACTIVITIES","LECCIONES Y ACTIVIDADES")}</b>
     <h1>{t("What will we discover?","¿Qué vamos a descubrir?")}</h1>
-    <p>{t("Pick a lesson. Share it with one class code or print a worksheet.","Elige una lección. Comparte un código con tu grupo o imprime una hoja de trabajo.")}</p>
-    <a className="sch-btn sch-yellow" href="#lessons">{t("Plan a lesson","Preparar clase")} ↓</a>
-    <a className="sch-btn sch-glass" href={roomLink("",es)}>{t("I have a code","Tengo un código")}</a></div>
-  </section>
+    <p>{t("Practice on your own or plan a lesson for your class.","Practica por tu cuenta o prepara una lección para tu grupo.")}</p>
+    <a className="sch-btn sch-yellow" href="#lessons">{t("Browse lessons","Ver lecciones")} ↓</a>
+    <button type="button" className="sch-btn sch-glass" data-open-code ref={trigger} aria-expanded={showCode} onClick={()=>setShowCode(!showCode)}>{t("I have a code","Tengo un código")}</button></div>
+  </section>}
+  {showCode&&<div ref={entry}><Join es={es} onJoin={onJoin} close={closeCode}/></div>}
   <div className="sch-filter" id="lessons">
    <h2>{t("Lesson library","Lecciones")} <span data-total-lessons>{total} {t("lessons","lecciones")}</span></h2>
    <input type="search" value={filter} onChange={e=>setFilter(e.target.value)} aria-label={t("Find a lesson","Busca una lección")} placeholder={t("Search lessons…","Buscar lecciones…")}/>
@@ -37,10 +53,13 @@ export function Directory({es}:{es:boolean}){
   <div className="sch-tabs">{Object.entries(subjects).map(([key,label])=>
     <button key={key} aria-pressed={topic===key} onClick={()=>setTopic(key)}>{label[l]}</button>)}</div>
   {!list.length&&<button className="sch-btn" onClick={()=>{setTopic("all");setFilter("");}}>{t("Show all lessons","Ver todas las lecciones")}</button>}
-  <div className="sch-grid">{list.map(({w,selections},i)=><a key={w.id} href={"/school/?teach="+w.id+lessonParam(selections[0])+"&lang="+language(es)} data-lesson={w.id}>
+  <div className="sch-grid">{list.map(({w,selections},i)=><article className="sch-choice" key={w.id}>
+    <a href={"/school/?teach="+w.id+lessonParam(selections[0])+"&lang="+language(es)} data-lesson={w.id}>
     <img src={w.art} loading={i<4?"eager":"lazy"} width="508" height="310" alt=""/>
     <div><h3>{w.title[l]}</h3><p>{query?selections[0].name:w.hint[l]}</p><b className="sch-count">{selections.length} {selections.length===1?t("lesson","lección"):t("lessons","lecciones")} →</b></div>
-  </a>)}</div>
+    </a>
+    <a className="sch-practice" data-practice={w.id} aria-label={t("Practice","Practicar")+" · "+w.title[l]} href={"/school/?do="+w.id+lessonParam(selections[0])+"&lang="+language(es)}>▶ {t("Practice","Practicar")}</a>
+  </article>)}</div>
  </>;
 }
 const areas={
@@ -120,7 +139,7 @@ export function Builder({w,es,lesson,onLesson}:{w:Workshop;es:boolean;lesson:num
      <h3>{t("Quick check","Evaluación breve")}</h3>
      <div className="sch-tabs">{[3,5].map(n=><button key={n} aria-pressed={count===n} onClick={()=>setCount(n)}>{n} {t("questions","preguntas")}</button>)}
      <button onClick={()=>setSeed((seed+1)%10000)}>↻ {t("Shuffle","Mezclar")} #{seed}</button></div>
-     <a className="sch-btn" target="_blank" rel="noopener noreferrer" href={href}>{t("Preview as a student","Vista de estudiante")} ↗</a>
+     <a className="sch-btn" href={href}>{t("Open lesson","Abrir lección")} →</a>
     </section>
     <Guidance w={w} es={es} lesson={lesson}/>
     <Sheet plan={plan}/></div>

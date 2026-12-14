@@ -63,10 +63,10 @@ test('offline fishing deep links load the game, and returning to the arcade load
   assert.equal(await sw.navigate('/?play=arcade'), app);
 });
 
-test('offline hunting links with all supported URL forms open Timberline Hunt', async () => {
-  const game = new Response('<title>Timberline Hunt</title>', {headers: {'content-type':'text/html'}});
+test('legacy links in all three URL forms open the photo safari offline', async () => {
+  const game = new Response('<title>Wildlife Photo Safari</title>', {headers: {'content-type':'text/html'}});
   const sw = worker(shell({redirected:false}), undefined, undefined, game);
-  for (const path of ['/games/timberline-hunt', '/games/timberline-hunt/?from=arcade', '/games/timberline-hunt/index.html']) {
+  for (const path of ['/games/timberline-hunt', '/games/timberline-hunt/?from=arcade', '/games/timberline-hunt/?lang=es-MX', '/games/timberline-hunt/index.html']) {
     assert.equal(await sw.navigate(path), game);
   }
 });

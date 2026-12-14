@@ -1,6 +1,6 @@
-.nl-microscope{container-type:inline-size;line-height:1.23;font-weight:800;color:#162944;}
+.nl-microscope{container-type:inline-size;line-height:1.23;font-weight:800;color:#162944}
 .nl-microscope *{box-sizing:border-box}
-.nl-microscope button{cursor:pointer;min-height:44px;min-width:0;touch-action:manipulation;border-radius:13px;border:2px solid #b6c9da;background:white;color:#162944;font:inherit;line-height:1.15;padding:6px 5px;display:flex;align-items:center;justify-content:center;}
+.nl-microscope button{cursor:pointer;min-height:44px;min-width:0;touch-action:manipulation;border-radius:13px;border:2px solid #b6c9da;background:white;color:#162944;font:inherit;line-height:1.15;padding:6px 5px;display:flex;align-items:center;justify-content:center}
 .nl-microscope button:enabled:hover{border-color:#127c84}
 .nl-microscope button:active{transform:translateY(2px)}
 .nl-microscope :is(button,input,.mxl-window):focus-visible{outline:3px solid #773ab1;outline-offset:2px}
@@ -8,25 +8,33 @@
 .nl-microscope p{margin:0}
 .mxl-slides,.mxl-zooms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(4px,1cqw,9px)}
 .mxl-slides{margin-bottom:12px}
-.mxl-slides button{flex-direction:column;gap:5px;font-size:clamp(.84rem,3.9cqw,1.05rem)}
-.mxl-slides button[aria-pressed=true]{background:#162944;color:white;border-color:#162944}
-.mxl-slides button[aria-pressed=true] svg{color:#ffdc69}
+.mxl-slides button{position:relative;flex-direction:column;gap:5px;font-size:clamp(.84rem,3.9cqw,1.05rem);padding:3px 3px 5px}
+.mxl-slides img{width:100%;height:clamp(34px,12cqw,56px);object-fit:cover;object-position:50% 47%;border-radius:8px;display:block}
+.mxl-slides button[aria-pressed=true]{background:#162944;color:#ffdf77;border-color:#162944;box-shadow:0 0 0 2px #62dac8}
+.mxl-slides button[aria-pressed=true]::after{content:"";position:absolute;right:7px;top:7px;width:20px;height:20px;background:#ffe374 url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="none" stroke="%23162944" stroke-width="4" stroke-linecap="round" d="M5 12l5 5 9-10"/></svg>') center/17px no-repeat;border:2px solid #162944;border-radius:50%}
 .mxl-work,.mxl-panel,.mxl-stage,.mxl-parts,.mxl-challenge{display:grid;min-width:0;gap:10px}
 .mxl-work{align-items:start;gap:16px}
-.mxl-camera{position:relative;padding:12px 8px 10px;border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#285a7d,#122b4a 62%,#0c182e);box-shadow:0 4px 0 #0c284325;color:white}
-.mxl-readout,.mxl-tools{display:flex;gap:10px;justify-content:space-between;align-items:center}
-.mxl-readout{position:absolute;top:10px;left:11px;right:11px;font-size:.9rem;font-weight:900;color:#90efdb;z-index:1;pointer-events:none}
+.mxl-stage{scroll-margin-top:80px}
+.mxl-name,.mxl-readout,.mxl-tools{display:flex;gap:8px;justify-content:space-between;align-items:center}
+.mxl-name h3{font:800 clamp(1.22rem,3.3cqw,1.75rem)/1.08 var(--display,sans-serif);color:#112744;margin:0;text-wrap:balance}
+.mxl-name span{flex:none;color:#105751;background:#c1f5ee;border:1px solid #86d4c7;padding:4px 8px;border-radius:8px;font-size:.83rem;font-weight:900}
+.mxl-camera{position:relative;padding:10px;border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#285a7d,#122b4a 62%,#0c182e);box-shadow:0 4px 0 #0c284325;color:white}
+.mxl-readout{position:absolute;top:9px;left:10px;right:10px;font-size:.9rem;font-weight:900;color:#90efdb;z-index:1;pointer-events:none;text-shadow:0 1px 2px #081136}
 .mxl-readout span[data-sharp=false]{color:#ffe391}
-.mxl-readout output{color:#fff;font-size:1.27rem;font-variant-numeric:tabular-nums}
-.mxl-ring{position:relative;width:90%;max-width:396px;margin:0 auto 5px;padding:clamp(12px,2cqw,16px);background:repeating-conic-gradient(#e3fdff99 0deg .45deg,transparent .45deg 4deg),linear-gradient(170deg,#6a9bbd,#234760 30%,#1d2a51 51%,#28527c 78%,#486f9d);border:2px solid #769fc7;border-radius:50%;box-shadow:0 0 0 3px #07152a,0 4px 18px #070e26bf;aspect-ratio:1}
-.mxl-window{position:relative;border-radius:50%;width:100%;height:100%;box-shadow:0 0 0 4px #0e203e,inset 0 0 22px #0c3458;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;background:#11213c;isolation:isolate}
+.mxl-readout output{color:#fff;font-size:1.2rem;font-variant-numeric:tabular-nums}
+.mxl-ring{position:relative;width:97%;max-width:600px;margin:8px auto;padding:clamp(10px,1.8cqw,14px);background:repeating-conic-gradient(#defaff99 0deg .4deg,transparent .4deg 4deg),linear-gradient(170deg,#6a9bbd,#234760 30%,#1d2a51 51%,#28527c 78%,#486f9d);border:2px solid #79aacd;border-radius:50%;box-shadow:0 0 0 3px #07152a,0 4px 18px #070e26bf}
+.mxl-window{position:relative;border-radius:50%;width:100%;aspect-ratio:1;box-shadow:0 0 0 4px #0e203e;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;background:#11213c;isolation:isolate}
 .mxl-window:active{cursor:grabbing}
-.mxl-slide,.mxl-edge{position:absolute;inset:0;pointer-events:none}
-.mxl-slide canvas{display:block;width:100%;height:100%;transform-origin:0 0}
-.mxl-edge{border-radius:50%;box-shadow:inset 0 0 4px 1px #132346bb,inset 0 0 25px 3px #081138aa;z-index:1;background:radial-gradient(ellipse at 35% 16%,#d9fcff35,transparent 30%);}
-.mxl-pointer{position:absolute;z-index:1;transform:translate(-50%,-50%);width:14%;aspect-ratio:1;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #311f5f,0 0 0 5px #ffcf39,inset 0 0 0 1px #392657;pointer-events:none}
+.mxl-slide,.mxl-edge,.mxl-loading{position:absolute;inset:0;pointer-events:none}
+.mxl-slide img{position:absolute;display:block;max-width:none;max-height:none;object-fit:cover;object-position:center}
+.mxl-window:not([data-photo=ready]) img{visibility:hidden}
+.mxl-loading{display:grid;place-items:center}
+.mxl-window .mxl-retry{position:absolute;top:40%;left:18%;width:64%;z-index:2}
+.mxl-edge{border-radius:50%;box-shadow:inset 0 0 4px 1px #132346bb,inset 0 0 20px 1px #08113888;z-index:1}
+.mxl-pointer{position:absolute;z-index:1;transform:translate(-50%,-50%);width:14%;aspect-ratio:1;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px #311f5f,0 0 0 4px #ffcf39,inset 0 0 0 1px #392657;pointer-events:none}
 .mxl-tools button{background:#263f61;color:#fff;border:1px solid #7093bb;min-width:44px;font-size:.97rem;gap:6px}
-.mxl-tools button[data-lens-action=photo]{background:#ffdc71;color:#152843;border-color:#fdeb97;padding-inline:12px;font-weight:950}
+.mxl-tools button[data-lens-action=photo]{background:#ffdc71;color:#152843;border-color:#fdeb97;padding-inline:8px;font-weight:950;flex:1}
+.mxl-tools button:disabled{opacity:.6;cursor:wait}
 .mxl-zooms{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
 .mxl-zooms button{padding:5px 0;font-size:.99rem}
 .mxl-zooms button[aria-pressed=true],.mxl-parts button[aria-pressed=true]{background:#a1f0e2;border-color:#18274a}
@@ -35,8 +43,7 @@
 .mxl-focus input{accent-color:#057668;min-width:0;flex:1;height:39px;margin:0}
 .mxl-focus button{min-width:61px}
 .mxl-caption{color:#354c67;font-size:.91rem;font-weight:750;text-align:center}
-.mxl-panel h3{font:800 clamp(1.29rem,3.3cqw,1.75rem)/1.08 var(--display,sans-serif);color:#112744;margin:0;text-wrap:balance}
-.mxl-parts button{justify-content:space-between;gap:9px;padding:7px 12px;text-align:left;}
+.mxl-parts button{justify-content:space-between;gap:9px;padding:7px 12px;text-align:left}
 .mxl-parts b{flex:1;font-weight:900}
 .mxl-parts span{flex:none;display:grid;place-items:center;color:#fff;background:#244876;font-weight:950;border-radius:50%;width:30px;height:30px}
 .mxl-parts svg{flex:none}
@@ -44,16 +51,44 @@
 .mxl-challenge{background:#fff0bb}
 .mxl-challenge button{border-color:#d4a639;background:#fffaf0}
 .mxl-answer{font-weight:740}
+.mxl-credits{font-size:.92rem;line-height:1.4;font-weight:700;color:#2e4660;overflow-wrap:anywhere}
+.mxl-credits p{margin-bottom:7px}
+.mxl-credits a{color:#1549a0;text-decoration:underline}
+.mxl-credits summary{color:#162944;font-weight:900;padding:12px 0;cursor:pointer}
+body:has(.mxl-detail[open]){overflow:hidden}
+.mxl-detail{background:#091831;color:#fff;border:none;inset:0;margin:0;width:100%;height:100dvh;max-width:none;max-height:none;overscroll-behavior:contain;padding:max(6px,env(safe-area-inset-top)) 6px max(6px,env(safe-area-inset-bottom))}
+.mxl-detail[open]{display:grid;align-items:safe center;justify-content:center}
+.mxl-detail>div{display:grid;gap:8px;min-width:0;width:min(calc(100vw - 12px),max(280px,calc(100dvh - 200px)),1536px)}
+.mxl-detail .mxl-camera{background:none;padding:0;box-shadow:none;border-radius:0}
+.mxl-detail .mxl-readout{position:static;min-height:28px}
+.mxl-detail .mxl-ring{padding:0;border:0;background:none;margin:4px 0 9px;max-width:none;width:100%;box-shadow:none}
+.mxl-detail :is(.mxl-ring,.mxl-window){border-radius:8px}
+.mxl-detail .mxl-edge{display:none}
+.mxl-detail p{text-align:center;font-size:.94rem}
+@container(max-width:729.99px){
+ .mxl-fact{order:-1}
+ .mxl-fact[data-selected=false],.mxl-work:has(.mxl-fact[data-selected=true]) .mxl-caption{display:none}
+}
 @container(max-width:320px){
  .mxl-slides button{font-size:.8rem}
  .mxl-zooms button{font-size:.88rem}
  .mxl-readout{font-size:.78rem;top:7px;left:9px;right:9px}
- .mxl-ring{margin-top:7px}
+ .mxl-name h3{font-size:1.08rem}
+ .mxl-tools button{font-size:.88rem}
+ .mxl-tools button[data-lens-action=photo]{padding-inline:3px}
+ .mxl-ring{margin-top:12px}
 }
 @container(min-width:730px){
  .mxl-work{grid-template-columns:minmax(0,1.32fr) minmax(315px,1fr);gap:3cqw}
- .mxl-slides button{flex-direction:row;gap:9px;min-height:56px}
+ .mxl-slides button{flex-direction:row;gap:9px;min-height:56px;padding:4px;justify-content:start}
+ .mxl-slides img{width:44%}
  .mxl-panel,.mxl-stage{gap:15px}
  .mxl-parts button{min-height:54px}
  .mxl-fact,.mxl-challenge{font-size:1.06rem}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .mxl-detail>div{width:min(98vw,calc(100dvh + 276px));grid-template-columns:min(55vw,calc(100dvh - 16px)) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;gap:6px 12px}
+ .mxl-detail .mxl-camera{display:contents}
+ .mxl-detail .mxl-ring{grid-area:1/1/5/2;margin:0}
+ .mxl-detail .mxl-readout{align-self:end}
 }
