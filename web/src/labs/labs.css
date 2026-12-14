@@ -99,3 +99,5 @@
 .nl-assign{display:inline-flex;color:#1746a3;font-weight:900;align-items:center;min-height:44px}
 .nl-subjects{grid-template-columns:repeat(7,minmax(0,1fr))}
 @media(max-width:760px){.nl-subjects{display:flex;flex-wrap:wrap;gap:5px}.nl-subjects button{flex:1 1 22%;padding:5px 2px;font-size:.88rem}.nl-school-nav{padding:7px 9px}.nl-school-nav a{font-size:1.14rem}.nl-school-nav a+a{font-size:.87rem}.nl-school-nav img{width:29px}}
+.nl-door-label .nl-count{color:#8ff2de;margin-top:5px;font:800 .99rem var(--display)}
+.nl-workshop>.ncl-picker{margin:0 0 16px}

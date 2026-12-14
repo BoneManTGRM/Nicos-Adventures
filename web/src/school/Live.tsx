@@ -1,5 +1,6 @@
 import {useCallback,useEffect,useRef,useState} from "react";
 import {api,explain,language,levels,localLink,memory,QR,roomLink,tFor,validCode,workshop} from "./common";
+import {lessonTitle,stepsFor} from "./course";
 import {score,type Board} from "./model";
 import {SaveResult} from "./Reports";
 
@@ -53,8 +54,8 @@ export function Live({code,es}:{code:string;es:boolean}){
  const time=(n:number)=>new Date(n).toLocaleTimeString(language(es),{hour:"2-digit",minute:"2-digit",second:"2-digit"});
  function download(){
    const data=[
-    es?["Lugar","Taller","Respuestas","Aciertos","Total","Pistas","Terminó","Siguiente nivel"]:["Seat","Workshop","Answered","Correct","Total","Hints","Finished","Next level"],
-    ...rows.map(r=>[r.seat.num,w.id,r.items.length,r.right,plan.count,r.hints,r.done?1:0,r.done?levels(es)[r.level]:""])
+    es?["Lugar","Taller","Lección","Respuestas","Aciertos","Total","Pistas","Terminó","Siguiente nivel"]:["Seat","Workshop","Lesson","Answered","Correct","Total","Hints","Finished","Next level"],
+    ...rows.map(r=>[r.seat.num,w.id,plan.lesson??1,r.items.length,r.right,plan.count,r.hints,r.done?1:0,r.done?levels(es)[r.level]:""])
    ];
    const url=URL.createObjectURL(new Blob(["\ufeff"+data.map(r=>r.join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}));
    const a=document.createElement("a");a.href=url;a.download="Nico-"+w.id+"-"+new Date().toISOString().slice(0,10)+".csv";a.click();
@@ -63,7 +64,7 @@ export function Live({code,es}:{code:string;es:boolean}){
  return <div className={"sch-board"+(project?" sch-project":"")}>
   <section className="sch-card sch-display">
    <div><small>{board.open?t("OPEN FOR STUDENTS","ENTRADA ABIERTA"):t("NEW JOINS PAUSED","ENTRADA EN PAUSA")}</small>
-    <h1>{w.title[+es]}</h1><p>{t("Scan or enter at nicos-world.com/school/","Escanea o escribe en nicos-world.com/school/")}</p>
+    <h1>{w.title[+es]}</h1><h3>{lessonTitle(plan,es)}</h3><p>{t("Scan or enter at nicos-world.com/school/","Escanea o escribe en nicos-world.com/school/")}</p>
     <strong data-room>{code.slice(0,4)} {code.slice(4)}</strong>
     <div className="sch-row"><button className="sch-btn sch-yellow" data-project aria-pressed={project} onClick={()=>setProject(!project)}>{project?t("Show private results","Ver resultados privados"):t("Project QR only","Proyectar solo QR")}</button>
     {!project&&<button className="sch-btn" data-lock disabled={busy} onClick={()=>sync("lock",{open:!board.open})}>{board.open?t("Pause entry","Pausar entrada"):t("Open entry","Abrir entrada")}</button>}</div>
@@ -96,7 +97,7 @@ export function Live({code,es}:{code:string;es:boolean}){
        const groups=Array.from((map as Map<string,number[]>).entries()).sort((a,b)=>b[1].length-a[1].length);
        return <div key={String(label)}><h3>{String(label)}</h3>{groups.length?groups.map(([prompt,seats])=><p key={prompt}>{prompt}<br/><b>{t("Seats","Lugares")} · {seats.join(", ")}</b></p>):<p>—</p>}</div>;
      })}
-     <p>{w.together[+es]}</p>
+     <p>{stepsFor(plan,es)[2]}</p>
     </section>
    </div>:<div className="sch-card"><h3>{t("Ready for your first student","Todo listo para recibir al grupo")}</h3>
     <p>{t("A seat appears here when a student joins. The board checks every 10 seconds.","Aparecerá un lugar cuando entre alguien. El tablero se actualiza cada 10 segundos.")}</p></div>}

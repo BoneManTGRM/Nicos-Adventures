@@ -145,3 +145,82 @@ test("Explore 118 elements, build water, boil neon and float a metal box",async 
   }
   await expect(page.locator(".sch-score")).toContainText("/ 3");
 });
+
+test("Solve picture, atom and symbol clues and keep earned stickers after reload", async ({page}, info) => {
+  const es = info.project.metadata.language === "es-MX";
+  const lab = await openLab(page, "periodic", es);
+  const count = lab.locator(".dq-count");
+  const result = lab.locator(".dq-result h3");
+  await expect(lab.locator(".dq-scene .dq-picture")).toBeVisible();
+  await lab.locator('[data-guess="26"]').click();
+  await expect(lab.locator(".dq-hint")).toContainText("He");
+  await expect(count).toHaveText("★ 0 / 147");
+  await lab.locator('[data-guess="2"]').click();
+  await expect(result).toContainText(es ? "Helio · He" : "Helium · He");
+  await expect(count).toHaveText("★ 1 / 147");
+  await lab.locator("[data-mystery-next]").click();
+  await lab.locator('[data-guess="6"]').click();
+  await expect(count).toHaveText("★ 2 / 147");
+
+  await lab.locator("[data-discover=atoms]").click();
+  await lab.locator("[data-particle=p]").click();
+  await expect(lab.locator("[data-particle=p]")).toBeDisabled();
+  await expect(count).toHaveText("★ 2 / 147");
+  await lab.locator("[data-particle=e]").click();
+  await expect(result).toContainText(es ? "Hidrógeno · H" : "Hydrogen · H");
+  await expect(count).toHaveText("★ 3 / 147");
+
+  await lab.locator("[data-discover=symbols]").click();
+  await expect(lab.locator(".dq-symbol")).toContainText("O");
+  await lab.locator('[data-guess="8"]').click();
+  await expect(result).toContainText(es ? "Oxígeno · O" : "Oxygen · O");
+  await lab.locator("[data-discover=album]").click();
+  await expect(count).toHaveText("★ 4 / 147");
+  await expect(lab.locator("[data-sticker][data-locked=false]")).toHaveCount(2);
+  await expect(lab.locator('[data-sticker="3"]')).toHaveAttribute("data-locked", "true");
+  await lab.locator('[data-sticker="1"]').click();
+  await expect(lab.locator('[data-element-detail="2"]')).toBeVisible();
+
+  await page.reload();
+  await expect(count).toHaveText("★ 4 / 147");
+  // Replaying helium must not create a second sticker for the same clue.
+  await lab.locator('[data-guess="2"]').click();
+  await expect(result).toBeVisible();
+  await expect(count).toHaveText("★ 4 / 147");
+  await lab.locator("[data-discover=album]").click();
+  await expect(lab.locator('[data-sticker="1"]')).toHaveText("★ He");
+  await expect(lab.locator('[data-sticker="2"]')).toHaveText("★ C");
+  await expect(lab.locator(".dq-set").getByRole("button", {name: "H", exact: true})).toBeVisible();
+  await expect(lab.locator(".dq-set").getByRole("button", {name: "O", exact: true})).toBeVisible();
+});
+
+test("Selecting chemistry lesson five updates the practice QR and opens its own quiz", async ({page}, info) => {
+  const es = info.project.metadata.language === "es-MX";
+  const lang = es ? "es-MX" : "en";
+  const title = es ? "¿Puede flotar el metal?" : "Can metal float?";
+  await page.goto("/school/?lang=" + lang);
+  await page.locator("[data-lesson=periodic]").click();
+  const qr = page.locator(".sch-qr svg path");
+  await expect(qr).toHaveAttribute("d", /^M/);
+  const original = await qr.getAttribute("d");
+  const lesson = page.locator('[data-unit="5"]');
+  await expect(lesson).toContainText(title);
+  await lesson.click();
+  await expect(lesson).toHaveAttribute("aria-pressed", "true");
+  await expect(qr).not.toHaveAttribute("d", original!);
+  const link = new URL(await page.locator(".sch-qr input").inputValue());
+  expect(link.origin).toBe(new URL(page.url()).origin);
+  expect(link.pathname).toBe("/school/");
+  expect(link.searchParams.get("do")).toBe("periodic");
+  expect(link.searchParams.get("lesson")).toBe("5");
+  expect(link.searchParams.get("lang")).toBe(lang);
+
+  await page.goto(link.href);
+  await expect(page.locator("[data-pick-lesson]")).toHaveValue("5");
+  await expect(page.locator(".sch-mission strong")).toContainText("2 cm³");
+  await page.locator(".sch-mission summary").click();
+  await expect(page.locator(".sch-mission details p")).toContainText(es ? "caja sellada" : "sealed box");
+  await page.locator(".sch-mission button").click();
+  await expect(page.locator(".sch-current")).toHaveText(title);
+  await expect(page.locator(".sch-quiz h2")).toContainText(es ? "caja B" : "box B");
+});

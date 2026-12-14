@@ -5,6 +5,7 @@ import {Join,Student} from "./Student";
 import {Builder,Directory} from "./Teacher";
 import {Live} from "./Live";
 import {Reports} from "./Reports";
+import {updateLesson} from "./LessonPicker";
 import {validPlan} from "./model";
 import "../labs/labs.css";
 import "./school.css";
@@ -25,7 +26,9 @@ function School(){
  const student=params.has("join")||params.has("do");
  const lab=params.get("do")||params.get("teach")||"";
  const w=workshop(lab);
- const plan={lab:w.id,es,level:Number(params.get("level")??1),count:Number(params.get("count")??3),seed:Number(params.get("seed")??42)};
+ const [lesson,setLesson]=useState(Number(params.get("lesson")??1));
+ function pick(n:number){updateLesson(n);setLesson(n);}
+ const plan={lab:w.id,lesson,es,level:Number(params.get("level")??1),count:Number(params.get("count")??3),seed:Number(params.get("seed")??42)};
  useEffect(()=>{
    document.documentElement.lang=lang;
    document.title=(lab?w.title[+es]+" · ":"")+t("Nico’s Classroom","Aula de Nico")+" · Nico’s World";
@@ -45,10 +48,10 @@ function School(){
     {!params.has("reports")&&<a href={"/school/?reports&lang="+lang}>{t("Weekly reports","Informes semanales")} ↗</a>}
    </div>}
    <Boundary es={es}>
-    {params.has("join")?<Join es={es}/>:lab&&w.id!==lab||params.has("do")&&!validPlan(plan)?
+    {params.has("join")?<Join es={es}/>:lab&&w.id!==lab||lab&&!validPlan(plan)?
      <a href={home} className="sch-btn">{t("Check this link. Choose another lesson.","Revisa el enlace. Elige otra clase.")}</a>:
-     params.has("do")?<Student plan={plan} es={es}/>:code?<Live code={code} es={es}/>:params.has("reports")?<Reports es={es}/>:
-     params.has("teach")?<Builder w={w} es={es}/>:<Directory es={es}/>}
+     params.has("do")?<Student key={lesson} plan={plan} es={es} onLesson={pick}/>:code?<Live code={code} es={es}/>:params.has("reports")?<Reports es={es}/>:
+     params.has("teach")?<Builder w={w} es={es} lesson={lesson} onLesson={pick}/>:<Directory es={es}/>}
    </Boundary>
   </main>
  </>;

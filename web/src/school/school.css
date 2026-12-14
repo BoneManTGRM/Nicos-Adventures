@@ -124,7 +124,7 @@ small{color:#305395;font-size:.97rem;letter-spacing:.045em}
  .sch-grid a{border-radius:17px}.sch-grid div{padding:12px}.sch-grid p{font-size:.91rem}
  .sch-columns{display:flex;flex-direction:column-reverse;gap:0}
  .sch-board .sch-columns{flex-direction:column}
- .sch-banner img{mask-image:linear-gradient(to left,#000 15%,transparent 97%),linear-gradient(to bottom,black 40%,transparent 100%);mask-composite:intersect;height:93%;width:58%}
+ .sch-banner img{object-position:37% center;mask-image:linear-gradient(to left,#000 28%,#000e 43%,transparent 94%),linear-gradient(to bottom,black 40%,transparent 100%);mask-composite:intersect;height:93%;width:58%}
  .sch-banner>div{width:100%;padding:20px 16px}
  .sch-banner p{max-width:67%;font-size:1rem}
  .sch-banner h1{font-size:clamp(1.95rem,7vw,2.5rem);max-width:68%}
@@ -168,3 +168,34 @@ small{color:#305395;font-size:.97rem;letter-spacing:.045em}
  .sch-build .sch-guide{order:3}
  .sch-build .sch-paper{order:4}
 }
+.sch-grid .sch-count{display:block;font:800 1rem var(--display);color:#126755;margin-top:7px}
+.sch-course{padding:18px}
+.sch-course h2{margin-top:0;display:flex;gap:15px;align-items:center;justify-content:space-between}
+.sch-course h2 small{flex:none;color:#29575e}
+.sch-course>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.sch-course button{background:#edf1fd;color:#233967;display:flex;align-items:center;gap:9px;text-align:left;border-radius:15px;padding:10px;min-height:50px;border:2px solid #d9e0f3;font-weight:900;line-height:1.14}
+.sch-course button b{display:grid;place-content:center;min-width:29px;height:29px;border-radius:50%;color:#344279;background:white;font-family:var(--display)}
+.sch-course button[aria-pressed=true]{background:#233462;color:white;border-color:#233462}
+.sch-course button[aria-pressed=true] b{background:var(--gold)}
+.sch-course button:hover{border-color:#108a83}
+.sch-course p{margin:13px 0 0;font-weight:850;color:#216958}
+.sch-current{margin:8px 0 12px;color:#33518c}
+.sch-student .sch-mission{margin:10px 0 14px;padding:11px 15px}
+.sch-mission summary{font-weight:900;color:#105d64;cursor:pointer;margin-top:4px;font-size:.94rem}
+.sch-mission details ol{margin:5px 0}
+.sch-mission button{min-height:43px;font-size:1rem}
+@media(max-width:900px){.sch-course>div{grid-template-columns:repeat(2,minmax(0,1fr))}.sch-course button:last-child{grid-column:1/-1}}
+@media(max-width:550px){.sch-course>div{display:flex;flex-direction:column;gap:6px}.sch-course button{min-height:45px;padding:6px 10px}
+.sch-student .sch-mission.sch-explore:not(:has(details[open])){flex-direction:row;align-items:center;padding:7px 11px}
+.sch-student .sch-mission{gap:7px}.sch-student .sch-mission button{padding:7px 11px;align-self:flex-start}
+.sch-student .sch-mission summary{display:inline-block;margin:4px 0 0;text-decoration:underline}
+.sch-student .sch-mission>div{font-size:.95rem}
+.sch-student .sch-status{margin-bottom:7px}
+.sch-student .ncl-picker{margin:8px 0}
+.sch-student h1{font-size:1.85rem}
+.sch-filter h2 span{display:inline-block}}
+@media print{.sch-build>.sch-course,.sch-build>.sch-intro{display:none!important}
+#sheet h2{font-size:14pt;margin:0 0 9pt}
+#sheet h1{font-size:20pt;margin:4pt 0}
+#sheet .sch-blank{height:78pt}
+#sheet li{margin-bottom:7pt}}

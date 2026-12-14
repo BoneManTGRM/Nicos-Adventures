@@ -1,4 +1,5 @@
 import {useMemo,useState} from "react";
+import {lessonParam} from "./course";
 import qr from "qrcode-generator";
 import type {Plan} from "./model";
 import {workshops} from "../labs/workshops";
@@ -8,7 +9,7 @@ export const workshop=(id:string)=>workshops.find(w=>w.id===id)??workshops[0];
 export const tFor=(es:boolean)=>(en:string,mx:string)=>es?mx:en;
 export const levels=(es:boolean)=>es?["Con apoyo","Práctica","Reto"]:["Guided","Practice","Challenge"];
 export const language=(es:boolean)=>es?"es-MX":"en";
-export const localLink=(plan:Plan)=>"/school/?do="+plan.lab+"&level="+plan.level+"&count="+plan.count+"&seed="+plan.seed+"&lang="+language(plan.es);
+export const localLink=(plan:Plan)=>"/school/?do="+plan.lab+lessonParam(plan)+"&level="+plan.level+"&count="+plan.count+"&seed="+plan.seed+"&lang="+language(plan.es);
 export const roomLink=(code:string,es:boolean)=>"/school/?join="+code+"&lang="+language(es);
 export const validCode=(s:string)=>/^[A-HJ-NP-Z2-9]{8}$/.test(s);
 export const secret=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),n=>n.toString(16).padStart(2,"0")).join("");

@@ -55,9 +55,9 @@ export class Classroom extends DurableObject<Env>{
      if(room)return fail("repeat",409);
      if(!validPlan(plan))return fail("lesson");
      const expires=Date.now()+7200000;
-     const {lab,count,level,es,seed}=plan;
+     const {lab,count,level,es,seed,lesson=1}=plan;
      await store.setAlarm(expires);
-     await store.put("room",{owner:token,plan:{lab,count,level,es,seed},students:{},open:true,expires});
+     await store.put("room",{owner:token,plan:{lab,count,level,es,seed,lesson},students:{},open:true,expires});
      return output({code,expires});
    }
    if(!room||room.expires<=Date.now())return fail("expired",404);

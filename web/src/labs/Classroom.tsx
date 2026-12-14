@@ -2,10 +2,17 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal, flushSync } from "react-dom";
 import type { LabId } from "./NicoLabs";
 import { symbols } from "./classCodes";
-import { lessons } from "./lessons";
+import { stepsFor,lessonTitle,lessonParam } from "../school/course";
+import qr from "qrcode-generator";
 import "./classroom.css";
 
-function Code({id,es}:{id:LabId; es:boolean}) {
+function Code({id,es,link,lesson}:{id:LabId; es:boolean;link:string;lesson:number}) {
+  if(lesson>1){
+    const data=qr(0,"M");data.addData(link,"Byte");data.make();
+    const size=data.getModuleCount();let path="";
+    for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(data.isDark(y,x))path+="M"+x+" "+y+"h1v1h-1z";
+    return <svg viewBox={"-4 -4 "+(size+8)+" "+(size+8)} shapeRendering="crispEdges" className="nl-share-code" role="img" aria-label={es?"Código QR de la lección":"Lesson QR code"}><rect x="-4" y="-4" width={size+8} height={size+8} fill="#fff"/><path d={path} fill="#060e1e"/></svg>;
+  }
   const bits = atob(symbols[id][+es]);
   let path = "";
   for (let i=0; i<37*37; i++) {
@@ -35,13 +42,14 @@ function WorksheetSpace({id}:{id:LabId}) {
   return <div className="nl-workspace" />;
 }
 
-export default function Classroom({id,title,es}:{id:LabId; title:string; es:boolean}) {
+export default function Classroom({id,title,es,lesson=1}:{id:LabId;title:string;es:boolean;lesson?:number}) {
   const t = (en:string,mx:string) => es ? mx : en;
-  const [goal,first,second,last,key] = lessons[id][+es];
+  const ref={lab:id,lesson};
+  const [goal,first,second,last,key] = stepsFor(ref,es);
   const [print,setPrint] = useState(false);
   const [copied,setCopied] = useState("");
   const [large,setLarge] = useState(false);
-  const link = "https://nicos-world.com/?play=nico-labs&lab="+id+"&lang="+(es?"es-MX":"en");
+  const link = "https://nicos-world.com/?play=nico-labs&lab="+id+lessonParam(ref)+"&lang="+(es?"es-MX":"en");
   const address = useRef<HTMLInputElement>(null);
   useEffect(()=>{
     const clear=()=>setPrint(false);
@@ -64,8 +72,8 @@ export default function Classroom({id,title,es}:{id:LabId; title:string; es:bool
   return <section className="nl-class" aria-label={t("Classroom tools","Recursos para clase")}>
     <div className="nl-class-content">
       <strong>{t("Today’s goal","Meta de hoy")}</strong>
-      <p>{goal}</p>
-      <a className="nl-assign" href={"/school/?teach="+id+"&lang="+(es?"es-MX":"en")}>{t("Assign this lesson","Asignar esta lección")} →</a>
+      <p>{lesson>1&&<b>{lessonTitle(ref,es)} · </b>}{goal}</p>
+      <a className="nl-assign" href={"/school/?teach="+id+lessonParam(ref)+"&lang="+(es?"es-MX":"en")}>{t("Assign this lesson","Asignar esta lección")} →</a>
       <ol>{[first,second,last].map((task,i)=><li key={i}>{task}</li>)}</ol>
       <details><summary>{t("Teaching notes & answers","Notas y respuestas para docentes")}</summary><p>{key}</p></details>
       <button type="button" className="nl-print" onClick={worksheet}>
@@ -74,7 +82,7 @@ export default function Classroom({id,title,es}:{id:LabId; title:string; es:bool
     </div>
     <div className="nl-share" data-zoom={large}>
       <button type="button" className="nl-code-toggle" aria-expanded={large} onClick={()=>setLarge(!large)}>
-        <Code id={id} es={es} />
+        <Code id={id} es={es} link={link} lesson={lesson} />
         {large?t("Smaller QR","Reducir QR"):t("Enlarge QR","Ampliar QR")}
       </button>
       <label>{t("Share this workshop","Comparte este taller")}
@@ -84,8 +92,8 @@ export default function Classroom({id,title,es}:{id:LabId; title:string; es:bool
     </div>
     {print && createPortal(<article className="nl-print-sheet">
       <div className="nl-paper-title">
-        <div><b>Nico Labs</b><h1>{title}</h1><p>{goal}</p></div>
-        <Code id={id} es={es} />
+        <div><b>Nico Labs</b><h1>{title}</h1><p>{lesson>1&&<b>{lessonTitle(ref,es)} · </b>}{goal}</p></div>
+        <Code id={id} es={es} link={link} lesson={lesson} />
       </div>
       <div className="nl-paper-name"><span>{t("Name","Nombre")}</span><i/><span>{t("Date","Fecha")}</span><i/></div>
       {[first,second,last].map((task,i)=><section key={i}>

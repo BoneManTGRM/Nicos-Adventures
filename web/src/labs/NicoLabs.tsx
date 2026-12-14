@@ -3,6 +3,8 @@ import { WorldIcon } from "../world/WorldIcon";
 import {workshops, type Workshop} from "./workshops";
 export type {LabId} from "./workshops";
 import "./labs.css";
+import {LessonPicker,updateLesson} from "../school/LessonPicker";
+import {lessonCount} from "../school/course";
 const Classroom = lazy(() => import("./Classroom"));
 
 const topics = {
@@ -22,13 +24,19 @@ function linkedWorkshop() {
 export default function NicoLabs({ es }: { es: boolean }) {
   const lang = es ? 1 : 0;
   const [active, setActive] = useState<Workshop | null>(linkedWorkshop);
+  const [lesson,setLesson]=useState(()=>{
+    const n=Number(new URLSearchParams(location.search).get("lesson"));
+    return active&&Number.isInteger(n)&&n>=1&&n<=lessonCount(active.id)?n:1;
+  });
   const [topic, setTopic] = useState<Topic>("all");
-  const [teaching, setTeaching] = useState(false);
+  const [teaching, setTeaching] = useState(lesson>1);
   const visible = workshops.filter(item => topic === "all" || topic === item.topic);
   const heading = useRef<HTMLHeadingElement>(null);
   const lastCard = useRef<string | null>(null);
   function show(next: Workshop | null) {
     const url = new URL(window.location.href);
+    setLesson(1);
+    url.searchParams.delete("lesson");
     url.searchParams.set("play", "nico-labs");
     if (next) url.searchParams.set("lab", next.id);
     else url.searchParams.delete("lab");
@@ -71,6 +79,7 @@ export default function NicoLabs({ es }: { es: boolean }) {
           <span className="nl-door-label">
             <strong>{item.title[lang]}</strong>
             <span>{item.hint[lang]}</span>
+            <span className="nl-count">{lessonCount(item.id)} {es?"lecciones":"lessons"}</span>
             <WorldIcon name="next" />
           </span>
         </button>
@@ -91,8 +100,9 @@ export default function NicoLabs({ es }: { es: boolean }) {
           {es ? "Clase" : "Class"}
         </button>
       </div>
+      <LessonPicker lab={active.id} lesson={lesson} es={es} onChange={n=>{updateLesson(n);setLesson(n);setTeaching(true);}}/>
       {teaching && <Suspense fallback={<p role="status">{es ? "Preparando…" : "Getting ready…"}</p>}>
-        <Classroom id={active.id} title={active.title[lang]} es={es} />
+        <Classroom key={lesson} lesson={lesson} id={active.id} title={active.title[lang]} es={es} />
       </Suspense>}
       <div className="nl-desk">
         <Suspense fallback={<p role="status">{es ? "Abriendo el taller…" : "Opening the workshop…"}</p>}>
