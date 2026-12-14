@@ -44,7 +44,7 @@ const professionIds = [...professionData, ...additionalProfessions].map((item) =
 const characterKinds: MovieCharacterKind[] = ["nico", "robot", "monster", "pet", "animal", "friend"];
 const moviePoses: MoviePose[] = ["idle", "wave", "celebrate", "launch", "dance", "spin", "bounce", "roar", "sleep"];
 const sectionIds: SectionId[] = [
-  "learning-lab", "world-map", "robo-lab", "animal-forest", "becca-corner", "cousins-adventure", "monster-lab", "monster-habitats",
+  "nico-labs", "learning-lab", "world-map", "robo-lab", "animal-forest", "becca-corner", "cousins-adventure", "monster-lab", "monster-habitats",
   "art-studio", "story-castle", "game-arcade", "dinosaur-valley", "pet-workshop",
   "robot-home", "memory-book", "badge-book", "parent-settings",
 ];

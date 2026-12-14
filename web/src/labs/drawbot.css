@@ -1,0 +1,114 @@
+.nl-drawbot {
+  --db-navy: #162642;
+  --db-line: #c8d4dc;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(320px, 1fr);
+  align-items: start;
+  gap: clamp(14px, 2vw, 24px);
+  color: var(--db-navy);
+  line-height: 1.2;
+  container-type: inline-size;
+}
+.nl-drawbot button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--db-navy);
+  background: white;
+  border: 2px solid var(--db-line);
+  border-radius: 13px;
+  font: inherit;
+  font-weight: 900;
+  min-height: 44px;
+  padding: 3px 6px;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 3px 0 #1626421f;
+}
+.nl-drawbot button:disabled { opacity: .52; cursor: default }
+.nl-drawbot button:enabled:active { transform: translateY(2px); box-shadow: none }
+.nl-drawbot button:focus-visible { outline: 3px solid #165bd8; outline-offset: 2px }
+.nl-drawbot .db-paper {
+  box-sizing: border-box;
+  border-radius: 23px;
+  border: 3px solid var(--db-navy);
+  background: var(--db-navy);
+  box-shadow: 0 5px 0 #16264222;
+  min-width: 0;
+}
+.nl-drawbot .db-sheet {
+  display: block;
+  width: 100%;
+  border-radius: 20px;
+  background: radial-gradient(circle, #b5ced8 1.1px, transparent 1.4px) center / 18px 18px, #fff;
+}
+.nl-drawbot .db-player, .nl-drawbot .db-designs, .nl-drawbot .db-dials, .nl-drawbot .db-palette {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.nl-drawbot .db-player { padding: 10px 8px; font-size: clamp(.85rem, 3.4cqi, 1.05rem) }
+.nl-drawbot .db-player button { background: #a1f5ee; border: none }
+.nl-drawbot [data-action=run] { background: #ffca3a; font-size: 1.15em }
+.nl-drawbot .db-editor { display: grid; gap: 14px; min-width: 0 }
+.nl-drawbot .db-designs button { gap: 4px; font-size: clamp(.83rem, 4cqi, 1rem) }
+.nl-drawbot .db-designs span { color: #c62a6c; font-size: 1.4em; line-height: 1 }
+.nl-drawbot .db-designs button:nth-child(2) span { color: #bc5900 }
+.nl-drawbot .db-designs button:nth-child(3) span { color: #01786b }
+.nl-drawbot .db-designs button[aria-pressed=true] { background: #fff1b0; border-color: var(--db-navy) }
+.nl-drawbot .db-code {
+  background: #ebf0f6;
+  border: 2px solid var(--db-line);
+  border-radius: 17px;
+  padding: 2px 10px 12px;
+}
+.nl-drawbot .db-actions { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 4px }
+.nl-drawbot .db-actions strong { margin-right: auto; font-weight: 900 }
+.nl-drawbot .db-actions button {
+  padding: 0 4px;
+  font-size: .9rem;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.nl-drawbot .db-actions svg { width: 18px; flex: none }
+.nl-drawbot .db-strip {
+  display: flex;
+  gap: 8px;
+  min-height: 44px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.nl-drawbot .db-strip span { margin: auto; font-weight: 800 }
+.nl-drawbot .db-strip button { width: 44px }
+.nl-drawbot .db-palette button { flex-direction: column; padding: 8px 0; gap: 4px; font-size: .9rem }
+.nl-drawbot button[data-code] { border-color: #16264230 }
+.nl-drawbot [data-code=step] { background: #69ead4 }
+.nl-drawbot [data-code=left] { background: #a6d6ff }
+.nl-drawbot [data-code=right] { background: #c8b3ff }
+.nl-drawbot [data-code=pen] { background: #ffcd61 }
+.nl-drawbot [data-code=color] { background: #ff9fc8 }
+.nl-drawbot .db-strip [aria-current=step] { outline: 3px solid var(--db-navy); outline-offset: 1px }
+.nl-drawbot .db-dial { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; text-align: center }
+.nl-drawbot .db-dial span { grid-column: 1/-1; font-weight: 900; margin-bottom: 4px }
+.nl-drawbot .db-dial strong { font-size: 1.14rem; font-weight: 1000 }
+.nl-drawbot .db-dial button { font-size: 1.3rem }
+.nl-drawbot .db-editor p { margin: 0; color: #3e546f; line-height: 1.35; font-size: .95rem; font-weight: 700 }
+@media (prefers-reduced-motion: no-preference) {
+  .nl-drawbot [data-running=true] .db-robot, .nl-drawbot [data-running=true] .db-arrow { transition: transform 90ms linear }
+  .nl-drawbot [data-running=true] line { stroke-dasharray: 1; animation: db-ink 90ms linear }
+  @keyframes db-ink { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
+}
+@media (max-width: 780px) {
+  .nl-drawbot { grid-template-columns: minmax(0, 1fr) }
+  .nl-drawbot .db-paper { width: min(100%, 490px); justify-self: center }
+  .nl-drawbot .db-editor { gap: 11px }
+}
+@container (max-width: 355px) {
+  .nl-drawbot .db-actions, .nl-drawbot .db-actions button { font-size: .78rem }
+  .nl-drawbot .db-dial strong { font-size: 1rem }
+  .nl-drawbot .db-code { padding-inline: 5px }
+  .nl-drawbot .db-strip, .nl-drawbot .db-designs, .nl-drawbot .db-palette { gap: 5px }
+}

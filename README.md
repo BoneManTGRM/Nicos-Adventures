@@ -37,11 +37,18 @@ The same saved layered Nico is rendered in the persistent guide, Clubhouse heade
 
 See [`docs/NICO_LAYERED_WARDROBE.md`](docs/NICO_LAYERED_WARDROBE.md).
 
+### Nico Labs
+
+Open **Nico Labs** from the World Map, the Create menu, the Destination guide, or [the direct link](https://nicos-world.com/?play=nico-labs). Each bilingual workshop includes an idea for two people to try together.
+
+Build a planet or a creature, program Draw Bot, add superpowers to a photo, make a beat, compare gravity, mix colored lights or paint a constellation. The browser keeps the working draft only while its workshop is open. Use the picture or music download before leaving to keep a copy. The photo workshop includes a sample scene and can read a selected image locally. It never uploads photos or requests a live camera or microphone stream.
+
 ### Core destinations
 
 The web PWA includes:
 
 - World Map
+- Nico Labs
 - Robo Lab
 - Animal Forest
 - Monster Lab

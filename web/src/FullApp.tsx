@@ -1,5 +1,6 @@
 import { cancelNarration } from "./nico/speechCoordinator";
 import { learningLabEnabled } from "./learning/enabled";
+const NicoLabs = lazy(() => import("./labs/NicoLabs"));
 const LearningLab = lazy(() => import("./learning/LearningLab"));
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { SectionId } from "./types";
@@ -49,6 +50,7 @@ type Announcement = { id: number; message: string };
 const gameLinks = ["arcade", "friends-map", "number-dash", "monster-garage", "rainbow-kingdom", "monster-rift"];
 function linkedSection(): SectionId | null {
  const play = new URLSearchParams(window.location.search).get("play");
+ if (play === "nico-labs") return "nico-labs";
  if (play === "animal-forest") return "animal-forest";
  if (play === "word-rescue" && learningLabEnabled) return "learning-lab";
  return gameLinks.includes(play ?? "") ? "game-arcade" : null;
@@ -75,7 +77,13 @@ export default function FullApp() {
  }, [profile.selectedSection, commitProfile]);
  useEffect(() => {
   const section = linkedSection();
-  if (section && profile.selectedSection !== section) commitProfile(current => ({ ...current, selectedSection: section }));
+  if (section === "nico-labs") {
+   // Count a direct visit in the destination passport, including on a fresh profile.
+   commitProfile(current => ({
+    ...current, selectedSection: section,
+    sectionVisits: { ...current.sectionVisits, [section]: current.sectionVisits[section] || 1 },
+   }));
+  } else if (section && profile.selectedSection !== section) commitProfile(current => ({ ...current, selectedSection: section }));
  // The link is interpreted once on arrival; later navigation follows the player's choice.
  }, []);
  useEffect(() => {
@@ -154,6 +162,7 @@ export default function FullApp() {
  const page = (() => {
   const props = { profile, update: updateProfile, announce };
   switch (profile.selectedSection) {
+   case "nico-labs": return <NicoLabs key={profile.id + "/" + profile.sectionVisits["nico-labs"]} es={profile.language === "es-MX"} />;
    case "learning-lab": return learningLabEnabled ? <LearningLab key={profile.id} /> : <WorldMap profile={profile} open={open} beginStarBridge={beginStarBridge} advanceStarBridge={advanceStarBridge} />;
    case "world-map": return <WorldMap key={profile.sectionVisits["world-map"]} profile={profile} open={open} beginStarBridge={beginStarBridge} advanceStarBridge={advanceStarBridge} onCreate={()=>setMenu('create')} initialBridgeOpen={bridgeRequested} />;
    case "robo-lab": return <RoboLab {...props} open={open} />;

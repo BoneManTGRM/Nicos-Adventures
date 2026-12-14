@@ -1,0 +1,104 @@
+.nl-camera {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(288px, 36%);
+  gap: clamp(14px, 2vw, 28px);
+  align-items: center;
+  color: #162642;
+  color-scheme: light;
+}
+
+.nl-camera .nl-cam-preview,
+.nl-camera .nl-cam-tools {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+  text-align: center;
+  font-weight: 850;
+}
+
+.nl-camera .nl-cam-frame {
+  background: #162642;
+  padding: 6px;
+  border-radius: 22px;
+  display: flex;
+  justify-content: center;
+}
+
+.nl-camera canvas {
+  display: block;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  max-height: 60vh;
+  max-height: 60svh;
+  touch-action: none;
+  border-radius: 16px;
+  cursor: grab;
+}
+
+.nl-camera canvas:active { cursor: grabbing; }
+.nl-camera .nl-cam-row { display: flex; gap: 10px; align-items: stretch; }
+.nl-camera .nl-cam-tools { container-type: inline-size; }
+.nl-camera button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  flex: 1 auto;
+  min-height: 46px;
+  padding: 7px;
+  font: inherit;
+  line-height: 1.16;
+  color: #162642;
+  background: white;
+  border: 2px solid #162642;
+  border-radius: 15px;
+  box-shadow: 0 3px #162642;
+  touch-action: manipulation;
+}
+
+.nl-camera button:disabled { cursor: default; box-shadow: none; opacity: .46; }
+.nl-camera button:not(:disabled):active { transform: translateY(2px); box-shadow: none; }
+.nl-camera button:focus-visible, .nl-camera input:focus-visible { outline: 3px solid #006b8b; outline-offset: 3px; }
+.nl-camera canvas:focus-visible { outline: 3px solid #ffbf3b; outline-offset: 2px; }
+.nl-camera button.nl-cam-pick { background: #83f1dc; }
+.nl-camera button.nl-cam-save { background: #ffcb4b; min-height: 53px; font-size: 1.13rem; margin-top: 4px; }
+.nl-camera svg { width: 1.45em; height: 1.45em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nl-camera small { color: #36476b; font-size: .86rem; }
+.nl-camera .nl-cam-powers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(4px, 1vw, 9px);
+  margin-block: 4px;
+}
+
+.nl-camera .nl-cam-powers button { flex-direction: column; font-size: clamp(.78rem, 1.4vw, .94rem); padding: 8px 1px; }
+.nl-camera .nl-cam-powers button[aria-pressed="true"] { background: #162642; color: white; }
+.nl-camera .nl-cam-powers svg { width: 29px; height: 29px; stroke-width: 1.8; }
+.nl-camera .nl-cam-powers button:nth-child(1) svg { color: #008283; }
+.nl-camera .nl-cam-powers button:nth-child(2) svg { color: #4159bf; }
+.nl-camera .nl-cam-powers button:nth-child(3) svg { color: #e14816; }
+.nl-camera .nl-cam-powers button:nth-child(4) svg { color: #a56800; }
+.nl-camera .nl-cam-powers button[aria-pressed="true"] svg { color: #ffce51; }
+
+.nl-camera label {
+  display: grid;
+  grid-template-columns: 4.5em minmax(0, 1fr);
+  align-items: center;
+  text-align: left;
+  gap: 6px;
+}
+.nl-camera input[type="range"] { accent-color: #007568; width: 100%; cursor: pointer; height: 44px; margin: 0; }
+.nl-camera label + label { margin-top: -10px; }
+@container (max-width: 260px) {
+  .nl-camera .nl-cam-powers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .nl-camera .nl-cam-powers button { flex-direction: row; }
+}
+@media (max-width: 800px) {
+  .nl-camera { grid-template-columns: minmax(0, 1fr); }
+  .nl-camera canvas { max-height: 42vh; max-height: 42svh; }
+  .nl-camera .nl-cam-preview { gap: 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nl-camera button { transition: none; }
+}

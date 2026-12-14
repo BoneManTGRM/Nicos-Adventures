@@ -10,6 +10,7 @@ export const atlasGroups = {
 export type AtlasFilter = keyof typeof atlasGroups;
 
 export const destinationGroup = {
+  "nico-labs": "create",
   "learning-lab": "explore",
   "robo-lab": "create",
   "animal-forest": "explore",

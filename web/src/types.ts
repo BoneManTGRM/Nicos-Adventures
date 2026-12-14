@@ -24,6 +24,7 @@ export type Robot = {
 };
 
 export type SectionId =
+  | "nico-labs"
   | "learning-lab"
   | "world-map"
   | "robo-lab"
