@@ -174,9 +174,9 @@ export const workshops = [
   {
     id: "creature", topic: "create", art: creature, Panel: lazy(() => import("./Creature")),
     title: ["Creature Lab", "Crea criaturas"],
-    hint: ["Mix ears, wings and feet.", "Combina orejas, alas y patas."],
-    together: ["One of you picks the ears and wings. The other picks the feet and gives your creature a voice.",
-      "Uno elige las orejas y las alas. El otro elige las patas e inventa la voz de la criatura."],
+    hint: ["Make power cards inspired by real animals.", "Crea cartas con poderes de animales reales."],
+    together: ["Invent a creature in Mix lab. Can your partner find the real animal that inspired its power?",
+      "Inventen una criatura en Mezclar. ¿Puede tu compañero encontrar al animal real que inspiró su poder?"],
   },
   {
     id: "drawbot", topic: "create", art: drawbot, Panel: lazy(() => import("./DrawBot")),

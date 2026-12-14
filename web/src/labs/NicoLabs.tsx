@@ -106,7 +106,7 @@ export default function NicoLabs({ es }: { es: boolean }) {
       </Suspense>}
       <div className="nl-desk">
         <Suspense fallback={<p role="status">{es ? "Abriendo el taller…" : "Opening the workshop…"}</p>}>
-          <active.Panel es={es} />
+          <active.Panel es={es} {...(active.id==="creature"?{lesson,key:lesson}:{})} />
         </Suspense>
       </div>
       <aside className="nl-pair">

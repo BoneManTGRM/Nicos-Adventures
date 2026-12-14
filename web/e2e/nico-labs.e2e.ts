@@ -34,9 +34,9 @@ test("Nico Labs is open from home and Create, with 30 bilingual workshops", asyn
   await back("planet");
 
   await enter("creature");
-  const current = await page.locator(".nc-picture svg").getAttribute("aria-label");
+  const current = await page.locator(".nc-picture [data-card-art]").getAttribute("aria-label");
   await page.locator(".nc-actions button").first().click();
-  await expect(page.locator(".nc-picture svg")).not.toHaveAttribute("aria-label", current!);
+  await expect(page.locator(".nc-picture [data-card-art]")).not.toHaveAttribute("aria-label", current!);
   await back("creature");
 
   await enter("drawbot");

@@ -83,7 +83,7 @@ export function Student({plan,es,code="",token="",seat,onLesson}:{onLesson?:(id:
         <summary>{t("See the plan","Ver el plan")}</summary><p>{goal}</p>
         <ol start={discover?1:2}>{discover&&<li>{steps[0]}</li>}<li>{steps[1]}</li><li>{steps[2]}</li></ol></details></div>
       <button className="sch-btn sch-yellow" onClick={()=>{setChecking(true);focus();}}>{answers.length?t("Continue","Continuar"):t("Start check","Responder")} →</button></div>
-     <div className="nl-desk"><Suspense fallback={<p role="status">{t("Setting up…","Preparando…")}</p>}><w.Panel es={es}/></Suspense></div>
+     <div className="nl-desk"><Suspense fallback={<p role="status">{t("Setting up…","Preparando…")}</p>}><w.Panel es={es} {...(w.id==="creature"?{lesson:plan.lesson}:{})}/></Suspense></div>
      <div className="sch-card sch-next"><h3>{t("Try this next","Ahora intenta esto")}</h3>
       <ol start={2}><li>{steps[1]}</li><li>{steps[2]}</li></ol>
       <button className="sch-btn sch-dark" onClick={()=>{setChecking(true);focus();}}>{t("Answer the questions","Contestar las preguntas")} →</button></div></>:
