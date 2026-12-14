@@ -1,104 +1,146 @@
 .nl-camera {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(288px, 36%);
-  gap: clamp(14px, 2vw, 28px);
-  align-items: center;
-  color: #162642;
-  color-scheme: light;
+  --night:#162642;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(335px,40%);
+  align-items:center;
+  gap:clamp(14px,2vw,26px);
+  color:var(--night);
+  font-weight:900;
+  color-scheme:light;
 }
-
-.nl-camera .nl-cam-preview,
-.nl-camera .nl-cam-tools {
-  display: grid;
-  min-width: 0;
-  gap: 10px;
-  text-align: center;
-  font-weight: 850;
+.nl-cam-preview, .nl-cam-tools {
+  display:grid;
+  gap:10px;
+  min-width:0;
+  text-align:center;
+  container-type:inline-size;
 }
-
-.nl-camera .nl-cam-frame {
-  background: #162642;
-  padding: 6px;
-  border-radius: 22px;
-  display: flex;
-  justify-content: center;
+.nl-cam-frame {
+  display:flex;
+  justify-content:center;
+  background:radial-gradient(ellipse at 60% 55%,#34476d,#111931 72%);
+  padding:4px;
+  border-radius:21px;
+  overflow:hidden;
 }
-
-.nl-camera canvas {
-  display: block;
-  max-width: 100%;
-  width: auto;
-  height: auto;
-  max-height: 60vh;
-  max-height: 60svh;
-  touch-action: none;
-  border-radius: 16px;
-  cursor: grab;
+.nl-cam-frame canvas {
+  display:block;
+  max-width:100%;
+  max-height:57svh;
+  width:auto;
+  height:auto;
+  border-radius:17px;
+  touch-action:none;
+  cursor:grab;
+  -webkit-touch-callout:none;
+  user-select:none;
+  -webkit-user-select:none;
 }
-
-.nl-camera canvas:active { cursor: grabbing; }
-.nl-camera .nl-cam-row { display: flex; gap: 10px; align-items: stretch; }
-.nl-camera .nl-cam-tools { container-type: inline-size; }
+.nl-cam-frame canvas:active { cursor:grabbing }
+.nl-camera .nl-cam-row, .nl-cam-actions, .nl-cam-panels, .nl-cam-pages, .nl-cam-colors {
+  display:flex;
+  gap:7px;
+  align-items:stretch;
+}
 .nl-camera button {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-  flex: 1 auto;
-  min-height: 46px;
-  padding: 7px;
-  font: inherit;
-  line-height: 1.16;
-  color: #162642;
-  background: white;
-  border: 2px solid #162642;
-  border-radius: 15px;
-  box-shadow: 0 3px #162642;
-  touch-action: manipulation;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:44px;
+  min-width:0;
+  gap:6px;
+  padding:5px 7px;
+  color:var(--night);
+  background:#fff;
+  border:2px solid #c3cfdd;
+  border-radius:14px;
+  box-shadow:0 2px #bbc5d0;
+  font:inherit;
+  line-height:1.14;
+  cursor:pointer;
+  touch-action:manipulation;
 }
-
-.nl-camera button:disabled { cursor: default; box-shadow: none; opacity: .46; }
-.nl-camera button:not(:disabled):active { transform: translateY(2px); box-shadow: none; }
-.nl-camera button:focus-visible, .nl-camera input:focus-visible { outline: 3px solid #006b8b; outline-offset: 3px; }
-.nl-camera canvas:focus-visible { outline: 3px solid #ffbf3b; outline-offset: 2px; }
-.nl-camera button.nl-cam-pick { background: #83f1dc; }
-.nl-camera button.nl-cam-save { background: #ffcb4b; min-height: 53px; font-size: 1.13rem; margin-top: 4px; }
-.nl-camera svg { width: 1.45em; height: 1.45em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.nl-camera small { color: #36476b; font-size: .86rem; }
-.nl-camera .nl-cam-powers {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(4px, 1vw, 9px);
-  margin-block: 4px;
+.nl-camera button:disabled { opacity:.5; cursor:default; box-shadow:none }
+.nl-camera button:not(:disabled):active { transform:translateY(1px); box-shadow:none }
+.nl-camera svg { width:21px; height:21px; stroke:currentColor; stroke-width:2.3; fill:none; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0 }
+.nl-camera small { color:#33476a; font-size:clamp(.78rem,3.8cqw,.95rem); line-height:1.25; font-weight:800 }
+.nl-cam-row button, .nl-cam-panels button { flex:1 }
+.nl-camera .nl-cam-pick, .nl-camera .nl-cam-save, .nl-camera [data-action=add] {
+  background:#9deee2;
+  border-color:var(--night);
+  box-shadow:0 2px var(--night);
 }
-
-.nl-camera .nl-cam-powers button { flex-direction: column; font-size: clamp(.78rem, 1.4vw, .94rem); padding: 8px 1px; }
-.nl-camera .nl-cam-powers button[aria-pressed="true"] { background: #162642; color: white; }
-.nl-camera .nl-cam-powers svg { width: 29px; height: 29px; stroke-width: 1.8; }
-.nl-camera .nl-cam-powers button:nth-child(1) svg { color: #008283; }
-.nl-camera .nl-cam-powers button:nth-child(2) svg { color: #4159bf; }
-.nl-camera .nl-cam-powers button:nth-child(3) svg { color: #e14816; }
-.nl-camera .nl-cam-powers button:nth-child(4) svg { color: #a56800; }
-.nl-camera .nl-cam-powers button[aria-pressed="true"] svg { color: #ffce51; }
-
-.nl-camera label {
-  display: grid;
-  grid-template-columns: 4.5em minmax(0, 1fr);
-  align-items: center;
-  text-align: left;
-  gap: 6px;
+.nl-camera .nl-cam-save { background:#ffcf59 }
+.nl-camera .nl-cam-actions button { min-width:44px }
+.nl-camera [data-action=add] { flex:1; background:#ffdc7a }
+.nl-camera [data-action=delete] { color:#ac3152 }
+.nl-cam-panels { background:#e1e8f0; border-radius:15px; gap:2px; padding:3px }
+.nl-camera [data-panel] { color:#40516d; border:0; min-height:40px; box-shadow:none; background:transparent; border-radius:12px }
+.nl-camera [data-panel][aria-pressed=true] { background:var(--night); color:#fff }
+.nl-cam-powers, .nl-cam-layers {
+  display:grid;
+  grid-template-columns:repeat(4, minmax(0,1fr));
+  gap:6px;
 }
-.nl-camera input[type="range"] { accent-color: #007568; width: 100%; cursor: pointer; height: 44px; margin: 0; }
-.nl-camera label + label { margin-top: -10px; }
-@container (max-width: 260px) {
-  .nl-camera .nl-cam-powers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .nl-camera .nl-cam-powers button { flex-direction: row; }
+.nl-cam-powers { grid-template-rows:repeat(2,1fr) }
+.nl-cam-layers { grid-template-columns:repeat(auto-fit,minmax(54px,1fr)) }
+.nl-cam-powers button, .nl-cam-layers button {
+  position:relative;
+  flex-direction:column;
+  background:radial-gradient(ellipse at 50% 35%,#303875,#121a34 83%);
+  color:white; border:2px solid transparent;
+  background-origin:border-box;
+  box-shadow:none;
+  padding:1px 2px 5px;
+  font-size:clamp(.69rem,3.55cqw,.88rem);
+  gap:2px;
+  line-height:1.08;
+  overflow-wrap:anywhere;
 }
-@media (max-width: 800px) {
-  .nl-camera { grid-template-columns: minmax(0, 1fr); }
-  .nl-camera canvas { max-height: 42vh; max-height: 42svh; }
-  .nl-camera .nl-cam-preview { gap: 5px; }
+.nl-cam-powers button[aria-pressed=true], .nl-cam-layers button[aria-pressed=true] {
+  border-color:#ffcc40;
+  box-shadow:inset 0 0 0 1px #ffcc40;
+  color:#ffe894;
 }
-@media (prefers-reduced-motion: reduce) {
-  .nl-camera button { transition: none; }
+.nl-cam-powers button[aria-pressed=true]::after {
+  content:"✓"; position:absolute; top:-2px; right:-2px; width:19px; height:19px;
+  border-radius:0 12px; background:#ffd55d; color:var(--night); line-height:19px;
+}
+.nl-cam-powers img, .nl-cam-layers img, .nl-cam-powers button>span {
+  display:block;
+  width:100%;
+  height:clamp(45px,16cqw,70px);
+  object-fit:contain;
+  pointer-events:none;
+}
+.nl-cam-layers button { max-width:98px; padding:2px }
+.nl-cam-layers b { position:absolute; right:3px; bottom:2px; border-radius:30px; background:#121a34; padding:3px }
+.nl-cam-pages { align-items:center; justify-content:space-between }
+.nl-cam-pages span { font-size:.95rem; color:#536481 }
+.nl-cam-pages button { min-width:44px; background:#e5eafb; border-color:transparent; box-shadow:none }
+.nl-cam-style { display:grid; gap:7px }
+.nl-cam-style label { display:grid; grid-template-columns:4.5em minmax(0,1fr) 3em; align-items:center; text-align:left; gap:5px }
+.nl-cam-style b { font-variant-numeric:tabular-nums; text-align:right; font-size:.95rem }
+.nl-cam-style input { height:44px; margin:0; width:100%; accent-color:#007567 }
+.nl-cam-style button[aria-pressed=true] { background:#9deee2; border-color:var(--night) }
+.nl-cam-colors button { flex:1; padding:0; aspect-ratio:1; min-height:36px; border-radius:50%; border-color:#16264222; box-shadow:none; font-size:1.2rem }
+.nl-cam-colors { gap:5px }
+.nl-cam-row:has(button:nth-of-type(3)) button { font-size:clamp(.78rem,4cqw,.95rem); padding-inline:2px; gap:4px }
+@media(max-width:800px) {
+  .nl-camera { grid-template-columns:minmax(0,1fr); gap:8px }
+  .nl-cam-frame canvas { max-height:36svh }
+  .nl-cam-tools,.nl-cam-preview { gap:8px }
+  .nl-cam-preview { position:sticky; top:65px; background:#fffaf0; z-index:2; padding:4px 0 }
+}
+@media(max-width:800px) and (max-height:650px) {
+  .nl-cam-preview { position:relative; top:0 }
+}
+@container (max-width:330px) {
+  .nl-camera button:not(.nl-cam-powers button) { font-size:.86rem; padding-inline:4px; gap:4px }
+  .nl-camera svg { height:18px; width:18px }
+  .nl-camera .nl-cam-row { gap:4px }
+  .nl-camera .nl-cam-row:has(button:nth-of-type(3)) button { font-size:.75rem; gap:3px; padding-inline:1px }
+}
+@media (hover:hover) {
+  .nl-camera button:not(:disabled):hover { border-color:#127c8a }
 }

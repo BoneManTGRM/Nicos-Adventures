@@ -1,77 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import {memo, useEffect, useId, useMemo, useRef, useState} from "react";
+import {angles, blank, color, inks, labels, limit, paper, partial, samples, saveDrawing, trace, type Block, type Pose, type Program, type Stroke} from "./drawbotEngine";
 import "./drawbot.css";
-
-type Block = "step" | "left" | "right" | "pen" | "color";
-type Program = { blocks: Block[]; angle: number; repeat: number };
-const samples: Program[] = [
-  { blocks: ["step", "right", "step", "right", "step", "left", "color"], angle: 150, repeat: 12 },
-  { blocks: ["step", "right", "color"], angle: 144, repeat: 5 },
-  { blocks: ["step", "pen", "step", "pen", "right", "color"], angle: 60, repeat: 6 },
-];
-const angles = [15, 30, 36, 45, 60, 72, 90, 108, 120, 135, 144, 150, 165, 180];
-const inks = ["#0977dc", "#814edd", "#e64287", "#f36530", "#efa211", "#009c88"];
-const limit = 10;
-
-// Keep a pose after every instruction, even a turn or an ink change. Fit the
-// whole route only once, so the paper stays still while the robot moves.
-function trace({ blocks, angle, repeat }: Program) {
-  const steps = [{ x: 0, y: 0, heading: 0, down: true, ink: 0, draws: false }];
-  for (let loop = 0; loop < repeat; loop++) {
-    for (const block of blocks) {
-      const next = { ...steps.at(-1)!, draws: false };
-      switch (block) {
-        case "step": {
-          const radians = next.heading * Math.PI / 180;
-          next.x += Math.cos(radians);
-          next.y += Math.sin(radians);
-          next.draws = next.down;
-          break;
-        }
-        case "left": next.heading -= angle; break;
-        case "right": next.heading += angle; break;
-        case "pen": next.down = !next.down; break;
-        case "color": next.ink = (next.ink + 1) % inks.length; break;
-      }
-      steps.push(next);
-    }
-  }
-  const xs = steps.map(s => s.x), ys = steps.map(s => s.y);
-  const x0 = Math.min(...xs), y0 = Math.min(...ys);
-  const width = Math.max(...xs) - x0, height = Math.max(...ys) - y0;
-  const zoom = Math.min(480 / width, 300 / height, 280);
-  return steps.map(s => ({
-    ...s,
-    x: 300 + (s.x - x0 - width / 2) * zoom,
-    y: 250 + (s.y - y0 - height / 2) * zoom,
-  }));
-}
-
-function saveDrawing(route: ReturnType<typeof trace>) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1800;
-  canvas.height = 1320;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-  ctx.scale(3, 3);
-  ctx.fillStyle = "#fffcf4";
-  ctx.fillRect(0, 0, 600, 440);
-  ctx.lineWidth = 8;
-  ctx.lineCap = "round";
-  route.forEach((s, i) => {
-    if (!s.draws) return;
-    ctx.strokeStyle = inks[s.ink];
-    ctx.beginPath();
-    ctx.moveTo(route[i - 1].x, route[i - 1].y - 30);
-    ctx.lineTo(s.x, s.y - 30);
-    ctx.stroke();
-  });
-  const a = document.createElement("a");
-  a.href = canvas.toDataURL();
-  a.download = "nico-draw-bot.png";
-  a.click();
-}
-
 const icons = {
+  arc:"M3 20A17 17 0 0 1 20 3m-6 0h6v6", grow:"M3 21 20 4M9 4h11v11M5 5v6M2 8h6", jump:"M3 19Q12-11 21 19M15 16l6 3 1-7",
+  redo:"M16 4 21 9l-5 5M21 9H9a5 5 0 1 0 0 10h4", next:"M4 4 16 12 4 20ZM20 4V20", pause:"M8 4V20M16 4V20",
   step: "M4 12h16m-7-7 7 7-7 7",
   left: "M10 4 4 10l6 6M5 10h8q7 0 7 7v3",
   right: "M14 4l6 6-6 6m5-6h-8q-7 0-7 7v3",
@@ -89,134 +21,226 @@ function Icon({ name }: { name: keyof typeof icons }) {
   </svg>;
 }
 
-function PenBot({ pose }: { pose: ReturnType<typeof trace>[number] }) {
-  const ink = inks[pose.ink];
-  return (
-    <g className="db-robot" style={{ transform: `translate(${pose.x}px,${pose.y}px)` }} stroke="#162642" strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round">
-      <g style={{ transform: `rotate(${pose.heading}deg)` }} className="db-arrow">
-        <path d="M17 -8 34 0 17 8 20 0Z" fill="#ffc43a" />
+
+function Robot({pose, ink}:{pose:Pose;ink:string}) {
+  const id=useId().replace(/[^a-z0-9]/gi,"");
+  return <g transform={`translate(${pose.x} ${pose.y})`} stroke="#142540" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
+    <defs>
+      <linearGradient id={id} x1="0" x2=".25" y2="1">
+        <stop stopColor="#fff496"/><stop offset=".5" stopColor="#ffcf35"/><stop offset="1" stopColor="#ff8011"/>
+      </linearGradient>
+    </defs>
+    <circle r="13" fill={ink} stroke="white" strokeWidth="3" opacity=".45"/>
+    <path d="M16-9 36 0 16 9 20 0Z" transform={`rotate(${pose.heading})`} fill="#ffcb44"/>
+    <g transform={pose.down?"scale(.84)":"translate(0 -9) scale(.84)"}>
+      <path fill="#ffe4af" d="M-12-32h24v16L0 0l-12-16Z"/>
+      <path d="M-8-10H8L0 0Z" fill={ink}/>
+      <rect x="-41" y="-59" width="82" height="29" rx="12" fill="#04bfb8"/>
+      <path d="M0-64v-10"/>
+      <circle cy="-78" r="8" fill={ink}/>
+      <circle cx="-2" cy="-80" r="2" stroke="none" fill="white"/>
+      <rect x="-34" y="-68" width="68" height="49" rx="18" fill={`url(#${id})`}/>
+      <path d="M-26-57q2-6 10-6h10" stroke="white" fill="none"/>
+      <rect x="-27" y="-57" width="54" height="31" rx="13" fill="#123458"/>
+      <path d="M-22-50q6-9 40-3" stroke="#335b87" fill="none"/>
+      <g className="db-eyes" stroke="#67fff2" strokeWidth="6">
+        <path d="M-14-46v7m28-7v7" />
       </g>
-      <g transform={pose.down ? undefined : "translate(0 -10)"}>
-        <path fill="#ffce45" d="M-12-31h24v17L0 0l-12-14Z" />
-        <path d="M-11-14h22L0 0Z" fill={ink} />
-        <rect x="-40" y="-57" width="80" height="26" rx="10" fill="#2dd6bd"/>
-        <path d="M0-65v-11" />
-        <circle cy="-79" r="7" fill={ink}/>
-        <rect x="-33" y="-68" width="66" height="48" rx="17" fill="#ffcc38" />
-        <path d="M-26-56q2-7 11-7h17" stroke="#fff5bd" />
-        <rect x="-25" y="-56" width="50" height="28" rx="12" fill="#162642" />
-        <path d="M-13-46v6m26-6v6M-4-39q4 5 8 0" stroke="#83ffeb" fill="none" />
-        <path d="M-20-37h3m34 0h3" stroke="#fe9089" />
-      </g>
+      <path d="M-5-40q5 7 10 0" stroke="#bcfff6" fill="none"/>
+      <path d="M-21-35h4m34 0h4" stroke="#ff909d"/>
     </g>
-  );
+  </g>;
 }
 
-function Dial({ label, value, values, suffix, onChange }: {
-  label: string; value: number; values: number[]; suffix: string; onChange: (n: number) => void;
-}) {
-  const index = values.indexOf(value);
-  return <div className="db-dial" role="group" aria-label={label}>
-    <span>{label}</span>
-    <button type="button" disabled={!index} aria-label={label + " −"} onClick={() => onChange(values[index - 1])}>−</button>
-    <strong aria-live="polite">{value}{suffix}</strong>
-    <button type="button" disabled={index === values.length - 1} aria-label={label + " +"} onClick={() => onChange(values[index + 1])}>+</button>
-  </div>;
+function Mark({s,p,end=s.end}:{s:Stroke;p:Program;end?:Pose}){
+  if(!s.draws) return null;
+  const {start,radius}=s;
+  const ink=color(p,start.ink);
+  return radius
+    ? <path d={`M${start.x} ${start.y}A${radius} ${radius} 0 0 1 ${end.x} ${end.y}`} stroke={ink}/>
+    : <line x1={start.x} y1={start.y} x2={end.x} y2={end.y} stroke={ink}/>;
+}
+const Finished=memo(function Finished({p,route,length}:{p:Program;route:Stroke[];length:number}){
+  return <>{route.slice(0,length).map((s,i)=><Mark key={i} s={s} p={p}/>)}</>;
+});
+
+function Art({p,route,frame,small=false}:{p:Program;route:Stroke[];frame:number;small?:boolean}) {
+  const id="db"+useId().replace(/[^a-z0-9]/gi,"");
+  const done=Math.floor(frame);
+  const current=route[done];
+  const pose=current?partial(current,frame-done):route.at(-1)?.end??{x:300,y:232,heading:0,ink:0,down:true};
+  return <>
+    <g strokeWidth={small?Math.max(19,p.width):p.width} strokeLinecap="round" fill="none">
+      <g id={id}>
+        <Finished p={p} route={route} length={done}/>
+        {current && frame>done && <Mark s={current} p={p} end={pose}/>}
+      </g>
+      {Array.from({length:p.copies-1},(_,i)=>
+        <use key={i} href={"#"+id} transform={`rotate(${(i+1)*360/p.copies} 300 232)`}/>)}
+    </g>
+    {!small&&<Robot pose={pose} ink={color(p,pose.ink)}/>}
+  </>;
 }
 
-export default function DrawBot({ es }: { es: boolean }) {
-  const [history, setHistory] = useState<Program[]>([samples[0]]);
-  const [frame, setFrame] = useState<number | null>(null);
-  const program = history.at(-1)!;
-  const { blocks, angle, repeat } = program;
-  const route = useMemo(() => trace(program), [program]);
-  const end = route.length - 1;
-  const running = frame !== null;
-  const shown = frame ?? end;
-  const labels = es
-    ? { step: "Paso", left: "Izq.", right: "Der.", pen: "Lápiz", color: "Color" }
-    : { step: "Step", left: "Left", right: "Right", pen: "Pen", color: "Color" };
-  const designs = es ? ["Flor", "Estrella", "Rayas"] : ["Flower", "Star", "Dashes"];
-  const help = es
-    ? "Toca un bloque para agregarlo. Tócalo en tu tira para quitarlo. Usa el lápiz para subir o bajar la punta."
-    : "Tap a block to add it. Tap it in your strip to take it out. Use Pen to lift or lower the tip.";
+const thumbnails=samples.map(s=>trace(s.program));
+const Sample=memo(function Sample({id,lang,selected,choose}:{id:number;lang:number; selected:boolean; choose:()=>void}) {
+  const {name,program}=samples[id];
+  const route=thumbnails[id];
+  return <button type="button" onClick={choose} aria-pressed={selected}>
+    <svg aria-hidden="true" viewBox="0 53 600 360" style={{background:paper(program.night)}}>
+      <Art p={program} route={route} frame={route.length} small/>
+    </svg>{name[lang]}
+  </button>;
+});
 
-  function edit(change: Partial<Program>) {
-    setFrame(null);
-    setHistory([...history.slice(-31), { ...program, ...change }]);
+export default function DrawBot({es}:{es:boolean}) {
+  const t=(en:string,mx:string)=>es?mx:en;
+  const [history,setHistory]=useState([samples[0].program]);
+  const [future,setFuture]=useState<Program[]>([]);
+  const [selection,select]=useState<number|null>(null);
+  const [tool,setTool]=useState(0);
+  const [frame,setFrame]=useState<number|null>(null);
+  const [running,setRunning]=useState(false);
+  const [speed,setSpeed]=useState(1);
+  const strip=useRef<HTMLDivElement>(null);
+  const p=history.at(-1)!;
+  const {blocks, repeat, angle}=p;
+  const route=useMemo(()=>trace(p),[p]);
+  const end=route.length;
+  const shown=frame??end;
+  const current=frame===null||!end?-1:Math.min(end-1,Math.floor(shown))%blocks.length;
+  useEffect(()=>{
+    const row=strip.current;
+    if(!row) return;
+    const item=row.children[selection??current];
+    if(!item) return;
+    const offset=item.getBoundingClientRect().left-row.getBoundingClientRect().left;
+    if(offset<4||offset+item.clientWidth>row.clientWidth-4) row.scrollLeft+=offset-4;
+  },[selection,current,tool]);
+
+  function reset() {setFrame(null);setRunning(false);select(null);}
+  function edit(change:Partial<Program>) {
+    reset();
+    setHistory([...history.slice(-39),{...p,...change}]);
+    setFuture([]);
   }
+  function insert(block:Block, at=selection===null?blocks.length:selection+1) {
+    const list=blocks.slice();
+    list.splice(at,0,block);
+    edit({blocks:list});
+    if(selection!==null) select(at);
+    if(selection===null) requestAnimationFrame(()=>{if(strip.current) strip.current.scrollLeft=Math.max(0,(at-3)*48);});
+  }
+  function move(i:number,to:number) {
+    const list=blocks.slice();
+    list.splice(to,0,...list.splice(i,1));
+    edit({blocks:list});
+    select(to);
+  }
+  useEffect(()=>{
+    if(!running) return;
+    const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let last=performance.now();
+    let elapsed=frame??0;
+    const duration=Math.max(38,Math.min(340,14000/end))/speed;
+    function tick(now:number){
+      elapsed+=Math.max(0,Math.min(120,now-last))/duration;
+      last=now;
+      if(elapsed>=end){setFrame(null);setRunning(false);return;}
+      setFrame(reduced?Math.floor(elapsed):elapsed);
+      timer=requestAnimationFrame(tick);
+    }
+    let timer=requestAnimationFrame(tick);
+    return ()=>cancelAnimationFrame(timer);
+  },[running,end,speed]);
 
-  useEffect(() => {
-    if (!running) return;
-    const timer = window.setInterval(() => {
-      setFrame(f => f === null || f >= end ? null : f + 1);
-    }, Math.min(350, 10500 / end));
-    return () => window.clearInterval(timer);
-  }, [running, end]);
-
-  return (
-    <div className="nl-drawbot">
-      <div className="db-paper">
-        <svg className="db-sheet" data-running={running} viewBox="0 0 600 440" role="img" aria-label={es ? "Dibujo del robot" : "Robot drawing"}>
-          {route.slice(0, shown + 1).map((s, i) => s.draws && (
-            <line key={i} x1={route[i - 1].x} y1={route[i - 1].y} x2={s.x} y2={s.y}
-              stroke={inks[s.ink]} strokeWidth="8" strokeLinecap="round" pathLength="1" />
-          ))}
-          <PenBot pose={route[shown]} />
-        </svg>
-        <div className="db-player">
-          <button type="button" data-action="run" disabled={!end} onClick={() => setFrame(running ? null : 0)}>
-            <Icon name={running ? "stop" : "run"}/>
-            {running ? (es ? "Detener" : "Stop") : (es ? "Dibujar" : "Run")}
-          </button>
-          <button type="button" data-action="save" disabled={!route.some(s => s.draws) || running} onClick={() => saveDrawing(route)}>
-            <Icon name="save"/>{es ? "Guardar" : "Save picture"}
-          </button>
-        </div>
-      </div>
-      <div className="db-editor">
-        <div className="db-designs">
-          {samples.map((sample, i) => (
-            <button type="button" key={i} onClick={() => edit(sample)} aria-pressed={blocks === sample.blocks && angle === sample.angle && repeat === sample.repeat}>
-              <span aria-hidden="true">{["✿", "★", "✺"][i]}</span>{designs[i]}
-            </button>
-          ))}
-        </div>
-        <div className="db-code">
-          <div className="db-actions">
-            <strong>{es ? "Mi tira" : "My strip"} {blocks.length}/{limit}</strong>
-            <button type="button" data-action="undo" disabled={history.length === 1} onClick={() => { setFrame(null); setHistory(history.slice(0, -1)); }}>
-              <Icon name="undo"/>{es ? "Deshacer" : "Undo"}
-            </button>
-            <button type="button" data-action="clear" disabled={!blocks.length} onClick={() => edit({ blocks: [], angle: 90, repeat: 1 })}>
-              <Icon name="clear"/>{es ? "Borrar" : "Clear"}
-            </button>
-          </div>
-          <div className="db-strip">
-            {!blocks.length && <span>{es ? "¡Agrega un paso!" : "Add a step!"}</span>}
-            {blocks.map((b, i) => (
-              <button type="button" data-code={b} key={i} aria-label={`${es ? "Quitar" : "Remove"} ${i + 1}. ${labels[b]}`}
-                aria-current={running && shown > 0 && (shown - 1) % blocks.length === i ? "step" : undefined}
-                onClick={() => edit({ blocks: blocks.filter((_, j) => i !== j) })}>
-                <Icon name={b} />
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="db-palette">
-          {(Object.keys(labels) as Block[]).map(b => (
-            <button type="button" key={b} data-block={b} data-code={b} disabled={blocks.length === limit}
-              onClick={() => edit({ blocks: [...blocks, b] })}>
-              <Icon name={b} />{labels[b]}
-            </button>
-          ))}
-        </div>
-        <div className="db-dials">
-          <Dial label={es ? "Repetir" : "Repeat"} values={Array.from({ length: 12 }, (_, i) => i + 1)} value={repeat} suffix="×" onChange={n => edit({ repeat: n })} />
-          <Dial label={es ? "Giro" : "Turn"} values={angles} value={angle} suffix="°" onChange={n => edit({ angle: n })} />
-        </div>
-        <p>{help}</p>
+  const title=running?t("Pause","Pausa"):frame===null||frame>=end?t("Run","Dibujar"):t("Resume","Seguir");
+  const step=t("One step","Un paso");
+  const undo=t("Undo","Deshacer"),redo=t("Redo","Rehacer");
+  const cycle=t("Speed","Velocidad");
+  return <div className="nl-drawbot">
+    <div className="db-paper">
+      <svg className="db-sheet" data-running={running} data-night={p.night} viewBox="0 0 600 440" role="img" aria-label={t("Robot drawing","Dibujo del robot")}>
+        <Art p={p} route={route} frame={shown}/>
+      </svg>
+      <div className="db-progress" style={{width: (end?shown/end*100:0)+"%"}}/>
+      <div className="db-player">
+        <button type="button" data-action="run" disabled={!end} onClick={()=>{
+          if(!running&&(frame===null||frame>=end))setFrame(0);
+          setRunning(!running);
+        }}><Icon name={running?"pause":"run"}/>{title}</button>
+        <button type="button" aria-label={step} title={step} data-action="next" disabled={!end} onClick={()=>{
+          setRunning(false);setFrame(frame===null?1:frame>=end?1:Math.floor(shown)+1);
+        }}><Icon name="next"/></button>
+        <button type="button" title={cycle} aria-label={cycle+" "+speed+"×"} onClick={()=>setSpeed(speed===1?2:speed===2?.5:1)}>{speed}×</button>
+        <button type="button" data-action="save" disabled={!route.some(s=>s.draws)} onClick={()=>saveDrawing(route,p)}><Icon name="save"/>{t("Save","Guardar")}</button>
       </div>
     </div>
-  );
+    <div className="db-editor">
+      <div className="db-tools">
+        {[t("Code","Código"),t("Designs","Diseños"),t("Ink","Tinta")].map((name,i)=>
+          <button key={i} type="button" aria-pressed={tool===i} onClick={()=>{setTool(i);select(null)}}>{name}</button>)}
+      </div>
+      {tool!==2&&<div className="db-designs" data-all={tool===1}>
+        {samples.slice(0,tool===1?samples.length:3).map(({program},id)=>
+          <Sample key={id} id={id} lang={+es} selected={blocks===program.blocks}
+            choose={()=>edit(program)}/>)}
+      </div>}
+      {tool===0&&<>
+        <div className="db-code">
+          <div className="db-actions">
+            <strong>{t("My strip","Mi tira")} {blocks.length}/{limit}</strong>
+            <button type="button" disabled={history.length<2} aria-label={undo} title={undo} data-action="undo" onClick={()=>{
+              reset();setHistory(history.slice(0,-1));setFuture([...future,p]);
+            }}><Icon name="undo"/></button>
+            <button type="button" disabled={!future.length} aria-label={redo} title={redo} data-action="redo" onClick={()=>{
+              reset();setHistory([...history,future.at(-1)!]);setFuture(future.slice(0,-1));
+            }}><Icon name="redo"/></button>
+            <button type="button" data-action="clear" onClick={()=>edit(blank)}><Icon name="clear"/>{t("Clear","Borrar")}</button>
+          </div>
+          <div className="db-strip" ref={strip}>
+            {!blocks.length&&<span>{t("Add a step!","¡Agrega un paso!")}</span>}
+            {blocks.map((block,i)=><button type="button" key={i} data-code={block}
+              aria-label={`${i+1}. ${labels[block][+es]}`} aria-current={i===current?"step":undefined}
+              aria-pressed={selection===i} onClick={()=>select(selection===i?null:i)}>
+              <Icon name={block}/>
+            </button>)}
+          </div>
+          {selection!==null&&<div className="db-edit">
+            <button type="button" disabled={!selection} aria-label={t("Move left","Mover a la izquierda")} onClick={()=>move(selection,selection-1)}>←</button>
+            <button type="button" disabled={selection===blocks.length-1} aria-label={t("Move right","Mover a la derecha")} onClick={()=>move(selection,selection+1)}>→</button>
+            <button type="button" disabled={blocks.length>=limit} onClick={()=>insert(blocks[selection])}>{t("Copy","Copiar")}</button>
+            <button type="button" onClick={()=>edit({blocks:blocks.filter((_,i)=>i!==selection)})}>{t("Remove","Quitar")}</button>
+          </div>}
+        </div>
+        <div className="db-palette">
+          {(Object.keys(labels) as Block[]).map(b=><button type="button" key={b} data-block={b} data-code={b} disabled={blocks.length>=limit}
+            onClick={()=>insert(b)}><Icon name={b}/>{labels[b][+es]}</button>)}
+        </div>
+        <div className="db-dials">
+          <label>{t("Repeat","Repetir")} <b>{repeat}×</b>
+            <input type="range" min={1} max={24} value={repeat} onChange={e=>edit({repeat:e.target.valueAsNumber})}/>
+          </label>
+          <label>{t("Turn","Giro")} <b>{angle}°</b>
+            <input type="range" min={0} max={angles.length-1} value={angles.indexOf(angle)} aria-valuetext={angle+"°"} onChange={e=>edit({angle:angles[e.target.valueAsNumber]})}/>
+          </label>
+        </div>
+        <p>{selection===null?t("Tap a block in your strip to change it. Jump skips a line. Grow makes each next step longer. Pen lifts or lowers the tip.","Toca un bloque de tu tira para editarlo. Salto avanza sin dibujar. Crecer alarga el paso. Lápiz sube o baja la punta."):t("New blocks go after the selected one. Tap it again to finish.","Los bloques se agregan después del seleccionado. Tócalo de nuevo para terminar.")}</p>
+      </>}
+      {tool===1&&<p>{t("Choose a picture. Open Code to change its recipe.","Elige un dibujo. Abre Código para cambiar su receta.")}</p>}
+      {tool===2&&<div className="db-ink">
+        <strong>{t("Colors","Colores")}</strong>
+        <div>{[t("Rainbow","Arcoíris"),t("Sunset","Sol"),t("Ocean","Mar"),t("Neon","Neón"),t("Ink","Tinta")].map((name,i)=>
+          <button type="button" key={i} aria-label={name} title={name} aria-pressed={p.ink===i} onClick={()=>edit({ink:i,night:i===3})}>
+            <span style={{background:`linear-gradient(130deg,${inks[i].join(",")})`}}/>
+          </button>)}</div>
+        <strong>{t("Spin copies","Copias giradas")}</strong>
+        <div>{[1,2,3,4,6,8].map(n=><button type="button" key={n} onClick={()=>edit({copies:n})} aria-pressed={p.copies===n}>{n}×</button>)}</div>
+        <label>{t("Pen width","Grosor")} <b>{p.width}</b>
+          <input type="range" min={2} max={20} value={p.width} onChange={e=>edit({width:e.target.valueAsNumber})}/>
+        </label>
+        <p>{t("Try 6 copies with a slim pen. Each copy turns by 60°.","Prueba 6 copias con una punta delgada. Cada copia gira 60°.")}</p>
+      </div>}
+    </div>
+  </div>;
 }

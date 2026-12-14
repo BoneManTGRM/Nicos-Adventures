@@ -1,194 +1,188 @@
-import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
+import { powers, paintEffect } from "./powers";
+import { drawStamp, type Stamp } from "./powerLight";
+import { photoPowers } from "./photoPowers";
+import sampleArt from "../assets/atlas/nl-astronaut.webp";
 import "./camera.css";
 
-type Paint = CanvasRenderingContext2D;
-type Ink = string | CanvasGradient;
-type Power = "portal" | "bolt" | "fire" | "stars";
-type Effect = { power: Power; x: number; y: number; size: number; angle: number };
-
-const powers = [
-  ["portal", "Portal", "Portal", "M12 2a8 10 20 1 1-.1 0M12 6a4 6 20 1 0 .1 0"],
-  ["bolt", "Bolt", "Rayo", "M14 2 4 14h7l-1 8 10-13h-7z"],
-  ["fire", "Fire", "Fuego", "M10 2c7 4 4 10 7 8l1-3c10 18-17 20-14 6l3-5 1 4Q12 9 10 2Zm2 13q-5 6 0 7 5-1 0-7Z"],
-  ["stars", "Stars", "Estrellas", "M10 5q1 8 8 9-7 1-8 8-1-7-8-8 7-1 8-9ZM19 2v6m-3-3h6"],
-] as const;
-const start: Effect = { power: "portal", x: .73, y: .46, size: 100, angle: 0 };
-
-function fill(c: Paint, d: string, color: Ink) {
-  c.fillStyle = color;
-  c.fill(new Path2D(d));
+type Picture = { stamps: Stamp[]; selected: number };
+type Panel = "powers" | "style" | "layers";
+const start: Stamp = { power: "plasma", x: .735, y: .304, size: 112, angle: 0, glow: 55 };
+const samplePicture: Picture = { stamps: [start], selected: 0 };
+const emptyPicture: Picture = { stamps: [], selected: -1 };
+const limit = 12;
+const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+const angle = (value: number) => Math.round((value + 540) % 360 - 180);
+const colors = [
+  ["", "Original", "Original"], ["#00dfff", "Ice", "Hielo"], ["#8cff57", "Lime", "Lima"],
+  ["#ffc327", "Gold", "Oro"], ["#ff542a", "Lava", "Lava"], ["#ff4cc2", "Pink", "Rosa"], ["#aa68ff", "Purple", "Morado"],
+];
+const icons = {
+  photo: "M2 7H7L9 4H15L17 7H22V20H2Z M16 13A4 4 0 1 1 8 13 4 4 0 1 1 16 13",
+  save: "M12 2V15M6 9L12 15L18 9M3 15V21H21V15",
+  delete: "M3 6H21M9 6V3H15V6M5 6L6 21H18L19 6M10 10V17M14 10V17",
+  undo: "M3 4V11H10M3 11C7 1 22 4 21 13Q20 21 9 20",
+  redo: "M21 4V11H14M21 11C17 1 2 4 3 13Q4 21 15 20",
+  duplicate: "M3 16V3H16M8 8H21V21H8ZM14.5 11V18M11 14.5H18",
+  up: "M12 21V4M5 11L12 4L19 11", down: "M12 3V20M5 13L12 20L19 13",
+  add: "M12 3V21M3 12H21",
+  next: "M8 5L15 12L8 19", prev: "M16 5L9 12L16 19",
+};
+function Icon({ name }: { name: keyof typeof icons }) {
+  return <svg aria-hidden="true" viewBox="0 0 24 24"><path d={icons[name]}/></svg>;
+}
+function blankSky() {
+  const sky = document.createElement("canvas");
+  sky.width = 1440;
+  sky.height = 1080;
+  const c = sky.getContext("2d")!;
+  const gradient = c.createLinearGradient(0,0,0,1080);
+  gradient.addColorStop(0,"#031934");
+  gradient.addColorStop(1,"#534a9d");
+  c.fillStyle = gradient;
+  c.fillRect(0,0,1440,1080);
+  return sky;
 }
 
-function oval(c: Paint, x: number, y: number, w: number, h: number, color: Ink) {
-  c.beginPath();
-  c.ellipse(x, y, w, h, 0, 0, Math.PI * 2);
-  c.fillStyle = color;
-  c.fill();
+type ImageBank = Map<string, HTMLImageElement>;
+const options: ReadonlyArray<readonly [Stamp["power"], string, string, string?]> = [
+  photoPowers[0], powers[1], ...photoPowers.slice(1,4), powers[0], powers[2], powers[3],
+  ...photoPowers.slice(4), ...powers.slice(4),
+];
+
+function thumbnails() {
+  const mini = document.createElement("canvas");
+  mini.width = mini.height = 128;
+  const ctx = mini.getContext("2d")!;
+  return new Map(powers.map(([power]) => {
+    ctx.clearRect(0, 0, 128, 128);
+    paintEffect(ctx, { power, x: .5, y: .5, size: 178, angle: 0 });
+    return [power as string, mini.toDataURL()];
+  }));
 }
 
-function fade(c: Paint, y: number, bottom: number, ...colors: string[]) {
-  const gradient = c.createLinearGradient(0, y, 0, bottom);
-  colors.forEach((color, index) => gradient.addColorStop(index / (colors.length - 1), color));
-  return gradient;
+// The preview uses a smaller canvas. Recompose from the original layer for export.
+function compose(target: HTMLCanvasElement, background: HTMLCanvasElement | HTMLImageElement, picture: Picture, images: ImageBank) {
+  const c = target.getContext("2d")!;
+  const { width, height } = target;
+  c.clearRect(0, 0, width, height);
+  c.drawImage(background, 0, 0, width, height);
+  for (const stamp of picture.stamps) drawStamp(c, stamp, images.get(stamp.power));
 }
 
-function shine(c: Paint, x: number, y: number, size: number, color: string) {
-  const light = c.createRadialGradient(x, y, 0, x, y, size);
-  light.addColorStop(0, color);
-  light.addColorStop(1, color.slice(0, 7) + "00");
-  oval(c, x, y, size, size, light);
+function change(picture: Picture, patch: Partial<Stamp>) {
+  const { stamps, selected } = picture;
+  return { selected, stamps: stamps.map((s, index) => index !== selected ? s : { ...s, ...patch }) };
 }
 
-function star(c: Paint, x: number, y: number, size: number, color = "#fffce3") {
-  c.save();
-  c.translate(x, y);
-  c.scale(size, size);
-  fill(c, "M0 -1 Q.1 -.1 .8 0 Q.1 .1 0 1 Q-.1 .1 -.8 0 Q-.1 -.1 0 -1", color);
-  c.restore();
+function place(stamps: Stamp[], stamp: Stamp) {
+  // Start at a free edge so the middle of a new photo stays clear.
+  const spots = [
+    [.77, .73], [.22, .26], [.77, .26], [.22, .73], [.5, .84], [.5, .16],
+    [.84, .5], [.16, .5], [.31, .84], [.69, .84], [.31, .16], [.69, .16],
+  ];
+  const gap = ([x,y]: number[]) => Math.min(...stamps.map(s => Math.hypot(s.x - x, s.y - y)));
+  const [x, y] = spots.reduce((best, point) => gap(point) > gap(best) ? point : best);
+  return { stamps: [...stamps, { ...stamp, x, y }], selected: stamps.length };
 }
 
-// Draw the sample once so moving a power never regenerates the scenery.
-function illustration() {
-  const scene = document.createElement("canvas");
-  scene.width = 1440;
-  scene.height = 1080;
-  const c = scene.getContext("2d")!;
-  c.scale(1.8, 1.8);
-  c.fillStyle = fade(c, 0, 505, "#091945", "#35318a", "#b657ac", "#ff9e77", "#ffef9a");
-  c.fillRect(0, 0, 800, 600);
-  shine(c, 690, 420, 250, "#fff8ad");
-  for (let i = 0; i < 110; i++) {
-    const x = (i * 97) % 800, y = (i * i * 31) % 375;
-    if (i % 8 === 0) star(c, x, y, 6 + i % 11);
-    else oval(c, x, y, 1.4, 1.4, "#ffeee1bf");
-  }
-  c.save();
-  c.translate(133, 102);
-  c.rotate(-.33);
-  oval(c, 0, 0, 108, 18, "#ffd4a999");
-  oval(c, 0, 0, 57, 57, fade(c, -55, 55, "#fff2a7", "#fc8a84", "#be469e"));
-  fill(c, "M-108 0 Q0 30 108 0 Q100 47 -108 0", "#ffedad");
-  c.restore();
-  fill(c, "M0 423 L127 366 296 453 457 403 587 450 800 369 V600 H0Z", "#b8598e");
-  fill(c, "M241 521 L420 448 498 380 547 380 661 469 800 506 V600 H241Z", "#663c88");
-  fill(c, "M448 424 L498 380 547 380 615 434 566 412 557 428 521 395 488 435 478 414Z", "#ffc1ad");
-  fill(c, "M0 439 Q205 484 429 533 L628 478 800 451 V600 H0Z", "#36336e");
-  fill(c, "M0 494 Q167 480 437 568 Q704 543 800 512 V600 H0Z", "#151d4c");
-  for (let i = 0; i < 92; i++) {
-    c.fillStyle = i % 4 ? "#ffc07c" : "#a3faff";
-    c.fillRect(i * 47 % 800, 517 + i * 73 % 81, 4 + i % 9, 3);
-  }
-  // Rocket, bubble helmet and pilot.
-  c.translate(258, 310);
-  c.rotate(-.22);
-  fill(c, "M-111 49 Q-235 30 -352 58 Q-216 113 -115 94Z", "#ff9342");
-  fill(c, "M-116 55 L-265 66 -119 87Z", "#fff9a3");
-  fill(c, "M-68 51 Q-107 -14 -175 3 L-146 58 L-143 96 -166 132 Q-93 137 -70 86Z", "#ff5755");
-  oval(c, 0, -29, 124, 126, "#c0fbff");
-  oval(c, 0, -29, 118, 120, fade(c, -150, 100, "#6bc6f1", "#4356a8", "#272051"));
-  fill(c, "M-107 -53 Q-97 -123 -24 -135 Q-75 -115 -107 -53", "#fff");
-  fill(c, "M-67 -38 Q-77 -124 -64 -116 L-19 -84 36 -81 Q97 -129 88 -103 L80 -30Z", "#ffb54b");
-  fill(c, "M-56 -51 L-60 -98 -20 -62 M38 -65 L76 -99 72 -43Z", "#f07975");
-  oval(c, 9, -23, 87, 67, fade(c, -90, 36, "#ffce6c", "#ff963b"));
-  fill(c, "M-20 -84 L-10 -57 -5 -89 15 -89 24 -57 31 -84", "#d76933");
-  oval(c, 18, 7, 58, 34, "#fff2c8");
-  for (const x of [-20, 56]) {
-    oval(c, x, -30, 13, 18, "#251c42");
-    oval(c, x + 4, -37, 5, 5, "#fff");
-    oval(c, x < 0 ? -44 : 70, -6, 10, 5, "#ff8b72");
-  }
-  fill(c, "M9 -12 Q18 -20 27 -12 L18 -4Z M4 1 Q18 7 32 1 Q17 28 4 1", "#452144");
-  fill(c, "M-143 36 Q105 -9 187 69 Q82 147 -143 103Z", fade(c, 26, 115, "#fffde4", "#c3e9f9", "#7692da"));
-  fill(c, "M110 31 Q161 38 196 69 Q169 95 117 104 Q139 68 110 31", "#ff5748");
-  fill(c, "M-25 71 Q-68 56 -172 76 L-143 101 Q-47 99 -25 71", "#22b6c0");
-  oval(c, 53, 70, 31, 31, "#18235c");
-  oval(c, 53, 70, 23, 23, "#2e9cba");
-  star(c, 53, 70, 21);
-  return scene;
+type Point = { x: number; y: number };
+function measure(points: Map<number, Point>) {
+  const [a,b = a] = points.values();
+  return { x: (a.x + b.x)/2, y: (a.y + b.y)/2, distance: Math.hypot(b.x-a.x, b.y-a.y),
+    degrees: Math.atan2(b.y-a.y, b.x-a.x)*180/Math.PI };
 }
-
-function paintEffect(c: Paint, effect: Effect) {
-  const { width, height } = c.canvas;
-  const scale = Math.min(width, height) * effect.size / 60000;
-  c.save();
-  c.translate(effect.x * width, effect.y * height);
-  c.scale(scale, scale);
-  c.rotate(effect.angle * Math.PI / 180);
-  if (effect.power === "portal") {
-    shine(c, 0, 0, 207, "#00fffc");
-    c.rotate(.22);
-    c.scale(.78, 1);
-    oval(c, 0, 0, 131, 131, "#26fddd");
-    oval(c, 0, 0, 123, 123, "#e2ffff");
-    oval(c, 0, 0, 115, 115, fade(c, -110, 114, "#243ea4", "#120634", "#7b2ccc"));
-    for (let i = 0; i < 40; i++) {
-      const r = i * 2.68;
-      star(c, Math.cos(i * 16) * r, Math.sin(i * 16) * r, 1.5 + i % 7);
-    }
-    for (let i = 0; i < 30; i++) {
-      c.rotate(.94);
-      const r = 40 + (i * 23) % 116;
-      c.beginPath();
-      c.ellipse(0, 0, r, r, 0, 0, .25 + i % 4 * .32);
-      c.strokeStyle = r > 113 ? "#c4ffff" : "#cd8bff93";
-      c.lineWidth = 1 + i % 3;
-      c.stroke();
-      if (!(i % 3)) star(c, r + 11, 0, 9 + i % 11);
-    }
-  } else if (effect.power === "bolt") {
-    shine(c, 0, 0, 175, "#527cffd6");
-    const ray = new Path2D("M68 -165 L-28 -50 -8 -47 -78 32 -19 25 -77 167 65 -20 10 -12Z M-36 -19 L-102 -35 -98 -66 -134 -83 -87 -71 -91 -43 -22 -37 M19 35 L80 53 107 24 145 34 109 17 76 43 33 23");
-    c.lineJoin = "round";
-    for (const [width, color] of [[27, "#4d33ea66"], [15, "#008fff"], [7, "#5ffaef"]] as const) {
-      c.lineWidth = width;
-      c.strokeStyle = color;
-      c.stroke(ray);
-    }
-    c.fillStyle = "#fff";
-    c.fill(ray);
-    star(c, -76, 160, 51);
-    star(c, 68, -165, 28);
-  } else if (effect.power === "fire") {
-    shine(c, 0, 36, 187, "#ff5700");
-    fill(c, "M-65 102 Q-146 51 -81 -57 Q-90 -7 -65 -10 Q-18 -81 -46 -155 Q35 -111 51 -20 Q69 -22 73 -71 Q172 46 60 113 Q-11 142 -65 102", fade(c, -150, 100, "#ffcb20", "#ff562c", "#eb2955"));
-    fill(c, "M-25 114 Q-83 89 -57 14 Q-36 65 -12 -69 Q29 -39 30 46 L57 8 Q93 126 -25 114", "#ffda42");
-    fill(c, "M-9 115 Q-46 90 2 19 Q52 119 -9 115", "#fffde3");
-    for (let i = 0; i < 11; i++) star(c, i * 47 % 210 - 116, -150 + i * 31 % 95, 5 + i % 8, "#ffea6c");
-  } else {
-    for (const [x, y, size] of [[0, 0, 103], [-93, -71, 44], [85, -94, 56], [113, 17, 30], [-90, 76, 38], [70, 97, 22], [-37, -110, 15]]) {
-      shine(c, x, y, size * 1.35, "#ffb316e5");
-      star(c, x, y, size, "#ffda44");
-      star(c, x, y, size * .68, "#fffef3");
-    }
-  }
-  c.restore();
-}
-
-const clamp = (n: number) => Math.min(.98, Math.max(.02, n));
 
 export default function Camera({ es }: { es: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const chooser = useRef<HTMLInputElement>(null);
-  const [sample] = useState(illustration);
+  const [sample, setSample] = useState<HTMLCanvasElement | HTMLImageElement>(blankSky);
+  const [sampleReady, setSampleReady] = useState(false);
   const [photo, setPhoto] = useState<HTMLCanvasElement | null>(null);
-  const [stamps, setStamps] = useState<Effect[]>([]);
-  const [active, setActive] = useState(start);
-  const [status, setStatus] = useState<"loading" | "error" | "large" | null>(null);
+  const [images, setImages] = useState<ImageBank>(new Map());
+  const [failed, setFailed] = useState<string[]>([]);
+  const [iconsByID] = useState(thumbnails);
+  const [status, setStatus] = useState<"loading" | "error" | "large" | "save" | null>(null);
+  const [panel, setPanel] = useState<Panel>("powers");
+  const [page, setPage] = useState(0);
+  const [values, setValues] = useState([samplePicture]);
+  const [index, setIndex] = useState(0);
+  const [draft, setDraft] = useState<Picture | null>(null);
+  const gesture = useRef<{ before: Picture; origin: ReturnType<typeof measure>; base: Picture; tap?: Point } | null>(null);
+  const points = useRef(new Map<number, Point>());
+  const sliding = useRef(false);
+  const picture = draft ?? values[index];
+  const { stamps, selected } = picture;
+  const active = stamps[selected];
   const background = photo ?? sample;
-  const label = (en: string, mx: string) => es ? mx : en;
+  const previewScale = Math.min(1, 1120 / Math.max(background.width, background.height));
+  const t = (en: string, mx: string) => es ? mx : en;
+  const name = (power: string) => options.find(p => p[0] === power)![es ? 2 : 1];
+  const activePage = active ? Math.floor(options.findIndex(o => o[0] === active.power)/8) : 0;
+  const pages = Math.ceil(options.length / 8);
+  const busy = status === "loading";
+  const preparing = (!sampleReady && !photo) ||
+    (stamps.some(s => s.power === "plasma") && !images.has("plasma") && !failed.includes("plasma"));
+
+  useEffect(() => {
+    let live = true;
+    const scene = new Image();
+    scene.src = sampleArt;
+    scene.decode().then(() => {
+      if (live) setSample(scene);
+    }).catch(() => { /* Keep the plain color sky when the sample is unavailable. */ })
+      .finally(() => { if (live) setSampleReady(true); });
+    for (const [power,,,src] of photoPowers) {
+      const image = new Image();
+      image.src = src;
+      image.decode().then(() => {
+        if (live) setImages(old => new Map(old).set(power, image));
+      }).catch(() => { if (live) setFailed(old => [...old,power]); });
+    }
+    return () => { live = false; };
+  }, []);
 
   useLayoutEffect(() => {
-    const c = canvas.current!.getContext("2d")!;
-    c.clearRect(0, 0, c.canvas.width, c.canvas.height);
-    c.drawImage(background, 0, 0);
-    for (const stamp of stamps) paintEffect(c, stamp);
-    paintEffect(c, active);
-  }, [background, active, stamps]);
+    compose(canvas.current!, background, picture, images);
+  }, [background, picture, images]);
+
+  function cancelDraft() {
+    points.current.clear();
+    gesture.current = null;
+    sliding.current = false;
+    setDraft(null);
+  }
+
+  function commit(next: Picture) {
+    cancelDraft();
+    const history = [...values.slice(Math.max(0, index - 38), index + 1), next];
+    setValues(history);
+    setIndex(history.length - 1);
+    if (!next.stamps.length) setPanel("powers");
+    setPage(next.selected < 0 ? 0 : Math.floor(options.findIndex(o => o[0] === next.stamps[next.selected].power)/8));
+  }
+
+  function restore(next: number) {
+    cancelDraft();
+    const state = values[next];
+    setIndex(next);
+    if (!state.stamps.length) setPanel("powers");
+    else setPage(Math.floor(options.findIndex(o => o[0] === state.stamps[state.selected].power)/8));
+  }
+
+  function select(chosen: number) {
+    cancelDraft();
+    setValues(values.map((value, i) => i === index ? { ...value, selected: chosen } : value));
+    setPage(Math.floor(options.findIndex(o => o[0] === stamps[chosen].power)/8));
+  }
 
   function changeBackground(next: HTMLCanvasElement | null) {
+    cancelDraft();
     setPhoto(next);
-    setStamps([]);
-    setActive(next ? { ...start, x: .5, y: .5 } : start);
+    setValues([next ? emptyPicture : samplePicture]);
+    setIndex(0);
+    setPage(0);
+    setPanel("powers");
     setStatus(null);
   }
 
@@ -198,100 +192,231 @@ export default function Camera({ es }: { es: boolean }) {
     setStatus("loading");
     const url = URL.createObjectURL(file);
     try {
-      const picture = new Image();
-      picture.src = url;
-      await picture.decode();
-      const { naturalWidth: w, naturalHeight: h } = picture;
-      if (!w || !h || Math.max(w / h, h / w) > 5) throw new Error();
+      const source = new Image();
+      source.src = url;
+      await source.decode();
+      const { naturalWidth: w, naturalHeight: h } = source;
+      if (!w || !h || Math.max(w/h, h/w) > 5) throw new Error();
       const layer = document.createElement("canvas");
-      const fit = Math.min(1, 1440 / Math.max(w, h));
+      const fit = Math.min(1, 3072 / Math.max(w, h), Math.sqrt(7500000 / (w*h)));
       layer.width = Math.round(w * fit);
       layer.height = Math.round(h * fit);
-      layer.getContext("2d")!.drawImage(picture, 0, 0, layer.width, layer.height);
+      layer.getContext("2d")!.drawImage(source, 0, 0, layer.width, layer.height);
       changeBackground(layer);
-    } catch {
-      setStatus("error");
-    } finally {
-      URL.revokeObjectURL(url);
-    }
-  }
-
-  function move(event: PointerEvent<HTMLCanvasElement>) {
-    const rect = event.currentTarget.getBoundingClientRect();
-    setActive({ ...active, x: clamp((event.clientX - rect.left) / rect.width), y: clamp((event.clientY - rect.top) / rect.height) });
+    } catch { setStatus("error"); }
+    finally { URL.revokeObjectURL(url); }
   }
 
   function save() {
-    const link = document.createElement("a");
-    link.download = "nico-powers.png";
-    link.href = canvas.current!.toDataURL("image/png");
-    link.click();
+    try {
+      const output = document.createElement("canvas");
+      output.width = background.width;
+      output.height = background.height;
+      compose(output, background, picture, images);
+      output.toBlob(blob => {
+        output.width = output.height = 1;
+        if (!blob) return setStatus("save");
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        link.download = "nico-powers.png";
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+      }, "image/png");
+    } catch { setStatus("save"); }
   }
 
-  const busy = status === "loading";
-  const hint = label("Tap or drag to move your power.", "Toca o arrastra para mover tu poder.");
+  function remove() {
+    const remaining = stamps.filter((_, i) => i !== selected);
+    commit({ stamps: remaining, selected: Math.min(selected, remaining.length - 1) });
+  }
+  function reorder(by: number) {
+    const next = stamps.slice();
+    next.splice(selected, 1);
+    next.splice(selected + by, 0, active);
+    commit({ stamps: next, selected: selected + by });
+  }
+
+  function pointerDown(event: PointerEvent<HTMLCanvasElement>) {
+    if (!active || points.current.size >= 2 || event.button !== 0) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const point = { x: event.clientX, y: event.clientY };
+    event.currentTarget.setPointerCapture(event.pointerId);
+    points.current.set(event.pointerId, point);
+    if (points.current.size === 2) {
+      gesture.current = { before: gesture.current!.before, base: picture, origin: measure(points.current) };
+      return;
+    }
+    const x = point.x - rect.left, y = point.y - rect.top;
+    let found = -1;
+    for (let i = stamps.length - 1; i >= 0; i--) {
+      const s = stamps[i];
+      const radius = Math.max(18, Math.min(rect.width, rect.height) * s.size / 410);
+      if (Math.hypot(x - s.x * rect.width, y - s.y * rect.height) < radius) {
+        found = i;
+        break;
+      }
+    }
+    const base = found < 0 ? picture : { ...picture, selected: found };
+    gesture.current = { before: base, base, origin: measure(points.current), tap: found < 0
+      ? { x: clamp(x/rect.width,.02,.98), y: clamp(y/rect.height,.02,.98) } : undefined };
+    setDraft(base);
+  }
+
+  function pointerMove(event: PointerEvent<HTMLCanvasElement>) {
+    const g = gesture.current;
+    if (!g || !points.current.has(event.pointerId)) return;
+    points.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    const { width, height } = event.currentTarget.getBoundingClientRect();
+    const m = measure(points.current);
+    if (g.tap && Math.hypot(m.x - g.origin.x, m.y - g.origin.y) < 5) return;
+    g.tap = undefined;
+    const s = g.base.stamps[g.base.selected];
+    const patch: Partial<Stamp> = {
+      x: clamp(s.x + (m.x - g.origin.x) / width, .02, .98),
+      y: clamp(s.y + (m.y - g.origin.y) / height, .02, .98),
+    };
+    if (g.origin.distance > 0) {
+      patch.size = clamp(Math.round(s.size * m.distance / g.origin.distance), 15, 240);
+      patch.angle = angle(s.angle + m.degrees - g.origin.degrees);
+    }
+    setDraft(change(g.base, patch));
+  }
+
+  function pointerUp(event: PointerEvent<HTMLCanvasElement>) {
+    const g = gesture.current;
+    if (!g || !points.current.delete(event.pointerId)) return;
+    if (points.current.size) {
+      gesture.current = { ...g, base: picture, origin: measure(points.current) };
+      return;
+    }
+    if (g.tap) commit(change(picture,g.tap));
+    else if (g.before.stamps === picture.stamps) select(picture.selected);
+    else commit(picture);
+  }
+
+  const hint = !active ? t("Pick your first power below.", "Elige tu primer poder abajo.")
+    : t("Drag to move. Pinch or twist with two fingers.", "Arrastra para mover. Usa dos dedos para girar o ampliar.");
+  const title = (p: Panel) => ({
+    powers: t("Powers", "Poderes"), style: t("Style", "Estilo"), layers: t("Layers", "Capas") + " " + stamps.length,
+  })[p];
+  const preview = (id: string) => iconsByID.get(id) ?? images.get(id)?.src ??
+    (id === "plasma" && failed.includes(id) ? iconsByID.get("orb") : undefined);
+  const atLimit = stamps.length >= limit;
+
   return <div className="nl-camera">
     <div className="nl-cam-preview">
-      <div className="nl-cam-frame">
-        <canvas ref={canvas} width={background.width} height={background.height}
-          tabIndex={0} aria-label={hint + label(" Or use the arrow keys.", " O usa las flechas del teclado.")}
-          onPointerDown={e => {
-            if (e.isPrimary) { e.currentTarget.setPointerCapture(e.pointerId); move(e); }
-          }}
-          onPointerMove={e => { if (e.currentTarget.hasPointerCapture(e.pointerId)) move(e); }}
-          onKeyDown={e => {
-            const dx = Number(e.key === "ArrowRight") - Number(e.key === "ArrowLeft");
-            const dy = Number(e.key === "ArrowDown") - Number(e.key === "ArrowUp");
-            if (!dx && !dy) return;
-            e.preventDefault();
-            setActive({ ...active, x: clamp(active.x + .025 * dx), y: clamp(active.y + .025 * dy) });
-          }} />
-      </div>
-      <span>{hint}</span>
-    </div>
-    <div className="nl-cam-tools">
       <div className="nl-cam-row">
         <input hidden ref={chooser} type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heic,image/heif"
-          aria-label={label("Choose a photo", "Elige una foto")}
+          aria-label={t("Choose a photo", "Elige una foto")}
           onChange={e => {
             const file = e.target.files?.[0];
             e.target.value = "";
             if (file) void open(file);
           }} />
         <button type="button" className="nl-cam-pick" disabled={busy} onClick={() => chooser.current?.click()}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7H7L9 4H15L17 7H22V20H2Z"/><circle cx="12" cy="13" r="4"/></svg>
-          {label("My photo", "Mi foto")}
+          <Icon name="photo" />{t("My photo", "Mi foto")}
         </button>
-        {photo && <button type="button" disabled={busy} onClick={() => changeBackground(null)}>{label("Space cat", "Gato espacial")}</button>}
+        {photo && <button type="button" disabled={busy} onClick={() => changeBackground(null)}>{t("Space cat", "Gato espacial")}</button>}
+        <button type="button" className="nl-cam-save" disabled={busy || preparing} onClick={save}>
+          <Icon name="save" />{t("Save", "Guardar")}
+        </button>
       </div>
-      <small role="status">{busy ? label("Opening…", "Abriendo…")
-        : status === "error" ? label("Try a different JPG or PNG.", "Prueba con otro JPG o PNG.")
-        : status === "large" ? label("Pick a photo under 24 MB.", "Elige una foto de menos de 24 MB.")
-        : label("Your photo stays on this device.", "Tu foto se queda en este dispositivo.")}</small>
-      <div className="nl-cam-powers">
-        {powers.map(([power, en, mx, path]) =>
-          <button type="button" key={power} aria-pressed={active.power === power} onClick={() => setActive({ ...active, power })}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={path}/></svg>{label(en, mx)}
+      <div className="nl-cam-frame">
+        <canvas ref={canvas} tabIndex={0} width={Math.round(background.width * previewScale)} height={Math.round(background.height * previewScale)}
+          aria-label={hint + (active ? " " + name(active.power) + t(". Use arrow keys to move.", ". Usa las flechas para mover.") : "")}
+          onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp}
+          onPointerCancel={cancelDraft} onLostPointerCapture={e => { if (points.current.has(e.pointerId)) cancelDraft(); }}
+          onKeyDown={e => {
+            if (!active) return;
+            if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); remove(); return; }
+            const dx = Number(e.key === "ArrowRight") - Number(e.key === "ArrowLeft");
+            const dy = Number(e.key === "ArrowDown") - Number(e.key === "ArrowUp");
+            if (!dx && !dy) return;
+            e.preventDefault();
+            commit(change(picture, { x: clamp(active.x + .025 * dx, .02, .98), y: clamp(active.y + .025 * dy, .02, .98) }));
+          }} />
+      </div>
+      <small role="status">{busy || preparing ? t("Opening…", "Abriendo…")
+        : status === "error" ? t("Try a different JPG or PNG.", "Prueba con otro JPG o PNG.")
+        : status === "large" ? t("Pick a photo under 24 MB.", "Elige una foto de menos de 24 MB.")
+        : status === "save" ? t("Try saving a smaller photo.", "Intenta guardar una foto más pequeña.")
+        : hint}</small>
+    </div>
+
+    <div className="nl-cam-tools">
+      <div className="nl-cam-actions">
+        <button type="button" data-action="undo" aria-label={t("Undo","Deshacer")} disabled={!index} onClick={() => restore(index-1)}><Icon name="undo"/></button>
+        <button type="button" data-action="redo" aria-label={t("Redo","Rehacer")} disabled={index === values.length-1} onClick={() => restore(index+1)}><Icon name="redo"/></button>
+        <button type="button" data-action="add" disabled={atLimit} onClick={() => {
+          const next = options.find(o => preview(o[0]) && !stamps.some(s => s.power === o[0]));
+          commit(place(stamps, { ...start, power: next?.[0] ?? "stars", size: 84 }));
+          setPanel("powers");
+        }}><Icon name="add"/>{atLimit ? t("12 powers", "12 poderes") : t("Add power", "Otro poder")}</button>
+        <button type="button" data-action="delete" aria-label={t("Remove power","Quitar poder")} disabled={!active} onClick={remove}><Icon name="delete"/></button>
+      </div>
+      <div className="nl-cam-panels">
+        {(["powers", "style", "layers"] as const).map(p =>
+          <button type="button" key={p} data-panel={p} aria-pressed={panel === p} disabled={p !== "powers" && !active}
+            onClick={() => { setPanel(p); if (p === "powers") setPage(activePage); }}>{title(p)}</button>)}
+      </div>
+      {panel === "powers" && <>
+        <div className="nl-cam-powers">
+          {options.slice(page * 8, page * 8 + 8).map(([id, en, mx]) => <button type="button" key={id}
+            disabled={!preview(id)} aria-label={t(en, mx)} aria-pressed={active?.power === id} data-power={id}
+            onClick={() => commit(active ? change(picture, { power: id, color: undefined }) : place(stamps, { ...start, power: id, size: 84 }))}>
+            {preview(id) ? <img src={preview(id)} alt="" /> : <span>{failed.includes(id) ? "×" : "…"}</span>}
+            {t(en, mx).replace("Thunderball", "Thunder\u00adball")}
           </button>)}
-      </div>
-      <label>{label("Size", "Tamaño")}<input type="range" min={25} max={175} step={5} value={active.size}
-        onChange={e => setActive({ ...active, size: e.target.valueAsNumber })}/></label>
-      <label>{label("Turn", "Giro")}<input type="range" min={-180} max={180} step={5} value={active.angle}
-        onChange={e => setActive({ ...active, angle: e.target.valueAsNumber })}/></label>
-      <div className="nl-cam-row">
-        <button type="button" disabled={stamps.length >= 11} onClick={() => {
-          setStamps([...stamps, active]);
-          setActive({ ...active, x: active.x > .5 ? .24 : .76, power: active.power === "stars" ? "bolt" : "stars" });
-        }}>{label("+ Add power", "+ Otro poder")}</button>
-        <button type="button" disabled={!stamps.length} onClick={() => {
-          setActive(stamps[stamps.length - 1]);
-          setStamps(stamps.slice(0, -1));
-        }}>{label("Undo", "Deshacer")}</button>
-      </div>
-      <button type="button" className="nl-cam-save" disabled={busy} onClick={save}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2V15M6 9L12 15L18 9M3 15V21H21V15"/></svg>
-        {label("Save picture", "Guardar imagen")}
-      </button>
+        </div>
+        <div className="nl-cam-pages">
+          <button type="button" aria-label={t("Previous powers", "Poderes anteriores")} onClick={() => setPage((page + pages - 1) % pages)}><Icon name="prev"/></button>
+          <span>{page + 1} / {pages}</span>
+          <button type="button" onClick={() => setPage((page + 1) % pages)}>{t("More powers", "Más poderes")}<Icon name="next"/></button>
+        </div>
+      </>}
+      {panel === "style" && active && <div className="nl-cam-style">
+        <div className="nl-cam-colors" role="group" aria-label="Color">
+          {colors.map(([hex,en,mx]) => <button type="button" key={hex} aria-label={t(en,mx)}
+            style={{background:hex || "conic-gradient(#ff667a,#ffd44e,#50ecc7,#6f80ff,#ff667a)"}}
+            aria-pressed={(active.color ?? "") === hex}
+            onClick={() => commit(change(picture, { color: hex || undefined }))}>{(active.color ?? "") === hex && "✓"}</button>)}
+        </div>
+        {(["size","angle","glow"] as const).map(key => <label key={key}>
+          {key === "size" ? t("Size","Tamaño") : key === "angle" ? t("Turn","Giro") : t("Glow","Brillo")}
+          <input type="range" min={key === "size" ? 15 : key === "angle" ? -180 : 0} max={key === "size" ? 240 : key === "angle" ? 180 : 100} value={active[key]}
+            onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); sliding.current = true; }}
+            onChange={e => {
+              const next = change(picture, { [key]: e.target.valueAsNumber });
+              if (sliding.current) setDraft(next);
+              else commit(next);
+            }}
+            onPointerUp={() => { if (draft) commit(draft); else sliding.current = false; }}
+            onPointerCancel={cancelDraft} onBlur={() => { if (draft && sliding.current) commit(draft); }}/>
+          <b>{active[key]}{key === "angle" ? "°" : "%"}</b>
+        </label>)}
+        <div className="nl-cam-row">
+          <button type="button" aria-pressed={!!active.flip} onClick={() => commit(change(picture, {flip:!active.flip}))}>{t("Mirror","Reflejar")}</button>
+          <button type="button" onClick={() => commit(change(picture, {flip:false, color:undefined, angle:0, size:100, glow:start.glow}))}>{t("Reset style","Restablecer")}</button>
+        </div>
+      </div>}
+      {panel === "layers" && active && <>
+        <div className="nl-cam-layers">
+          {stamps.map((stamp, i) => <button type="button" key={i} aria-pressed={selected === i}
+            aria-label={(i+1) + " " + name(stamp.power)} onClick={() => select(i)}>
+            <img src={preview(stamp.power)} alt="" /><b>{i+1}</b>
+          </button>)}
+        </div>
+        <div className="nl-cam-row">
+          <button type="button" data-action="down" disabled={!selected} onClick={() => reorder(-1)}><Icon name="down"/>{t("Back", "Atrás")}</button>
+          <button type="button" data-action="up" disabled={selected === stamps.length-1} onClick={() => reorder(1)}><Icon name="up"/>{t("Front", "Frente")}</button>
+          <button type="button" data-action="duplicate" disabled={atLimit} onClick={() => commit(place(stamps, active))}><Icon name="duplicate"/>{t("Copy", "Copiar")}</button>
+        </div>
+        <small>{selected + 1} · {name(active.power)}</small>
+      </>}
+      <small>{t("Your photo stays on this device.", "Tu foto se queda en este dispositivo.")}</small>
     </div>
   </div>;
 }

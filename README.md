@@ -43,6 +43,12 @@ Open **Nico Labs** from the World Map, the Create menu, the Destination guide, o
 
 Build a planet or a creature, program Draw Bot, add superpowers to a photo, make a beat, compare gravity, mix colored lights or paint a constellation. The browser keeps the working draft only while its workshop is open. Use the picture or music download before leaving to keep a copy. The photo workshop includes a sample scene and can read a selected image locally. It never uploads photos or requests a live camera or microphone stream.
 
+Workshop links open directly in the selected language. They only identify the workshop and never include a photo or a project.
+
+- [Superpower Camera](https://nicos-world.com/?play=nico-labs&lab=camera) has 28 effects. Stack up to 12, use two fingers to rotate or resize, and export a PNG up to 3,072 pixels on the long side.
+- [Gravity Lab](https://nicos-world.com/?play=nico-labs&lab=gravity) compares drops and jumps on eight planets, five moons and Pluto. The simulation uses constant gravity, ignores air resistance and places an imaginary platform at cloud level on giant planets.
+- [Draw Bot](https://nicos-world.com/?play=nico-labs&lab=drawbot) includes 16 designs. Change a program, step through it one command at a time and experiment with symmetry and neon ink.
+
 ### Core destinations
 
 The web PWA includes:

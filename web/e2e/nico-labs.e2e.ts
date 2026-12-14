@@ -89,3 +89,86 @@ test("a direct lab link can be opened and left", async ({page}) => {
   await expect(page.locator("#atlas-places").getByRole("button", { name: /^Nico Labs/ })).toContainText(/Visited|Visitado/);
   expect(new URL(page.url()).searchParams.has("play")).toBe(false);
 });
+
+test("a camera link opens all four pages of powers and preserves editable layers", async ({page}, info) => {
+  const lang = info.project.metadata.language;
+  await page.goto("/?play=nico-labs&lab=camera&lang=" + lang);
+  const camera = page.locator(".nl-camera");
+  const choices = camera.locator(".nl-cam-powers button");
+  const layers = camera.locator(".nl-cam-layers button");
+  const ids: string[] = [];
+  for (const count of [8, 8, 8, 4]) {
+    await expect(choices.locator("img")).toHaveCount(count);
+    ids.push(...await choices.evaluateAll(items => items.map(item => item.dataset.power!)));
+    await camera.locator(".nl-cam-pages button").last().click();
+  }
+  expect(new Set(ids).size).toBe(28);
+  await camera.locator("[data-power=firedragon]").click();
+  await camera.locator("[data-panel=style]").click();
+  await expect(camera.locator(".nl-cam-save")).toBeEnabled();
+  const canvas = camera.locator("canvas");
+  const pixels = () => canvas.evaluate(c => (c as HTMLCanvasElement).toDataURL("image/png"));
+  const original = await pixels();
+  const glow = camera.locator(".nl-cam-style input").last();
+  await glow.press("Home");
+  await expect(glow).toHaveValue("0");
+  expect(await pixels() !== original).toBe(true);
+  await camera.locator("[data-action=undo]").click();
+  expect(await pixels() === original).toBe(true);
+  await camera.locator(".nl-cam-colors button").nth(2).click();
+  await camera.locator("[data-panel=layers]").click();
+  await camera.locator("[data-action=duplicate]").click();
+  await expect(layers).toHaveCount(2);
+  await camera.locator("[data-action=down]").click();
+  await expect(layers.first()).toHaveAttribute("aria-pressed", "true");
+  await camera.locator("[data-action=delete]").click();
+  await expect(layers).toHaveCount(1);
+  await camera.locator("[data-action=undo]").click();
+  await expect(layers).toHaveCount(2);
+  await page.locator(".world-lang").click();
+  await expect(layers.first()).toHaveAccessibleName(lang === "en" ? "1 Dragón" : "1 Dragon");
+  await page.locator(".nl-back").click();
+  await expect(page.locator("#lab-camera")).toBeFocused();
+  expect(new URL(page.url()).searchParams.has("lab")).toBe(false);
+  await page.locator("#lab-gravity").click();
+  await expect(page.locator(".nl-gravity")).toBeVisible();
+  expect(new URL(page.url()).searchParams.get("lab")).toBe("gravity");
+  await page.locator(".fw-brand").click();
+  await expect(page.getByTestId("world-labs")).toBeVisible();
+  expect(new URL(page.url()).searchParams.has("lab")).toBe(false);
+});
+
+test("Gravity Lab offers all eight planets and compares jumps", async ({page}) => {
+  await page.goto("/?play=nico-labs&lab=gravity");
+  await page.locator(".nl-gravity-choice button").first().click();
+  const worlds = page.locator(".ng-dialog [data-world]");
+  await expect(worlds).toHaveCount(14);
+  expect(await worlds.evaluateAll(items => items.map(i => i.dataset.world))).toEqual(expect.arrayContaining([
+    "Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune",
+  ]));
+  await page.locator('[data-world="Jupiter"]').click();
+  await page.locator('[data-mode="jump"]').click();
+  await page.locator(".ng-rates button").last().click();
+  await page.locator(".nl-gravity-drop").click();
+  await expect(page.locator(".nl-gravity-summary")).toContainText("0.19 m");
+  await expect(page.locator(".nl-gravity-summary")).toContainText("2.78 m");
+  await page.locator(".ng-timeline input").press("Home");
+  await expect(page.locator(".nl-gravity-summary")).toHaveCount(0);
+});
+
+test("Draw Bot can remix a design in neon and undo a change", async ({page}) => {
+  await page.goto("/?play=nico-labs&lab=drawbot");
+  const tabs = page.locator(".db-tools button");
+  await tabs.nth(1).click();
+  await expect(page.locator(".db-designs button")).toHaveCount(16);
+  await page.locator(".db-designs button").nth(1).click();
+  await expect(page.locator(".db-sheet line")).toHaveCount(5);
+  await tabs.nth(2).click();
+  await page.locator(".db-ink button").nth(3).click();
+  await expect(page.locator(".db-sheet")).toHaveAttribute("data-night", "true");
+  await tabs.first().click();
+  await page.locator("[data-action=undo]").click();
+  await expect(page.locator(".db-sheet")).toHaveAttribute("data-night", "false");
+  await page.locator("[data-action=redo]").click();
+  await expect(page.locator(".db-sheet")).toHaveAttribute("data-night", "true");
+});
