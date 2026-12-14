@@ -195,7 +195,12 @@ test("Living destinations keep their navigation without WebGL", async ({ page },
   await expect(atlas.locator(".game-canvas")).toHaveCount(0);
   await expect(atlas.locator(".world-atlas__landmark")).toHaveCount(6);
   await expect(atlas.locator(".world-atlas__landmark").filter({ hasText: text.roboLab })).toBeEnabled();
-  await expect(atlas.locator(".world-atlas__landmark").filter({ hasText: text.dinosaur })).toBeDisabled();
+  const preview = atlas.locator(".world-atlas__landmark.is-locked").filter({ hasText: text.dinosaur });
+  await expect(preview).toHaveAttribute("aria-haspopup", "dialog");
+  await activateWithKeyboard(page, preview);
+  await expect(page.locator(".dv-preview")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".dv-preview")).toBeHidden();
   await assertLayout(page, `${testInfo.project.name} no-WebGL atlas fallback`);
 
   await openDestination(page, text.animalForest);
