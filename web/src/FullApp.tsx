@@ -128,6 +128,7 @@ export default function FullApp() {
   if (linked && (sectionId !== linked || profile.selectedSection === sectionId)) {
    const url = new URL(window.location.href);
    if (url.searchParams.get("play") === "number-dash") url.searchParams.delete("mode");
+   if (linked === "nico-labs") url.searchParams.delete("lab");
    url.searchParams.delete("play"); window.history.replaceState(null, "", url);
   }
   setBridgeRequested(false); setCreationIntent(null); setMenu(null);

@@ -28,16 +28,16 @@ const workshops = [
   {
     id: "drawbot", art: drawbot, Panel: lazy(() => import("./DrawBot")),
     title: ["Draw Bot", "Robot artista"],
-    hint: ["Teach a robot to draw.", "Enséñale a dibujar a un robot."],
-    together: ["Try a step and a right turn at 90°. What shape will you get if you repeat them four times?",
-      "Prueben un paso y un giro de 90° a la derecha. ¿Qué figura sale al repetirlos cuatro veces?"],
+    hint: ["Code a neon spiral.", "Programa una espiral de neón."],
+    together: ["Pick a design and take turns changing just one block. Can you guess which lines will move?",
+      "Elijan un diseño y túrnense para cambiar un solo bloque. ¿Qué líneas se van a mover?"],
   },
   {
     id: "camera", art: camera, Panel: lazy(() => import("./Camera")),
     title: ["Superpower Camera", "Cámara de poderes"],
-    hint: ["Put lightning in your hand.", "Pon un rayo en tu mano."],
-    together: ["Strike a superhero pose for a photo. Let the other person add a surprise power.",
-      "Posa como superhéroe para una foto. Deja que la otra persona te ponga un poder sorpresa."],
+    hint: ["Hold a dragon or grow wings.", "Sostén un dragón o ponte alas."],
+    together: ["Hold out your hand for a photo. Have your partner put a tiny dragon there. What could it breathe besides fire?",
+      "Extiende la mano para una foto. Pídele a tu compañero que ponga un dragoncito ahí. ¿Qué podría lanzar además de fuego?"],
   },
   {
     id: "sound", art: sound, Panel: lazy(() => import("./Sound")),
@@ -49,9 +49,9 @@ const workshops = [
   {
     id: "gravity", art: gravity, Panel: lazy(() => import("./Gravity")),
     title: ["Gravity Lab", "Gravedad"],
-    hint: ["Drop a tennis ball on the Moon.", "Suelta una pelota en la Luna."],
-    together: ["Take a guess together. Will a tennis ball fall faster on Earth or on the Moon? Try again from a different height.",
-      "Adivinen juntos. ¿Cae más rápido una pelota en la Tierra o en la Luna? Prueben desde otra altura."],
+    hint: ["Try a jump on 14 worlds.", "Salta en 14 mundos."],
+    together: ["Choose a world each. Where will you jump higher? Watch in slow motion, then try the same jump on Pluto.",
+      "Elijan un mundo cada uno. ¿Dónde saltarán más alto? Véanlo en cámara lenta y luego prueben el mismo salto en Plutón."],
   },
   {
     id: "light", art: light, Panel: lazy(() => import("./Light")),
@@ -69,11 +69,28 @@ const workshops = [
   },
 ] as const;
 
+type Workshop = typeof workshops[number];
+function linkedWorkshop() {
+  if (typeof window === "undefined") return null;
+  const query = new URLSearchParams(window.location.search);
+  if (query.get("play") !== "nico-labs") return null;
+  return workshops.find(item => item.id === query.get("lab")) ?? null;
+}
+
 export default function NicoLabs({ es }: { es: boolean }) {
   const lang = es ? 1 : 0;
-  const [active, setActive] = useState<typeof workshops[number] | null>(null);
+  const [active, setActive] = useState<Workshop | null>(linkedWorkshop);
   const heading = useRef<HTMLHeadingElement>(null);
   const lastCard = useRef<string | null>(null);
+  function show(next: Workshop | null) {
+    const url = new URL(window.location.href);
+    url.searchParams.set("play", "nico-labs");
+    if (next) url.searchParams.set("lab", next.id);
+    else url.searchParams.delete("lab");
+    window.history.replaceState(window.history.state, "", url);
+    if (active) lastCard.current = "lab-" + active.id;
+    setActive(next);
+  }
   useLayoutEffect(() => {
     if (active) {
       window.scrollTo(0, 0);
@@ -89,7 +106,7 @@ export default function NicoLabs({ es }: { es: boolean }) {
     <section className="nl-grid" aria-label={es ? "Talleres" : "Workshops"}>
       {workshops.map(item => (
         <button type="button" key={item.id} id={`lab-${item.id}`} className="nl-door"
-          onClick={event => { lastCard.current = event.currentTarget.id; setActive(item); }}>
+          onClick={() => show(item)}>
           <img src={item.art} alt="" width="508" height="310" />
           <span className="nl-door-label">
             <strong>{item.title[lang]}</strong>
@@ -104,7 +121,7 @@ export default function NicoLabs({ es }: { es: boolean }) {
   return (
     <section className="nl-workshop" aria-labelledby="nl-title">
       <div className="nl-top">
-        <button type="button" className="nl-back" onClick={() => setActive(null)}>
+        <button type="button" className="nl-back" onClick={() => show(null)}>
           <WorldIcon name="next" /> Nico Labs
         </button>
         <h2 id="nl-title" ref={heading} tabIndex={-1}>{active.title[lang]}</h2>
