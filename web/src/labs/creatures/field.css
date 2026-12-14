@@ -1,0 +1,19 @@
+.cfld{display:grid;gap:10px;min-width:0;color:#192e51;line-height:1.28;font-family:Nunito,system-ui,sans-serif;text-align:left}
+.cfld .cfld-ask{font-weight:900;font-size:1.08rem;text-wrap:pretty}
+.cfld .cfld-scene{display:block;width:100%;max-width:none;height:auto;overflow:hidden;border-radius:16px}
+.cfld .cfld-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.cfld .cfld-pair button{display:grid;place-items:center;padding:7px 4px;border:2px solid #bfd1dc;min-height:46px;min-width:0;background:#f7fbff;color:#1c3654;border-radius:14px;box-shadow:0 2px 0 #bccdd7;font:900 1rem/1.12 Nunito,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.cfld .cfld-pair button[aria-pressed=true]{background:#1d3e64;color:white;border-color:#162e50;box-shadow:0 2px 0 #162e50}
+.cfld .cfld-pair button:focus-visible{outline:3px solid #b03f94;outline-offset:2px}
+.cfld .cfld-answer{font-size:1rem;font-weight:750;line-height:1.32}
+.cfld small{color:#415d78;font-size:.88rem;font-weight:800}
+@media(prefers-reduced-motion:no-preference){
+  .cfld .cfld-echo{animation:cfld-echo 2s linear infinite alternate}
+  .cfld .cfld-stream{animation:cfld-flow 1.15s linear infinite}
+  .cfld .cfld-change{animation:cfld-show .24s ease-out}
+  .cfld .cfld-pulse{animation:cfld-glow .95s ease-in-out infinite alternate}
+  @keyframes cfld-echo{to{transform:translateX(var(--trip))}}
+  @keyframes cfld-flow{to{stroke-dashoffset:-50}}
+  @keyframes cfld-show{from{opacity:.45}to{opacity:1}}
+  @keyframes cfld-glow{from{opacity:.72}to{opacity:1;filter:drop-shadow(0 0 4px #fffda8)}}
+}
