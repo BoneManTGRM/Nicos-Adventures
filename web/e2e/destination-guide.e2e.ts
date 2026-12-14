@@ -23,7 +23,8 @@ test("destination filters, illustrated cards and passport survive a return visit
   await expect.poll(() => guide.locator(".atlas-place__picture > img").evaluateAll(images => images.slice(0, 4).every(image => (image as HTMLImageElement).naturalWidth > 0))).toBe(true);
   await info.attach("illustrated-destinations", { body: await page.screenshot(), contentType: "image/png" });
   await filters.getByRole("button", { name: es ? "Crear" : "Create", exact: true }).click();
-  await expect(guide.getByRole("button")).toHaveCount(6);
+  await expect(guide.getByRole("button")).toHaveCount(7);
+  await expect(guide.getByRole("button", { name: /^Nico Labs/ })).toBeVisible();
   await expect(guide.locator(".nico-world-destination")).toBeHidden();
   await filters.getByRole("button", { name: es ? "Mi mundo" : "My world" }).click();
   await expect(guide.getByRole("button")).toHaveCount(5);

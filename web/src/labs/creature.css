@@ -1,0 +1,64 @@
+.nl-creature {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr);
+  gap: clamp(16px, 3vw, 32px);
+  align-items: center;
+  color: #162642;
+  text-align: left;
+}
+.nl-creature .nc-stage,
+.nl-creature .nc-controls { display: grid; gap: 12px; min-width: 0; }
+.nl-creature .nc-picture {
+  border-radius: 24px;
+  overflow: hidden;
+  background: #a6edea;
+  border: 2px solid #162642;
+}
+.nl-creature .nl-creature-picture { display: block; width: 100%; height: auto; }
+.nl-creature .nc-actions,
+.nl-creature .nc-row,
+.nl-creature .nc-colors { display: grid; align-items: center; gap: clamp(5px, 1vw, 12px); }
+.nl-creature .nc-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.nl-creature .nc-row {
+  grid-template-columns: minmax(62px, 1.24fr) repeat(4, minmax(0, 1fr));
+  font-size: clamp(.875rem, 1.6vw, 1rem);
+}
+.nl-creature .nc-row strong { color: inherit; font-weight: 850; }
+.nl-creature .nc-colors { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.nl-creature button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font: inherit;
+  font-weight: 850;
+  color: #162642;
+  min-width: 0;
+  min-height: 48px;
+  padding: 4px 2px;
+  border-radius: 14px;
+  border: 2px solid #dbdbd6;
+  background: white;
+  box-shadow: 0 3px 0 #dbdbd6;
+  touch-action: manipulation;
+}
+.nl-creature button svg { max-width: 100%; }
+.nl-creature .nc-row button { min-height: clamp(48px, 6vw, 68px); }
+.nl-creature .nc-actions button,
+.nl-creature button[aria-pressed=true] {
+  background: #ffe483;
+  border-color: #162642;
+  box-shadow: 0 3px 0 #162642;
+}
+.nl-creature .nc-actions button { font-size: clamp(.875rem, 1.8vw, 1rem); }
+.nl-creature .nc-actions button:last-child { background: #8ae7df; }
+.nl-creature button:focus-visible { outline: 3px solid #8346e3; outline-offset: 3px; }
+.nl-creature button:active { transform: translateY(2px); box-shadow: none; }
+@media (hover:hover) {
+  .nl-creature button:hover { border-color: #162642; }
+}
+@media (max-width: 750px) {
+  .nl-creature { grid-template-columns: minmax(0, 1fr); max-width: 460px; margin: auto; gap: 16px; }
+  .nl-creature .nc-controls { gap: 9px; }
+  .nl-creature .nc-stage { gap: 8px; }
+}

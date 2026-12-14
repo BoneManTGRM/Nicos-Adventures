@@ -1,5 +1,6 @@
 import { WorldIcon } from "./WorldIcon";
 import { useArcadeFavorites } from "./ArcadeFavorites";
+import { destinationArt } from "./destinationAtlas";
 import keyArt from "../assets/atlas/starlight.webp";
 import "./discovery.css";
 import { DestinationDirectory } from "./DestinationDirectory";
@@ -144,6 +145,13 @@ export function WorldMap({
           </div>
         </div>
       </section>
+      <button type="button" className="world-labs" data-testid="world-labs" onClick={() => open("nico-labs")}>
+        <img src={destinationArt("nico-labs")} alt="" width="144" height="86" />
+        <span><strong>Nico <b>Labs</b></strong>
+          <span>{es ? "¿Qué vas a inventar hoy?" : "What will you invent today?"}</span>
+        </span>
+        <span className="world-labs-go">{es ? "Entrar" : "Open"}<WorldIcon name="next" /></span>
+      </button>
       <GameShelf profile={profile} allGames={()=>open('game-arcade')}/>
       <nav className="world-jumps" aria-label={es?"Explorar el mundo":"Explore the world"}>
         <a href="#destinations"><WorldIcon name="explore"/>{es?"Guía de destinos":"Destination guide"}</a>

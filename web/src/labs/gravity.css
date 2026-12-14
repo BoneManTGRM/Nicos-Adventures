@@ -1,0 +1,188 @@
+.nl-gravity {
+  container-type: inline-size;
+  color-scheme: light;
+  color: #162642;
+  font-weight: 800;
+}
+
+.nl-gravity .nl-gravity-layout,
+.nl-gravity .nl-gravity-scenes,
+.nl-gravity .nl-gravity-controls,
+.nl-gravity .nl-gravity-actions {
+  display: grid;
+  min-width: 0;
+  gap: clamp(10px, 2cqw, 20px);
+}
+
+.nl-gravity .nl-gravity-layout {
+  align-items: center;
+  margin: auto;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 560px;
+  gap: 18px;
+}
+
+.nl-gravity .nl-gravity-scenes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.nl-gravity .nl-gravity-window {
+  overflow: hidden;
+  border: 3px solid #162642;
+  border-radius: clamp(16px, 3cqw, 26px);
+  background: #162642;
+  box-shadow: 0 5px 0 #16264222;
+}
+
+.nl-gravity .nl-gravity-window > svg {
+  width: 100%;
+  display: block;
+}
+
+.nl-gravity .nl-gravity-choice { position: relative; }
+.nl-gravity .nl-gravity-choice select {
+  background: #fff;
+  border: none;
+  border-bottom: 3px solid #162642;
+  border-radius: 0;
+  font: 800 clamp(1.15rem, 4.8cqw, 1.55rem)/1.1 var(--display, sans-serif);
+  color: inherit;
+  min-height: 48px;
+  width: 100%;
+  padding: 7px 32px 3px 10px;
+  appearance: none;
+  -webkit-appearance: none;
+  text-align: center;
+  text-align-last: center;
+  cursor: pointer;
+}
+.nl-gravity .nl-gravity-choice svg {
+  position: absolute;
+  top: calc(50% - 11px);
+  width: 20px;
+  right: 10px;
+  color: #007b75;
+  pointer-events: none;
+}
+.nl-gravity .nl-gravity-choice select:hover { background: #d5ffed; }
+.nl-gravity .nl-gravity-choice select:focus-visible {
+  outline: 3px solid #007b75;
+  outline-offset: -5px;
+}
+.nl-gravity .nl-gravity-clock {
+  font-size: clamp(1.1rem, 5cqw, 1.5rem);
+  line-height: 1;
+  padding: 10px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 1000;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+.nl-gravity .nl-gravity-clock[data-landed=true] { color: #7ffce6; }
+.nl-gravity .nl-gravity-clock svg { width: 1.1em; color: #ffcf50; }
+
+.nl-gravity .nl-gravity-controls { gap: 10px; }
+.nl-gravity [role=status] {
+  display: grid;
+  align-items: center;
+  min-height: 2.16em;
+  font: 800 clamp(1.15rem, 4cqw, 1.65rem)/1.08 var(--display, sans-serif);
+  text-align: center;
+  text-wrap: balance;
+}
+.nl-gravity .nl-gravity-summary {
+  position: absolute;
+  overflow: hidden;
+  clip-path: inset(50%);
+  height: 1px;
+  width: 1px;
+  white-space: nowrap;
+}
+.nl-gravity label {
+  display: grid;
+  background: #def6ee;
+  border-radius: 16px;
+  padding: 8px 16px 0;
+  font-size: 1.07rem;
+  font-weight: 950;
+  cursor: pointer;
+}
+.nl-gravity label span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.nl-gravity label b {
+  color: #fff;
+  background: #006d69;
+  padding: 1px 12px;
+  border-radius: 20px;
+  font-weight: 950;
+}
+.nl-gravity input[type=range] {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  accent-color: #007974;
+  cursor: pointer;
+}
+.nl-gravity .nl-gravity-actions { grid-template-columns: minmax(0,1fr) 54px; gap: 10px; }
+.nl-gravity .nl-gravity-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 6px;
+  font-size: 1.15rem;
+  font-weight: 1000;
+  color: #162642;
+  background: #ffcf50;
+  border: 2.5px solid #162642;
+  border-radius: 17px;
+  box-shadow: 0 4px 0 #162642;
+  touch-action: manipulation;
+}
+.nl-gravity .nl-gravity-actions svg { width: 24px; }
+.nl-gravity .nl-gravity-actions .nl-gravity-reset { background: #fff; }
+.nl-gravity .nl-gravity-actions button:hover { background: #ffb957; }
+.nl-gravity .nl-gravity-actions button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #162642;
+}
+.nl-gravity :is(input, button, summary):focus-visible {
+  outline: 3px solid #007b75;
+  outline-offset: 5px;
+}
+.nl-gravity .nl-gravity-controls p,
+.nl-gravity .nl-gravity-controls ul {
+  font-size: .95rem;
+  font-weight: 780;
+  line-height: 1.3;
+  color: #385067;
+  margin: 8px 0 0;
+}
+.nl-gravity .nl-gravity-controls ul { padding-left: 20px; }
+.nl-gravity summary {
+  width: fit-content;
+  color: #006d69;
+  padding: 11px 0;
+  cursor: pointer;
+  font-weight: 950;
+  min-height: 44px;
+}
+
+@container (min-width: 665px) {
+  .nl-gravity .nl-gravity-layout {
+    max-width: none;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 3cqw;
+  }
+  .nl-gravity .nl-gravity-controls { gap: 15px; }
+  .nl-gravity [role=status] { text-align: left; }
+}

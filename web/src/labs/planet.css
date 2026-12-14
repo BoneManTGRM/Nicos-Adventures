@@ -1,0 +1,105 @@
+.nl-planet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(14px, 3vw, 30px);
+  color: #162642;
+  font-size: 1.08rem;
+  font-weight: 900;
+  color-scheme: light;
+}
+
+.nl-planet-view { flex: 1.55 1 355px; min-width: 0; }
+.nl-planet-panel { flex: 1 1 290px; display: grid; gap: 10px; min-width: 0; }
+.nl-planet button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 5px;
+  border: 2px solid #162642;
+  color: inherit;
+  background: white;
+  border-radius: 14px;
+  font: inherit;
+  cursor: pointer;
+}
+.nl-planet button[aria-pressed="true"] { background: #7fe6d7; }
+.nl-planet button:focus-visible, .nl-planet input:focus-visible {
+  outline: 3px solid #ce480b;
+  outline-offset: 2px;
+}
+.nl-planet .nl-planet-sky {
+  position: relative;
+  width: 100%;
+  padding: 0;
+  display: block;
+  background: #151c49;
+  border-radius: 22px;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+}
+.nl-planet .nl-planet-sky:active { cursor: grabbing; transform: none; }
+.nl-planet-sky canvas { width: 100%; height: auto; display: block; }
+.nl-planet-sky span {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  color: white;
+  font-size: .88rem;
+  line-height: 1.5;
+  background: #080c37cb;
+  border: 1px solid #ffffff60;
+  border-radius: 20px;
+  padding: 2px 12px;
+}
+.nl-planet-tip {
+  padding: 10px 14px;
+  margin-top: 10px;
+  font-weight: 800;
+  font-size: 1rem;
+  line-height: 1.35;
+  border-radius: 14px;
+  background: #dcf8f5;
+}
+.nl-planet-panel label { display: block; line-height: 1.2; }
+.nl-planet-panel b { float: right; color: #076b6a; }
+.nl-planet-panel input {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: #07807a;
+  cursor: pointer;
+}
+.nl-planet-row, .nl-planet-row > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 5px;
+}
+.nl-planet .nl-planet-swatch {
+  border-radius: 50%;
+  background: transparent;
+  border-color: transparent;
+  padding: 2px;
+}
+.nl-planet .nl-planet-swatch[aria-pressed="true"] { border-color: #162642; background: white; }
+.nl-planet-swatch span {
+  display: grid;
+  place-items: center;
+  font-size: 1.3rem;
+  color: white;
+  text-shadow: 0 1px 4px #162642, 0 0 3px #162642;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+.nl-planet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+.nl-planet-actions button { box-shadow: 0 3px #162642; }
+.nl-planet-actions button:last-child { grid-column: 1 / -1; background: #ffcf50; }
+@media (hover: hover) {
+  .nl-planet-panel button:hover { border-color: #ce480b; }
+}

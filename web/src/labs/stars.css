@@ -1,0 +1,80 @@
+.nl-stars {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(14px, 3vw, 30px);
+  color: #162642;
+  font-size: 1.08rem;
+  line-height: 1.2;
+  font-weight: 900;
+}
+.nl-stars-view { flex: 1.58 1 355px; min-width: 0; }
+.nl-stars-tools { flex: 1 1 290px; display: grid; gap: 12px; min-width: 0; }
+.nl-stars button {
+  min-height: 46px;
+  padding: 6px;
+  background: white;
+  border: 2px solid #162642;
+  border-radius: 14px;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.nl-stars button:disabled { opacity: .5; cursor: default; }
+.nl-stars button:focus-visible { outline: 3px solid #c7450c; outline-offset: 2px; }
+.nl-stars .nl-stars-sky {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  display: block;
+  padding: 0;
+  background: #0d1941;
+  cursor: crosshair;
+  border-radius: 22px;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.nl-stars .nl-stars-sky:active { transform: none; }
+.nl-stars-sky canvas { width: 100%; height: auto; display: block; pointer-events: none; }
+.nl-stars-sky canvas + span + canvas { position: absolute; inset: 0; }
+.nl-stars-pen {
+  position: absolute;
+  width: 6%;
+  aspect-ratio: 1;
+  border: 2px dashed white;
+  border-radius: 50%;
+  transform: translate(-50%,-50%);
+  box-shadow: 0 0 5px #101635;
+  pointer-events: none;
+}
+.nl-stars-spark, .nl-stars-spark::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 13% 25%, white 0 1px, #fff7 2px, transparent 5px),
+    radial-gradient(circle at 78% 52%, white 0 1px, #fff7 2px, transparent 6px),
+    radial-gradient(circle at 38% 11%, white 0 1px, #fff7 2px, transparent 4px),
+    radial-gradient(circle at 30% 61%, white 0 1px, #fff7 2px, transparent 5px);
+}
+.nl-stars-spark::after { content: ""; transform: translate(9%, 10%) scaleX(-1); }
+@media (prefers-reduced-motion: no-preference) {
+  .nl-stars-spark { animation: nl-stars-light 2.8s ease-in-out infinite alternate; }
+  .nl-stars-spark::after { animation: nl-stars-light 1.85s ease-in-out infinite alternate-reverse; }
+}
+@keyframes nl-stars-light { from { opacity: .24; } to { opacity: 1; } }
+.nl-stars-hint { margin-top: 10px; padding: 11px 15px; font-size: 1rem; line-height: 1.35; background: #e9e5ff; border-radius: 14px; }
+.nl-stars-colors, .nl-stars-shapes, .nl-stars-edit { display: grid; gap: 8px; grid-template-columns: repeat(5,1fr); }
+.nl-stars-colors button { min-width: 42px; padding: 0; border-radius: 50px; font-size: 1.35rem; }
+.nl-stars-colors button[aria-pressed=true] { box-shadow: inset 0 0 0 3px white, inset 0 0 0 5px #162642; }
+.nl-stars-tools > button[aria-pressed=true] { background: #7fe6d7; }
+.nl-stars-shapes { grid-template-columns: repeat(3,1fr); }
+.nl-stars-shapes button { display: grid; align-content: start; justify-items: center; background: #e9e5ff; font-size: .95rem; padding: 6px 1px; }
+.nl-stars-shapes svg { display: block; height: 34px; color: #524399; }
+.nl-stars-edit { grid-template-columns: repeat(2,1fr); }
+.nl-stars-tools > button:last-child { background: #ffcf50; box-shadow: 0 3px #162642; }
+@media (hover:hover) {
+  .nl-stars-tools button:not(:disabled):hover { border-color: #c7450c; }
+}

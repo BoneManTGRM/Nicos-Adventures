@@ -32,7 +32,7 @@ test('first screen has three clear choices, labeled navigation and direct missio
  }
  await layout(page);await info.attach('simplified-first-screen',{body:await page.screenshot(),contentType:'image/png'});
  await page.getByTestId('world-explore').click();await expect(page.locator('#world-atlas-title')).toBeFocused();
- await expect(page.locator('.fw-destination-grid>.fw-destination')).toHaveCount(16);
+ await expect(page.locator('.fw-destination-grid>.fw-destination')).toHaveCount(17);
  await page.locator('.fw-brand').click();await page.getByTestId('continue-world').click();
  await expect(page.locator('.fw-app')).toHaveAttribute('data-active-section','robo-lab');
  expect((await profile(page)).adventures.starBridge.step).toBe('map_revealed');
@@ -86,7 +86,7 @@ test('home empty states reach the right workshops and every destination remains 
  await boot(page,info);await goHome(page);await expect(page.getByText(/Build a two-robot team|Forma un equipo de dos robots/)).toHaveCount(0);
  await page.getByTestId('home-create-pet').click();await expect(page.locator('.fw-app')).toHaveAttribute('data-active-section','pet-workshop');
  await goHome(page);await page.getByTestId('home-create-art').click();await expect(page.locator('.fw-app')).toHaveAttribute('data-active-section','art-studio');
- await page.locator('.fw-brand').click();await expect(page.locator('.fw-destination-grid>.fw-destination')).toHaveCount(16);
+ await page.locator('.fw-brand').click();await expect(page.locator('.fw-destination-grid>.fw-destination')).toHaveCount(17);
  await expect(page.locator('.fw-destination-grid>.is-locked')).toHaveCount(1);
 });
 

@@ -1,0 +1,74 @@
+/* The site already supplies the localized h1 and navigation. Keep them in
+   the document while handing the screen to the active workbench. */
+.fw-app main[data-section-id=nico-labs] { max-width:1200px; padding-bottom:30px }
+.fw-app .fw-page-header[data-section-id=nico-labs].atlas-arrival {
+  background:#12344d; border-color:#326681; border-radius:24px;
+  padding:clamp(18px,2vw,32px) 4%; min-height:clamp(142px,16vw,188px);
+}
+.fw-app .fw-page-header[data-section-id=nico-labs]::before {
+  background:linear-gradient(90deg,#12344d 52%,#12344d00 69%);
+}
+.fw-app .fw-page-header[data-section-id=nico-labs] .atlas-arrival__art { width:48%; object-position:50% 40% }
+.fw-page-header[data-section-id=nico-labs] small { display:none }
+.fw-app .fw-page-header[data-section-id=nico-labs] h1 {
+  font:800 clamp(2.3rem,5vw,4rem)/1 var(--display); letter-spacing:-.035em; margin:0; color:#fff8ea;
+}
+.fw-app .fw-page-header[data-section-id=nico-labs] p { color:#c5fcfa; font-weight:750; margin:6px 0 0; max-width:38ch }
+.fw-app .fw-page-header[data-section-id=nico-labs]:has(+ .nl-workshop) {
+  position:absolute; clip-path:inset(50%); width:1px; height:1px; min-height:0; margin:0; padding:0;
+}
+.nl-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(12px,1.5vw,22px) }
+.nl-door {
+  display:flex; flex-direction:column; overflow:hidden; min-width:0;
+  border:1px solid #495480; border-radius:22px; padding:0; text-align:left;
+  background:#1c2448; color:#fff; box-shadow:0 5px 0 #070c20;
+}
+.nl-door img { display:block; width:100%; height:auto; aspect-ratio:1.76; object-fit:cover }
+.nl-door-label { display:grid; align-items:center; grid-template-columns:1fr auto; width:100%; gap:5px; padding:14px 16px 16px }
+.nl-door-label strong { font:800 clamp(1.18rem,1.72vw,1.62rem)/1.05 var(--display); letter-spacing:-.022em }
+.nl-door-label span { color:#d6ddf5; font-size:.96rem; font-weight:700; line-height:1.28; grid-column:1/-1 }
+.nl-door-label svg { grid-area:1/2; width:19px; height:19px; color:#68edd8; stroke-width:3 }
+.nl-door:hover,.nl-door:focus-visible { background:#283461; border-color:#70ffe9 }
+.nl-door:active { transform:translateY(2px); box-shadow:0 2px #060e1c }
+.nl-workshop { max-width:1100px; margin:auto }
+.nl-top { display:flex; align-items:center; gap:clamp(10px,2vw,24px); padding:16px 0 }
+.nl-back { padding:9px 16px 9px 10px; min-height:46px; display:inline-flex; align-items:center; gap:5px; border-radius:16px; background:#283160; color:#9df8ed; border:1px solid #596194; font-weight:900; white-space:nowrap }
+.nl-back svg { transform:rotate(180deg); width:18px }
+.nl-back:hover { background:#3d4887 }
+.nl-top h2 { font-size:clamp(1.45rem,3.4vw,2.5rem); letter-spacing:-.02em; margin:0 }
+.nl-desk { background:#fffaf0; color:#162642; color-scheme:light; border-radius:24px; padding:clamp(12px,2.6vw,30px) }
+.fw-app .nl-desk :is(input,select,button,summary,canvas):focus-visible { outline:3px solid #9943dc; outline-offset:2px }
+.nl-pair { display:flex; align-items:start; gap:13px; padding:22px 0 0; max-width:72ch; color:#d5ddf6; font-weight:700; line-height:1.38 }
+.nl-pair p { margin:3px 0 0 }
+.nl-pair svg,.nl-pair strong { flex:none; font-weight:950; color:#ffe082 }
+@media (prefers-reduced-motion:no-preference) and (hover:hover) {
+  .nl-door { transition:transform .18s,background .18s,border-color .18s }
+  .nl-door:hover { transform:translateY(-3px) }
+}
+@media(max-width:940px) {
+  .nl-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .nl-door-label strong { font-size:clamp(1.2rem,3vw,1.63rem) }
+  .fw-page-header[data-section-id=nico-labs].atlas-arrival>div { max-width:55% }
+}
+@media(max-width:600px) {
+  .fw-app .fw-page-header[data-section-id=nico-labs].atlas-arrival { padding:15px 4%; border-radius:17px; min-height:120px; margin:12px 0 }
+  .fw-app .fw-page-header[data-section-id=nico-labs] h1 { font-size:clamp(1.78rem,8vw,2.5rem) }
+  .fw-app .fw-page-header[data-section-id=nico-labs] p { font-size:.89rem; line-height:1.22 }
+  .nl-door { border-radius:16px }
+  .nl-door-label { padding:11px 10px 13px; display:block }
+  .nl-door-label strong { display:block; font-size:clamp(1.14rem,5.1vw,1.43rem) }
+  .nl-door-label span { display:block; font-size:.86rem; line-height:1.22; margin-top:4px }
+  .nl-door-label svg { display:none }
+  .nl-door img { aspect-ratio:1.48 }
+  .nl-top { padding:12px 0 }
+  .nl-top h2 { font-size:clamp(1.23rem,5.7vw,1.6rem) }
+  .nl-back { padding:6px 10px 6px 5px; gap:2px; font-size:.91rem }
+  .nl-desk { border-radius:18px; margin:0 -6px; padding:12px }
+}
+
+/* Dock both floating controls below the experiments so they never cover
+   a slider, touch canvas or bottom row of notes on a short screen. */
+#root:has(.nl-workshop) { position:relative }
+.fw-app[data-active-section=nico-labs]:has(.nl-workshop) .fw-bottom-nav.journey-nav,
+#root:has(.nl-workshop) .nico-guide { position:absolute; bottom:calc(12px + env(safe-area-inset-bottom)) }
+.nl-workshop :is(button,select,summary,input,canvas) { scroll-margin-block:90px 24px }

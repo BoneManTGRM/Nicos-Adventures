@@ -164,3 +164,23 @@
  .quest-buttons button:first-child{min-height:49px}
  .fw-app .fw-grid--map{gap:13px}
 }
+
+/* A direct door to the workshops, separate from the games shelf. */
+.world-labs {
+ grid-column:1/-1; display:flex; align-items:center; gap:clamp(12px,2vw,28px);
+ padding:0 clamp(12px,2vw,28px) 0 0; min-width:0; overflow:hidden;
+ background:linear-gradient(110deg,#103f57,#173754 54%,#25345b);
+ border:1px solid #40708c; border-radius:20px; color:white; text-align:left;
+}
+.world-labs>img { align-self:stretch; width:clamp(95px,14vw,170px); height:auto; min-height:82px; object-fit:cover; mask-image:linear-gradient(90deg,black 80%,transparent); }
+.world-labs>span:first-of-type { display:flex; flex-wrap:wrap; align-items:center; gap:4px 24px; font-weight:750; color:#d0f6ff; padding:9px 0 }
+.world-labs strong { color:white; font:800 clamp(1.65rem,2.6vw,2.25rem)/1 var(--display); letter-spacing:-.03em }
+.world-labs b { color:#6df8d7; font-weight:inherit }
+.world-labs-go { display:flex; gap:8px; justify-content:center; align-items:center; margin-left:auto; background:#6df8d7; color:#123347; border-radius:16px; min-height:44px; padding:0 18px; font-weight:950 }
+.world-labs:hover { border-color:#6df8d7 }
+.world-labs:hover .world-labs-go { background:white }
+@media (max-width:660px) {
+ .world-labs { gap:7px; border-radius:16px }
+ .world-labs>span:first-of-type { font-size:.85rem; line-height:1.2 }
+ .world-labs-go { font-size:0; padding:0; gap:0; min-width:40px; min-height:40px; border-radius:50% }
+}

@@ -1,0 +1,138 @@
+.nl-sound {
+  --ink: #162642;
+  color: var(--ink);
+  container-type: inline-size;
+}
+.nl-sound p {
+  margin: 0;
+  color: inherit;
+  font-weight: 800;
+  line-height: 1.4;
+}
+.nl-sound .nl-sound-box {
+  color: white;
+  margin: 12px 0 20px;
+  padding: clamp(8px, 2.2cqw, 24px);
+  background: linear-gradient(135deg, #2c4363, #182848);
+  border: 3px solid var(--ink);
+  border-radius: 24px;
+  box-shadow: inset 0 3px #ffffff26, 0 5px #0a1830;
+}
+.nl-sound button {
+  color: var(--ink);
+  min-width: 0;
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: #fffaf0;
+  padding: 6px clamp(5px, 2cqw, 20px);
+  font: inherit;
+  font-weight: 900;
+  line-height: 1.1;
+  box-shadow: inset 0 -3px #10254425, 0 3px #08132f;
+  touch-action: manipulation;
+  user-select: none;
+  transition: none;
+}
+.nl-sound button:focus-visible, .nl-sound input:focus-visible {
+  outline: 3px solid #21b2ff;
+  outline-offset: 1px;
+  z-index: 1;
+}
+.nl-sound button:disabled { opacity: .6; cursor: default; }
+.nl-sound button:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 2px #10254444; }
+.nl-sound-deck, .nl-sound-foot, .nl-sound-controls, .nl-sound-controls > div, .nl-sound-controls label {
+  display: flex;
+  align-items: center;
+  gap: clamp(5px, 1.3cqw, 14px);
+}
+.nl-sound button.nl-sound-play { background: #66edc4; font-size: 1.15em; }
+.nl-sound-deck button { flex: 1 auto; }
+.nl-sound-meter {
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  height: 46px;
+  background: #091831;
+  border-radius: 12px;
+  gap: 5px;
+  padding: 6px 12px;
+  flex: 1.5;
+}
+.nl-sound-meter i { width: min(10%, 15px); border-radius: 3px; background: #50889c; }
+.nl-sound-meter i[data-on=true] { background: #6fffcc; box-shadow: 0 0 8px #6fffcc; }
+.nl-sound-line {
+  display: grid;
+  grid-template-columns: clamp(50px, 17cqw, 132px) repeat(8,minmax(0,1fr));
+  gap: clamp(3px, 1cqw, 10px);
+  margin-top: clamp(7px, 1.35cqw, 11px);
+}
+.nl-sound-line.nl-sound-count {
+  margin-top: 12px;
+  text-align: center;
+  font-weight: 900;
+  color: #dce7ff;
+}
+.nl-sound-count span[data-now=true] { border-radius: 6px; color: var(--ink); background: #fffaf0; }
+.nl-sound .nl-sound-pad {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--ink);
+  padding: 3px;
+  background: var(--pad);
+}
+.nl-sound-pad svg { width: 32px; height: 28px; }
+.nl-sound .nl-sound-step {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: #475d7e;
+  box-shadow: inset 0 2px #ffffff21, 0 3px #0a1933;
+  border-radius: clamp(6px, 1.5cqw, 14px);
+}
+.nl-sound .nl-sound-step:nth-child(odd) { background: #3b506e; }
+.nl-sound .nl-sound-step[aria-pressed=true] { background: var(--pad); }
+.nl-sound .nl-sound-step[aria-pressed=true]::after {
+  content: "";
+  width: clamp(8px, 2cqw, 14px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.nl-sound .nl-sound-step[data-now=true] { box-shadow: inset 0 0 0 3px white, 0 3px #0a1933; }
+.nl-sound .nl-sound-controls { margin-top: 16px; flex-wrap: wrap; padding-bottom: 5px; }
+.nl-sound .nl-sound-controls label {
+  flex: 2 1 265px;
+  font-weight: 900;
+  color: white;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.nl-sound-controls input {
+  accent-color: #ffcf48;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  min-height: 44px;
+  padding: 0;
+}
+.nl-sound-controls > div { flex: 1 1 auto; }
+.nl-sound-controls button { flex: 1; }
+.nl-sound-controls button[aria-pressed=true] { background: #ffcf48; box-shadow: inset 0 0 0 3px #fff4b3, 0 3px #08132f; }
+.nl-sound-foot { justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.nl-sound-foot p { flex: 1 1 260px; }
+.nl-sound-foot button { background: #ffcf48; border: 2px solid var(--ink); }
+@container (max-width: 560px) {
+  .nl-sound-meter { display: none; }
+  .nl-sound .nl-sound-pad { flex-direction: column; font-size: .8rem; gap: 0; }
+  .nl-sound-pad svg { height: 23px; width: 26px; }
+  .nl-sound .nl-sound-deck, .nl-sound .nl-sound-controls { font-size: .9rem; }
+}
+@container (max-width: 350px) {
+  .nl-sound .nl-sound-box { padding-inline: 6px; border-radius: 16px; }
+  .nl-sound .nl-sound-pad { font-size: .7rem; }
+  .nl-sound .nl-sound-deck, .nl-sound .nl-sound-controls { font-size: .82rem; }
+  .nl-sound .nl-sound-line { gap: 2px; }
+}
