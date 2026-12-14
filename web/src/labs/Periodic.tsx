@@ -2,6 +2,7 @@ import {useId,useRef,useState,type CSSProperties,type KeyboardEvent} from "react
 import {elements,families,familyKeys,findElements,type ElementInfo,type Family} from "./periodicData";
 import ElementExperiments from "./ElementExperiments";
 import "./periodic.css";
+import Discovery from "./Discovery";
 
 const color=(item:ElementInfo)=>({"--el-color":families[item.family][2]}) as CSSProperties;
 const arrows=["ArrowRight","ArrowLeft","ArrowDown","ArrowUp"];
@@ -98,7 +99,9 @@ function Detail({item,es,prev,next,move}:{item:ElementInfo;es:boolean;prev?:numb
 
 export default function Periodic({es}:{es:boolean}) {
   const lang=es?1:0;
-  const [lab,showLab]=useState(false);
+  const [view,setView]=useState<"discover"|"elements"|"experiments">("discover");
+  const tabs=useRef<HTMLDivElement>(null);
+  const lab=view==="experiments";
   const [table,setTable]=useState(()=>typeof window==="undefined"||window.innerWidth>=910);
   const [n,setN]=useState(8);
   const [query,setQuery]=useState("");
@@ -111,12 +114,12 @@ export default function Periodic({es}:{es:boolean}) {
   const valid=new Set(matches.map(e=>e.number));
 
   function select(number:number, fromLab=false) {
-    if(fromLab){showLab(false);setQuery("");setFamily("all");}
+    if(fromLab){setView("elements");setQuery("");setFamily("all");}
     setN(number);
     requestAnimationFrame(()=>{
       const title=area.current?.querySelector<HTMLElement>("h3");
       title?.focus({preventScroll:true});
-      if(title&&title.getBoundingClientRect().top<100)title.scrollIntoView({block:"start"});
+      if(fromLab)tabs.current?.scrollIntoView({block:"start"});else if(title&&title.getBoundingClientRect().top<100)area.current?.scrollIntoView({block:"start"});
     });
   }
   function filter(text:string,category:Family|"all"){
@@ -140,10 +143,13 @@ export default function Periodic({es}:{es:boolean}) {
     if(next)rail.current?.querySelector<HTMLElement>('[data-element-number="'+next.number+'"]')?.focus();
   }
   return <div className="nl-periodic" lang={es?"es-MX":"en"}>
-    <div className="pt-tabs" role="group" aria-label={es?"Explora la química":"Explore chemistry"}>
-      <button data-periodic-view="elements" type="button" aria-pressed={!lab} onClick={()=>showLab(false)}><Icon kind="table"/>{es?"Elementos":"Elements"}</button>
-      <button data-periodic-view="experiments" type="button" aria-pressed={lab} onClick={()=>showLab(true)}><Icon kind="flask"/>{es?"Experimentos":"Experiments"}</button>
+    <div ref={tabs} className="pt-tabs" role="group" aria-label={es?"Explora la química":"Explore chemistry"}>
+      <button data-periodic-view="discover" type="button" aria-pressed={view==="discover"} onClick={()=>setView("discover")}><Icon kind="light"/>{es?"Descubre":"Discover"}</button>
+      <button data-periodic-view="elements" type="button" aria-pressed={view==="elements"} onClick={()=>setView("elements")}><Icon kind="table"/>{es?"Elementos":"Elements"}</button>
+      <button data-periodic-view="experiments" type="button" aria-pressed={lab} onClick={()=>setView("experiments")}><Icon kind="flask"/>{es?"Experimentos":"Experiments"}</button>
     </div>
+    <div hidden={view!=="discover"}><Discovery es={es} reveal={num=>select(num,true)}/></div>
+    {view==="discover"&&<h3 className="dq-separator">{es?"Busca un elemento":"Find an element"}</h3>}
     {lab?<ElementExperiments es={es} number={current?.number??n} select={num=>select(num,true)}/>:<div className="pt-body" ref={area}>
       <div className="pt-filters">
         <label><Icon kind="search"/>

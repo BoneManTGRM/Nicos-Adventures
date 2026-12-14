@@ -1,7 +1,7 @@
 import {useState} from "react";
 import {flushSync} from "react-dom";
 import {workshops,type Workshop} from "../labs/workshops";
-import {lessons} from "../labs/lessons";
+import {lessonCount,stepsFor,lessonTitle,titlesFor,lessonParam} from "./course";
 import {api,explain,levels,language,localLink,memory,QR,roomLink,secret,tFor,workshop} from "./common";
 import {paperItems,type Plan} from "./model";
 
@@ -13,7 +13,14 @@ const plain=(s:string)=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f
 export function Directory({es}:{es:boolean}){
  const t=tFor(es),l=+es;
  const [topic,setTopic]=useState("all"),[filter,setFilter]=useState("");
- const list=workshops.filter(w=>(topic==="all"||topic===w.topic)&&plain([...w.title,...w.hint,...lessons[w.id].map(a=>a[0])].join(" ")).includes(plain(filter.trim())));
+ const query=plain(filter.trim());
+ const list=workshops.filter(w=>topic==="all"||topic===w.topic).flatMap(w=>{
+   const all=plain([...w.title,...w.hint].join(" ")).includes(query);
+   const selections=titlesFor(w.id,es).map((name,i)=>({name,lab:w.id,lesson:i+1})).filter(ref=>all||
+     [true,false].some(mx=>plain(lessonTitle(ref,mx)+" "+stepsFor(ref,mx).slice(0,3).join(" ")).includes(query)));
+   return selections.length?[{w,selections}]:[];
+ });
+ const total=list.reduce((s,x)=>s+x.selections.length,0);
  return <>
   <section className="sch-banner">
     <img alt="" src={workshop("fluency").art}/>
@@ -24,15 +31,15 @@ export function Directory({es}:{es:boolean}){
     <a className="sch-btn sch-glass" href={roomLink("",es)}>{t("I have a code","Tengo un código")}</a></div>
   </section>
   <div className="sch-filter" id="lessons">
-   <h2>{t("Lesson library","Lecciones")} <span>{list.length}</span></h2>
+   <h2>{t("Lesson library","Lecciones")} <span data-total-lessons>{total} {t("lessons","lecciones")}</span></h2>
    <input type="search" value={filter} onChange={e=>setFilter(e.target.value)} aria-label={t("Find a lesson","Busca una lección")} placeholder={t("Search lessons…","Buscar lecciones…")}/>
   </div>
   <div className="sch-tabs">{Object.entries(subjects).map(([key,label])=>
     <button key={key} aria-pressed={topic===key} onClick={()=>setTopic(key)}>{label[l]}</button>)}</div>
   {!list.length&&<button className="sch-btn" onClick={()=>{setTopic("all");setFilter("");}}>{t("Show all lessons","Ver todas las lecciones")}</button>}
-  <div className="sch-grid">{list.map((w,i)=><a key={w.id} href={"/school/?teach="+w.id+"&lang="+language(es)} data-lesson={w.id}>
+  <div className="sch-grid">{list.map(({w,selections},i)=><a key={w.id} href={"/school/?teach="+w.id+lessonParam(selections[0])+"&lang="+language(es)} data-lesson={w.id}>
     <img src={w.art} loading={i<4?"eager":"lazy"} width="508" height="310" alt=""/>
-    <div><h3>{w.title[l]}</h3><p>{w.hint[l]}</p></div>
+    <div><h3>{w.title[l]}</h3><p>{query?selections[0].name:w.hint[l]}</p><b className="sch-count">{selections.length} {selections.length===1?t("lesson","lección"):t("lessons","lecciones")} →</b></div>
   </a>)}</div>
  </>;
 }
@@ -41,8 +48,8 @@ const areas={
  words:["Lenguajes","English"],science:["Saberes y Pensamiento Científico","Science"],
  world:["Ética, Naturaleza y Sociedades","Global Perspectives"],create:["Lenguajes","Art & Design"]
 };
-function Guidance({w,es}:{w:Workshop;es:boolean}){
- const t=tFor(es),[goal,a,b,c,note]=lessons[w.id][+es];
+function Guidance({w,es,lesson}:{w:Workshop;es:boolean;lesson:number}){
+ const t=tFor(es),[goal,a,b,c,note]=stepsFor({lab:w.id,lesson},es);
  const [field,subject]=areas[w.topic];
  return <section className="sch-card sch-guide">
   <small>{t("LESSON PLAN","PLAN DE CLASE")}</small><h2>{goal}</h2>
@@ -51,7 +58,7 @@ function Guidance({w,es}:{w:Workshop;es:boolean}){
     <p>{note}</p>
     <p><b>SEP · {field}</b></p><p>{t("Phase 3 · Grades 1–2. Model one step, then let partners point, draw or answer aloud.","Fase 3 · 1.º y 2.º. Modela un paso. En parejas, señalen, dibujen o respondan en voz alta.")}</p>
     <p>{t("Phase 4 · Grades 3–4. Compare two examples and write one sentence using evidence.","Fase 4 · 3.º y 4.º. Comparen dos ejemplos y escriban una oración con evidencia.")}</p>
-    <p><b>Cambridge Primary · {w.id==="drawbot"?"Computing":w.id==="english"?"English as a Second Language":subject}</b></p><p>{w.together[+es]}</p>
+    <p><b>Cambridge Primary · {w.id==="drawbot"?"Computing":w.id==="english"?"English as a Second Language":subject}</b></p><p>{lesson===1?w.together[+es]:b}</p>
     <p>{t("Suggested connections for teachers to adapt. No official endorsement.","Sugerencias para adaptar al grupo. Sin aval oficial.")}</p>
   </details>
  </section>;
@@ -59,7 +66,7 @@ function Guidance({w,es}:{w:Workshop;es:boolean}){
 function Sheet({plan}:{plan:Plan}){
  const {es}=plan,t=tFor(es),w=workshop(plan.lab);
  const [key,setKey]=useState(false);
- const [goal,,explore,draw,notes]=lessons[plan.lab][+es];
+ const [goal,first,explore,draw,notes]=stepsFor(plan,es);
  function print(answer:boolean){flushSync(()=>setKey(answer));window.print();}
  return <section className="sch-card sch-paper">
    <h2>{t("Print a worksheet","Imprimir una hoja")}</h2>
@@ -68,9 +75,9 @@ function Sheet({plan}:{plan:Plan}){
     <button className="sch-btn" data-key onClick={()=>print(true)}>{t("Answer key","Clave de respuestas")}</button></div>
    <article id="sheet">
      <b>Nico Labs · {levels(es)[plan.level]} · #{plan.seed} · {key?t("TEACHER KEY","CLAVE DOCENTE"):t("WORKSHEET","HOJA DE TRABAJO")}</b>
-     <h1>{w.title[+es]}</h1>
+     <h1>{w.title[+es]}</h1><h2>{lessonTitle(plan,es)}</h2>
      {!key&&<p>{t("Name","Nombre")} _______________________________ &nbsp; {t("Date","Fecha")} ______________</p>}
-     <p><strong>{goal}</strong> {explore}</p>
+     <p><strong>{goal}</strong> {first} {explore}</p>
      <p>{key?t("One point per correct answer.","Un punto por acierto."):t("Circle one answer for each question.","Encierra una opción en cada pregunta.")}</p>
      <ol>{paperItems(plan).map(q=><li key={q.id}><b>{q.prompt}</b><div>{q.options.map((o,i)=>key&&i!==q.correct?null:<span key={i}>{"ABC"[i]}) {o}</span>)}</div></li>)}</ol>
      <h3>{t("Show what you learned","Muestra lo que aprendiste")}</h3><p>{draw}</p>
@@ -78,12 +85,12 @@ function Sheet({plan}:{plan:Plan}){
    </article>
  </section>;
 }
-export function Builder({w,es}:{w:Workshop;es:boolean}){
+export function Builder({w,es,lesson,onLesson}:{w:Workshop;es:boolean;lesson:number;onLesson:(n:number)=>void}){
  const t=tFor(es),l=+es;
  const [level,setLevel]=useState(1),[count,setCount]=useState(3);
  const [seed,setSeed]=useState(()=>Math.floor(Math.random()*10000));
  const [error,setError]=useState(""),[busy,setBusy]=useState(false);
- const plan={level,count,seed,lab:w.id,es};
+ const plan={level,count,seed,lab:w.id,es,lesson};
  const href=localLink(plan);
  async function start(){
    if(busy)return;
@@ -99,6 +106,11 @@ export function Builder({w,es}:{w:Workshop;es:boolean}){
  }
  return <div className="sch-build">
    <div className="sch-intro"><img src={w.art} alt=""/><div><small>{subjects[w.topic][l]} · 15 min</small><h1>{w.title[l]}</h1></div></div>
+   <section className="sch-card sch-course">
+    <h2>{t("Choose a lesson","Elige una lección")} <small>{lesson} / {lessonCount(w.id)}</small></h2>
+    <div>{titlesFor(w.id,es).map((name,i)=><button key={i} data-unit={i+1} disabled={busy} aria-pressed={lesson===i+1} onClick={()=>onLesson(i+1)}><b>{i+1}</b>{name}</button>)}</div>
+    <p>{stepsFor(plan,es)[0]}</p>
+   </section>
    <div className="sch-columns">
     <div><section className="sch-card">
      <h2>{t("Set up your lesson","Prepara tu clase")}</h2>
@@ -110,7 +122,7 @@ export function Builder({w,es}:{w:Workshop;es:boolean}){
      <button onClick={()=>setSeed((seed+1)%10000)}>↻ {t("Shuffle","Mezclar")} #{seed}</button></div>
      <a className="sch-btn" target="_blank" rel="noopener noreferrer" href={href}>{t("Preview as a student","Vista de estudiante")} ↗</a>
     </section>
-    <Guidance w={w} es={es}/>
+    <Guidance w={w} es={es} lesson={lesson}/>
     <Sheet plan={plan}/></div>
     <div><section className="sch-card sch-start"><small>{t("LIVE CLASSROOM","AULA EN VIVO")}</small><h2>{t("Bring everyone in","Invita a tu grupo")}</h2>
      <p>{t("Share a QR code. Follow answers, scores and hints by seat number. Up to 60 seats per room.","Comparte un código QR. Sigue respuestas, resultados y pistas por lugar. Hasta 60 lugares por sala.")}</p>

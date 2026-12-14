@@ -35,7 +35,7 @@ export const workshops = [
   {
     id: "periodic", topic: "science", art: periodic, Panel: lazy(() => import("./Periodic")),
     title: ["Periodic Table", "Tabla periódica"],
-    hint: ["Explore 118 elements and build a molecule.", "Explora 118 elementos y arma una molécula."],
+    hint: ["Solve picture clues and build atoms.", "Resuelve pistas y arma átomos."],
     together: ["Find hydrogen and oxygen. How many atoms are in one water molecule?", "Busca hidrógeno y oxígeno. ¿Cuántos átomos hay en una molécula de agua?"],
   },
   {

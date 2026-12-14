@@ -1,0 +1,9 @@
+.ncl-picker{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:9px;align-items:center;background:#fff;color:#192c51;border:1px solid #d1dbef;border-radius:17px;padding:9px;margin:12px 0;box-shadow:0 3px 0 #22376616;min-width:0}
+.ncl-picker button{width:44px;height:47px;display:grid;place-content:center;cursor:pointer;background:#96efdf;color:#162646;border-radius:13px;border:2px solid #243456;font:900 2rem/1 var(--display);box-shadow:0 2px 0 #243456;padding:0 0 5px}
+.ncl-picker button:disabled{background:#e3e9f4;border-color:#bfcae2;color:#627294;cursor:default;opacity:1;box-shadow:0 1px 0 #afbdd3}
+.ncl-picker label{min-width:0}
+.ncl-picker label small{display:block;font:900 .84rem/1.2 Nunito,system-ui,sans-serif;color:#455f91;letter-spacing:.04em;padding-left:4px}
+.ncl-picker select{color-scheme:light;display:block;cursor:pointer;max-width:100%;width:100%;border:0;background:white;color:#152849;font:800 1.15rem/1.25 var(--display);text-overflow:ellipsis;padding:2px 0;border-radius:4px}
+.ncl-picker :focus-visible{outline:3px solid #a52483;outline-offset:2px}
+@media(max-width:440px){.ncl-picker{gap:5px;padding:6px}.ncl-picker select{font-size:1rem}}
+@media print{.ncl-picker{display:none!important}}

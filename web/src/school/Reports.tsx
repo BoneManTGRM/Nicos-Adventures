@@ -1,6 +1,6 @@
 import {useEffect,useState} from "react";
 import {createPortal,flushSync} from "react-dom";
-import {lessons} from "../labs/lessons";
+import {stepsFor,lessonTitle,questionsFor,validLesson} from "./course";
 import {bank} from "./bank";
 import {language,levels,localLink,params,QR,tFor,workshop} from "./common";
 import {local,score,validPlan,type Plan,type Seat} from "./model";
@@ -22,16 +22,16 @@ function dateText(day:number,es:boolean,year=false){
 // Retain the bank indexes of the actual adaptive questions and answers, not
 // the room, its shuffle seed, or the order in which students joined.
 type Row={id:number;pick:number;hint:boolean};
-type Entry={day:number;book:number;lab:Plan["lab"];level:number;next:number;rows:Row[]};
+type Entry={lesson?:number;day:number;book:number;lab:Plan["lab"];level:number;next:number;rows:Row[]};
 type Saved=Entry&{key:string};
 function parse(raw:string|null):Entry|null{
  if(!raw)return null;
  try{
   const e:Entry=JSON.parse(raw);
   if(!books.includes(e.book)||!Number.isInteger(e.day)||e.day<0||e.day>100000||
-     typeof e.lab!=="string"||!Object.hasOwn(bank,e.lab)||![0,1,2].includes(e.level)||
+     typeof e.lab!=="string"||!Object.hasOwn(bank,e.lab)||!validLesson(e)||![0,1,2].includes(e.level)||
      ![0,1,2].includes(e.next)||!Array.isArray(e.rows)||![3,5].includes(e.rows.length))return null;
-  return e.rows.every(r=>Number.isInteger(r.id)&&!!bank[e.lab][r.id]&&[0,1,2].includes(r.pick)&&typeof r.hint==="boolean")?e:null;
+  return e.rows.every(r=>Number.isInteger(r.id)&&!!questionsFor(e)[r.id]&&[0,1,2].includes(r.pick)&&typeof r.hint==="boolean")?e:null;
  }catch{return null;}
 }
 async function resultKey(code:string,seat:number){
@@ -83,7 +83,7 @@ function FileResult({es,code,seat,plan}:SaveProps){
     if(prior){setSaved(prior.book);return;}
     const result=score(plan,seat.answers);
     const record:Entry={
-     day:today(),book,lab:plan.lab,level:plan.level,next:result.level,
+     day:today(),book,lab:plan.lab,lesson:plan.lesson,level:plan.level,next:result.level,
      rows:result.items.map(q=>({id:q.id,pick:(q.choice-q.correct+3)%3,hint:q.hint}))
     };
     localStorage.setItem(key,JSON.stringify(record));
@@ -146,7 +146,7 @@ function Sheet({es,book,period,checks,remove}:SheetProps){
    return diff>0||(diff===0&&hints(a.rows)<hints(b.rows))?b:a;
  });
  const lab=workshop(focus.lab);
- const practice=localLink({lab:focus.lab,level:focus.next,es,count:3,seed:focus.day%10000});
+ const practice=localLink({lab:focus.lab,lesson:focus.lesson,level:focus.next,es,count:3,seed:focus.day%10000});
  return <article className="sch-rep-sheet" lang={language(es)}>
    <div className="sch-rep-banner">
     <div>
@@ -167,8 +167,8 @@ function Sheet({es,book,period,checks,remove}:SheetProps){
    </div>
    <div className="sch-rep-home">
      <div><small>{t("Try this together","Para hacer en familia")}</small>
-       <h3>{lab.title[lang]}</h3>
-       <p>{lab.together[lang]}</p>
+       <h3>{lab.title[lang]} · {lessonTitle(focus,es)}</h3>
+       <p>{stepsFor(focus,es)[1]}</p>
        {remove&&<a href={practice} target="_blank" rel="noopener noreferrer">{t("Open practice","Abrir práctica")} ↗</a>}
        <p>{t("Scan for 3 practice questions. No class code needed.","Escaneen para practicar con 3 preguntas. No necesitan un código de clase.")}</p>
      </div>
@@ -177,20 +177,20 @@ function Sheet({es,book,period,checks,remove}:SheetProps){
    <h3>{t("What we worked on","Lo que practicamos")}</h3>
    {checks.map(entry=>{
      const {day,lab,level,rows}=entry;
-     const [goal,,experiment,create]=lessons[lab][lang];
+     const [goal,,experiment,create]=stepsFor(entry,es);
      const review=rows.filter(r=>r.pick||r.hint);
      return <section className="sch-rep-check" key={entry.key} data-report-check>
        <div className="sch-rep-flex">
         <div>
           <small>{dateText(day,es)} · {levels(es)[level]}</small>
-          <h4>{workshop(lab).title[lang]}</h4>
+          <h4>{workshop(lab).title[lang]} · {lessonTitle(entry,es)}</h4>
         </div>
         <b>{right(rows)}/{rows.length} · {t("Hints","Pistas")} {hints(rows)}</b>
        </div>
        <p>{goal}</p>
        {!!review.length&&<ol>
         {review.map(({id,pick,hint})=>{
-          const [prompt,answer,...others]=bank[lab][id].split("|").map(s=>local(s,es));
+          const [prompt,answer,...others]=questionsFor(entry)[id].split("|").map(s=>local(s,es));
           return <li key={id} data-review={pick?"miss":"hint"}>
             <b>{prompt}</b> {hint&&<em>{t("Hint used","Con pista")}</em>}
             {pick!==0&&<div>{t("I chose","Elegí")} · {others[pick-1]}</div>}

@@ -1,14 +1,16 @@
 import type {LabId} from "../labs/workshops";
+import {questionsFor,validLesson} from "./course";
+export {local} from "./course";
+import {local} from "./course";
 import {bank} from "./bank";
-export type Plan={lab:LabId;level:number;count:number;seed:number;es:boolean};
+export type Plan={lab:LabId;lesson?:number;level:number;count:number;seed:number;es:boolean};
 export type Picked={choice:number;hint:boolean};
 export type Seat={num:number;answers:Picked[]};
 export type Board={plan:Plan;expires:number;open:boolean;seats:Seat[]};
 export const validPlan=(p:Plan)=>p&&Object.hasOwn(bank,p.lab)&&typeof p.lab==="string"&&
-  typeof p.es==="boolean"&&[3,5].includes(p.count)&&[0,1,2].includes(p.level)&&Number.isInteger(p.seed)&&p.seed>=0&&p.seed<10000;
-export const local=(s:string,es:boolean)=>{const bits=s.split("~");return es&&bits[1]?bits[1]:bits[0];};
+  typeof p.es==="boolean"&&[3,5].includes(p.count)&&[0,1,2].includes(p.level)&&Number.isInteger(p.seed)&&p.seed>=0&&p.seed<10000&&validLesson(p);
 export function question(plan:Plan,id:number){
- const row=bank[plan.lab][id].split("|");
+ const row=questionsFor(plan)[id].split("|");
  const correct=((id*7+plan.seed*3+Math.floor(plan.seed/7)+id*id+Math.floor(plan.seed/(id+1)))%3);
  const options=row.slice(1).map(v=>local(v,plan.es));
  options.unshift(...options.splice(3-correct));
