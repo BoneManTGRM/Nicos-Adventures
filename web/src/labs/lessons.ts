@@ -4,6 +4,22 @@ type Activity = [goal:string, question:string, experiment:string, drawing:string
 
 // Prompts are shared by the classroom panel and its student handout. Teaching notes stay off the page.
 export const lessons: Record<LabId, [Activity,Activity]> = {
+  blackhole: [
+    [
+      "Find the event horizon, the boundary of no return.",
+      "Choose 5 Suns. Tap Measure the horizon. Trace the radius from the center to the edge.",
+      "Predict the radius at 10 Suns. Move the slider to check.",
+      "Draw both horizons as circles. Mark one radius on each. Which is twice as long?",
+      "Once light crosses the horizon into a black hole, it cannot get back out. In this model the black hole does not spin. Each Sun’s worth of mass adds about 3 km to the radius. Doubling the mass doubles the radius from about 15 km to 30 km."
+    ],
+    [
+      "Ubica el horizonte de sucesos, el límite sin regreso.",
+      "Elige 5 soles. Toca Medir el horizonte. Sigue el radio desde el centro hasta el borde.",
+      "¿Cuánto medirá el radio con 10 soles? Mueve el control para comprobarlo.",
+      "Dibuja los dos horizontes como círculos. Marca un radio en cada uno. ¿Cuál mide el doble?",
+      "Una vez que la luz cruza el horizonte hacia dentro del agujero negro, ya no puede salir. En este modelo el agujero negro no gira. Cada masa solar suma unos 3 km al radio. Al duplicar la masa, el radio pasa de unos 15 km a unos 30 km."
+    ]
+  ],
   periodic: [
     ["Read an element tile and use a molecule model.","Find oxygen. What is its symbol? How many protons does it have?","Open Experiments. Build one water molecule. Count each kind of atom.","Draw H₂O and label the atoms. What does the small 2 tell us?","Oxygen is O, number 8, with 8 protons. Each H₂O has two hydrogen atoms and one oxygen atom. The 2 applies only to H."],
     ["Lee una ficha y usa un modelo de molécula.","Busca oxígeno. ¿Cuál es su símbolo? ¿Cuántos protones tiene?","Abre Experimentos. Forma una molécula de agua. Cuenta los átomos de cada tipo.","Dibuja H₂O e identifica los átomos. ¿Qué indica el 2 pequeño?","El oxígeno es O, número 8 y tiene 8 protones. H₂O tiene dos átomos de hidrógeno y uno de oxígeno. El 2 solo corresponde a H."]

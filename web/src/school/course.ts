@@ -1,6 +1,7 @@
 import type {LabId} from "../labs/workshops";
 import {lessons} from "../labs/lessons";
 import {bank} from "./bank";
+import {blackhole} from "./modules/blackhole";
 import {create} from "./modules/create";
 import {discovery} from "./modules/discovery";
 import {language} from "./modules/language";
@@ -12,8 +13,9 @@ import {world} from "./modules/world";
 // family reports lack a lesson number and always resolve to the original lesson.
 type Unit={title:string;steps:readonly string[];questions:readonly string[]};
 export type LessonRef={lab:LabId;lesson?:number};
-export const modules:Record<LabId,readonly Unit[]>={...discovery,...language,...maths,...world,...nature,...create};
+export const modules:Record<LabId,readonly Unit[]>={blackhole,...discovery,...language,...maths,...world,...nature,...create};
 const first:Record<LabId,string>={
+ blackhole:"The point of no return~El límite sin regreso",
  periodic:"The secret of water~El secreto del agua",body:"Meet your organs~Conoce tus órganos",globe:"A tale of two flags~Dos banderas",science:"Light the bulb~Enciende el foco",
  microscope:"A closer look~Mira de cerca",fluency:"Pause like a storyteller~Pausas de cuentacuentos",english:"A day at the beach~Un día en la playa",
  money:"Check my change~Revisa mi cambio",writing:"Story rescue~Rescata una historia",history:"Which came first?~¿Qué pasó primero?",

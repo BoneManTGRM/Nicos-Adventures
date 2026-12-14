@@ -1,0 +1,78 @@
+.nl-blackhole{--ink:#162646;--ice:#a3f2e5;--sea:#08695f;--gold:#ffda6a;container-type:inline-size;scroll-margin-block:90px 20px;display:grid;gap:15px;min-width:0;color:var(--ink);font:750 1rem/1.35 Nunito,sans-serif}
+.nl-blackhole *{box-sizing:border-box}
+.nl-blackhole :is(p,h3){margin:0}
+.nl-blackhole button{display:flex;align-items:center;justify-content:center;gap:6px;background:white;color:var(--ink);border:2px solid #bccada;border-radius:14px;font:850 1.1rem/1.12 var(--display,sans-serif);box-shadow:0 3px 0 #1a2b4026;min-width:0;min-height:46px;padding:7px;cursor:pointer;touch-action:manipulation}
+.nl-blackhole button:enabled:hover{border-color:var(--sea)}
+.nl-blackhole button:active{box-shadow:none;transform:translateY(2px)}
+.nl-blackhole button:focus-visible,.nl-blackhole input:focus-visible,.nl-blackhole summary:focus-visible{outline:3px solid #a340b5;outline-offset:2px}
+.nl-blackhole svg{display:block;flex:none}
+.nl-blackhole button[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+.bh-tabs,.bh-presets,.bh-run{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.bh-tabs button{position:relative;font-size:clamp(.97rem,2.7cqw,1.2rem)}
+.bh-tabs button svg{color:var(--sea)}
+.bh-tabs button[aria-pressed=true] svg{color:#86f7df}
+.bh-tabs button span{position:absolute;right:-4px;top:-6px;background:var(--gold);border:2px solid #17284b;border-radius:50%;padding:2px}
+.bh-tabs button span svg{width:11px;height:11px;stroke-width:4;color:#142747!important}
+.bh-experiment,.bh-bottom{display:grid;gap:14px;align-items:center;grid-template-columns:minmax(0,1fr)}
+.bh-screen{border-radius:20px;isolation:isolate;position:relative;overflow:hidden;color:white;background:#0c1433;border:3px solid #152344;box-shadow:0 5px 0 #13254022}
+.bh-screen canvas{display:block;width:100%;height:auto;aspect-ratio:3/2}
+.bh-screen [data-bh-scene=light]{cursor:crosshair}
+.bh-tools{position:absolute;right:8px;top:8px}
+.bh-tools button,.bh-readout button{width:44px;height:44px;min-height:44px;background:#0e1b39bf;border:1px solid #afcdeb9c;color:white;box-shadow:none}
+.bh-tools button[disabled]{visibility:hidden}
+.bh-readout{display:flex;align-items:center;gap:7px;justify-content:space-between;padding:6px 7px 6px 14px;background:linear-gradient(115deg,#1a3355,#202145)}
+.bh-readout strong{font:800 clamp(1rem,3.55cqw,1.25rem)/1.17 var(--display);color:#a9f9ec}
+.bh-readout button{flex:none;background:#263b5f}
+.bh-adjust{display:grid;gap:12px;min-width:0}
+.bh-adjust label{display:block}
+.bh-adjust label>span,.bh-learn>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.bh-adjust label>span,.bh-learn h3,.bh-challenge h3{font:800 clamp(1.12rem,4.6cqw,1.44rem)/1.13 var(--display)}
+.bh-adjust output{font-size:clamp(1rem,4.65cqw,1.24rem);text-align:right;color:var(--sea);font-variant-numeric:tabular-nums}
+.bh-adjust input{display:block;margin:2px 0 -6px;width:100%;height:38px;cursor:pointer;accent-color:#08786d;background:none;appearance:none}
+.bh-adjust input::-webkit-slider-runnable-track{background:linear-gradient(90deg,#96ecdb,#6bb5d2,#916cdd);height:9px;border-radius:12px}
+.bh-adjust input::-webkit-slider-thumb{appearance:none;border-radius:50%;width:30px;height:30px;background:#ffdf78;border:3px solid var(--ink);margin-top:-10px;box-shadow:0 3px 0 #07173733}
+.bh-adjust input::-moz-range-track{background:linear-gradient(90deg,#96ecdb,#6bb5d2,#916cdd);height:9px;border-radius:12px}
+.bh-adjust input::-moz-range-thumb{background:#ffdf78;border:3px solid var(--ink);border-radius:50%;width:26px;height:26px}
+.bh-presets{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.bh-presets button{font-size:clamp(1rem,4cqw,1.17rem)}
+.bh-presets button[aria-pressed=true]{background:var(--ice);color:var(--ink)}
+.bh-run{grid-template-columns:1fr 54px;gap:10px}
+.bh-adjust button.bh-primary{min-height:51px;font-size:clamp(1.16rem,4.4cqw,1.35rem);background:var(--gold);color:var(--ink);border-color:var(--ink);box-shadow:0 4px 0 var(--ink)}
+.bh-adjust button.bh-primary:hover{background:#ffe898}
+.bh-adjust .bh-help{margin-top:3px;color:#405571;font-size:clamp(.95rem,3.3cqw,1.08rem);line-height:1.32}
+.bh-learn,.bh-challenge{border-radius:18px;background:#d7f7f4;padding:clamp(12px,3.5cqw,20px);display:grid;align-content:center;gap:9px}
+.bh-learn p,.bh-challenge p{font-size:clamp(1rem,3.8cqw,1.13rem)}
+.bh-learn button{border:2px solid #388880;font-size:1rem;min-height:44px;padding:7px 10px;flex:none}
+.bh-learn audio{display:none}
+.bh-challenge{background:#e8e7fd;gap:12px}
+.bh-challenge>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bh-challenge button[aria-pressed=true]{color:#6c334e;background:#ffe8ef;border-color:#ae5473}
+.bh-challenge button[data-bh-next]{background:var(--ice);border-color:var(--ink)}
+.bh-about{font-size:.94rem;line-height:1.4;color:#415272}
+.bh-about summary{font-weight:900;cursor:pointer;min-height:44px;padding:11px 4px;text-align:center}
+.bh-about p{margin:0 0 .62em}
+.bh-about a{font-weight:860;color:#075f66;text-decoration:underline}
+@container (min-width:735px){
+  .bh-experiment{grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);gap:24px}
+  .bh-bottom:has(.bh-challenge){grid-template-columns:1.38fr 1fr;gap:24px;align-items:stretch}
+  .bh-adjust{gap:17px}
+}
+@container (max-width:734px){
+  .bh-tabs button{flex-direction:column;gap:4px;border-radius:13px;font-size:clamp(.82rem,4cqw,1.05rem);padding:7px 1px}
+  .bh-tabs{gap:5px}
+  .bh-tabs button svg{height:21px;width:21px}
+}
+@container (max-width:354px){
+  .bh-tabs{gap:3px}
+  .bh-tabs button{font-size:clamp(.74rem,3.87cqw,.81rem);letter-spacing:-.02em}
+  .bh-tabs button svg{height:19px;width:19px}
+  .bh-screen{border-radius:16px}
+  .bh-readout{padding-left:9px}
+  .bh-readout strong,.bh-presets button{font-size:.95rem}
+  .bh-presets button{padding:6px 1px}
+  .bh-adjust label>span{font-size:1.03rem}
+  .bh-adjust output{font-size:.92rem}
+  .bh-learn button{font-size:.92rem;padding:6px}
+  .bh-learn h3,.bh-challenge h3{font-size:1.03rem}
+  .bh-challenge button{font-size:.94rem}
+}

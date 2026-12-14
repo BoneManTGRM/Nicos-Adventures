@@ -3,6 +3,12 @@ import type {LabId} from "../labs/workshops";
 // Four columns per row: prompt, correct answer, two distractors. A tilde separates
 // translations. The order shown to children is permuted for each question.
 export const bank:Record<LabId,string[]>={
+ blackhole:[
+  "What can get back out after crossing the horizon into a black hole?~¿Qué puede volver a salir tras cruzar el horizonte hacia dentro de un agujero negro?|Nothing~Nada|Light~La luz|A fast rocket~Un cohete veloz",
+  "How do you measure a circle’s radius?~¿Cómo mides el radio de un círculo?|From center to edge~Del centro al borde|All the way around~Alrededor de todo el borde|From edge to opposite edge~De un borde al opuesto",
+  "Which black hole has the bigger horizon in this model?~¿Qué agujero negro tiene el horizonte más grande en el modelo?|10 Suns~10 soles|5 Suns~5 soles|They match~Son iguales",
+  "At 5 Suns, about how long is the radius?~Con 5 soles, ¿cuánto mide el radio aproximadamente?|15 km|5 km|30 km",
+  "The radius is about 30 km at 10 Suns. What about 20 Suns?~Con 10 soles el radio mide unos 30 km. ¿Y con 20 soles?|60 km|40 km|15 km"],
  periodic:[
   "Find oxygen. What is its symbol?~Busca oxígeno. ¿Cuál es su símbolo?|O|H|C",
   "Which element is number 1?~¿Qué elemento es el número 1?|Hydrogen~Hidrógeno|Carbon~Carbono|Oxygen~Oxígeno",

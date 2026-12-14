@@ -1,5 +1,6 @@
 import {Suspense,useEffect,useRef,useState} from "react";
 import {stepsFor,lessonTitle,lessonCount} from "./course";
+import {blackholeWhy} from "./modules/blackhole";
 import {LessonPicker} from "./LessonPicker";
 import {api,explain,levels,localLink,memory,params,secret,tFor,validCode,workshop} from "./common";
 import {score,validPlan,type Plan,type Seat,type Picked} from "./model";
@@ -83,7 +84,7 @@ export function Student({plan,es,code="",token="",seat,onLesson}:{onLesson?:(id:
         <summary>{t("See the plan","Ver el plan")}</summary><p>{goal}</p>
         <ol start={discover?1:2}>{discover&&<li>{steps[0]}</li>}<li>{steps[1]}</li><li>{steps[2]}</li></ol></details></div>
       <button className="sch-btn sch-yellow" onClick={()=>{setChecking(true);focus();}}>{answers.length?t("Continue","Continuar"):t("Start check","Responder")} →</button></div>
-     <div className="nl-desk"><Suspense fallback={<p role="status">{t("Setting up…","Preparando…")}</p>}><w.Panel es={es} {...(w.id==="creature"?{lesson:plan.lesson}:{})}/></Suspense></div>
+     <div className="nl-desk"><Suspense fallback={<p role="status">{t("Setting up…","Preparando…")}</p>}><w.Panel es={es} {...(w.id==="creature"||w.id==="blackhole"?{lesson:plan.lesson}:{})}/></Suspense></div>
      <div className="sch-card sch-next"><h3>{t("Try this next","Ahora intenta esto")}</h3>
       <ol start={2}><li>{steps[1]}</li><li>{steps[2]}</li></ol>
       <button className="sch-btn sch-dark" onClick={()=>{setChecking(true);focus();}}>{t("Answer the questions","Contestar las preguntas")} →</button></div></>:
@@ -92,7 +93,9 @@ export function Student({plan,es,code="",token="",seat,onLesson}:{onLesson?:(id:
       {last?<><b>{last.passed?t("You got it!","¡Muy bien!"):t("Let’s look again","Vamos a repasar")}</b>
        <h2>{last.prompt}</h2>
        <p>{t("Correct answer","Respuesta correcta")} · <b>{last.options[last.correct]}</b></p>
-       {!last.passed&&<p>{t("Try it with a partner. ","Prueba con alguien. ")}{steps[1]}</p>}
+       {plan.lab==="blackhole"
+        ?<p data-bh-why><strong>{t("Why?","¿Por qué?")}</strong>{" "}{blackholeWhy(plan.lesson,last.id,es)}</p>
+        :!last.passed&&<p>{t("Try it with a partner. ","Prueba con alguien. ")}{steps[1]}</p>}
        <button className="sch-btn sch-yellow" data-continue onClick={()=>{setReview(null);focus();}}>{result.done?t("See results","Ver resultados"):t("Next question","Otra pregunta")} →</button>
       </>:q?<><strong>{t("Question","Pregunta")} {answers.length+1} / {plan.count}</strong>
         <h2>{q.prompt}</h2>

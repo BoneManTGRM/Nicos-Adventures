@@ -6,7 +6,7 @@ import { local, paperItems, question, score, validPlan, type Picked, type Plan }
 const base: Plan = { lab: "globe", level: 1, count: 3, seed: 73, es: false };
 
 it("has a five-question bank for every published workshop", () => {
-  expect(workshops.length).toBeGreaterThanOrEqual(30);
+  expect(workshops.length).toBeGreaterThanOrEqual(31);
   expect(Object.keys(bank).sort()).toEqual(workshops.map(w => w.id).sort());
   for (const { id: lab } of workshops) {
     const rows = bank[lab];

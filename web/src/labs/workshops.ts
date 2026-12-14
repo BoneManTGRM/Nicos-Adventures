@@ -29,6 +29,7 @@ import money from "../assets/atlas/nl-money.webp";
 import writing from "../assets/atlas/nl-writing.webp";
 import history from "../assets/atlas/nl-history.webp";
 
+import blackhole from "../assets/atlas/nl-blackhole.webp";
 import periodic from "../assets/atlas/nl-periodic.webp";
 
 export const workshops = [
@@ -37,6 +38,13 @@ export const workshops = [
     title: ["Periodic Table", "Tabla periódica"],
     hint: ["Solve picture clues and build atoms.", "Resuelve pistas y arma átomos."],
     together: ["Find hydrogen and oxygen. How many atoms are in one water molecule?", "Busca hidrógeno y oxígeno. ¿Cuántos átomos hay en una molécula de agua?"],
+  },
+  {
+    id: "blackhole", topic: "science", art: blackhole, Panel: lazy(() => import("./BlackHole")),
+    title: ["Black Hole Simulator", "Simulador de agujeros negros"],
+    hint: ["Launch a star, bend light and race two clocks.", "Lanza una estrella, desvía la luz y compara dos relojes."],
+    together: ["Take turns choosing a launch speed. Can the other person predict where the star will go?",
+      "Túrnense para elegir la velocidad de salida. ¿Puede la otra persona predecir adónde irá la estrella?"],
   },
   {
     id: "body", topic: "science", art: body, Panel: lazy(() => import("./Body")),

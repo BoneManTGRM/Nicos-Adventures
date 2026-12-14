@@ -31,10 +31,15 @@ export default function NicoLabs({ es }: { es: boolean }) {
   const [active, setActive] = useState<Workshop | null>(linkedWorkshop);
   const [lesson,setLesson]=useState(()=>linkedLesson(active));
   const [topic, setTopic] = useState<Topic>("all");
-  const [teaching, setTeaching] = useState(lesson>1);
+  const [teaching, setTeaching] = useState(lesson>1&&active?.id!=="blackhole");
   const visible = workshops.filter(item => topic === "all" || topic === item.topic);
   const heading = useRef<HTMLHeadingElement>(null);
   const lastCard = useRef<string | null>(null);
+  function selectLesson(n:number){
+    updateLesson(n);
+    setLesson(n);
+    if(active?.id!=="blackhole")setTeaching(true);
+  }
   function show(next: Workshop | null) {
     const url = new URL(window.location.href);
     setLesson(1);
@@ -62,7 +67,7 @@ export default function NicoLabs({ es }: { es: boolean }) {
       if (active) lastCard.current="lab-"+active.id;
       const next=linkedWorkshop(), n=linkedLesson(next);
       setLesson(n);
-      setTeaching(n>1);
+      setTeaching(n>1&&next?.id!=="blackhole");
       setActive(next);
     }
     window.addEventListener("popstate",follow);
@@ -123,13 +128,15 @@ export default function NicoLabs({ es }: { es: boolean }) {
           {es ? "Clase" : "Class"}
         </button>
       </div>
-      <LessonPicker lab={active.id} lesson={lesson} es={es} onChange={n=>{updateLesson(n);setLesson(n);setTeaching(true);}}/>
+      <LessonPicker lab={active.id} lesson={lesson} es={es} onChange={selectLesson}/>
       {teaching && <Suspense fallback={<p role="status">{es ? "Preparando…" : "Getting ready…"}</p>}>
         <Classroom key={lesson} lesson={lesson} id={active.id} title={active.title[lang]} es={es} />
       </Suspense>}
       <div className="nl-desk">
         <Suspense fallback={<p role="status">{es ? "Abriendo el taller…" : "Opening the workshop…"}</p>}>
-          <active.Panel es={es} {...(active.id==="creature"?{lesson,key:lesson}:{})} />
+          {active.id==="blackhole"
+            ? <active.Panel es={es} lesson={lesson} onLesson={selectLesson}/>
+            : <active.Panel es={es} {...(active.id==="creature"?{lesson,key:lesson}:{})} />}
         </Suspense>
       </div>
       <aside className="nl-pair">
