@@ -4,6 +4,7 @@ import {drawClocks, drawRadius, drawTrail, starChart} from "./blackHoleMaps";
 import {clockRatio, horizonKm, lightPath, lightPresets, starPath, starPresets} from "./blackHolePhysics";
 import {narration} from "./blackHoleNarration";
 import {lessonTitle} from "../school/course";
+import {ExplorerCard, readDiscoveries, rememberDiscoveries} from "./BlackHoleCard";
 import "./blackHole.css";
 
 const icons={
@@ -232,8 +233,10 @@ function Activity({mode,lesson,es,t}:{mode:Mode;lesson:number;es:boolean;t:Trans
   </div>;
 }
 
-function Checkpoint({mode,t,next,solved,pass}:{mode:Mode;t:Translate;next:()=>void;solved:boolean;pass:()=>void}){
+function Checkpoint({mode,t,next,solved,pass,total}:{total:number;mode:Mode;t:Translate;next:()=>void;solved:boolean;pass:()=>void}){
   const [miss,setMiss]=useState<number>();
+  const [again,setAgain]=useState(false);
+  const done=solved&&!again;
   const [prompt,options,answer,hint,why]={
     size:[t("Double the mass. What happens to the radius?","Duplica la masa. ¿Qué pasa con el radio?"),
       [t("It doubles","Se duplica"),t("It stays the same","Queda igual")],0,
@@ -257,17 +260,30 @@ function Checkpoint({mode,t,next,solved,pass}:{mode:Mode;t:Translate;next:()=>vo
       t("At the closest setting, about 3 seconds pass for every 10 far away.","En la posición más cercana pasan unos 3 segundos por cada 10 del reloj lejano.")]
   }[mode] as [string,string[],number,string,string];
   return <section className="bh-challenge">
-    <h3>{solved?t("✓ You figured it out!","✓ ¡Lo descubriste!"):prompt}</h3>
-    {solved?<><p role="status">{why}</p><button type="button" data-bh-next onClick={next}>
-      {mode==="time"?t("Back to size","Volver al tamaño"):t("Next experiment","Siguiente experimento")}<Icon name="next"/></button></>:
-      <><div>{options.map((o,i)=><button key={i} type="button" data-bh-answer={i} aria-pressed={i===miss} onClick={()=>i===answer?pass():setMiss(i)}>{o}</button>)}</div>
+    <header className="bh-badge-line">
+      <strong data-bh-progress>{total}/5</strong>
+      {total===5?t("Explorer card unlocked","Tarjeta desbloqueada"):t("Solve five to earn a card","Resuelve cinco y gana una tarjeta")}
+    </header>
+    <h3>{done?t("✓ You figured it out!","✓ ¡Lo descubriste!"):prompt}</h3>
+    {done?<><p role="status">{why}</p><button type="button" data-bh-next onClick={next}>
+      {mode==="time"?t("Back to size","Volver al tamaño"):t("Next experiment","Siguiente experimento")}<Icon name="next"/></button>
+        <button type="button" className="bh-retry" onClick={()=>{setMiss(undefined);setAgain(true)}}>{t("Ask me again","Pregúntame de nuevo")}</button></>:
+      <><div>{options.map((o,i)=><button key={i} type="button" data-bh-answer={i} aria-pressed={i===miss} onClick={()=>{if(i===answer){setAgain(false);pass()}else setMiss(i)}}>{o}</button>)}</div>
         {miss!==undefined&&<p role="status">{hint}</p>}</>}
   </section>;
 }
 
 export default function BlackHole({es,lesson=1,onLesson}:{es:boolean;lesson?:number;onLesson?:(n:number)=>void}){
   const t:Translate=(en,mx)=>es?mx:en;
-  const [solved,setSolved]=useState<number[]>([]);
+  const [solved,setSolved]=useState<number[]>(()=>onLesson?readDiscoveries():[]);
+  const [fresh,setFresh]=useState(false);
+  function pass(){
+    if(solved.includes(lesson))return;
+    const discoveries=[...solved,lesson];
+    rememberDiscoveries(discoveries);
+    setSolved(discoveries);
+    if(discoveries.length===topics.length)setFresh(true);
+  }
   const lab=useRef<HTMLDivElement>(null);
   const mode=topics[lesson-1][0];
   function next(){
@@ -287,8 +303,9 @@ export default function BlackHole({es,lesson=1,onLesson}:{es:boolean;lesson?:num
     <div className="bh-bottom">
       <Listen key={mode+es} es={es} lesson={lesson}/>
       {onLesson&&<Checkpoint key={mode} t={t} mode={mode} next={next} solved={solved.includes(lesson)}
-        pass={()=>setSolved(list=>[...list,lesson])}/>}
+        pass={pass} total={solved.length}/>}
     </div>
+    {onLesson&&solved.length===topics.length&&<ExplorerCard order={solved} es={es} fresh={fresh}/>}
     <details className="bh-about">
       <summary>{t("What does this model show?","¿Qué muestra este modelo?")}</summary>
       <p>{t("This is a simulation of a black hole that does not spin. One R is the distance from its center to the event horizon. Each Sun’s worth of mass adds about 3 km to that radius.",

@@ -1,5 +1,5 @@
 const LEGACY_CACHE_MARKER = "nicos-world-static-v22";
-const CACHE = "nicos-world-static-v134";
+const CACHE = "nicos-world-static-v135";
 const FISHING_DOCUMENT = "/games/starfall-anglers/";
 const GAME_DOCUMENTS = ["/school/", FISHING_DOCUMENT, "/games/apple-hollow/", "/games/tlalmanalco/", "/games/timberline-hunt/", "/games/luma-lagoon/", "/games/skullwing/", "/games/mascaras-del-volcan/", "/games/moonpaw/", "/games/nico-volcan-cup/"];
 const OFFLINE_ASSET_MANIFEST = "/offline-assets.json";
