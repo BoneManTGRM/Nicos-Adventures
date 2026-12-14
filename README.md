@@ -37,7 +37,7 @@ The same saved layered Nico is rendered in the persistent guide, Clubhouse heade
 
 See [`docs/NICO_LAYERED_WARDROBE.md`](docs/NICO_LAYERED_WARDROBE.md).
 
-### Nico Classroom
+### Nico’s Classroom
 
 Open [the teacher desk](https://nicos-world.com/school/) to find a bilingual lesson, choose a starting level, preview student practice, print a worksheet and separate answer key, or start a live class. Suggested SEP and Cambridge Primary connections are for planning. Teachers choose what fits their group. The dedicated school entry loads the chosen lab without installing the full game library.
 

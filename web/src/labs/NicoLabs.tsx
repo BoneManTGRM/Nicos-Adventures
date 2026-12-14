@@ -51,7 +51,7 @@ export default function NicoLabs({ es }: { es: boolean }) {
   if (!active) return (
     <section className="nl-directory">
     <div className="nl-school-nav">
-      <a href={"/school/?lang="+(es?"es-MX":"en")}><img src="/orbit.svg" width="37" height="37" alt=""/>{es?"Aula de Nico":"Nico Classroom"}</a>
+      <a href={"/school/?lang="+(es?"es-MX":"en")}><img src="/orbit.svg" width="37" height="37" alt=""/>{es?"Aula de Nico":"Nico’s Classroom"}</a>
       <a href={"/school/?join=&lang="+(es?"es-MX":"en")}>{es?"Entrar con código":"Join with code"} →</a>
     </div>
     <div className="nl-subjects" role="group" aria-label={es ? "Materias" : "Subjects"}>
