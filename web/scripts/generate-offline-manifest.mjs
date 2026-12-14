@@ -13,6 +13,7 @@ const atlasPaintings = new Set(readdirSync(path.join(root, "src/assets/atlas")).
 const bundleUrls = readdirSync(assets, { withFileTypes: true })
   .filter((entry) => entry.isFile() && (
     /\.(?:js|css|woff)$/.test(entry.name)
+    || (entry.name.startsWith("nl-voice-") && entry.name.endsWith(".mp3"))
     || (entry.name.endsWith(".webp") && atlasPaintings.has(entry.name.replace(/-[a-zA-Z0-9_-]{8}\.webp$/, "")))
     || /^(?:roost-|grove-|cover-|story-star-2-|garage-|kingdom-|unicorn-(?:turn|float|prance|rest)-v2).*\.webp$/.test(entry.name)
     || /^nico-(?:explorer-atlas|professions(?:-[a-z]+)?-atlas|librarian)-.*\.webp$/.test(entry.name)

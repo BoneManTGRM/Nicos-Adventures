@@ -52,7 +52,7 @@ const workshops = [
   {
     id: "reading", topic: "words", art: reading, Panel: lazy(() => import("./Reading")),
     title: ["Reading Corner", "Rincón de lectura"],
-    hint: ["Find clues in six stories.", "Busca pistas en seis cuentos."],
+    hint: ["Listen to six illustrated stories.", "Escucha seis cuentos ilustrados."],
     together: ["Read a story out loud. Ask your partner to point to the words that helped them answer a question.", "Lean un cuento en voz alta. Pídanle a su compañero que señale las palabras que le ayudaron a responder."],
   },
   {
@@ -100,13 +100,13 @@ const workshops = [
   {
     id: "map", topic: "science", art: map, Panel: lazy(() => import("./MapLab")),
     title: ["Map Explorer", "Explora el mapa"],
-    hint: ["Read a compass and trace a path.", "Usa la brújula y traza una ruta."],
+    hint: ["Trace routes across three maps.", "Traza rutas en tres mapas."],
     together: ["Give a friend directions without naming the destination. Compare your routes. Could you use fewer steps?", "Den indicaciones sin decir el destino. Comparen sus rutas. ¿Podrían usar menos pasos?"],
   },
   {
     id: "planet", topic: "science", art: planet, Panel: lazy(() => import("./Planet")),
     title: ["Planet Maker", "Crea planetas"],
-    hint: ["Move the oceans and add moons.", "Mueve los océanos y agrega lunas."],
+    hint: ["Shape six worlds, from lava to ice.", "Crea seis mundos de lava, hielo y más."],
     together: ["Pick an island. How high can you raise the sea before it disappears?",
       "Elijan una isla. ¿Cuánto puede subir el mar antes de que desaparezca?"],
   },

@@ -144,3 +144,16 @@
 @media (hover:hover) {
   .nl-camera button:not(:disabled):hover { border-color:#127c8a }
 }
+.nl-camera .nl-cam-row[hidden] { display:none }
+.nl-cam-frame[data-editing=true] canvas { cursor:crosshair }
+.nl-cam-brush { display:grid; gap:10px }
+.nl-cam-brush label { display:flex; justify-content:space-between; align-items:center; gap:8px }
+.nl-cam-brush input { flex:1; width:0; min-width:0; height:44px; margin:0; accent-color:#007567 }
+.nl-cam-brush b { font-variant-numeric:tabular-nums; width:3em }
+.nl-cam-brush [data-brush=reset],.nl-cam-brush [data-brush=done] { flex:1 }
+.nl-cam-brush [data-brush=done] { background:#ffcf59; border-color:var(--night); box-shadow:0 2px var(--night) }
+.nl-cam-depth button[aria-pressed=true], .nl-cam-brush [aria-pressed=true] {
+  background:#9deee2; border-color:var(--night); box-shadow:0 2px var(--night);
+}
+.nl-cam-depth button[aria-pressed=true]::before { content:"✓" }
+.nl-cam-depth [data-depth=brush] { background:#e2f3ff; border-color:#adcae1 }

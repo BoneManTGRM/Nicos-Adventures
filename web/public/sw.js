@@ -1,5 +1,5 @@
 const LEGACY_CACHE_MARKER = "nicos-world-static-v22";
-const CACHE = "nicos-world-static-v128";
+const CACHE = "nicos-world-static-v129";
 const FISHING_DOCUMENT = "/games/starfall-anglers/";
 const GAME_DOCUMENTS = [FISHING_DOCUMENT, "/games/apple-hollow/", "/games/tlalmanalco/", "/games/timberline-hunt/", "/games/luma-lagoon/", "/games/skullwing/", "/games/mascaras-del-volcan/", "/games/moonpaw/", "/games/nico-volcan-cup/"];
 const OFFLINE_ASSET_MANIFEST = "/offline-assets.json";
@@ -66,9 +66,9 @@ async function offlineDocument(path = "/index.html") {
   return new Response(await cached.arrayBuffer(), { status: cached.status, statusText: cached.statusText, headers });
 }
 
-// Safari uses byte ranges even for short inline videos. Build a range from
-// the complete precached movie, never replacing it with a partial response.
-async function fishingClip(request, path) {
+// Safari uses byte ranges for short videos and narrated stories. Build a range from
+// the complete precached media, never replacing it with a partial response.
+async function cachedMedia(request, path) {
   const cached = await caches.match(path);
   if (!cached || cached.status !== 200) return fetch(request);
   const range = request.headers.get("Range");
@@ -83,7 +83,7 @@ async function fishingClip(request, path) {
     return new Response(null, {status: 416, headers: {"Content-Range": `bytes */${size}`, "Accept-Ranges": "bytes"}});
   }
   return new Response(body.slice(start, end + 1), {status: 206, headers: {
-    "Content-Type": "video/mp4", "Accept-Ranges": "bytes",
+    "Content-Type": path.endsWith(".mp3") ? "audio/mpeg" : "video/mp4", "Accept-Ranges": "bytes",
     "Content-Range": `bytes ${start}-${end}/${size}`, "Content-Length": String(end - start + 1),
   }});
 }
@@ -92,8 +92,11 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
 
-  if (url.origin === self.location.origin && url.pathname.startsWith(FISHING_DOCUMENT+"clips/") && url.pathname.endsWith(".mp4")) {
-    event.respondWith(fishingClip(event.request, url.pathname));
+  if (url.origin === self.location.origin && (
+      (url.pathname.startsWith(FISHING_DOCUMENT+"clips/") && url.pathname.endsWith(".mp4")) ||
+      (url.pathname.startsWith("/assets/nl-voice-") && url.pathname.endsWith(".mp3"))
+  )) {
+    event.respondWith(cachedMedia(event.request, url.pathname));
     return;
   }
 
