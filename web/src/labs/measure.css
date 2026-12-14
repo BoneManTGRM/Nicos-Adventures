@@ -1,0 +1,34 @@
+.nl-measure { container-type:inline-size; color:#162642; font-weight:850 }
+.nm-layout,.nm-panel,.nm-work { display:grid; gap:15px; min-width:0; align-items:center }
+.nl-measure button {
+  background:white; color:#162642; border-radius:13px; border:2px solid #bed0dc; min-width:0;
+  font:inherit; line-height:1.2; padding:7px 5px; min-height:44px; touch-action:manipulation;
+}
+.nl-measure button[aria-pressed=true] { background:#89edda; border-color:#162642 }
+.nl-measure button:not(:disabled):active { transform:translateY(2px) }
+.nl-measure button:disabled { opacity:.5 }
+.nm-toolbar { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(0,1fr); gap:clamp(6px,2.5cqw,20px) }
+.nm-toolbar>div,.nm-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px }
+.nm-board { border-radius:22px; overflow:hidden; background:#162642; border:3px solid #162642 }
+.nm-ruler { display:block; width:100%; touch-action:none; cursor:ew-resize; user-select:none; -webkit-user-select:none }
+.nm-ruler:focus-visible { outline:6px solid #903bcc; outline-offset:-7px }
+.nm-reading { display:grid; padding:9px; grid-template-columns:56px minmax(0,1fr) 56px; text-align:center; align-items:center; color:#fff }
+.nm-reading output { font:800 clamp(1.7rem,4.4cqw,2.2rem)/1 var(--display); font-variant-numeric:tabular-nums }
+.nm-reading button { font-size:1.6rem; background:#95efe3; border:none; line-height:1 }
+.nm-pick { display:grid; gap:6px; grid-template-columns:repeat(4,minmax(0,1fr)) }
+.nm-pick button { display:grid; align-content:center; justify-items:center; gap:4px; min-height:70px; padding:6px 1px; font-size:clamp(.76rem,3.7cqw,1rem) }
+.nm-pick svg { width:min(90%,92px); height:auto; overflow:visible }
+.nm-note { display:grid; align-items:center; text-align:center; color:#143052; font-size:clamp(1rem,3cqw,1.18rem); line-height:1.25; min-height:4em; border-radius:16px; padding:9px; background:#e7edfc }
+.nm-note[data-correct=true] { background:#b5f4d9 }
+.nm-actions { gap:8px }
+.nm-actions button { min-height:49px; border-color:#162642; box-shadow:0 3px #162642 }
+.nm-actions button:first-child { background:#ffcf51 }
+.nm-panel p { margin:0; font-weight:750; font-size:.95rem; line-height:1.35; color:#3a4c6f }
+@container (max-width:370px) {
+  .nm-toolbar button { padding:6px 1px; font-size:.85rem }
+  .nm-actions button { font-size:.91rem }
+  .nm-panel,.nm-work,.nm-layout { gap:11px }
+}
+@container (min-width:730px) {
+  .nm-layout { grid-template-columns:minmax(0,1.55fr) minmax(310px,1fr); gap:3cqw }
+}

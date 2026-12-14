@@ -1,0 +1,49 @@
+.nl-nature {
+  container-type:inline-size;
+  color:#152743;
+  --deep:#152743;
+  --active:#8df1de;
+  --gold:#ffda5e;
+  font-weight:780;
+  line-height:1.28;
+}
+.nl-nature .nln-body { display:grid; gap:18px; max-width:560px; margin:auto; align-items:center }
+.nl-nature .nln-view, .nl-nature .nln-controls { display:grid; min-width:0; gap:10px }
+.nl-nature button {
+  font:inherit; font-size:clamp(.91rem,3.8cqw,1.04rem); font-weight:930; line-height:1.15;
+  background:#fff; color:var(--deep); box-shadow:0 2px #cdd9df; border:2px solid #ccd8df;
+  border-radius:14px; padding:6px; min-height:45px; min-width:0; touch-action:manipulation;
+}
+.nl-nature button[aria-pressed=true] { background:var(--active); border-color:var(--deep); box-shadow:0 2px var(--deep) }
+.nl-nature button.nln-gold { background:var(--gold); border-color:var(--deep); box-shadow:0 2px var(--deep) }
+.nl-nature button:hover { border-color:#0a726d }
+.nl-nature .nln-scene {
+  position:relative; border-radius:22px; border:3px solid var(--deep); overflow:hidden;
+  background:#aee4ff; box-shadow:0 4px #17254324;
+}
+.nl-nature .nln-scene>svg { display:block; width:100%; height:auto }
+.nl-nature .nln-choices { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:7px }
+.nl-nature .nln-heading { font:800 clamp(1.2rem,4.6cqw,1.55rem)/1.04 var(--display,sans-serif); margin:0 }
+.nl-nature .nln-note { padding:12px 14px; background:#dcf4f1; border-radius:16px; color:#103c4e }
+.nl-nature p { margin:0; font-size:clamp(.93rem,3.75cqw,1.03rem); font-weight:750; line-height:1.34 }
+.nl-nature .nln-note p { margin-top:4px }
+.nl-nature small { color:#3d5370; font-size:.86rem; font-weight:730; line-height:1.32 }
+.nl-nature .nln-label { margin:4px 0 -4px; font-weight:940; font-size:1rem }
+.nl-nature button.nln-point {
+  position:absolute; display:grid; place-items:center; padding:0;
+  width:max(44px,12%); aspect-ratio:1; min-height:44px; margin:0;
+  transform:translate(-50%,-50%); border:none; background:transparent; box-shadow:none;
+}
+.nl-nature .nln-point span {
+  color:white; background:var(--deep); display:grid; place-items:center;
+  width:64%; aspect-ratio:1; border-radius:50%; border:2px solid white;
+  box-shadow:0 2px 4px #0f164786; font-weight:1000; font-size:clamp(.93rem,3.85cqw,1.2rem);
+}
+.nl-nature .nln-point[aria-pressed=true] span {
+  color:var(--deep); background:var(--gold); border-color:var(--deep); width:76%;
+  box-shadow:0 0 0 3px #fffc,0 4px 8px #1114;
+}
+@container (min-width:710px) {
+  .nl-nature .nln-body { grid-template-columns:minmax(0,1.4fr) minmax(285px,1fr); max-width:none; gap:3cqw }
+  .nl-nature .nln-controls,.nl-nature .nln-view { gap:14px }
+}

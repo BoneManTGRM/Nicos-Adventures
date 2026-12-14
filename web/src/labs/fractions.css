@@ -1,0 +1,38 @@
+.nl-fractions { max-width:690px }
+.nf-table {
+  background:radial-gradient(ellipse at 50% 0,#376192,#1b3052 70%);
+  border:3px solid #152340; color:white; border-radius:23px;
+  box-shadow:0 3px #14223a33; padding:clamp(8px,2.6cqw,16px);
+}
+.nf-pizzas,.nf-controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); position:relative; gap:8px }
+.nf-pizzas { gap:7cqw }
+.nf-plate { display:block; margin:auto; width:100%; max-height:228px; touch-action:manipulation; overflow:visible }
+.nf-plate [role=button] { cursor:pointer; outline:0 }
+.nf-plate [role=button]:focus-visible .nf-focus { stroke:#9625e8; stroke-width:6 }
+.nf-sign {
+  position:absolute; top:38%; left:50%; transform:translate(-50%,-50%);
+  font:800 clamp(1.6rem,8cqw,2.2rem)/1 var(--display); color:#ffdf67;
+}
+.nl-fractions [data-plate=A] { --piece:#68d4ff; --plate:#d9f3ff }
+.nl-fractions [data-plate=B] { --piece:#ff9dd8; --plate:#ffe0f2 }
+.nf-label { display:flex; align-items:center; gap:8px; justify-content:center; font:800 clamp(1.45rem,6cqw,1.9rem)/1.1 var(--display); margin:4px 0 8px }
+.nf-label span,.nf-row b { display:grid; place-items:center; border-radius:50%; background:var(--piece); width:24px; height:24px; color:#162642; font:800 1.1rem/1 var(--display) }
+.nf-bars { display:grid; gap:6px; max-width:520px; margin:auto }
+.nf-row { display:flex; gap:8px; align-items:center }
+.nf-row div { flex:1; display:flex; background:#162642; gap:2px; padding:2px; border-radius:8px }
+.nf-row i { flex:1; height:clamp(18px,4cqw,25px); background:#445879; border-radius:3px; border:1px solid #9aacca }
+.nf-row i[data-full=true] { background:var(--piece); border-color:var(--piece) }
+.nf-controls > div { padding:7px; border-radius:16px; background:var(--plate); display:grid; gap:5px; min-width:0 }
+.nf-controls strong { font-size:clamp(.85rem,4.2cqw,1rem); font-weight:900; padding-top:2px }
+.nf-stepper { display:grid; grid-template-columns: 1fr 1fr 1fr; align-items:center; gap:1px; max-width:230px; margin:auto; width:100% }
+.nf-stepper button,.nf-stepper b { font-size:1.32rem; font-weight:900 }
+.nf-stepper button { padding:0; border-radius:12px }
+.nf-match { display:grid; grid-template-columns:minmax(135px,1.1fr) 1fr; gap:14px; align-items:center }
+.nf-choices { display:grid; gap:6px; grid-template-columns:repeat(3,minmax(0,1fr)) }
+.nf-choices button { padding-inline:2px }
+@media (hover:hover) {
+  .nf-plate [role=button]:hover .nf-focus { stroke:#398bf2; stroke-width:3 }
+}
+.nf-label strong { display:grid; font:800 clamp(1.17rem,4.7cqw,1.42rem)/1 var(--display); min-width:1.25em }
+.nf-label strong i { position:absolute; clip-path:inset(50%); width:1px; height:1px }
+.nf-label strong b { font:inherit; border-top:2px solid white; padding-top:1px }

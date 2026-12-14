@@ -1,0 +1,9 @@
+.nl-plants .nlb-labels { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
+.nl-plants .nlb-labels button:last-child { grid-column:1/-1 }
+.nl-plants .nlb-progress { display:flex; gap:6px }
+.nl-plants .nlb-progress b { flex:1; height:9px; background:#cad6df; border-radius:5px }
+.nl-plants .nlb-progress b[data-past=true] { background:#00806c }
+.nl-plants .nlb-check { background:#ffebbe; padding:10px 12px; border-radius:12px; color:#643718; font-weight:850 }
+@container (max-width:325px){
+  .nl-plants .nln-choices button { font-size:.84rem; padding:5px 3px }
+}

@@ -1,0 +1,27 @@
+.nl-water .nlw-menu { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
+.nl-water .nlw-menu button { display:flex; align-items:center; gap:6px; font-size:clamp(.8rem,3.9cqw,1rem); line-height:1.1; text-align:left }
+.nl-water .nlw-menu button span { border-radius:50%; padding:3px; min-width:23px; color:#fff; background:var(--deep); text-align:center }
+.nl-water .nlw-menu button[aria-pressed=true] span { color:var(--deep); background:var(--gold) }
+.nl-water .nlw-gauge { background:#e3f3fc; border-radius:14px; padding:9px 12px }
+.nl-water .nlw-gauge svg { display:block; width:100% }
+.nl-water .nlw-gauge div { display:flex; justify-content:space-between; margin-top:4px; color:#005e59 }
+.nl-water .nlw-gauge strong { font-size:clamp(.87rem,4cqw,1.02rem); font-weight:950 }
+.nl-water .nlw-gauge strong+strong { color:#074da2 }
+.nl-water .nlw-rain { animation:nlw-rain .9s linear infinite }
+.nl-water .nlw-up { animation:nlw-rise 1.45s ease-in-out infinite }
+.nl-water[data-hot=false] .nlw-up { animation-duration:3.2s }
+.nl-water .nlw-flow { animation:nlw-flow 1.2s linear infinite }
+.nl-water .nlw-sink { animation:nlw-sink 1.2s linear infinite }
+.nl-water[data-paused=true] .nln-scene path { animation-play-state:paused }
+@keyframes nlw-rain { from { transform:translate(4px,-11px) } to { transform:translate(-10px,27px) } }
+@keyframes nlw-rise { 50% { transform:translateY(-16px) } }
+@keyframes nlw-flow { to { stroke-dashoffset:-44 } }
+@keyframes nlw-sink { to { stroke-dashoffset:-23 } }
+@media (prefers-reduced-motion:reduce) {
+  .nl-water .nln-scene path { animation:none }
+  .nl-water .nlw-pause { display:none }
+}
+@container (max-width:325px) {
+  .nl-water .nlw-menu button { padding:4px; font-size:.77rem; gap:4px }
+  .nl-water .nlw-menu button span { min-width:19px }
+}
