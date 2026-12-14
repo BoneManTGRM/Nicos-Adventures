@@ -1,27 +1,50 @@
-.nl-map {display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);align-items:center;gap:clamp(16px,3vw,32px);font-weight:850}
-.nmap-view,.nmap-panel {display:grid;gap:11px;min-width:0}
-.nmap-town {position:relative}
-.nmap-town svg {display:block;width:100%;height:auto}
-.nmap-here {display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:space-between;font-size:1rem}
-.nmap-here strong {font:800 1.22rem/1.1 var(--display);color:#224ac1}
-.nmap-cells {position:absolute;inset:5.556% 1.852% 1.852% 5.556%;display:grid;grid-template-columns:repeat(5,1fr)}
-.nmap-cells button {background:transparent;border-radius:10%;padding:0}
-.nmap-cells button:hover {box-shadow:inset 0 0 0 3px #ffffffaa}
-.nmap-view p {font-size:.93rem;line-height:1.23;margin:0;color:#405571}
-.nmap-pad {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:5px;width:100%;max-width:365px;margin:auto}
-.nmap-pad svg {grid-area:2/2;max-width:68px;margin:auto;width:100%}
-.nmap-pad [data-move=north] {grid-area:1/2}
-.nmap-pad [data-move=west] {grid-area:2/1}
-.nmap-pad [data-move=east] {grid-area:2/3}
-.nmap-pad [data-move=south] {grid-area:3/2}
-.nmap-actions {display:grid;gap:8px;grid-template-columns:1fr 1fr}
-.nmap-panel label {display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
-.nmap-panel button,.nmap-panel select {font:inherit;min-height:45px;padding:6px 8px;background:white;color:#172a4b;border:2px solid #a3b9c7;border-radius:13px;touch-action:manipulation}
-.nmap-panel select {min-width:0;flex:1 0 auto;max-width:100%}
-.nmap-panel button:disabled {opacity:.44}
-.nmap-pad button {background:#9eece0;border-color:#142b4b;box-shadow:0 3px #142b4b;line-height:1.16}
-.nmap-pad span {display:block;font-size:1.65rem;font-weight:bold;line-height:1}
-.nmap-guide {text-align:center}
-.nmap-guide button,.nmap-guide b {display:block;background:#ffdd78;border-radius:14px;width:100%;border-color:#142b4b;min-height:46px;padding:10px}
-.nmap-guide b {background:#aff2d1}
-@media(max-width:760px){.nl-map {grid-template-columns:minmax(0,1fr);max-width:470px;margin:auto;gap:12px}.nmap-view,.nmap-panel {gap:7px}.nmap-pad button{padding:4px 1px;font-size:.94rem}.nmap-pad span{font-size:1.35rem}}
+.nl-map{color:#142947;font-weight:850;line-height:1.2}
+.nl-map :is(button,select){min-width:0;cursor:pointer;font:inherit;color:inherit;border-radius:13px;border:2px solid #abbdd0;background:white;min-height:44px;padding:6px;touch-action:manipulation}
+.nl-map button:disabled{opacity:.48;cursor:default}
+.nl-map button:enabled:hover{border-color:#057769}
+.nmap-switch {display:flex;gap:6px;margin:0 0 12px}
+.nmap-switch button{flex:1;display:flex;gap:8px;align-items:center;justify-content:center;line-height:1.12}
+.nmap-switch button[aria-pressed=true]{color:white;background:#172a47;border-color:#172a47}
+.nmap-switch img{width:46px;height:34px;border-radius:8px;object-fit:cover;flex:none}
+.nmap-layout{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);align-items:center;gap:clamp(16px,3vw,32px)}
+.nmap-view,.nmap-panel{display:grid;gap:11px;min-width:0}
+.nmap-town{position:relative;background:#172a47;border-radius:18px}
+.nmap-town svg{display:block;width:100%;height:auto}
+.nmap-here{display:flex;flex-wrap:wrap;gap:3px 10px;align-items:center;justify-content:space-between;font-size:.96rem}
+.nmap-here strong{font:800 clamp(1.06rem,2vw,1.3rem)/1.06 var(--display);color:#2149b8}
+.nmap-cells{position:absolute;left:6.11111%;top:6.11111%;width:92.59259%;height:92.59259%;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);user-select:none;-webkit-touch-callout:none}
+.nmap-cells button{background:transparent;border-radius:10%;padding:0;border:none;min-height:0;-webkit-tap-highlight-color:transparent}
+.nmap-cells button[aria-current=location]{touch-action:none;cursor:grab}
+.nmap-cells button:is(:hover,:focus-visible){box-shadow:inset 0 0 0 3px #fffe}
+.nmap-view p{font-size:.91rem;line-height:1.27;margin:0;color:#405571}
+.nmap-cursor{filter:drop-shadow(0 3px 3px #13204499)}
+@media(prefers-reduced-motion:no-preference){.nmap-cursor{transition:transform .16s ease-out}}
+.nmap-pad,.nmap-actions,.nmap-start,.nmap-guide{display:grid;gap:7px}
+.nmap-pad{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:4px}
+.nmap-pad button{background:#aaf3e9;border-color:#142b4b;box-shadow:0 3px #142b4b;display:grid;gap:3px;justify-items:center;padding:6px 0}
+.nmap-pad button:enabled:active{transform:translateY(2px);box-shadow:0 1px #142b4b}
+.nmap-actions{grid-template-columns:.85fr 1fr 1.2fr;font-size:clamp(.85rem,2vw,1rem)}
+.nmap-actions button{padding:3px}
+.nmap-actions [aria-pressed=true]{background:#e2edff;border-color:#7193d7}
+.nmap-start{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+.nmap-goal{display:flex;align-items:center;gap:8px;padding:9px;background:#e6ebf6;border-radius:18px}
+.nmap-preview{width:clamp(54px,16vw,78px);aspect-ratio:1;border:2px solid #17304b;flex:none;background-size:500%;border-radius:14px}
+.nmap-panel label{display:grid;min-width:0;flex:1;gap:4px;font-weight:900}
+.nmap-panel select{width:100%;max-width:100%;font-size:1rem;background:white;color:#172a47}
+.nmap-guide{grid-template-columns:1fr 1.15fr;}
+.nmap-guide button{background:#ffdd78;border-color:#142b4b;min-height:46px}
+.nmap-guide [data-travel]{background:#162b4b;color:white}
+.nmap-guide strong{grid-column:1/-1;display:block;text-align:center;border-radius:13px;padding:11px 7px;background:#c3f7ea}
+.nmap-panel [data-trip]{text-align:left;background:#edf1ff;border:2px solid #b4bfeb;color:#243c7a;display:grid;gap:6px;padding:12px}
+.nmap-panel [data-trip][aria-pressed=true]{background:#ffefbe;color:#3b2d14;border-color:#e8bd53}
+.nmap-panel small{font-size:.94rem}
+@media(max-width:780px){
+ .nl-map{max-width:530px;margin-inline:auto}
+ .nmap-layout{grid-template-columns:minmax(0,1fr);gap:11px}
+ .nmap-view,.nmap-panel{gap:8px}
+ .nmap-switch button{gap:5px;font-size:.92rem;padding:4px 1px}
+ .nmap-switch img{width:29px;height:29px;border-radius:7px}
+ .nmap-pad button{padding:5px 0;font-size:.93rem}
+ .nmap-guide button,.nmap-actions button{font-size:.91rem}
+}
+@media(max-width:379px){.nmap-switch img{display:none}.nmap-actions button{font-size:.8rem}.nmap-here span{font-size:.84rem}.nmap-guide button{padding:4px 1px}}
