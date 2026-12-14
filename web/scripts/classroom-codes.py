@@ -2,6 +2,7 @@
 import base64
 import re
 from pathlib import Path
+
 import segno
 
 labs = Path(__file__).resolve().parent.parent / 'src/labs'
