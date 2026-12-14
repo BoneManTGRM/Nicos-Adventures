@@ -37,9 +37,19 @@ The same saved layered Nico is rendered in the persistent guide, Clubhouse heade
 
 See [`docs/NICO_LAYERED_WARDROBE.md`](docs/NICO_LAYERED_WARDROBE.md).
 
+### Nico Classroom
+
+Open [the teacher desk](https://nicos-world.com/school/) to find a bilingual lesson, choose a starting level, preview student practice, print a worksheet and separate answer key, or start a live class. Suggested SEP and Cambridge Primary connections are for planning. Teachers choose what fits their group. The dedicated school entry loads the chosen lab without installing the full game library.
+
+- [Join a class](https://nicos-world.com/school/?join=) with a QR or the eight-character code. Students get numbered seats. Keep the teacher tab open and project the QR-only view while students join. A room accepts up to 60 seats and expires two hours after creation. Pause new entries, review progress or download a CSV before ending the room.
+- Quick checks draw from 150 bilingual questions. The next question responds to the previous choice and any hint. Paper copies keep a fixed order and their own matching key. These are low-stakes checks. The browser can inspect the answer bank. Open-ended writing, pronunciation and oral reading still need a person to review them.
+- To make a weekly family report, open a completed seat and pick a consistent local book number for that learner. A seat depends on join order. Book numbers are chosen by the teacher. Saved results stay in the browser until cleared and are visible to other users of that browser. Use a private teacher device. Print a report to share it. The take-home QR opens practice without sending scores.
+- Independent practice works without a class server. The school service worker caches visited lessons on supported browsers. Live joining and answer delivery need a connection. Retry unsent answers before closing a tab.
+- Explore [the periodic table](https://nicos-world.com/school/?do=periodic) with 118 elements, electron shells, molecule models, phase transitions and a buoyancy experiment. Other new lessons cover the human body, geography, history, science experiments, microscope slides, reading fluency, English, writing and shopping in two currencies.
+
 ### Nico Labs
 
-Open **Nico Labs** from the World Map, the Create menu, the Destination guide, or [the direct link](https://nicos-world.com/?play=nico-labs). Filter the 20 English and Mexican Spanish workshops by subject. In any workshop, select **Class / Clase** for a student activity sheet to print, separate teacher notes and a QR code for that lesson in the selected language.
+Open **Nico Labs** from the World Map, the Create menu, the Destination guide, or [the direct link](https://nicos-world.com/?play=nico-labs). Filter the 30 English and Mexican Spanish workshops by subject. In any workshop, select **Class / Clase** for a student activity sheet to print, separate teacher notes and a QR code for that lesson in the selected language.
 
 - [Moon phases](https://nicos-world.com/?play=nico-labs&lab=moon) lets students compare eight phases, change hemispheres, and print a monthly chart and observation log. The chart estimates the phase at local noon. Actual visibility and the Moon's tilt depend on location, time and weather.
 - [Clock](https://nicos-world.com/?play=nico-labs&lab=clock) links the hour and minute hands, digital time and elapsed time. [Calendar](https://nicos-world.com/?play=nico-labs&lab=calendar) explores weekdays, leap years and counting days between dates.
@@ -147,7 +157,7 @@ The web build runs Cloudflare routing validation, release-contract validation, s
 
 ## Production deployment
 
-Production uses a **Cloudflare Worker with static assets**, not a child-data backend.
+Production uses a **Cloudflare Worker with static assets** and one short-lived Durable Object per live class. The main app and independent practice need no account.
 
 ```text
 Production branch: main

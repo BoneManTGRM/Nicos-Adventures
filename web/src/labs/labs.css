@@ -93,3 +93,9 @@
   .nl-top h2 {grid-row:2;grid-column:1/-1;font-size:1.64rem}
   .nl-back {justify-self:start}
 }
+.nl-school-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(105deg,#302569,#153963);border:1px solid #746fbe;padding:9px 14px;border-radius:18px;margin-bottom:16px}
+.nl-school-nav a{display:flex;gap:9px;align-items:center;min-height:46px;color:white;font:800 1.46rem/1.04 var(--display);text-decoration:none}
+.nl-school-nav a+a{background:#ffe181;color:#172445;font:900 1rem/1.15 Nunito,sans-serif;border-radius:12px;padding:7px 12px;text-align:center}
+.nl-assign{display:inline-flex;color:#1746a3;font-weight:900;align-items:center;min-height:44px}
+.nl-subjects{grid-template-columns:repeat(7,minmax(0,1fr))}
+@media(max-width:760px){.nl-subjects{display:flex;flex-wrap:wrap;gap:5px}.nl-subjects button{flex:1 1 22%;padding:5px 2px;font-size:.88rem}.nl-school-nav{padding:7px 9px}.nl-school-nav a{font-size:1.14rem}.nl-school-nav a+a{font-size:.87rem}.nl-school-nav img{width:29px}}

@@ -1,13 +1,13 @@
 # Nico's World deployment
 
-The primary production deployment is a **Cloudflare Worker with static assets**. The React PWA remains a fully static site; the Worker only serves `web/dist` and provides SPA routing.
+The primary production deployment is a **Cloudflare Worker with static assets**. The React PWA and classroom use static files from `web/dist`. A single same-origin endpoint handles optional live rooms.
 
 ## Required runtime
 
 - Node.js `22.12.0` or newer
 - npm from the committed lockfiles
 - no runtime secrets
-- no database, account service, analytics, or child-data API
+- `CLASSROOMS` binding to the SQLite-backed `Classroom` Durable Object and migration in `wrangler.jsonc` for live rooms
 
 The repository includes `.node-version` and `.nvmrc` files so Cloudflare and local tools select the supported Node release.
 
@@ -59,7 +59,16 @@ The PWA service worker uses an explicit release cache version. When the version 
 
 After a successful production deployment, mobile Safari users may need to close all Nico's World tabs and reopen the site so the new service worker can take control.
 
+## Classroom checks
+
+With a production build in place, run `npx wrangler dev --local` from the repository root. In another terminal, run `node web/scripts/test-school.mjs`. The rehearsal uses localhost only. It covers permissions, locking, 60 concurrent joins, answer validation, 180 updates, the room limit and deletion.
+
+Use `/school/` to create a class and a different browser context for its student link. Confirm the teacher sees the result, switch to projector mode and ensure individual results disappear. End the room and verify the student link no longer accepts joins. The school service worker has its own scope, never caches API calls and retains only public static assets.
+
 ## Privacy boundary
+
+For an optional live check, `POST /api/school` stores a lesson plan, room lifetime, random access tokens, numbered seats, choices and hint flags in one room. Access ends at two hours or on teacher deletion. An alarm clears expired state. The room code grants entry while open. The original teacher tab holds a separate access token. The endpoint accepts no open-ended submissions. The transient traffic limiter counts requests by network address in memory. The teacher can explicitly export or save results locally. Saved reports have separate deletion controls and survive room closure.
+
 
 The deployed static site does not upload profiles, questions, artwork, or videos. Browser profiles and lightweight movie project metadata remain local. Showtime video blobs exist only in the current browser session until the user downloads them.
 

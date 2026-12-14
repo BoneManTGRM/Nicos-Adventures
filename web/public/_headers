@@ -54,3 +54,6 @@
 
 /games/tlalmanalco/*
   Cache-Control: public, max-age=0, must-revalidate, no-transform
+
+/school/*
+  Cache-Control: public, max-age=0, must-revalidate, no-transform

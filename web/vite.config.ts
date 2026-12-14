@@ -31,7 +31,7 @@ export default defineConfig({
   },
   build: {
     rolldownOptions: {
-      input: {index: "index.html", tlalmanalco: "games/tlalmanalco/index.html"},
+      input: {index: "index.html", school: "school/index.html", tlalmanalco: "games/tlalmanalco/index.html"},
     },
     sourcemap: true
   }

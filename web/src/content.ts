@@ -24,8 +24,8 @@ export const UI_COPY = {
   parent: { en: "Parent", "es-MX": "Adultos" },
   localSave: { en: "Saved on this device", "es-MX": "Guardado en este dispositivo" },
   localOnly: {
-    en: "No account or server is used. This profile stays in this browser.",
-    "es-MX": "No se usa cuenta ni servidor. Este perfil se queda en este navegador.",
+    en: "No account needed. This profile stays in this browser.",
+    "es-MX": "No necesitas cuenta. Este perfil se queda en este navegador.",
   },
   player: { en: "Player", "es-MX": "Jugador" },
   language: { en: "Language", "es-MX": "Idioma" },
