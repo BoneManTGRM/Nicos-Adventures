@@ -6,6 +6,7 @@ import { workshops } from "../labs/workshops";
 import { bank } from "./bank";
 import { lessonCount, lessonParam, lessonTitle, modules, questionsFor, stepsFor, titlesFor } from "./course";
 import { paperItems, question, score, validPlan, type Picked, type Plan } from "./model";
+import { blackholeWhy } from "./modules/blackhole";
 
 const labs = workshops.map(({ id }) => id);
 const plans = labs.flatMap(lab => Array.from({ length: lessonCount(lab) }, (_, i) => ({ lab, lesson: i + 1 })));
@@ -14,7 +15,7 @@ const base: Plan = { lab: "periodic", es: false, count: 5, level: 1, seed: 4101 
 describe("School course", () => {
   it("publishes five numbered lessons per lab in both languages", () => {
     expect(Object.keys(modules).sort()).toEqual([...labs].sort());
-    expect(plans).toHaveLength(150);
+    expect(plans).toHaveLength(155);
     for (const lab of labs) {
       expect(lessonCount(lab), lab).toBe(5);
       for (const es of [false, true]) {
@@ -88,6 +89,25 @@ describe("School course", () => {
         expect(new Set(prompts).size, label).toBe(5);
       }
     }
+  });
+
+  it("gives each black hole answer a bilingual explanation keyed by its original question ID", () => {
+    const seen = new Set<string>();
+    for (const es of [false, true]) for (const lesson of [undefined, 2, 3, 4, 5]) {
+      const plan: Plan = { ...base, lab: "blackhole", lesson, es, level: 2 };
+      const answers: Picked[] = [];
+      for (let turn = 0; turn < plan.count; turn++) {
+        const q = score(plan, answers).next!;
+        answers.push({ choice: turn % 2 ? q.correct : (q.correct + 1) % 3, hint: false });
+        const item = score(plan, answers).items[turn];
+        const why = blackholeWhy(lesson, item.id, es);
+        expect(why, item.prompt).toMatch(/^[^~|]+[.!?]$/);
+        if (lesson === undefined) expect(why).toBe(blackholeWhy(1, item.id, es));
+        if (lesson === 5 && item.id === 2) expect(why).toContain(es ? "3 segundos" : "3 seconds");
+        seen.add(why);
+      }
+    }
+    expect(seen.size).toBe(50);
   });
 
   it("keeps the printed and adaptive answer keys aligned for every lesson", () => {
