@@ -4,6 +4,27 @@
   "compatibility_date": "2026-08-01",
   "assets": {
     "directory": "./web/dist",
-    "not_found_handling": "single-page-application"
-  }
+    "not_found_handling": "single-page-application",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/school"
+    ]
+  },
+  "main": "worker/index.ts",
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "CLASSROOMS",
+        "class_name": "Classroom"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "school-v1",
+      "new_sqlite_classes": [
+        "Classroom"
+      ]
+    }
+  ]
 }

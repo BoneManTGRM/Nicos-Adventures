@@ -1,10 +1,10 @@
-import { useAppStore } from "../app/AppStoreContext";
+import { useSpeechSetting } from "../app/AppStoreContext";
 import { useNarration, type Narrator } from "../nico/Narration";
 import "./words.css";
 
 export function useReader(es:boolean) {
-  const { profile } = useAppStore();
-  return useNarration(es ? "es-MX" : "en", profile.nico.speechEnabled);
+  const enabled = useSpeechSetting();
+  return useNarration(es ? "es-MX" : "en", enabled);
 }
 
 export function Listen({es,reader,lines}:{es:boolean;reader:Narrator;lines:string[]}){

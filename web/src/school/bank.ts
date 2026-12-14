@@ -1,0 +1,186 @@
+import type {LabId} from "../labs/workshops";
+
+// Four columns per row: prompt, correct answer, two distractors. A tilde separates
+// translations. The order shown to children is permuted for each question.
+export const bank:Record<LabId,string[]>={
+ periodic:[
+  "Find oxygen. What is its symbol?~Busca oxígeno. ¿Cuál es su símbolo?|O|H|C",
+  "Which element is number 1?~¿Qué elemento es el número 1?|Hydrogen~Hidrógeno|Carbon~Carbono|Oxygen~Oxígeno",
+  "How many H atoms are in H₂O?~¿Cuántos átomos de H hay en H₂O?|2|1|3",
+  "Carbon has atomic number 6. How many protons does it have?~El número atómico del carbono es 6. ¿Cuántos protones tiene?|6|3|12",
+  "How many atoms in total are in two CO₂ molecules?~¿Cuántos átomos hay en total en dos moléculas de CO₂?|6|4|2"],
+ body:[
+  "What pumps blood?~¿Qué bombea la sangre?|Heart~Corazón|Skull~Cráneo|Lungs~Pulmones",
+  "Which organs help you breathe?~¿Qué órganos te ayudan a respirar?|Lungs~Pulmones|Eyes~Ojos|Ears~Orejas",
+  "What protects your brain?~¿Qué protege tu cerebro?|Skull~Cráneo|Ribs~Costillas|Spine~Columna",
+  "What helps bend your elbow?~¿Qué ayuda a doblar el codo?|Biceps~Bíceps|Heart~Corazón|Kneecap~Rótula",
+  "What carries oxygen from the lungs to your muscles?~¿Qué lleva oxígeno de los pulmones a los músculos?|Blood~Sangre|Air in your mouth~Aire en la boca|Bones~Huesos"],
+ globe:[
+  "Which is a country?~¿Cuál es un país?|Mexico~México|Africa~África|Pacific~Pacífico",
+  "What is Mexico’s capital?~¿Cuál es la capital de México?|Mexico City~Ciudad de México|Puebla|Monterrey",
+  "Which continent includes Mexico?~¿En qué región está México?|North America~América del Norte|Asia|Europe~Europa",
+  "What is the capital of Japan?~¿Cuál es la capital de Japón?|Tokyo~Tokio|Seoul~Seúl|Paris~París",
+  "Which capital is south of the equator?~¿Qué capital está al sur del ecuador?|Buenos Aires|Tokyo~Tokio|Madrid"],
+ science:[
+  "Which can attract an iron clip?~¿Qué puede atraer un clip de hierro?|Magnet~Imán|Glass~Vidrio|Paper~Papel",
+  "A bulb and battery need which path to light up?~¿Qué camino necesita un foco con pila para encender?|Closed circuit~Circuito cerrado|Open circuit~Circuito abierto|No wires~Sin cables",
+  "Which poles repel?~¿Qué polos se repelen?|North and north~Norte y norte|North and south~Norte y sur|South and north~Sur y norte",
+  "What does a mirror do with light?~¿Qué hace un espejo con la luz?|Reflects it~La refleja|Freezes it~La congela|Creates it~La crea",
+  "Two equal weights sit on opposite sides of a seesaw. Which side tips down?~Dos pesos iguales están en lados opuestos de un subibaja. ¿Qué lado baja?|Farther from the pivot~El más alejado del apoyo|Closer to the pivot~El más cercano|Always the left~Siempre el izquierdo"],
+ microscope:[
+  "What lets us see tiny details?~¿Qué nos permite ver detalles diminutos?|Microscope~Microscopio|Compass~Brújula|Clock~Reloj",
+  "Which sample shows woven threads?~¿Qué muestra tiene hilos tejidos?|Cloth~Tela|Leaf~Hoja|Wing~Ala",
+  "Which sample has tiny scales?~¿Qué muestra tiene escamas diminutas?|Butterfly wing~Ala de mariposa|Woven cloth~Tela|Plant stem~Tallo",
+  "Zoom from 1× to 4×. What happens?~Cambia de 1× a 4×. ¿Qué pasa?|Details look bigger~Los detalles se ven más grandes|Sample grows~Crece la muestra|Details shrink~Se ven más pequeños",
+  "A magnified picture is blurry. What should you adjust?~La imagen ampliada está borrosa. ¿Qué ajustas?|Focus~Enfoque|The date~La fecha|The label~La etiqueta"],
+ fluency:[
+  "Which mark often signals a full stop?~¿Qué signo suele indicar el fin de una oración?|Period~Punto|Comma~Coma|Hyphen~Guion",
+  "What can help listeners follow a story?~¿Qué ayuda a seguir un cuento?|Clear pauses~Pausas claras|Skipping words~Saltar palabras|Always rushing~Correr siempre",
+  "You read 30 words and missed 2. How many were correct?~Leíste 30 palabras y fallaste 2. ¿Cuántas fueron correctas?|28|32|15",
+  "A line does not make sense. What can you do?~Una frase no tiene sentido. ¿Qué puedes hacer?|Reread it~Volver a leerla|Ignore every verb~Ignorar los verbos|Skip the ending~Saltar el final",
+  "20 correct words in 30 seconds. How many per minute at this pace?~20 palabras correctas en 30 segundos. ¿Cuántas por minuto al mismo ritmo?|40|20|60"],
+ english:[
+  "Which word means arena?~¿Cómo se dice arena en inglés?|sand|song|moon",
+  "Which word means canción?~¿Cómo se dice canción en inglés?|song|rock|wave",
+  "Which word means ola?~¿Cómo se dice ola en inglés?|wave|sand|rock",
+  "Complete the sentence. I can sing a ___.~Completa la oración. I can sing a ___.|song|sand|rock",
+  "Which sentence has a past tense verb?~¿Qué oración tiene un verbo en pasado?|The cat sang.|The cat sings.|The cat will sing."],
+ money:[
+  "Which price is lower?~¿Qué precio es menor?|$7|$12|$20",
+  "You have $10. Spend $7. What is left?~Tienes $10. Gastas $7. ¿Qué queda?|$3|$17|$7",
+  "Apple $7 and juice $12. Total?~Manzana $7 y jugo $12. ¿Total?|$19|$18|$21",
+  "You pay $20 for a $12 juice. Change?~Pagas $20 por un jugo de $12. ¿Cambio?|$8|$32|$12",
+  "Two apples at $7 each and one $12 juice. Change from $30?~Dos manzanas de $7 y un jugo de $12. ¿Cambio de $30?|$4|$11|$6"],
+ writing:[
+  "Which is a capital letter?~¿Cuál es una letra mayúscula?|A|b|c",
+  "Which begins with a capital letter?~¿Cuál empieza con mayúscula?|Milo|milo|miLo",
+  "Which asks a question?~¿Cuál es una pregunta?|Is it sunny?~¿Hace sol?|It is sunny.~Hace sol.|What a day!~¡Qué día!",
+  "Which list uses a comma correctly?~¿Qué lista usa bien la coma?|cats, dogs and birds~gatos, perros y aves|cats dogs and, birds~gatos perros y, aves|cats dogs and birds,~gatos perros y aves,",
+  "Which ending solves the problem of a lost key?~¿Qué final resuelve el problema de una llave perdida?|Ana found it in her bag.~Ana la halló en su bolsa.|It rained.~Llovió.|The dog barked.~El perro ladró."],
+ history:[
+  "Which lived first?~¿Quién vivió primero?|Triceratops|Gutenberg|The first astronauts~Los primeros astronautas",
+  "Which ancient site is in Egypt?~¿Qué sitio antiguo está en Egipto?|Giza~Guiza|Tikal|Tenochtitlan",
+  "Which event was in 1810?~¿Qué ocurrió en 1810?|Grito de Dolores|Apollo 11~Apolo 11|Wright Flyer",
+  "Which came before the first powered flight of 1903?~¿Qué ocurrió antes del vuelo a motor de 1903?|Gutenberg’s press~La imprenta de Gutenberg|Apollo 11~Apolo 11|First satellite~Primer satélite",
+  "How many years from 1903 to 1969?~¿Cuántos años hay de 1903 a 1969?|66|56|76"],
+ moon:[
+  "What lights the Moon?~¿Qué ilumina la Luna?|The Sun~El Sol|A lamp~Una lámpara|Mars~Marte",
+  "Which phase looks like a bright circle?~¿Qué fase parece un círculo brillante?|Full Moon~Luna llena|New Moon~Luna nueva|First quarter~Cuarto creciente",
+  "How much of the visible disk is lit at first quarter?~¿Cuánto del disco visible se ilumina en cuarto creciente?|Half~La mitad|All~Todo|None~Nada",
+  "As the Moon waxes, the lit part we see gets…~Cuando la Luna crece, la parte iluminada que vemos se hace…|Larger~Mayor|Smaller~Menor|Always equal~Siempre igual",
+  "About how long between two full moons?~¿Cuánto tiempo pasa entre dos lunas llenas aproximadamente?|29.5 days~29.5 días|7 days~7 días|365 days~365 días"],
+ clock:[
+  "Which hand points to the minutes?~¿Qué manecilla marca los minutos?|Long hand~Larga|Short hand~Corta|Neither~Ninguna",
+  "The minute hand points to 6. How many minutes past the hour?~El minutero apunta al 6. ¿Cuántos minutos han pasado de la hora?|30|6|45",
+  "What time is 15 minutes after 8:45?~¿Qué hora es 15 minutos después de las 8:45?|9:00|8:50|9:15",
+  "Minutes from 8:45 to 9:10 on the same morning?~¿Minutos de las 8:45 a las 9:10 de la misma mañana?|25|35|65",
+  "What time is 35 minutes after 11:50 PM?~¿Qué hora es 35 minutos después de las 11:50 p. m.?|12:25 AM~12:25 a. m.|12:25 PM~12:25 p. m.|11:25 PM~11:25 p. m."],
+ fractions:[
+  "One of two equal parts is…~Una de dos partes iguales es…|1/2|1/3|1/4",
+  "A pizza has four equal slices. How many make half?~Una pizza tiene cuatro partes iguales. ¿Cuántas son la mitad?|2|1|3",
+  "Which equals 1/2?~¿Qué fracción equivale a 1/2?|4/8|3/8|1/8",
+  "Which is greatest?~¿Cuál es mayor?|3/4|2/4|1/4",
+  "Half a pizza plus one quarter makes…~Media pizza más un cuarto es…|6/8|5/8|4/8"],
+ reading:[
+  "Milo made a stage of sand. What did he use?~Milo hizo un escenario de arena. ¿Qué usó?|Sand~Arena|Ice~Hielo|Wood~Madera",
+  "In The sandy stage, who sang?~En El escenario de arena, ¿quién cantó?|Milo|Paz|Pip",
+  "Who listened to Milo sing?~¿Quiénes escucharon a Milo?|Three crabs~Tres cangrejos|Two cats~Dos gatos|Five birds~Cinco aves",
+  "What washed the stage away?~¿Qué se llevó el escenario?|A wave~Una ola|A gust~Una ráfaga|A boat~Una lancha",
+  "Why climb onto a high rock to keep singing?~¿Por qué subió a una roca alta para seguir cantando?|To stay above the waves~Para alejarse de las olas|To hide the sun~Para tapar el sol|To find ice~Para buscar hielo"],
+ plants:[
+  "A bean plant starts as a…~Una planta de frijol empieza como…|Seed~Semilla|Leaf~Hoja|Fruit tree~Árbol frutal",
+  "What anchors the plant?~¿Qué sujeta la planta al suelo?|Roots~Raíces|Flowers~Flores|Petals~Pétalos",
+  "Where does a plant capture most sunlight?~¿Qué parte capta más luz del sol?|Leaves~Hojas|Roots~Raíces|Soil~Suelo",
+  "To test the effect of light, keep what the same?~Para probar el efecto de la luz, ¿qué dejas igual?|Water and soil~Agua y suelo|Amount of light~Cantidad de luz|Only the date~Solo la fecha",
+  "Which best measures growth in height?~¿Qué mide mejor el crecimiento en altura?|Centimeters each week~Centímetros cada semana|Pot color~Color de la maceta|Number of clouds~Número de nubes"],
+ water:[
+  "What falls from a rain cloud?~¿Qué cae de una nube de lluvia?|Drops~Gotas|Rocks~Rocas|Soil~Tierra",
+  "What warms a lake during the day?~¿Qué calienta un lago de día?|Sun~Sol|Moon~Luna|Ice~Hielo",
+  "Liquid water becomes vapor by…~El agua líquida se vuelve vapor por…|Evaporation~Evaporación|Freezing~Congelación|Condensation~Condensación",
+  "What forms tiny droplets as water vapor cools?~¿Qué proceso forma gotitas al enfriarse el vapor?|Condensation~Condensación|Evaporation~Evaporación|Melting~Fusión",
+  "Where will more water usually soak in?~¿Dónde suele penetrar más agua?|Grass and soil~Pasto y suelo|Sealed pavement~Pavimento sellado|A metal roof~Techo de metal"],
+ numbers:[
+  "What comes after 9?~¿Qué sigue del 9?|10|8|11",
+  "Three tens and two ones?~¿Tres decenas y dos unidades?|32|23|302",
+  "What is the value of 4 in 142?~¿Cuánto vale el 4 en 142?|40|4|400",
+  "Six equal groups of four?~¿Seis grupos iguales de cuatro?|24|10|64",
+  "How many tens in 120?~¿Cuántas decenas hay en 120?|12|2|120"],
+ measure:[
+  "What measures length?~¿Qué mide longitud?|Ruler~Regla|Clock~Reloj|Scale for weight~Báscula",
+  "How many millimeters in one centimeter?~¿Cuántos milímetros tiene un centímetro?|10|100|1",
+  "What is 3 cm in millimeters?~¿Cuántos milímetros son 3 cm?|30|3|300",
+  "A line runs from 2 cm to 8 cm. How long is it?~Una línea va de 2 cm a 8 cm. ¿Cuánto mide?|6 cm|8 cm|10 cm",
+  "How many millimeters longer is 5 cm than 34 mm?~¿Cuántos milímetros más mide 5 cm que 34 mm?|16|29|84"],
+ calendar:[
+  "Days in a week?~¿Días de una semana?|7|5|12",
+  "Which day follows Tuesday?~¿Qué día sigue al martes?|Wednesday~Miércoles|Monday~Lunes|Friday~Viernes",
+  "Days in February in a leap year?~¿Días de febrero en un año bisiesto?|29|28|30",
+  "What day is 10 days after Monday?~¿Qué día será 10 días después del lunes?|Thursday~Jueves|Sunday~Domingo|Friday~Viernes",
+  "Days from Feb 28 to Mar 2 in a leap year?~¿Cuántos días pasan del 28 de febrero al 2 de marzo en un año bisiesto?|3|2|4"],
+ graphs:[
+  "In a bar graph starting at zero, which bar shows the most votes?~En una gráfica que inicia en cero, ¿qué barra muestra más votos?|Tallest~La más alta|Shortest~La más baja|First~La primera",
+  "Count a group of five tallies and two more.~Cuenta cinco marcas y otras dos.|7|5|3",
+  "How many votes in total for 5, 3, 2 and 1?~¿Cuántos votos suman 5, 3, 2 y 1?|11|10|12",
+  "Red got 9 votes and blue got 4. How many more for red?~Rojo obtuvo 9 votos y azul 4. ¿Cuántos más tuvo rojo?|5|13|4",
+  "Each picture means 2 votes. What do 6 pictures mean?~Cada dibujo vale 2 votos. ¿Cuánto representan 6 dibujos?|12|8|3"],
+ sentences:[
+  "Which word is an animal?~¿Qué palabra es un animal?|Cat~Gato|Jump~Saltar|Soft~Suave",
+  "Which word is an action?~¿Qué palabra es una acción?|Sing~Cantar|Rug~Tapete|Beach~Playa",
+  "Complete the sentence. Two cats ___.~Completa la oración. Dos gatos ___.|sing~cantan|sings~canta|singing~cantando",
+  "Which is in the future?~¿Cuál está en futuro?|I will jump.~Saltaré.|I jump.~Salto.|I jumped.~Salté.",
+  "Which subject agrees with ‘runs’?~¿Qué sujeto concuerda con «corre»?|One fox~Un zorro|Two foxes~Dos zorros|They~Ellos"],
+ map:[
+  "On a north-up map, which way is east?~Si el norte está arriba, ¿dónde está el este?|Right~Derecha|Left~Izquierda|Down~Abajo",
+  "From B4, one step north takes you to…~De B4, un paso al norte te lleva a…|B3|B5|C4",
+  "How many steps east from B4 to D4?~¿Cuántos pasos al este hay de B4 a D4?|2|3|4",
+  "One step is 10 m. How far are four steps?~Un paso mide 10 m. ¿Cuánto miden cuatro?|40 m|14 m|400 m",
+  "Shortest route from B4 to D2, moving across or down and up, at 20 m per step?~¿Distancia mínima de B4 a D2 sin diagonales si cada paso vale 20 m?|80 m|40 m|120 m"],
+ planet:[
+  "Which is shaped like a ball?~¿Qué tiene forma de pelota?|Globe~Globo terráqueo|Flat map~Mapa plano|Ruler~Regla",
+  "What orbits a planet?~¿Qué gira alrededor de un planeta?|A moon~Una luna|A coastline~Una costa|A mountain~Una montaña",
+  "Raise the sea level. What happens to low land?~Sube el nivel del mar. ¿Qué ocurre con las tierras bajas?|More is covered~Se cubre más terreno|More dries out~Se seca más terreno|Nothing~Nada",
+  "If 70% is water, how much is land?~Si 70% es agua, ¿cuánto es tierra?|30%|70%|20%",
+  "Why does one side have night?~¿Por qué es de noche en un lado?|It faces away from the star~No está orientado hacia la estrella|It lacks trees~No hay árboles|It has mountains~Tiene montañas"],
+ creature:[
+  "Which part helps hearing?~¿Qué parte ayuda a oír?|Ears~Orejas|Wings~Alas|Toes~Dedos de los pies",
+  "Which can help a creature fly?~¿Qué puede ayudar a volar?|Wings~Alas|Fins~Aletas|Hooves~Pezuñas",
+  "Which feet help push water?~¿Qué pies ayudan a empujar agua?|Webbed feet~Patas palmeadas|Hooves~Pezuñas|Tiny claws only~Solo uñitas",
+  "Which feature helps an animal stay warm?~¿Qué característica ayuda a conservar el calor?|Thick fur~Pelaje grueso|Big eyes~Ojos grandes|A short name~Un nombre corto",
+  "How can you compare ear shapes fairly?~¿Cómo puedes comparar las orejas de forma justa?|Change only ears~Cambiar solo las orejas|Change all the parts~Cambiar todo|Hide the ears~Ocultar las orejas"],
+ drawbot:[
+  "Which command moves the robot ahead?~¿Qué orden hace avanzar al robot?|Step~Paso|Color|Turn~Giro",
+  "Which tool leaves a line?~¿Qué herramienta deja un trazo?|Pen~Lápiz|Timer~Reloj|Speaker~Bocina",
+  "Repeat two steps three times. Total?~Repite dos pasos tres veces. ¿Total?|6|5|8",
+  "How many quarter turns make a full turn?~¿Cuántos cuartos de vuelta hacen una vuelta completa?|4|2|3",
+  "Draw a square. Which turn follows each equal side?~Para trazar un cuadrado, ¿cuánto giras tras cada lado igual?|90°|45°|60°"],
+ camera:[
+  "Which layer is closest to you?~¿Qué capa está más cerca de ti?|Front~Delantera|Back~Trasera|Background~Fondo",
+  "Which control changes how big a power looks?~¿Qué cambia qué tan grande se ve un poder?|Size~Tamaño|Undo~Deshacer|Save~Guardar",
+  "Where should wings go to leave a face clear?~¿Dónde pones las alas para no tapar la cara?|Behind the person~Detrás de la persona|Over the eyes~Sobre los ojos|In front of the face~Delante de la cara",
+  "A power covers a hand. Which tool can protect its outline?~Un poder cubre una mano. ¿Qué ayuda a marcar su contorno?|Brush~Pincel|Volume~Volumen|Clock~Reloj",
+  "Which action reverses a mistaken edit?~¿Qué revierte un cambio por error?|Undo~Deshacer|Export~Exportar|Add another layer~Añadir otra capa"],
+ sound:[
+  "What helps keep a steady beat?~¿Qué ayuda a mantener el pulso?|Regular claps~Aplausos regulares|Random pauses~Pausas al azar|More colors~Más colores",
+  "Which change makes a beat faster?~¿Qué acelera el ritmo?|Higher tempo~Subir el tempo|Lower volume~Bajar el volumen|Lights off~Apagar la luz",
+  "Two groups of four beats make…~Dos grupos de cuatro pulsos suman…|8|6|4",
+  "Which is faster?~¿Cuál es más rápido?|120 beats/min~120 pulsos/min|90 beats/min~90 pulsos/min|60 beats/min~60 pulsos/min",
+  "At 60 beats per minute, how many beats take 10 seconds?~A 60 pulsos por minuto, ¿cuántos pulsos hay en 10 segundos?|10|6|60"],
+ gravity:[
+  "What pulls a dropped ball toward Earth?~¿Qué atrae una pelota hacia la Tierra?|Gravity~Gravedad|Light~Luz|Color",
+  "Where is gravity stronger?~¿Dónde es mayor la gravedad?|Earth~Tierra|Moon~Luna|Equal~Igual",
+  "With the same push, where can you jump higher?~Con el mismo impulso, ¿dónde saltas más alto?|Moon~Luna|Earth~Tierra|Jupiter~Júpiter",
+  "Which falls first from the same height in a vacuum?~En el vacío, desde la misma altura, ¿qué cae primero?|They tie~Empatan|Ball~Pelota|Feather~Pluma",
+  "Compare gravity on two worlds. What must stay the same?~Compara la gravedad en dos mundos. ¿Qué mantienes igual?|Drop height~Altura de caída|Time to land~Tiempo de caída|Gravity~Gravedad"],
+ light:[
+  "What lets us see colors?~¿Qué nos permite ver colores?|Light~Luz|Sound~Sonido|Gravity~Gravedad",
+  "Turn off all three lights. What remains?~Apaga las tres luces. ¿Qué queda?|Darkness~Oscuridad|White~Blanco|Pink~Rosa",
+  "Mix red and green light equally at full strength.~Mezcla luz roja y verde al máximo.|Yellow~Amarillo|Blue~Azul|Red~Rojo",
+  "Mix equal strong blue and red light.~Mezcla la misma intensidad de luz azul y roja.|Magenta|Green~Verde|Yellow~Amarillo",
+  "Mix full red, green and blue light.~Mezcla luz roja, verde y azul al máximo.|White~Blanco|Black~Negro|Yellow~Amarillo"],
+ stars:[
+  "Which is a star?~¿Cuál es una estrella?|Sun~Sol|Moon~Luna|Earth~Tierra",
+  "What connects two points in a drawing?~¿Qué une dos puntos en un dibujo?|A line~Una línea|A pause~Una pausa|A sound~Un sonido",
+  "How many stars mark the corners of a triangle?~¿Cuántas estrellas marcan las esquinas de un triángulo?|3|2|4",
+  "What is a constellation drawing?~¿Qué representa el dibujo de una constelación?|A pattern of stars~Un patrón de estrellas|One moon~Una luna|A cloud~Una nube",
+  "Two stars look close in the sky. What can be true?~Dos estrellas se ven juntas en el cielo. ¿Qué es posible?|They are far apart~Están muy separadas|They must touch~Deben tocarse|They are planets~Son planetas"],
+};

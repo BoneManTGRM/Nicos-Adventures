@@ -1,0 +1,63 @@
+.nl-science{container-type:inline-size;line-height:1.24;font-weight:800;color:#192c48;}
+.nl-science *{box-sizing:border-box}
+.nl-science button{cursor:pointer;min-height:44px;min-width:0;touch-action:manipulation;border-radius:13px;border:2px solid #b8c7d8;background:#fff;color:#162c47;font:inherit;line-height:1.12;padding:6px 4px;display:flex;align-items:center;justify-content:center;}
+.nl-science button:enabled:hover{border-color:#127c84}
+.nl-science button:active{transform:translateY(2px)}
+.nl-science button:focus-visible,.nl-science input:focus-visible{outline:3px solid #773ab1;outline-offset:2px}
+.scx-menu{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(3px,1cqw,10px);margin-bottom:12px}
+.scx-menu button{font-size:clamp(.75rem,3.75cqw,1.08rem);flex-direction:column;gap:5px;padding:7px 0}
+.scx-menu button[aria-pressed=true]{background:#192c48;color:#fff;border-color:#192c48}
+.scx-menu button[aria-pressed=true] svg{color:#ffdc69}
+.scx-layout,.scx-settings,.scx-stage,.scx-group{display:grid;gap:11px;min-width:0}
+.scx-layout{align-items:start;gap:14px}
+.scx-group{gap:5px}
+.scx-monitor{background:#111f38;overflow:hidden;border:3px solid #162946;border-radius:20px;box-shadow:0 4px 0 #0c284324;}
+.scx-art{display:block;width:100%;height:auto}
+.scx-strip,.scx-title,.scx-label{display:flex;align-items:center;flex-wrap:wrap;gap:4px;justify-content:space-between}
+.scx-strip{color:#f6f5ff;min-height:49px;font-variant-numeric:tabular-nums;padding:6px 11px;font-size:clamp(.86rem,3.1cqw,1.18rem)}
+.scx-strip strong{font:800 clamp(1.2rem,4cqw,1.65rem)/1.12 var(--display,sans-serif);color:#96f5da}
+.nl-science .scx-question{margin:0;padding:12px 14px;border-radius:15px;background:#fff0b9;color:#412f27;font-size:clamp(1rem,2.3cqw,1.18rem)}
+.scx-title h3{flex:1;min-width:0;font:800 clamp(1.32rem,3cqw,1.65rem)/1.08 var(--display,sans-serif);margin:0;color:#142847}
+.scx-title button{flex:none;width:44px}
+.scx-settings p{margin:0;font-size:clamp(.96rem,2cqw,1.06rem);font-weight:730;color:#3a4d67;line-height:1.36}
+.scx-options{display:flex;gap:6px}
+.scx-options button{flex:1}
+.scx-options button[aria-pressed=true]{background:#acf0e6;border-color:#183353}
+.scx-group strong{color:#036c68;font-variant-numeric:tabular-nums}
+.scx-group input[type=range]{accent-color:#037069;width:100%;min-width:0;height:35px;margin:0;padding:0;cursor:pointer}
+.scx-stack{padding:8px;display:grid;gap:6px;border-radius:16px;font-size:.96rem}
+.scx-stack .scx-group{grid-template-columns:38% 1fr;align-items:center;font-size:clamp(.8rem,3.4cqw,.95rem)}
+.scx-stack .scx-options{gap:3px;font-size:1rem}
+.scx-stack[data-weight=red]{background:#ffe5dd}
+.scx-stack[data-weight=blue]{background:#d1ebff}
+.scx-stack[data-weight=red] [aria-pressed=true]{background:#bf303a;color:white}
+.scx-stack[data-weight=blue] [aria-pressed=true]{background:#115dab;color:white}
+.nl-science button.scx-save{background:#98eede;border-color:#172a47;box-shadow:0 3px #172a47}
+.nl-science button.scx-go{background:#ffd163;border-color:#172a47;box-shadow:0 3px #172a47}
+.scx-record{background:#e9effb;border-radius:13px;padding:10px;display:grid;grid-template-columns:auto auto;font-size:.91rem;gap:9px 11px}
+.scx-record b{color:#0e6174;font-weight:950}
+@container(max-width:320px){
+  .scx-menu button{font-size:.69rem;letter-spacing:-.025em}
+  .scx-options button{font-size:.9rem}
+  .scx-stack .scx-group{grid-template-columns:35% 1fr}
+}
+@container(min-width:730px){
+  .scx-layout{grid-template-columns:minmax(0,1.42fr) minmax(315px,1fr);gap:2.7cqw}
+  .scx-menu button{flex-direction:row;gap:9px;min-height:56px}
+  .scx-settings,.scx-stage{gap:16px}
+}
+.scx-switch{transform-origin:574px 254px}
+@media(prefers-reduced-motion:no-preference){
+  .scx-cart,.scx-plank,.scx-switch{transition:transform .47s cubic-bezier(.22,.67,.44,1)}
+  .scx-flow{animation:scx-electrons .84s linear infinite}
+  .scx-rain{animation:scx-fall .63s linear infinite}
+  .scx-flake{animation:scx-fall 2.8s linear infinite}
+  .scx-wind{animation:scx-breeze 3.5s ease-in-out infinite}
+  .scx-turbine{animation:scx-rotate 2.2s linear infinite}
+  .nl-science[data-paused=true] .scx-art *{animation-play-state:paused}
+}
+@keyframes scx-electrons{to{stroke-dashoffset:-34}}
+@keyframes scx-fall{0%{opacity:0;transform:translateY(-24px)}19%,72%{opacity:1}100%{opacity:0;transform:translateY(50px)}}
+@keyframes scx-rotate{to{transform:rotate(360deg)}}
+@keyframes scx-breeze{0%,100%{transform:translateX(-55px);opacity:0}50%{transform:translateX(55px);opacity:1}}
+@media(prefers-reduced-motion:reduce){.nl-science button[data-motion]{display:none}}

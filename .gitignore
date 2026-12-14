@@ -35,3 +35,5 @@ web/playwright.*.local.ts
 store-source.tar.gz
 store-dependencies.tar.gz
 web/store-production-proof/
+
+.wrangler/

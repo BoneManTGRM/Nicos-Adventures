@@ -130,6 +130,7 @@ export function Settings({
     { emoji: "🔒", en: "Profiles stay in this browser.", es: "Los perfiles permanecen en este navegador." },
     { emoji: "🚫", en: "No accounts, ads, or analytics.", es: "Sin cuentas, anuncios ni analítica." },
     { emoji: "🎬", en: "Videos download locally and are not stored in the profile.", es: "Los videos se descargan localmente y no se guardan en el perfil." },
+    { emoji: "📘", en: "Live classes share seat numbers, answers and hints with the teacher for up to two hours. Teachers can save a local copy.", es: "En clase en vivo se comparten el número de lugar, las respuestas y las pistas con el docente hasta dos horas. Puede guardar una copia local." },
     { emoji: "🧠", en: "Ask Nico uses a built-in local knowledge library.", es: "Pregúntale a Nico usa una biblioteca local integrada." },
   ];
 

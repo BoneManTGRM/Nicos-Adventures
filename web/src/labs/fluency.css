@@ -1,0 +1,85 @@
+.nl-fluency {
+  --fl-ink:#162846;
+  --fl-font:var(--display,system-ui,sans-serif);
+  color:var(--fl-ink);font:750 1rem/1.36 var(--body,system-ui,sans-serif);
+  container-type:inline-size;scroll-margin-top:92px;min-width:0;
+}
+.nl-fluency *{box-sizing:border-box}
+.nl-fluency :is(h3,p){margin:0;color:inherit}
+.nl-fluency h3{font:800 clamp(1.16rem,3.3cqw,1.5rem)/1.13 var(--fl-font);letter-spacing:-.025em}
+.nl-fluency small{color:#3f5573;font-size:.87rem;line-height:1.3;display:block}
+.nl-fluency :is(select,button){
+  font:inherit;font-weight:850;cursor:pointer;background:white;color:var(--fl-ink);text-align:center;padding:8px;
+  border-radius:13px;border:2px solid #b2c3d6;line-height:1.15;min-width:0;min-height:44px;touch-action:manipulation;
+}
+.nl-fluency :is(button,select):focus-visible{outline:3px solid #8627dc;outline-offset:2px}
+.nl-fluency button:enabled:hover{border-color:#236a99}
+.nl-fluency button[aria-pressed=true]{background:var(--fl-ink);color:white;border-color:var(--fl-ink)}
+.nl-fluency select{max-width:100%;width:100%;text-align:left;padding:7px 3px;font-size:1rem}
+.nl-fluency button:disabled{cursor:default}
+.flu-level,.flu-books,.flu-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:12px}
+.flu-books{grid-template-columns:repeat(2,minmax(0,1fr))}
+.flu-books button{display:flex;align-items:center;padding:0 0 9px;overflow:hidden;position:relative;flex-direction:column;gap:5px}
+.flu-books img{width:100%;height:clamp(84px,28cqw,156px);object-fit:cover}
+.flu-books button[aria-pressed=true]::before{content:"✓";position:absolute;right:5px;top:5px;width:26px;height:26px;line-height:24px;border:2px solid #162846;background:#8ef1d9;color:#162846;border-radius:50%}
+.flu-books strong{padding:4px 5px 0;font:800 clamp(1.03rem,3.5cqw,1.35rem)/1.08 var(--fl-font);text-wrap:balance}
+.flu-books span{margin-top:auto;font-size:.87rem;opacity:.9}
+.flu-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+.flu-read,.flu-layout aside,.flu-guide,.flu-history,.flu-check,.flu-results{display:grid;gap:10px;grid-template-columns:minmax(0,1fr);align-content:start;min-width:0}
+.flu-bar{display:flex;gap:7px;align-items:center;background:#192c4f;border-radius:17px;padding:7px;color:white}
+.flu-bar label{flex:1.6;min-width:0}
+.flu-bar button{flex:1}
+.flu-bar strong{flex:1;text-align:center;font:850 1.25rem/1.05 var(--fl-font);font-variant-numeric:tabular-nums}
+.flu-bar span{padding-right:8px}
+.nl-fluency[data-flu-stage=running] .flu-bar,.nl-fluency[data-flu-stage=paused] .flu-bar{position:sticky;top:0;z-index:3}
+.nl-workshop .nl-fluency .flu-bar{top:78px}
+.nl-fluency .flu-start{background:#86f1db;border-color:#182c4e}
+.nl-fluency .flu-done,.nl-fluency [data-flu-print]{background:#ffd667;border-color:#182c4e}
+.nl-fluency .flu-start:disabled{background:#e6eaf3;border-color:#a0aec4;color:#536581}
+.flu-end{display:flex;align-items:center;gap:8px;background:#ffedac;padding:10px;border-radius:15px}
+.flu-end p{flex:1}
+.flu-end button{max-width:42%}
+.flu-text{padding:clamp(12px,2cqw,21px);border:2.5px solid #162846;border-radius:18px;background:white}
+.flu-text header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:7px;margin-bottom:8px;border-bottom:2px solid #d8e3ef}
+.flu-text header button{min-width:44px}
+.flu-text p{font-size:clamp(1.15rem,3.1cqw,1.33rem);line-height:1.82;font-weight:700;word-spacing:1px;overflow-wrap:anywhere}
+.flu-text[data-large=true] p{font-size:clamp(1.45rem,4.6cqw,1.72rem)}
+.flu-token,.flu-text p button{display:inline-block;padding:1px 2px;margin:1px -1px;border:none;border-radius:6px;min-height:33px;font-weight:inherit;font-size:inherit;line-height:inherit;vertical-align:baseline;background:#f1f6fa;scroll-margin-top:156px}
+.flu-text p .flu-token{background:none}
+.flu-text p button:enabled:hover{background:#d1fcf0}
+.flu-text p button[aria-pressed=true]{background:#ffd5cf;color:#87272a;text-decoration:underline wavy}
+.flu-text p button[data-finish=true]{box-shadow:0 0 0 2px #008877}
+.flu-text p button:disabled{color:#65758a;text-decoration:none;background:none;opacity:.7}
+.flu-guide,.flu-history{background:#e7edf8;padding:clamp(11px,1.9cqw,18px);border-radius:17px;scroll-margin-top:92px}
+.flu-guide label{display:grid;gap:5px;min-width:0}
+.flu-check button[data-result=right]{background:#b4f5db;border-color:#0e8867}
+.flu-check button[data-result=miss]{background:#ffdfd9;border-color:#c85f62}
+.flu-finish{display:flex;align-items:center;gap:14px;border-radius:18px;background:#172948;color:white;overflow:hidden;margin-bottom:10px}
+.flu-finish img{width:35%;align-self:stretch;min-height:110px;max-height:156px;object-fit:cover}
+.flu-finish div{padding:12px 10px 12px 0;display:grid;gap:5px}
+.flu-finish b{color:#ffda75}
+.flu-finish small{color:#a6f0e4}
+.flu-metrics{margin:0;gap:5px}
+.flu-metrics div{background:#bff4eb;text-align:center;font-size:.87rem;display:grid;align-content:start;border-radius:14px;padding:9px 3px;line-height:1.14;gap:6px}
+.flu-metrics div:nth-child(2){background:#ffefbd}
+.flu-metrics div:last-child{background:#e7ddff}
+.flu-metrics b{font:850 clamp(1.18rem,4.7cqw,1.85rem)/1.1 var(--fl-font)}
+.flu-results section{background:white;border-radius:13px;padding:10px;font-size:.89rem}
+.flu-results strong{display:block;font-size:1.02rem;margin-bottom:4px}
+.flu-practice{display:flex;gap:5px;flex-wrap:wrap}
+.flu-practice b{background:#ffe8a6;border-radius:8px;padding:4px 7px}
+.flu-call{font-size:.98rem;color:#1c4e6f}
+.flu-print{display:none}
+@container(max-width:720px){.flu-layout{grid-template-columns:minmax(0,1fr);gap:10px}}
+@container(max-width:330px){.flu-bar button{padding-inline:4px;font-size:.88rem}.flu-books span{font-size:.81rem}.flu-books strong{font-size:1rem}.flu-metrics div{font-size:.8rem}.flu-level button{font-size:.92rem;padding:4px}.flu-bar strong{font-size:1.03rem}}
+@media print {
+  @page nicoFluency {size:portrait;margin:16mm}
+  html:has(.flu-print),body:has(>.flu-print){height:auto!important;min-height:0!important;overflow:visible!important;display:block!important;background:white!important;padding:0!important;margin:0!important}
+  body:has(>.flu-print)>:not(.flu-print){display:none!important}
+  .flu-print{display:block;page:nicoFluency;font:12pt/1.35 Arial,sans-serif;color:#15233d}
+  .flu-print h1{font-size:20pt;color:#122749}
+  .flu-print .flu-results{display:block}
+  .flu-print .flu-results section{break-inside:avoid;font-size:11pt;border:1px solid #405678;border-radius:5px;margin-bottom:4mm}
+  .flu-print .flu-results strong{font-size:13pt}
+  .flu-print .flu-results small{font-size:11pt;display:block}
+}

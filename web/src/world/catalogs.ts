@@ -10,7 +10,7 @@ export type WorldSection = {
 
 export const WORLD_SECTIONS: WorldSection[] = [
   { id: "world-map", emoji: "🌍", name: { en: "World Map", "es-MX": "Mapa del mundo" }, description: { en: "Choose a destination and continue the adventure.", "es-MX": "Elige un destino y continúa la aventura." } },
-  { id: "nico-labs", emoji: "🧪", name: { en: "Nico Labs", "es-MX": "Nico Labs" }, description: { en: "Explore 20 hands-on workshops.", "es-MX": "Explora 20 talleres para aprender." } },
+  { id: "nico-labs", emoji: "🧪", name: { en: "Nico Labs", "es-MX": "Nico Labs" }, description: { en: "Explore 30 hands-on workshops.", "es-MX": "Explora 30 talleres para aprender." } },
   { id: "learning-lab", emoji: "🔬", name: { en: "Nico’s Learning Lab", "es-MX": "Laboratorio de Aprendizaje de Nico" }, description: { en: "Rescue robots with numbers, patterns, and instructions.", "es-MX": "Rescata robots con números, patrones e instrucciones." } },
   { id: "robo-lab", emoji: "🤖", name: { en: "Robo Lab", "es-MX": "Laboratorio robot" }, description: { en: "Help BoltBot scan, repair, and celebrate.", "es-MX": "Ayuda a BoltBot a explorar, reparar y celebrar." } },
   { id: "animal-forest", emoji: "🐾", name: { en: "Animal Forest", "es-MX": "Bosque animal" }, description: { en: "Meet the animals and discover where they live.", "es-MX": "Conoce a los animales y descubre dónde viven." } },

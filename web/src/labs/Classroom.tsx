@@ -65,6 +65,7 @@ export default function Classroom({id,title,es}:{id:LabId; title:string; es:bool
     <div className="nl-class-content">
       <strong>{t("Today’s goal","Meta de hoy")}</strong>
       <p>{goal}</p>
+      <a className="nl-assign" href={"/school/?teach="+id+"&lang="+(es?"es-MX":"en")}>{t("Assign this lesson","Asignar esta lección")} →</a>
       <ol>{[first,second,last].map((task,i)=><li key={i}>{task}</li>)}</ol>
       <details><summary>{t("Teaching notes & answers","Notas y respuestas para docentes")}</summary><p>{key}</p></details>
       <button type="button" className="nl-print" onClick={worksheet}>

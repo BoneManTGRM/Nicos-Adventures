@@ -1,0 +1,1 @@
+The 24 vocabulary recordings in `nl-voice-words.mp3` were synthesized offline using Kokoro-82M v1.0 with the same first English voice blend credited in [Reading Corner](../narration/CREDITS.md). The app plays the recordings locally. It uses no microphone and no speech API.

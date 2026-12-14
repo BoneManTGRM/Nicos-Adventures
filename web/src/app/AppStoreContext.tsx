@@ -155,3 +155,6 @@ export function useAppStore(): AppStoreContextValue {
   if (!value) throw new Error("useAppStore must be used inside AppStoreProvider");
   return value;
 }
+
+// Standalone classrooms never initialize, write or migrate a family profile.
+export function useSpeechSetting(){ return useContext(AppStoreContext)?.profile.nico.speechEnabled ?? true; }

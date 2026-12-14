@@ -4,6 +4,46 @@ type Activity = [goal:string, question:string, experiment:string, drawing:string
 
 // Prompts are shared by the classroom panel and its student handout. Teaching notes stay off the page.
 export const lessons: Record<LabId, [Activity,Activity]> = {
+  periodic: [
+    ["Read an element tile and use a molecule model.","Find oxygen. What is its symbol? How many protons does it have?","Open Experiments. Build one water molecule. Count each kind of atom.","Draw H₂O and label the atoms. What does the small 2 tell us?","Oxygen is O, number 8, with 8 protons. Each H₂O has two hydrogen atoms and one oxygen atom. The 2 applies only to H."],
+    ["Lee una ficha y usa un modelo de molécula.","Busca oxígeno. ¿Cuál es su símbolo? ¿Cuántos protones tiene?","Abre Experimentos. Forma una molécula de agua. Cuenta los átomos de cada tipo.","Dibuja H₂O e identifica los átomos. ¿Qué indica el 2 pequeño?","El oxígeno es O, número 8 y tiene 8 protones. H₂O tiene dos átomos de hidrógeno y uno de oxígeno. El 2 solo corresponde a H."]
+  ],
+  body: [
+    ["Connect an organ to its job.","Find the heart. What does it move?","Switch to bones. What protects the brain?","Draw a pair of lungs and show where air goes as you breathe in.","The heart pumps blood. The skull protects the brain. Air enters through the nose or mouth and travels down to the lungs."],
+    ["Relaciona un órgano con su función.","Busca el corazón. ¿Qué mueve?","Elige los huesos. ¿Qué protege al cerebro?","Dibuja los pulmones y muestra por dónde entra el aire al inhalar.","El corazón bombea sangre. El cráneo protege el cerebro. El aire entra por la nariz o la boca y llega a los pulmones."]
+  ],
+  globe: [
+    ["Find countries and compare flags.","Find Mexico. What is its capital?","Find Japan. Which continent is it in? What is its capital?","Sketch the two flags and write one difference.","Mexico City is in North America. Tokyo is in Asia. Mexico has three vertical bands and an emblem. Japan has a red circle on white."],
+    ["Ubica países y compara banderas.","Encuentra México. ¿Cuál es su capital?","Busca Japón. ¿En qué continente está? ¿Cuál es su capital?","Dibuja las dos banderas y escribe una diferencia.","Ciudad de México está en América del Norte. Tokio está en Asia. México tiene tres franjas verticales y un escudo. Japón tiene un círculo rojo sobre blanco."]
+  ],
+  science: [
+    ["Predict what a switch changes.","Open the switch in the virtual circuit. What happens to the bulb?","Close the switch. Explain what changed.","Draw a path from the battery through the bulb and back. Mark the switch.","The open switch breaks the path. A closed path lets current flow. Ask children to point to the gap."],
+    ["Predice el efecto de un interruptor.","Abre el interruptor del circuito virtual. ¿Qué pasa con el foco?","Cierra el interruptor. Explica qué cambió.","Dibuja el camino de la pila al foco y de regreso. Marca el interruptor.","Al abrir el interruptor se interrumpe el circuito. Al cerrarlo pasa corriente. Pidan que señalen dónde se corta el camino."]
+  ],
+  microscope: [
+    ["Compare structures at two magnifications.","Choose the woven cloth. What pattern do you see?","Zoom in. What detail can you see more clearly?","Draw threads next to plant cells. Circle a difference.","Threads cross over and under. Cells have walls. Magnification makes details look larger without changing the object."],
+    ["Compara estructuras con dos aumentos.","Elige la tela. ¿Qué patrón ves?","Aumenta la imagen. ¿Qué detalle ves mejor?","Dibuja los hilos junto a las células vegetales. Encierra una diferencia.","Los hilos se cruzan por encima y por debajo. Las células tienen paredes. El aumento cambia lo que vemos sin cambiar el tamaño real."]
+  ],
+  fluency: [
+    ["Use pauses to make a story clear.","Read One more sound aloud. What did the cat lift?","Read again with a pause at each period. What sounded different?","Draw the cat and its singing partner. Write a sentence about the ending.","The cat lifted a paw and sang with the sea. Model pausing at punctuation. Compare the reader’s two attempts without ranking children."],
+    ["Usa pausas para dar sentido a un cuento.","Lee Un sonido más en voz alta. ¿Qué levantó el gato?","Vuelve a leer con una pausa en cada punto. ¿Qué cambió?","Dibuja al gato y a quien cantó con él. Escribe una oración sobre el final.","Levantó una pata y cantó con el mar. Modelen las pausas. Comparen los dos intentos sin clasificar a los niños."]
+  ],
+  english: [
+    ["Listen for beach words.","Listen to sand and song. Say each one slowly. How do they start?","What does wave mean in Spanish?","Draw a beach and label three things in English.","Both start with the sound /s/. Wave means ola here. Accept sand, rock, wave or other correct labels."],
+    ["Escucha palabras de la playa.","Escucha sand y song. Repite despacio. ¿Cómo empiezan las dos?","¿Qué quiere decir wave en español?","Dibuja una playa y nombra tres cosas en inglés.","Ambas empiezan con el sonido /s/. Wave significa ola en este contexto. Acepta sand, rock, wave u otras palabras correctas."]
+  ],
+  money: [
+    ["Find a total and check your change.","Shop in pesos. One apple costs $7 and juice costs $12. What is the total?","You pay with $20. What change should you get?","Draw another combination of coins that pays the exact total.","The total is 19 pesos and the change is 1 peso. One exact payment is 10 + 5 + 2 + 2."],
+    ["Suma una compra y revisa el cambio.","Compra en pesos. La manzana cuesta $7 y el jugo $12. ¿Cuál es el total?","Pagas con $20. ¿Cuánto cambio debes recibir?","Dibuja una combinación de monedas para pagar el total exacto.","Son 19 pesos. El cambio es 1 peso. Una forma de pagar el total exacto es 10 + 5 + 2 + 2."]
+  ],
+  writing: [
+    ["Give a character a problem and a solution.","Write a sentence introducing your character. Start with a capital letter.","What went wrong? Write a question your character asks.","Write an ending that solves the problem. Illustrate it.","Look for a clear character, a question mark and an ending that answers the problem. Accept different solutions."],
+    ["Inventa un problema y una solución para tu personaje.","Presenta a tu personaje en una oración. Empieza con mayúscula.","¿Qué salió mal? Escribe una pregunta que hace el personaje.","Escribe un final que resuelva el problema. Ilústralo.","Busca un personaje claro, los dos signos de interrogación y un final relacionado con el problema. Acepta distintas soluciones."]
+  ],
+  history: [
+    ["Put events in chronological order.","Which came first, dinosaurs or the pyramids of Giza?","Find the Grito de Dolores. What year was it?","Draw a timeline with the Grito, the 1903 flight and the Moon landing. Add dates.","Triceratops lived long before the pyramids. Use 1810, 1903 and 1969. Discuss why the gaps between dates differ."],
+    ["Ordena acontecimientos en el tiempo.","¿Qué ocurrió primero, la época de los dinosaurios o las pirámides de Guiza?","Encuentra el Grito de Dolores. ¿En qué año ocurrió?","Traza una línea del tiempo con el Grito, el vuelo de 1903 y la llegada a la Luna. Añade fechas.","El Triceratops vivió mucho antes de las pirámides. Usa 1810, 1903 y 1969. Comparen los intervalos entre las fechas."]
+  ],
   moon: [
     ["Track how the Moon’s bright side changes.",
      "Find today on the Moon calendar. Write the date and the phase.",
