@@ -1,0 +1,16 @@
+.teach-nico{margin:18px 0;border:1px solid #73bbb1;border-radius:18px;background:#fffefb;color:#172a4e;overflow:hidden;line-height:1.4;text-align:left;overflow-wrap:anywhere}
+.teach-nico summary{display:flex;gap:14px;align-items:center;cursor:pointer;padding:5px 16px 0;background:linear-gradient(105deg,#d7faf0,#ecf6ff);color:#174863;font-weight:800;font-size:.98rem}
+.teach-nico summary::after{content:"+";margin-inline-start:auto;font-size:1.6rem}
+.teach-nico[open] summary::after{content:"−"}
+.teach-nico summary img{display:block;object-fit:contain;align-self:end;flex-shrink:0}
+.teach-nico summary strong{display:block;font-size:1.35rem;line-height:1.18;color:#103252;font-weight:900}
+.tn-body{padding:14px 18px 18px;font-weight:680}
+.tn-question{font-size:1.16rem}
+.tn-body h4,.tn-body p,.nl-check .tn-body p{margin:7px 0 11px;color:inherit}
+.tn-options{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 14px}
+.tn-options button{padding:10px 12px;min-height:46px;flex:1 1 9em;background:#eaf4ff;color:#1c3867;border:2px solid #abc4e6;font:inherit;font-weight:850;border-radius:12px;white-space:normal;cursor:pointer;text-align:center}
+.tn-options button:is(:hover,[aria-pressed=true]){background:#ffe6ab;border-color:#d6a338;color:#543d08}
+.teach-nico :is(button,summary):focus-visible{outline:3px solid #4e4cb3;outline-offset:-3px}
+.tn-reason{padding:12px 14px;border-left:5px solid #08715d;border-radius:10px;background:#e6f8f2;margin:10px 0}
+.tn-body small{display:block;color:#435776;font-size:.9rem}
+@media print{.teach-nico{display:none}}

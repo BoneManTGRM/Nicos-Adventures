@@ -1,13 +1,24 @@
+import { limitFor,makeCombo } from './questions.js';
+import { comboPicker, comboChallenge, styleName, workedSteps } from './combos.js';
+import { drawVictoryCard } from './victory-card.js';
+import { signatureStyle, finaleDuration } from './signatures.js';
+import { roomClient, savedSeat, validCode, cleanCode } from './online.js';
+import { createCoach, practiceLevel } from './coach.js';
 import { MathMatch } from './math.js';
 import { STATS } from './engine.js';
 import { Renderer } from './render.js';
 import { Sound } from './sound.js';
+import {mountSport,sportTitle,rules,preview} from './sports.js';
 import { Controls } from './input.js';
 import { createJourney, rival, route, auras, thresholds } from './journey.js';
 
 const $ = id => document.getElementById(id);
 const paths = {
-  arcade:'M3 4h7v7H3z M14 4h7v7h-7z M3 15h7v6H3z M14 15h7v6h-7z',
+  fight:'M13 2L4 14h7l-1 8 10-12h-8z',
+  tennis:'M7 17L2 22M5 15l4 4M8 16l2-4M8 16l5-1M11 13a5.5 7 45 1 1 9-9 5.5 7 45 1 1-9 9M14 5l5 5M11 8l5 5M14 10l4-4M22 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  basketball:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M3 8c6 0 13 7 13 13M8 3c0 6 7 13 13 13M5 19L19 5M5 5l14 14',
+  online:'M4 4h16v11H4z M9 20h6 M12 15v5 M7 8h3v3H7z M14 8h3v3h-3z',
+  labs:'M9 3h6M10 3v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3M8 14h8',
   math:'M3 7h7M6.5 3.5v7M14 7h7M4 15l5 5M9 15l-5 5M14 16h7M14 20h7',
   sound:'M3 9h4l5-5v16l-5-5H3z M16 8q4 4 0 8M19 5q7 7 0 14',
   mute:'M3 9h4l5-5v16l-5-5H3z M16 10l5 5M21 10l-5 5',
@@ -26,21 +37,30 @@ const canvas = document.querySelector('canvas'), panel = $('panel');
 const names = ['Nico','Cody','Sara','Mimi','Paco','Jaguar','Nova','Volcán'];
 const stages = ['plaza','coast','night','summit'];
 const journey = createJourney();
+const trackMatch = createCoach();
+const practice = practiceLevel(new URLSearchParams(location.search).get('practice'));
 const isBoss = i => i===3 || i===7;
 const battleTrack = () => isBoss(match.quest)?'boss':'battle';
 let es = window.NicoLocale?.language === 'es-MX';
 const t = (en, mx) => es ? mx : en;
 const ink = side => side ? 'var(--coral)' : 'var(--blue)';
-const playerName = side => side ? (mode === 2 ? t('P2','J2') : 'CPU') : t('P1','J1');
+const playerName = side => side ? (mode === 2 || online ? t('P2','J2') : 'CPU') : t('P1','J1');
 const pos = id => (id % 4 * 100/3)+'% '+(Math.floor(id/4)*100)+'%';
 const face = id => '<span class="face" style="--pos:'+pos(id)+'"></span>';
 const options = () => ({
-  mode:t(['Quick match','Cup tour','2 players'],['Duelo','Torneo','2 jugadores']),
+  mode:t(['Quick match','Cup tour','Local 2P'],['Duelo','Torneo','2J local']),
+  rank:t(['1 · Rookie','2 · Pro','3 · Ace'],['1 · Inicial','2 · Pro','3 · As']),
   level:t(['Add','Add & subtract','Multiply & divide'],['Sumar','Sumar y restar','Multiplicar y dividir']),
   stage:['Tlalmanalco','Acapulco',t('Mexico City','CDMX'),t('Sun Temple','Templo del Sol')]
 });
-const labels = () => ({mode:t('Mode','Modo'),level:t('Math','Matemáticas'),stage:t('Arena','Escenario')});
-let mute = false, stage = 0, mode = 0, level = 0, editing = 0, bout = 0;
+const labels = () => ({rank:t('Level','Nivel'),mode:t('Mode','Modo'),level:t('Math','Matemáticas'),stage:t('Arena','Escenario')});
+let sport='fight', court=null;
+const sports=()=>sport!=='fight';
+const sportName=()=>sportTitle(sport,t);
+let online, room, netPending = false, connectionLost = false, seenTurn = -1;
+let bonus, finale;
+let rank = 0;
+let mute = false, stage = 0, mode = 0, level = practice ?? 0, editing = 0, bout = 0;
 let picks = [0,5], tour = [], match, renderer, last = 0, loading = false, modalBack;
 const images = new Map();
 function load(key) {
@@ -78,18 +98,43 @@ function toggleAudio() {
   nameButtons();
 }
 function portrait(side) {
+  if (sports()) {
+    const button = $(side?'opponent':'player');
+    button.disabled=!!side;
+    button.setAttribute('aria-label',side?sportName():names[picks[0]]);
+    if(!side){
+      button.innerHTML='<span class="picture">'+face(picks[0])+'</span><span class="side">'+t('You','Tú')+'</span>'+
+        '<strong class="name">'+names[picks[0]]+'</strong><span class="move">'+icon('online')+t('Your player','Tu jugador')+'</span>';
+    } else {
+      button.innerHTML='<span class="picture"><canvas width="1200" height="675"></canvas></span><span class="side">'+
+        t('2 players','2 jugadores')+'</span><span class="move">'+icon(sport)+sportName()+'</span>';
+      const canvas=button.querySelector('canvas');
+      const selected=sport, arena=stage;
+      preview(canvas,selected,arena);
+      load(stages[arena]).then(bg=>{if(canvas.isConnected)preview(canvas,selected,arena,bg)}).catch(()=>{});
+    }
+    return;
+  }
   const id = picks[side], stats = STATS[id], button = $(side ? 'opponent':'player');
   const card = side ? t('Rival','Rival') : t('Fighter','Peleador');
   button.setAttribute('aria-pressed',editing===side);
-  button.setAttribute('aria-label',card+' · '+names[id]+', '+(es?stats.specialEs:stats.special));
+  const signature=styleName(signatureStyle(id),t);
+  button.setAttribute('aria-label',card+' · '+names[id]+', '+t('Signature combo','Combo exclusivo')+' · '+signature);
   button.disabled = side===1 && mode===1;
   const metrics = ['speed','power','reach'].map((key,i)=>
     '<span>'+t(['Speed','Power','Reach'],['Rapidez','Fuerza','Alcance'])[i]+'<i style="--value:'+stats[key]*20+'%"></i></span>').join('');
   button.innerHTML = '<span class="picture">'+face(id)+'</span><span class="side">'+playerName(side)+' · '+card+'</span>'+
-    '<strong class="name">'+names[id]+'</strong><span class="move">'+icon('bolt')+(es?stats.specialEs:stats.special)+'</span>'+
+    '<strong class="name">'+names[id]+'</strong><span class="move">'+icon('crown')+signature+'</span>'+
     '<span class="stats">'+metrics+'</span>';
 }
 function selectSide(side) {
+  if (sports()) {
+    editing=0;
+    $('prompt').textContent=t('Choose your player','Elige a tu jugador');
+    $('player').setAttribute('aria-pressed','true');
+    $('opponent').removeAttribute('aria-pressed');
+    return;
+  }
   editing = mode===1?0:side;
   for(const [i,id] of ['player','opponent'].entries()) $(id).setAttribute('aria-pressed',i===editing);
   $('prompt').innerHTML = '<b style="--p:'+ink(editing)+'">'+playerName(editing)+'</b>'+
@@ -98,18 +143,24 @@ function selectSide(side) {
   buttons.forEach((btn,i)=>btn.setAttribute('aria-pressed',i===editing));
 }
 function selection() {
-  if (mode===1) {
+  if (!sports() && mode===1) {
     tour = [5,6,7].map((id,i)=>id===picks[0]?[2,4,1][i]:id);
     picks[1] = tour[0];
   }
   portrait(0); portrait(1);
   for(const btn of $('roster').children){
-    const id = Number(btn.dataset.id), side = picks.indexOf(id);
+    const id = Number(btn.dataset.id), side = sports() ? (id===picks[0]?0:-1) : picks.indexOf(id);
     btn.classList.toggle('chosen',side>=0);
     btn.setAttribute('aria-pressed',side>=0);
     btn.style.setProperty('--p',ink(side));
     btn.querySelector('.badge')?.remove();
     if(side>=0)btn.insertAdjacentHTML('beforeend','<b class="badge '+(side?'other':'')+'">'+playerName(side)+'</b>');
+  }
+  if(sports()) {
+    $('status').textContent=sport==='tennis'?t('Return the ball · First to 3','Devuelve la pelota · Gana con 3'):
+      t('Five free throws each','Cinco tiros libres cada uno');
+    selectSide(0);
+    return;
   }
   $('status').innerHTML = mode===1 ? t('Three rivals · One cup','Tres rivales · Una copa') :
     '<button style="--p:var(--blue)">'+playerName(0)+' · '+t('Fighter','Peleador')+'</button><strong>VS</strong>'+
@@ -126,23 +177,39 @@ function choose(id) {
   selection();
 }
 function menu() {
+  $('menu').dataset.activity=sport;
+  $('sports').setAttribute('aria-label',t('Choose a game','Elige un juego'));
+  for (const button of $('sports').children){
+    const id=button.dataset.sport;
+    button.innerHTML=icon(id)+sportTitle(id,t);
+    button.setAttribute('aria-pressed',id===sport);
+    button.onclick=()=>{sport=id;editing=0;sound.effect('select');menu()};
+  }
+  $('summit').hidden=sports();
   document.documentElement.lang=t('en','es-MX');
-  document.title=t('Nico’s Volcán Cup','Copa Volcán de Nico')+' · Nico’s World';
-  $('edition').textContent = t('Math battles','Duelos de matemáticas');
+  document.title=t('Nico’s Volcán Cup','Copa Volcán de Nico')+' · Nico Labs';
+  $('edition').textContent = t('Math games','Juegos de matemáticas');
   $('logo').innerHTML = t('<em>Nico’s</em> Volcán Cup','Copa Volcán <em>de Nico</em>');
-  $('arcade').innerHTML=icon('arcade')+t('Arcade','Juegos');
-  $('classic').innerHTML=icon('math')+t('Classic math','Cálculo clásico');
+  $('labs').innerHTML=icon('labs')+'Nico Labs';
+  $('labs').href='/?play=nico-labs&topic=math&lang='+document.documentElement.lang;
+  $('classic').href='/?play=number-dash&mode=math&lang='+document.documentElement.lang;
+  $('online').innerHTML=icon('online')+(sports()?t('Join with code','Entrar con código'):t('2P Online','2J en línea'));
+  $('classic').innerHTML=icon('math')+'<span>'+t('Classic math','Cálculo clásico')+'</span>';
+  $('classic').setAttribute('aria-label',t('Classic math','Cálculo clásico'));
   $('roster').innerHTML=names.map((name,id)=>'<button class="tile" data-id="'+id+'" aria-label="'+name+'">'+face(id)+'<span class="label">'+name+'</span></button>').join('');
   for(const b of $('roster').children)b.onclick=()=>choose(Number(b.dataset.id));
   nameButtons();
-  for(const [key,val] of Object.entries({mode,level,stage})){
+  for(const [key,val] of Object.entries({mode,level,rank,stage})){
     const b=$(key);
-    b.hidden = false;
-    b.innerHTML=(key==='stage'?'<img src="./art/'+stages[stage]+'.webp" alt="">':icon(key==='level'?'math':key))+
-      '<small>'+labels()[key]+'</small><b>'+options()[key][val]+'</b>';
+    b.hidden = sports() && key==='mode';
+    b.setAttribute('aria-label',labels()[key]+' · '+options()[key][val]);
+    const label=key==='level' && val>0 ? ['','+  −','×  ÷'][val] : options()[key][val];
+    const caption=key==='level' ? t('Math','Mate') : labels()[key];
+    b.innerHTML=(key==='stage'?'<img src="./art/'+stages[stage]+'.webp" alt="">':icon(key==='level'?'math':key==='rank'?'level':key))+
+      '<small>'+caption+'</small><b>'+label+'</b>';
     b.onclick=()=>pickOption(key,val);
   }
-  $('play').innerHTML=icon('bolt')+t('Fight!','¡Pelear!');
+  $('play').innerHTML=sports()?icon(sport)+t('Play a friend','Jugar con amigo'):icon('bolt')+t('Fight!','¡Pelear!');
   $('summit').innerHTML=icon(journey.total===24?'crown':'summit')+runName()+'<b>★ '+journey.total+'/24</b>';
   $('boost').setAttribute('aria-label',t('Choose a special','Elige tu especial'));
   $('power').innerHTML=icon('bolt')+t('Power hit','Golpe fuerte');
@@ -158,11 +225,12 @@ $('language').onclick=()=>{
 $('audio').onclick=toggleAudio;
 $('player').onclick=()=>selectSide(0);
 $('opponent').onclick=()=>selectSide(1);
-$('play').onclick=()=>start(0);
+$('play').onclick=()=>sports()?lobby():start(0);
 $('summit').onclick=()=>openMap();
+$('online').onclick=()=>{lobby();if(sports())$('join-code').focus()};
 $('power').onclick=()=>chooseBoost('power');
 $('shield').onclick=()=>chooseBoost('shield');
-$('help').onclick=()=>guide(false);
+$('help').onclick=()=>sports()?show(sportName(),'<p>'+rules(sport,t)+'</p>',[[t('Back','Volver'),close]],close):guide(false);
 $('pause').onclick=()=>pause();
 
 function show(title, body, actions, back) {
@@ -188,18 +256,27 @@ panel.onclick=e=>{if(e.target===panel)modalBack?.()};
 function pickOption(key,val) {
   const modeNotes = t(['Pick any rival for one match.','Defeat three rivals across Mexico.','Play together on this screen.'],
     ['Elige a un rival para un duelo.','Vence a tres rivales en México.','Jueguen en la misma pantalla.']);
+  const levelNotes=t(['Start with the result.','Find the result or a missing number.','Find any missing term. Three-step victory combo.'],
+    ['Empieza con el resultado.','Busca el resultado o un número que falta.','Busca cualquier término. Combo final de tres pasos.']);
+  if(sports())levelNotes[2]=t('Find any missing term.','Busca cualquier término.');
   const items=options()[key].map((name,i)=>{
-    const mathNotes=t(['Sums up to 20','Numbers up to 50','Times tables and exact division'],['Resultados hasta 20','Números hasta 50','Tablas y divisiones exactas']);
-    const copy = key==='level'?'<div>'+name+'<small>'+mathNotes[i]+'</small></div>':key==='mode' ? '<div>'+name+'<small>'+modeNotes[i]+'</small></div>' :
+    const mathNotes=t(['Sums up to ','Numbers up to ','Exact division and tables through '],['Resultados hasta ','Números hasta ','División exacta y tablas hasta el ']);
+    const example=[
+      ['3 + 4 = ?','6 + ? = 11','? + 7 = 15'],
+      ['9 − 5 = ?','14 − ? = 8','? − 7 = 12'],
+      ['3 × 4 = ?','18 ÷ ? = 3','? × 7 = 42']
+    ][level][i];
+    const copy = key==='rank'?'<div>'+name+' · '+example+'<small>'+levelNotes[i]+'</small></div>':key==='level'?'<div>'+name+'<small>'+mathNotes[i]+limitFor(i,rank)+'</small></div>':key==='mode' ? '<div>'+name+'<small>'+modeNotes[i]+'</small></div>' :
       key==='stage' ? '<img alt="" src="./art/'+stages[i]+'.webp">'+name : name;
     return [copy,()=>{
       if(key==='mode') { mode=i; editing=0; }
       if(key==='level') level=i;
+      if(key==='rank') rank=i;
       if(key==='stage') stage=i;
       close(); menu();
     },i===val?'sel':''];
   });
-  show(labels()[key],'',[...items,[t('Back','Volver'),close]],close);
+  show(labels()[key],'',[...items,...(key==='mode'?[[icon('online')+t('2P Online · Two devices','2J en línea · Dos dispositivos'),()=>lobby(),'primary']]:[]),[t('Back','Volver'),close]],close);
 }
 function guide(inGame) {
   const back=inGame?pause:close;
@@ -212,6 +289,8 @@ function guide(inGame) {
     'Si fallas, tu rival ataca. La respuesta se marca en verde. Gana dos rondas o una por fase en Rumbo a la cima.')+
     '</p><p>'+t('Tap a number or press 1, 2 or 3. With two players, the first answer counts. Player 2 uses J, K or L. On a gamepad use A, B or X.',
     'Toca un número o usa 1, 2 o 3. Con dos jugadores cuenta la primera respuesta. El jugador 2 usa J, K o L. En un control usa A, B o X.')+
+    '</p><p>'+t('Win to choose your fighter’s signature combo or one of three shared powers. Solve from left to right. Online, share a private code with a friend and take turns on separate devices. The host sets the level.',
+    'Gana y elige el combo exclusivo de tu peleador o uno de los tres poderes comunes. Resuelve de izquierda a derecha. En línea, comparte el código privado con un amigo y tomen turnos en dos dispositivos. Quien crea la sala elige el nivel.')+
     '</p>',[[t('Got it','Entendido'),back,'primary']],back);
 }
 const runName=()=>t('Summit Run','Rumbo a la cima');
@@ -277,14 +356,14 @@ function openMap(index=journey.next) {
 }
 function runResult(won) {
   const i=match.quest, hits=match.correct[0], best=match.bestStreak[0];
-  const {earned,unlocked,crown}=journey.record(i,won,best,hits===match.total[0]);
+  const {earned,unlocked,crown}=match.reward;
   const final=won && i===7, advancing=won && !final;
   const message=crown?t('All 24 stars!','¡Las 24 estrellas!'):final?t('Summit champion','Campeón de la cima'):
     won?stageName(i)+t(' cleared',' superada'):t('Try again!','¡Inténtalo otra vez!');
   const bonus=unlocked?'<div class="earned">'+t('New aura','Nueva aura')+' · '+auraName(unlocked)+'</div>':'';
   const body='<div class="result">'+face(match.ids[0])+'</div>'+
     (crown?'<div class="crown">'+icon('crown')+'</div>':'')+
-    '<div class="medals">'+stars(earned)+'</div><p class="score">'+hits+'/'+match.total[0]+' '+t('correct','aciertos')+
+    bonusReport()+'<div class="medals">'+stars(earned)+'</div><p class="score">'+hits+'/'+match.total[0]+' '+t('correct','aciertos')+
     ' · '+t('Best streak','Mejor racha')+' ×'+best+'</p>'+bonus+
     '<div class="personal">'+t('Stage best','Récord de la fase')+' · '+journey.stars[i]+'/3 ★　'+runName()+' · '+journey.total+'/24 ★</div>';
   const actions=[];
@@ -292,7 +371,7 @@ function runResult(won) {
   if(!won || earned<3)actions.push([t('Retry','Reintentar')+' · '+stageName(i),()=>start(0,i),won?'':'primary']);
   actions.push([t('Stage map','Mapa de fases'),()=>openMap(),final?'primary':''],[t('Change fighters','Cambiar peleadores'),home]);
   show(message,body,actions,home);
-  panel.dataset.page='result';
+  resultPanel();
   if(crown || final) {sound.music('off');sound.effect('crown')}
   else if(won)sound.effect('star');
 }
@@ -315,7 +394,17 @@ function moveName(side) {
     action==='kick' ? t('Kick','Patada') : t('Punch','Golpe');
 }
 function answer(side,index){
-  if(!controls.playing||!match?.asking||!match.answer(side,index))return;
+  if(!controls.playing||!match?.asking||finale)return;
+  if(online) {
+    if (!mayAnswer()) return;
+    netPending=true;
+    for (const b of pad.querySelectorAll('.answer')) b.disabled=true;
+    networkNote(t('Sending…','Enviando…'));
+    online.submit('play',{choice:index});
+    return;
+  }
+  if(!match.answer(side,index))return;
+  match.coach.answered();
   last=performance.now();
   const f=match.feedback;
   sound.effect(f.blocked||f.boost==='shield'?'shield':!f.correct?'select':match.streaks[side]%3===2?'combo':'confirm');
@@ -328,20 +417,21 @@ function updateMath(){
   previous=state;
   setBoost();
   pad.dataset.result=state;
-  pad.className=match.dual?'dual':'';
+  pad.className=match.dual && !online?'dual':'';
   if(!q||state==='intro'||state==='round'){
     pad.innerHTML='<div class="notice">'+icon('math')+(state==='intro'?
-      (match.dual?t('First answer counts!','¡Cuenta la primera respuesta!'):t('Solve to attack!','¡Resuelve para atacar!')):
+      (online?t('Take turns!','¡Por turnos!'):match.dual?t('First answer counts!','¡Cuenta la primera respuesta!'):t('Solve to attack!','¡Resuelve para atacar!')):
       t('Round complete','Ronda terminada'))+'</div>';
     return;
   }
   const hint=f?(f.correct?(match.dual?playerName(f.side)+' · ':'')+t('Correct!','¡Correcto!'):t('Correct answer','Respuesta correcta')):
+    online?(mayAnswer()?t('Your turn','Tu turno'):t('Waiting for ','Turno de ')+playerName(room.active)):
     match.dual?t('First answer counts','Responde primero'):!q.prompt.endsWith('?')?t('Find the number','Busca el número'):t('Solve to attack','Resuelve para atacar');
   const eq=f?q.prompt.replace('?',q.answer):q.prompt;
   const info='<div class="problem"><span class="instruction">'+hint+'</span><b id="equation">'+eq+'</b></div>';
   function choices(side) {
     const attacker=f && (f.correct?f.side:1-f.side);
-    const tag=match.dual?playerName(side)+' · '+names[match.ids[side]]:f?names[match.ids[f.blocked?0:attacker]]:
+    const tag=online && !f ? playerName(side)+' · '+t('You','Tú'):match.dual?playerName(side)+' · '+names[match.ids[side]]:f?names[match.ids[f.blocked?0:attacker]]:
       match.canChoose?t('Pick a boost','Elige tu poder'):match.shield?t('Shield on','Con escudo'):t('Next move','Siguiente ataque');
     let note=moveName(side);
     if(f) {
@@ -355,13 +445,13 @@ function updateMath(){
     group.innerHTML='<div class="move-label"><b>'+tag+'</b>'+icon('bolt')+note+'</div>';
     q.choices.forEach((n,i)=>{
       const b=document.createElement('button');
-      const shortcut=(side?'JKL':'123')[i];
+      const shortcut=(side&&!online?'JKL':'123')[i];
       b.className='answer key'+i;
       b.dataset.side=side;
       b.dataset.value=n;
       b.setAttribute('aria-label',playerName(side)+' · '+shortcut+' · '+n);
       b.innerHTML='<span class="key">'+shortcut+'</span><strong>'+n+'</strong>';
-      b.disabled=!match.asking;
+      b.disabled=!match.asking || !!online && !mayAnswer();
       if(f && n===q.answer)b.classList.add('right');
       else if(f&&side===f.side&&f.choice===i)b.classList.add('wrong');
       b.onclick=()=>answer(side,i);
@@ -370,8 +460,8 @@ function updateMath(){
     return group;
   }
   pad.innerHTML=info;
-  if(match.dual)pad.prepend(choices(0));
-  pad.appendChild(choices(match.dual?1:0));
+  if(match.dual&&!online)pad.prepend(choices(0));
+  pad.appendChild(choices(online?room.side:match.dual?1:0));
   $('announcer').textContent=hint+' '+eq;
 }
 
@@ -382,15 +472,21 @@ async function start(index,quest=null) {
   activate();
   sound.effect('confirm');
   bout=index;
-  const ids=[picks[0],quest!==null?rival(picks[0],quest):mode===1?tour[bout]:picks[1]];
-  const arena=quest!==null?route[quest]:(stage+bout)%stages.length;
+  bonus=finale=null;
+  $('pause').hidden=false;
+  const client=online;
+  const ids=client ? room.ids : [picks[0],quest!==null?rival(picks[0],quest):mode===1?tour[bout]:picks[1]];
+  const arena=client ? room.arena : quest!==null?route[quest]:(stage+bout)%stages.length;
   show(t('Entering the arena…','Entrando a la arena…'),'',[],null);
   try {
     const [a,b,faces,bg]=await Promise.all([load('fighter-'+ids[0]),load('fighter-'+ids[1]),load('faces'),load(stages[arena])]);
-    controls.dual=quest===null && mode===2;
-    match=new MathMatch(ids[0],ids[1],level,controls.dual,Math.random,{boosts:true,quest});
-    match.aura=controls.dual?'none':journey.aura;
-    renderer=new Renderer(canvas, {images:{[ids[0]]:a,[ids[1]]:b,faces,bg},es,names,stage:options().stage[arena],dual:controls.dual});
+    if(client && client!==online)return;
+    controls.dual=!client && quest===null && mode===2;
+    match=new MathMatch(ids[0],ids[1],client ? room.level : level,!!client || controls.dual,Math.random,{boosts:true,quest,rank:client?room.rank:rank});
+    match.coach=trackMatch(match,client ? room.side : undefined);
+    if(client) match.winsNeeded=1;
+    match.aura=match.dual?'none':journey.aura;
+    renderer=new Renderer(canvas, {images:{[ids[0]]:a,[ids[1]]:b,faces,bg},es,names,stage:options().stage[arena],dual:match.dual});
     canvas.setAttribute('aria-label', names[ids[0]]+' vs '+names[ids[1]]+' · '+options().stage[arena]);
     $('game').dataset.stage=arena;
     previous=null;
@@ -409,6 +505,12 @@ async function start(index,quest=null) {
   } finally { loading=false; }
 }
 function home() {
+  court?.stop();
+  court=null;
+  online?.stop();
+  online=room=bonus=finale=null;
+  netPending=connectionLost=false;
+  networkNote('');
   controls.playing=false;
   controls.dual=false;
   match=renderer=null;
@@ -425,34 +527,319 @@ function resume() {
   sound.music(battleTrack());
 }
 function pause() {
-  if(!match || match.phase==='end' || loading) return;
+  if(!match || match.phase==='end' || loading || finale) return;
   controls.playing=false;
   sound.music('off');
   show(t('Paused','Pausa'),'',[
     [t('Resume','Continuar'),resume,'primary'],
     [t('Controls','Controles'),()=>guide(true)],
     [mute?t('Sound off','Sin sonido'):t('Sound on','Con sonido'),()=>{toggleAudio();pause()}],
-    [t('Restart match','Reiniciar duelo'),()=>start(bout,match.quest)],
+    ...(!online?[[t('Restart match','Reiniciar duelo'),()=>start(bout,match.quest)]]:[]),
     ...(match.quest!==null?[[t('Stage map','Mapa de fases'),()=>openMap(match.quest)]]:[]),
-    [t('Change fighters','Cambiar peleadores'),home]
+    [online?t('Leave room','Salir de la sala'):t('Change fighters','Cambiar peleadores'),home]
   ],resume);
 }
+// The online room is authoritative. The local engine replays each accepted
+// turn for both players. Rejoining clients can skip straight to a snapshot.
+function networkNote(text) {
+  $('network').hidden=!text;
+  $('network').textContent=text;
+}
+function lobby(message='') {
+  show(sportName()+' · '+t('Two devices','Dos dispositivos'),
+    '<p class="room-help">'+(sports()?rules(sport,t):t('Pick your fighter on the main screen. Create a room or enter a friend’s code. Take turns in one round.',
+    'Elige tu peleador en el menú. Crea una sala o usa el código de un amigo. Jueguen por turnos en una ronda.'))+'</p>'+
+    '<div class="brief"><strong>'+names[picks[0]]+'</strong><div>'+options().level[level]+' · '+options().rank[rank]+' · '+options().stage[stage]+'</div></div>'+
+    '<button class="dialog-btn primary" id="host">'+t('Create room','Crear sala')+'</button>'+
+    '<form class="join-area"><input id="join-code" aria-label="'+t('Room code','Código de sala')+'" placeholder="'+t('Room code','Código de sala')+'" maxlength="12" autocomplete="off" spellcheck="false" autocapitalize="characters">'+
+    '<button id="join">'+t('Join','Entrar')+'</button></form>'+
+    '<p class="room-help">'+t('The host sets the level. A coin toss picks who starts. Share the 30-minute code only with your friend.',
+    'Quien crea la sala elige el nivel. Un volado decide quién empieza. Comparte el código de 30 minutos solo con tu amigo.')+'</p>'+
+    '<p class="room-msg" role="alert">'+message+'</p>',[[t('Back','Volver'),close,'minor']],close);
+  panel.dataset.page='room';
+  $('host').onclick=()=>connect({fighter:picks[0],level,rank,arena:stage,sport});
+  $('join-code').form.onsubmit=e=>{
+    e.preventDefault();
+    const code=cleanCode($('join-code').value);
+    if(!validCode(code)){
+      panel.querySelector('.room-msg').textContent=t('Check all 8 characters.','Revisa los 8 caracteres.');
+      return;
+    }
+    connect({code,fighter:picks[0]});
+  };
+}
+function connect(settings,seat) {
+  // Once a child opts into a room after practice, refresh can restore that room.
+  if (practice !== undefined && !seat) {
+    const url = new URL(location.href);
+    url.searchParams.delete('practice');
+    try { history.replaceState(history.state,'',url); } catch { /* Joining still works in a restricted tab. */ }
+  }
+  show(t('Connecting…','Conectando…'),'',[[t('Cancel','Cancelar'),home]],home);
+  const client=roomClient((next,changed,saved)=>{
+    if(online!==client)return;
+    const restored=connectionLost;
+    connectionLost=false;
+    if(!changed&&!restored)return;
+    room=next;
+    sport=['tennis','basketball'].includes(room.sport)?room.sport:'fight';
+    if(room.phase==='left')return roomClosed(t('The other player left.','El otro jugador salió.'));
+    netPending=false;
+    networkNote('');
+    if(room.phase==='waiting'){
+      const msg=t('On the other device, open Volcán Cup → 2P Online and enter this code.',
+        'En el otro dispositivo, abre Copa Volcán → 2J en línea y escribe este código.');
+      show(sportName()+' · '+t('Room code','Código de sala'),'<div id="room-code">'+room.code+'</div><p class="room-help">'+msg+'</p>'+
+        '<p class="room-msg">'+(saved?t('Waiting for player 2…','Esperando al jugador 2…'):t('Keep this tab open. Refresh recovery unavailable.','Mantén esta pestaña abierta. No podrás recargarla.'))+'</p>',
+        [[t('Leave room','Salir de la sala'),home]],home);
+      panel.dataset.page='room';
+      return;
+    }
+    if(sports()){
+      if(court) return court.update(room);
+      close();
+      $('menu').hidden=true;
+      controls.playing=false;
+      sound.music('off');
+      court=mountSport({state:room,t,es,names,face,sound,trackMatch,exit:home,
+        loadBackground:()=>load(stages[room.arena]),submit:choice=>client.submit('play',{choice})});
+      return;
+    }
+    if(!match&&!loading) {
+      seenTurn=room.turn;
+      return start(0);
+    }
+    if(match?.phase==='end'&&!finale) victory();
+    else previous=null;
+  },(reason,terminal)=>{
+    if(online!==client)return;
+    if(terminal) {
+      const message=reason==='expired'?t('Room not found or expired.','La sala no existe o ya caducó.'):
+        reason==='full'?t('This room already has two players.','La sala ya tiene dos jugadores.'):
+        reason==='busy'?t('Too many requests. Try in a minute.','Espera un minuto e inténtalo de nuevo.'):
+        t('Couldn’t connect. Check the connection and room code.','No se pudo conectar. Revisa la conexión y el código.');
+      return roomClosed(message);
+    }
+    connectionLost=true;
+    previous=null;
+    if(court)return court.issue();
+    const text=t('Reconnecting…','Reconectando…');
+    if(panel.open) {
+      let status=panel.querySelector('.room-msg');
+      if(!status){
+        status=document.createElement('p');
+        status.className='room-msg';
+        status.setAttribute('role','status');
+        $('content').appendChild(status);
+      }
+      status.textContent=text;
+      if(panel.dataset.page==='sending' || panel.dataset.page==='combo') {
+        show(text,'',[[t('Leave room','Salir de la sala'),home]],home);
+        panel.dataset.page='sending';
+      }
+    } else networkNote(text);
+  },seat);
+  online=client;
+  client.start(settings);
+}
+function roomClosed(message) {
+  home();
+  lobby(message);
+}
+function mayAnswer() {
+  return !connectionLost && !netPending && room.phase==='playing' && room.active===room.side && seenTurn===room.turn;
+}
+function syncTurn() {
+  if(room.turn===seenTurn && match.question===room.question) return;
+  const f=room.last;
+  if (seenTurn!==room.turn && f && !f.bonus && f.turn===seenTurn) {
+    match.question=f;
+    if(match.answer(f.side,f.choice)) match.coach.answered();
+    seenTurn++;
+    sound.effect(f.correct?'confirm':'select');
+    previous=null;
+    return;
+  }
+  seenTurn=room.turn;
+  match.correct=room.correct.slice();
+  match.total=room.total.slice();
+  match.streaks=room.streaks.slice();
+  for(const fighter of match.fighters){
+    fighter.hp=room.hp[fighter.side];
+    fighter.energy=(room.streaks[fighter.side]%3)*50;
+  }
+  match.question=room.question;
+  if(room.winner!==null) {
+    match.winner=room.winner;
+    match.wins[room.winner]=1;
+    match.asking=false;
+    match.phase='end';
+    for (const fighter of match.fighters) fighter.action=fighter.side===room.winner?'win':'idle';
+  }
+  previous=null;
+}
+
+function resultPanel() {
+  panel.dataset.page='result';
+  const practiceLink=match.coach.suggestion(es);
+  if(practiceLink) {
+    const button=document.createElement('button');
+    button.id='cup-coach';
+    button.className='dialog-btn';
+    button.innerHTML=icon('labs')+'<span>Nico Labs · '+practiceLink.label+'</span>';
+    button.onclick=()=>location.assign(practiceLink.href);
+    $('change').before(button);
+  }
+  const replay=$('replay-combo');
+  if(!replay)return;
+  replay.onclick=playFinale;
+  const id=match.ids[match.winner];
+  if(bonus.style!==signatureStyle(id))return;
+  const portrait=panel.querySelector('.result');
+  // Keep the regular result portrait if the optional artwork is offline.
+  Promise.all([load('victory-'+id),document.fonts.ready]).then(([image])=>{
+    if(!portrait.isConnected || !panel.open)return;
+    const card=document.createElement('button');
+    card.id='victory-card';
+    card.setAttribute('aria-label',t('Enlarge victory card','Ampliar tarjeta de victoria')+' · '+names[id]+' · '+styleName(bonus.style,t));
+    card.innerHTML='<canvas width="960" height="540" aria-hidden="true"></canvas><span aria-hidden="true">⤢</span>';
+    drawVictoryCard(card.firstChild,image,id,names[id],es);
+    portrait.replaceWith(card);
+    card.onclick=()=>{
+      const content=$('content'), previous=[...content.childNodes], back=modalBack;
+      const restore=()=>{
+        content.replaceChildren(...previous);
+        panel.dataset.page='result';
+        modalBack=back;
+        card.focus();
+      };
+      show(t('Victory card','Tarjeta de victoria')+' · '+names[id],
+        '<canvas width="1672" height="941" aria-label="'+styleName(bonus.style,t)+'"></canvas>',
+        [[t('Back','Volver'),restore,'primary']],restore);
+      panel.dataset.page='art';
+      drawVictoryCard(content.querySelector('canvas'),image,id,names[id],es);
+    };
+  }).catch(()=>{});
+}
+function bonusReport() {
+  if(!bonus?.solved)return '';
+  return '<button id="replay-combo"><span class="bonus-name">★ '+styleName(bonus.style,t)+
+    '</span><span>'+t('Replay','Repetir')+' ▶</span></button>';
+}
+function victory() {
+  controls.playing=false;
+  // Save a Summit win immediately, even if the player exits during the bonus.
+  if(match.quest!==null && !match.reward)
+    match.reward=journey.record(match.quest,match.winner===0,match.bestStreak[0],match.correct[0]===match.total[0]);
+  networkNote('');
+  $('boost').hidden=true;
+  if (online) {
+    if(room.phase==='done') {
+      const f=room.last;
+      if(!f?.bonus) return finish();
+      bonus={style:f.style,question:f};
+      return resolveBonus(f.correct);
+    }
+    if(room.side!==match.winner) {
+      pad.className='';
+      pad.innerHTML='<div class="notice">'+t('Waiting for the victory combo…','Esperando el combo de victoria…')+'</div>';
+      $('pause').hidden=true;
+      const leave=document.createElement('button');
+      leave.className='utility';
+      leave.textContent=t('Results','Resultados');
+      leave.onclick=()=>{online.stop();finish()};
+      pad.appendChild(leave);
+      return;
+    }
+  } else if(match.winner!==0&&!match.dual) return finish();
+  if(!bonus)bonus={question:online?room.question:makeCombo(level,rank),style:null,retry:!!room?.retry};
+  if(online)bonus.retry=room.retry;
+  const args={t,panel,show,skip:()=>sendBonus(null)};
+  if(bonus.style===null){
+    comboPicker({...args,fighter:match.ids[match.winner],player:playerName(match.winner)+' · '+names[match.ids[match.winner]],choose:style=>{
+      bonus.style=style;
+      sound.effect('combo');
+      victory();
+    }});
+  } else comboChallenge({...args,...bonus,send:sendBonus});
+}
+function sendBonus(choice) {
+  if(online){
+    if(netPending)return;
+    netPending=true;
+    show(t('Confirming…','Confirmando…'),'',[],null);
+    panel.dataset.page='sending';
+    online.submit('finish',choice===null?{skip:true}:{choice,style:bonus.style});
+    return;
+  }
+  if(choice===null)return finish();
+  const correct=bonus.question.choices[choice]===bonus.question.answer;
+  if(!correct&&!bonus.retry){
+    bonus.retry=true;
+    sound.effect('select');
+    return victory();
+  }
+  resolveBonus(correct);
+}
+function resolveBonus(correct) {
+  const steps=workedSteps(bonus.question.prompt);
+  if(!correct) {
+    show(online && room.side!==match.winner?t('How it works','Cómo se resuelve'):t('You kept the win!','¡Conservas la victoria!'),
+      '<p class="score">'+steps.join('<br>')+'</p>',[[t('Results','Resultados'),finish,'primary']],finish);
+    return;
+  }
+  bonus.solved=true;
+  const id=match.ids[match.winner];
+  if(bonus.style===signatureStyle(id))load('victory-'+id).catch(()=>{});
+  playFinale();
+}
+// Replay is local to this screen. It never sends a new answer or records
+// the win again, even when both players are watching the celebration.
+function playFinale() {
+  const reduced=!!renderer.fx.motion?.matches;
+  finale={time:0,duration:finaleDuration(bonus.style,reduced)};
+  close();
+  $('pause').hidden=true;
+  pad.dataset.result='finale';
+  pad.className='';
+  const title=styleName(bonus.style,t);
+  const solved=bonus.question.prompt.replace('?',bonus.question.answer);
+  pad.innerHTML='<div class="notice">'+title+'<span>'+solved+'</span></div><button>'+t('Results','Resultados')+' ›</button>';
+  pad.querySelector('button').onclick=endFinale;
+  $('announcer').textContent=title+' · '+solved;
+  sound.comboFinish(bonus.style,reduced);
+  last=performance.now();
+  controls.playing=true;
+}
+function endFinale() {
+  if(!finale)return;
+  finale=null;
+  finish();
+}
+
 function finish() {
   controls.playing=false;
   sound.music('finish');
-  const won=match.winner===0, cup=mode===1, id=match.ids[match.winner];
+  const won=match.winner===0, cup=!online&&mode===1, id=match.ids[match.winner];
   if(match.quest!==null)return runResult(won);
   const winText=won&&cup&&bout===2?t('Cup champion','Campeón de la copa'):t('wins','gana');
   let actions = [[t('Rematch','Revancha'),()=>start(bout),'primary']];
   if(won && cup) actions=[bout===2?[t('New tour','Nuevo torneo'),()=>start(0),'primary']:
     [t('Next rival','Siguiente rival')+' · '+names[tour[bout+1]],()=>start(bout+1),'primary']];
+  if (online) actions = [[t('New room','Nueva sala'),()=>{home();lobby()},'primary']];
   const report=match.correct.slice(0,match.dual?2:1).map((n,i)=>playerName(i)+' · '+n+'/'+match.total[i]+' '+t('correct','aciertos')+
-    ' · '+t('Best streak','Mejor racha')+' ×'+match.bestStreak[i]).join('<br>');
+    (online?'':' · '+t('Best streak','Mejor racha')+' ×'+match.bestStreak[i])).join('<br>');
   show(names[id]+' · '+winText, '<div class="result">'+face(id)+'</div><p class="score">'+names[match.ids[0]]+' '+match.wins.join(' – ')+' '+names[match.ids[1]]+
-    (cup?' · '+(bout+1)+'/3':'')+'</p><p class="score">'+report+'</p>',[...actions,[t('Change fighters','Cambiar peleadores'),home]],home);
+    (cup?' · '+(bout+1)+'/3':'')+'</p>'+bonusReport()+'<p class="score">'+report+'</p>',[...actions,[t('Change fighters','Cambiar peleadores'),home]],home);
+  resultPanel();
 }
 function padMenu(command) {
   if(loading)return;
+  if(online && !panel.open && !controls.playing && match?.phase==='end') {
+    if (['ok','back','pause'].includes(command)) pad.querySelector('button')?.click();
+    return;
+  }
+  if(finale) { if(command==='ok'||command==='back'||command==='pause') endFinale(); return; }
   if(controls.playing) {
     if(command==='pause')pause();
     else if(command==='left'||command==='right')chooseBoost(command==='left'?'power':'shield');
@@ -465,9 +852,17 @@ function padMenu(command) {
     else if(btns.length)btns[(i+(['up','left'].includes(command)?-1:1)+btns.length)%btns.length].focus();
     return;
   }
-  if(command==='pause')return start(0);
+  if(court){
+    if(command==='ok')return document.activeElement?.click?.();
+    const buttons=[...$('sport-match').querySelectorAll('button:enabled,a')];
+    const i=buttons.indexOf(document.activeElement);
+    if(command==='back')return $('sp-leave').focus();
+    if(buttons.length)buttons[(i+(['up','left'].includes(command)?-1:1)+buttons.length)%buttons.length].focus();
+    return;
+  }
+  if(command==='pause')return $('play').click();
   if(command==='back'||command==='switch')return selectSide(1-editing);
-  const btns=[...document.querySelectorAll('#roster button,#summit,#settings button:not([hidden]),#play')];
+  const btns=[...document.querySelectorAll('#roster button,#sports button,#summit:not([hidden]),#online,#settings button:not([hidden]),#play')];
   let i=btns.indexOf(document.activeElement);
   if(i<0)i=picks[editing];
   if(command==='ok')return btns[i].click();
@@ -475,23 +870,41 @@ function padMenu(command) {
   btns[(i+delta+btns.length)%btns.length].focus();
 }
 window.addEventListener('keydown',e=>{
+  if (panel.open && panel.dataset.page==='combo' && !e.repeat && !e.metaKey && !e.altKey && !e.ctrlKey && /^[1234]$/.test(e.key)) {
+    const buttons=panel.querySelectorAll('[data-combo-value],[data-style]');
+    buttons[Number(e.key)-1]?.click();
+    e.preventDefault();
+    return;
+  }
+  if(online && !controls.playing && !panel.open && match?.phase==='end') {
+    if(e.key==='Enter' || e.key==='Escape') pad.querySelector('button')?.click();
+    return;
+  }
   if(e.defaultPrevented||controls.playing||panel.open||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(court && !e.repeat && /^[123]$/.test(e.key)){e.preventDefault();return court.answer(Number(e.key)-1)}
+  if(court && e.key==='Enter' && document.activeElement===document.body)return;
   if(e.code.startsWith('Arrow')){ e.preventDefault();padMenu(e.code.slice(5).toLowerCase()); }
-  else if(e.code==='Enter'&&document.activeElement===document.body){e.preventDefault(); start(0);}
+  else if(e.code==='Enter'&&document.activeElement===document.body){e.preventDefault(); $('play').click();}
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&controls.playing)pause()});
-window.addEventListener('blur',()=>{if(controls.playing)pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&controls.playing&&!online)pause()});
+window.addEventListener('blur',()=>{if(controls.playing&&!online)pause()});
 window.addEventListener('pagehide',()=>{sound.music('off')});
-window.addEventListener('pageshow',()=>{if(!match)sound.music('select')});
+window.addEventListener('pageshow',()=>{if(!match&&!court)sound.music('select')});
 function frame(now) {
   requestAnimationFrame(frame);
   controls.poll();
-  if(!controls.playing || !match)return;
+  if(!controls.playing || !match || document.hidden)return;
   // A low frame rate should not stretch the opening countdown or feedback.
   // Bound catch-up after stalls and use small steps to retain every hit event.
   const dt=Math.min(.6,Math.max(0,(now-last)/1000));
   if(!dt)return;
   last=now;
+  if (finale) {
+    finale.time+=dt;
+    renderer.finale(match,match.winner,bonus.style,finale.time);
+    if(finale.time>=finale.duration)endFinale();
+    return;
+  }
   const events=[];
   for(let remaining=dt;remaining>1e-8;remaining-=.2) {
     events.push(...match.step(Math.min(.2,remaining)));
@@ -501,9 +914,12 @@ function frame(now) {
     if(fx && !(ev.type==='ready'&&ev.side===1&&!match.dual))sound.effect(fx);
     if(ev.type==='fight'||ev.type==='round')$('announcer').textContent=t('Round ','Ronda ')+match.round+' · '+match.wins.join(' – ');
   }
+  if (online && match.asking) syncTurn();
   updateMath();
   renderer.draw(dt,match,events);
-  if(match.phase==='end')finish();
+  if(match.phase==='end')victory();
 }
 menu();
+const seat = savedSeat();
+if (seat && practice === undefined) connect({},seat);
 requestAnimationFrame(frame);

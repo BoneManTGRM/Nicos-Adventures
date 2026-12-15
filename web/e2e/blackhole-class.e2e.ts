@@ -12,9 +12,9 @@ test("Black hole lessons open from the library, print separate keys and match th
   });
   await page.goto("/school/?lang=" + lang + "#lessons");
   const card = page.locator("[data-lesson=blackhole]");
-  await expect(card.locator(".sch-count")).toContainText(es ? "5 lecciones" : "5 lessons");
+  await expect(card.locator(".sch-count")).toContainText(es ? "7 lecciones" : "7 lessons");
   await card.click();
-  await expect(page.locator("[data-unit]")).toHaveCount(5);
+  await expect(page.locator("[data-unit]")).toHaveCount(7);
   await page.locator('[data-unit="5"]').click();
   await expect(page.locator(".sch-course p")).toContainText(es ? /reloj/i : /clock/i);
   await page.getByRole("button", { name: es ? "5 preguntas" : "5 questions", exact: true }).click();

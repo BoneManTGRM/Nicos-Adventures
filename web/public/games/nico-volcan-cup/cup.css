@@ -1,0 +1,166 @@
+/* Keep the illustrated roster and point both routes to the same game. */
+.paths{display:flex;gap:2.5%;width:98%;align-items:stretch;justify-content:center}
+.paths #summit{flex:1;width:auto;padding-inline:.5em;gap:.42em;font-size:clamp(13px,1.52 * var(--e),24px)}
+#online{background:linear-gradient(125deg,#2a2466,#163370);color:#b0f7ff;border:2px solid #6ce8ff;box-shadow:0 3px #203984;border-radius:6px;transform:skew(-6deg);gap:.35em;flex:0 1 35%;white-space:nowrap;font-size:clamp(13px,1.48 * var(--e),24px);padding-inline:.5em}
+#online:hover{background:#195988}
+#online svg{width:1.15em}
+#settings{min-width:0}
+.setting{min-width:0;gap:.15em .5em;padding:0 .62em;line-height:1.1}
+.setting b{white-space:normal}
+.setting#rank{color:var(--gold)}
+#rank svg{color:#ffd23d}
+#rank small{color:#fff1bd}
+#panel:is([data-page=combo],[data-page=room]){width:min(94vw,560px);border:2px solid #7d7dd2;background:radial-gradient(ellipse at 50% -50%,#4a3782,#151638 66%),#121331}
+#panel[data-page=combo]{border-color:#ffd258}
+#content .combo-intro,#content .clue,#content .room-help,#content .room-msg{text-align:center;font-size:clamp(14px,2.2dvh,17px)}
+.combo-intro strong,.score .bonus-name,#content .clue{color:#87ffef}
+#panel .minor{background:none;color:#dddffd;font-size:15px;border:0;min-height:40px;padding:.25em}
+.effect-cards,.combo-options{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(6px,1.8vw,12px);margin:5px 0}
+.effect-card{--tone:#fde25d;--shade:#793d1d;min-height:124px;display:grid;align-content:center;justify-items:center;gap:9px;padding:.55em .2em;font-size:clamp(14px,4.15vw,22px);border-radius:9px;line-height:1.25;border:2px solid var(--tone);background:radial-gradient(ellipse at 55% 25%,var(--shade),#141128 95%);text-shadow:0 2px 3px #090223;box-shadow:inset 0 -4px #02032e66,0 3px 0 #070925}
+.effect-card svg{width:min(18vw,90px);height:auto;stroke:none;filter:drop-shadow(0 2px 5px var(--shade))}
+.effect-card:nth-child(2){--tone:#69f1ff;--shade:#244ba5}
+.effect-card:nth-child(3){--tone:#ff8a72;--shade:#941958}
+.effect-card:hover,.effect-card:focus-visible{filter:brightness(1.2);transform:translateY(-2px)}
+#combo-equation{color:white;font-size:clamp(21px,6.6vw,38px);line-height:1.5;letter-spacing:.015em;text-align:center;white-space:nowrap}
+.chain-hint,#room-code{text-align:center;text-transform:uppercase;color:var(--blue);font-size:clamp(15px,2.5dvh,22px)}
+.combo-options .answer{height:clamp(62px,10dvh,95px)}
+.combo-options .answer strong{font-size:clamp(25px,4.8dvh,48px)}
+.combo-options .key{font-size:12px}
+#room-code,#join-code{user-select:text;-webkit-user-select:text;font-variant-numeric:tabular-nums;letter-spacing:.12em}
+#room-code{padding:.22em .2em;background:#10132d;border:1px dashed #7b84ab;border-radius:7px;font-size:clamp(28px,8.3vw,44px)}
+.join-area{display:flex;align-items:center;gap:.6em;margin:.25em 0}
+#join-code{flex:1;min-width:0;border:2px solid #65679b;border-radius:6px;font:700 21px var(--d);background:#141635;padding:.55em .12em;color:#fff;text-align:center;text-transform:uppercase}
+#join-code::placeholder{color:#c1c3e4}
+#join{min-height:53px;background:#83ecff;color:var(--ink);padding:.55em 1em;border-radius:6px}
+#content .room-msg{color:#ffe394}
+#network{position:absolute;top:max(env(safe-area-inset-top),4px);right:1vw;padding:.6em .85em;background:#16153a;border:1px solid #9d9bdd;border-radius:6px;color:#b6fffb;font-size:14px;text-align:center;z-index:5;max-width:42vw}
+#pads[data-result=finale] .notice{display:block;text-transform:none;text-align:center;transform:none;font-size:clamp(20px,4.6dvh,42px)}
+#pads[data-result=finale] .notice span{display:block;color:white;font-size:.7em;margin-top:.35em}
+#pads[data-result=finale] button{padding:.45em .8em;border-radius:5px;background:#414461}
+@media (max-width:1100px){.setting svg,.setting img{display:none}.setting{padding:.23em .5em}.setting b{font-size:min(1.57vw,16px)}}
+@media(orientation:portrait),(max-aspect-ratio:1/1){
+ .paths{width:min(88vw,60dvh);gap:3%}
+ .paths #summit,#online{font-size:clamp(13px,min(3.65vw,2dvh),22px);padding-inline:.45em}
+ .setting b{font-size:clamp(11px,3vw,17px);overflow-wrap:anywhere}
+ #settings{gap:1.1vw}
+ .setting{padding:.25em .4em;min-height:49px}
+ .setting small{font-size:clamp(8px,2.1vw,11px);letter-spacing:.025em}
+ #level{flex:1.15}
+ #rank,#stage{flex:.92}
+ .setting:after{width:.36em;height:.36em}
+ #network{max-width:62vw;right:2%;top:1.2dvh}
+ .paths #summit:after{display:none}
+}
+@media (orientation:landscape) and (max-height:550px) {
+ .paths #summit,#online{font-size:clamp(11px,3.55dvh,17px);height:9.5dvh}
+ .setting b{font-size:clamp(10px,3dvh,14px)}
+ #panel[data-page=combo] #content{gap:1.9dvh;padding:3dvh 4vw}
+ .effect-card{font-size:4dvh;min-height:23dvh}
+ .effect-card svg{width:14dvh}
+ .combo-options .answer{height:17dvh}
+ #combo-equation{font-size:7.4dvh}
+ #network{font-size:11px;max-width:39vw}
+}
+@media (max-width:360px) {
+ #online svg,.paths #summit svg{display:none}
+ .setting:after{display:none}
+ #combo-equation{font-size:6.25vw}
+}
+/* Leave place names intact, even on narrow screens. */
+#settings .setting{grid-template-columns:auto minmax(0,1fr) auto}
+#stage img{width:2.15em}
+#stage b{white-space:nowrap}
+@media (min-aspect-ratio:1/1) {
+ #classic{font-size:clamp(11px,1.05vw,18px)}
+ #settings .setting{padding-inline:.5em}
+ #stage b{font-size:.91em}
+}
+@media (max-width:1100px) and (orientation:landscape) {
+ #stage b{font-size:min(1.52vw,3.25dvh)}
+ .setting small{letter-spacing:0}
+}
+@media (orientation:portrait),(max-aspect-ratio:1/1) {
+ #settings .setting{grid-template-columns:0 minmax(0,1fr) auto;gap:.24em .1em}
+ #settings #stage{flex:1.26}
+ #settings #rank{flex:1}
+ #settings #level{flex:1}
+ #settings .setting small{grid-column:2 / 4}
+ #settings .setting:after{grid-row:2}
+ #rank b,#stage b{font-size:min(2.85vw,16px);letter-spacing:-.025em}
+ #labs,#classic{white-space:nowrap}
+}
+@media (max-width:369px),(max-width:750px) and (orientation:landscape){
+ #classic span{display:none}
+ #classic{width:30px}
+}
+@media (max-height:675px) and (orientation:portrait){
+ .title{top:50%}
+}
+@media (orientation:portrait){
+ #mode b{line-height:1.13}
+ #rank b{white-space:nowrap}
+ #settings .setting small{font-size:clamp(9px,2.35vw,11px)}
+ #mode b,#settings #rank b,#stage b{font-size:clamp(11px,2.9vw,16px)}
+}
+
+/* Put the winning fighter's move first, above the three shared powers. */
+.signature-card {
+  width:100%;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:42% minmax(0,1fr) 8%;
+  border:2px solid var(--edge);border-radius:10px;min-height:80px;height:clamp(84px,15dvh,142px);
+  background:radial-gradient(ellipse at 18% 50%,var(--hue),transparent 73%),#12112c;
+  box-shadow:0 4px #070826,inset 0 0 22px #ffffff13;text-align:left
+}
+.signature-card:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-conic-gradient(from 90deg at 18% 50%,#fff2 0deg 3deg,transparent 4deg 13deg);mask-image:linear-gradient(90deg,#000,transparent 88%)}
+.signature-card canvas{object-fit:cover;min-height:0}
+.signature-card span{position:relative;text-shadow:0 2px 2px #050522}
+.signature-card small{display:block;color:var(--edge);font-size:clamp(12px,3.25vw,19px);margin-bottom:.35em}
+.signature-card b{font-size:clamp(18px,5.15vw,34px);display:block;line-height:1.12;transform:skew(-7deg)}
+.signature-card i{font:700 35px/1 var(--body);color:var(--edge)}
+.signature-card:hover,.signature-card:focus-visible{filter:brightness(1.14)}
+#replay-combo{color:#ffe648;width:100%;padding:8px 10px;gap:8px 16px;flex-wrap:wrap;min-height:44px;font-size:clamp(14px,4vw,20px);background:#151432;border:1px solid #6d70ac;border-radius:8px}
+#replay-combo .bonus-name{color:#87ffef}
+#replay-combo:hover{background:#292558}
+@media (max-height:670px) {
+  #panel[data-page=combo] #content{gap:8px;padding:14px}
+  #panel[data-page=combo] .effect-card{min-height:86px;padding:5px 0}
+  .effect-card svg{height:42px}
+  #panel[data-page=result] #content{gap:7px;padding-block:12px}
+  #panel[data-page=result] #content .result{width:min(72px,15dvh)}
+}
+@media (orientation:landscape) and (max-height:550px) {
+  #panel[data-page=combo]:has(.signature-card){width:min(94vw,800px);max-height:96dvh}
+  #panel[data-page=combo] #content:has(.signature-card){display:grid;grid-template-columns:1fr 1.35fr;gap:2dvh 2vw;align-items:center}
+  #content:has(.signature-card)>:is(#panel-title,.combo-intro,.minor){grid-column:1/-1;margin:0}
+  #content .signature-card{height:33dvh;grid-template-columns:45% 1fr;min-height:90px}
+  .signature-card b{font-size:clamp(16px,4.7dvh,24px)}
+  .signature-card small{font-size:clamp(12px,3.2dvh,15px)}
+  .signature-card i{display:none}
+  #panel[data-page=combo] .effect-card{min-height:33dvh}
+  #content:has(.signature-card) .effect-cards{margin:0}
+  #replay-combo{font-size:clamp(12px,3.6dvh,17px);min-height:36px}
+}
+
+/* Victory illustration. Keep the score, replay and next round within reach. */
+#victory-card{width:min(100%,46dvh);margin:0 auto;aspect-ratio:16/9;position:relative;border-radius:8px;overflow:hidden;border:2px solid #ffd347;cursor:zoom-in}
+#victory-card canvas{position:absolute;inset:0}
+#victory-card span{position:absolute;right:5px;top:5px;border-radius:5px;background:#0b0b22dc;color:white;display:grid;place-items:center;width:28px;height:28px;font:700 20px/1 sans-serif}
+#panel[data-page=art]{width:min(98vw,calc((100dvh - 128px)*1.77));max-width:98vw;max-height:98dvh;background:#0a0a20;border-color:#ffd447}
+#panel[data-page=art] #content{gap:10px;padding:clamp(3px,1vw,9px)}
+#panel[data-page=art] h2{font-size:clamp(18px,3.2dvh,28px);margin:0}
+#panel[data-page=art] canvas{height:auto;aspect-ratio:16/9;border-radius:4px}
+#panel[data-page=art] button{min-width:150px;margin:auto}
+@media(orientation:landscape) and (max-height:660px){
+  #victory-card{width:min(100%,52dvh)}
+  #panel[data-page=art]{width:min(98vw,calc((100dvh - 22px)*1.77))}
+  #panel[data-page=art] #content{padding:4px}
+  #panel[data-page=art] h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #panel[data-page=art] button{position:absolute;top:8px;right:8px;min-width:74px;min-height:38px;background:#0b0a26e0;color:white;border:1px solid white;font-size:15px}
+}
+@media(orientation:portrait) and (max-height:720px) {
+  #victory-card{width:min(100%,33dvh)}
+  #panel[data-page=result]:has(#victory-card) #content{gap:6px;padding:12px}
+  #panel[data-page=result]:has(#victory-card) .dialog-btn{min-height:40px;padding:.25em;font-size:16px}
+}
+
+#cup-coach{gap:.5em;color:#96f9ff;border-color:#49d3e7;background:linear-gradient(115deg,#103552,#232148)}
+#cup-coach:hover{background:#22506d}

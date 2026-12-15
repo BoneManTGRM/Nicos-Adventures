@@ -27,7 +27,7 @@ export async function api<T>(action:string,token:string,details:object):Promise<
  const abort=new AbortController();
  const timer=setTimeout(()=>abort.abort(),12000);
  try{
-   const r=await fetch("/api/school",{method:"POST",cache:"no-store",credentials:"omit",signal:abort.signal,
+   const r=await fetch("/api/school",{method:"POST",cache:"no-store",credentials:"omit",referrerPolicy:"origin",signal:abort.signal,
     headers:{"Content-Type":"application/json"},body:JSON.stringify({action,token,...details})});
    if(!r.headers.get("content-type")?.includes("application/json"))throw Error("unavailable");
    const result=await r.json();

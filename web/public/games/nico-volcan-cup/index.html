@@ -4,18 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0a0b22">
-  <title>Nico’s Volcán Cup · Nico’s World</title>
+  <title>Nico’s Volcán Cup · Nico Labs</title>
   <link rel="preload" href="./art/Oswald-Bold.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="./art/faces.webp" as="image">
   <link rel="stylesheet" href="./arcade.css">
   <link rel="stylesheet" href="./summit.css">
+  <link rel="stylesheet" href="./cup.css">
+  <link rel="stylesheet" href="./sports.css">
   <script src="/games/language.js"></script>
 </head>
 <body>
   <main id="menu">
     <header class="mast">
       <div class="links">
-        <a href="/?play=arcade" id="arcade" class="utility"></a>
+        <a href="/?play=nico-labs&amp;topic=math" id="labs" class="utility">Nico Labs</a>
         <a href="/?play=number-dash&amp;mode=math" id="classic" class="utility"></a>
       </div>
       <div class="title">
@@ -28,13 +30,18 @@
         <button id="help" class="utility">?</button>
       </div>
     </header>
+    <div id="sports" role="group">
+      <button data-sport="fight" type="button"></button>
+      <button data-sport="tennis" type="button"></button>
+      <button data-sport="basketball" type="button"></button>
+    </div>
     <section class="lineup">
       <button id="player" class="portrait first"></button>
       <div class="pick">
         <h2 id="prompt" aria-live="polite"></h2>
         <div id="roster"></div>
         <div id="status"></div>
-        <button id="summit"></button>
+        <div class="paths"><button id="summit"></button><button id="online"></button></div>
       </div>
       <button id="opponent" class="portrait second"></button>
     </section>
@@ -42,6 +49,7 @@
       <div id="settings">
         <button id="mode" class="setting"></button>
         <button id="level" class="setting"></button>
+        <button id="rank" class="setting"></button>
         <button id="stage" class="setting"></button>
       </div>
       <button id="play" class="play"></button>
@@ -52,8 +60,10 @@
     <button id="pause" class="utility"></button>
     <div id="boost" role="group" hidden><button id="power"></button><button id="shield"></button></div></div>
     <div id="pads"></div>
+    <div id="network" hidden role="status"></div>
     <div id="announcer" class="sr" aria-live="polite"></div>
   </section>
+  <section id="sport-match" hidden></section>
   <dialog id="panel" aria-labelledby="panel-title"><div id="content"></div></dialog>
   <script type="module" src="./main.js"></script>
 </body>

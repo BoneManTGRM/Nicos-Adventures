@@ -16,7 +16,8 @@ const traits = {
 };
 type Trait = keyof typeof traits;
 const parts = Object.keys(traits) as Trait[];
-export type Recipe = Record<Trait | "color",number>;
+import type {Recipe} from "../labProgress";
+export type {Recipe} from "../labProgress";
 const initial:Recipe = {ears:0,wings:2,feet:0,mood:0,color:0};
 
 export function describe(recipe:Recipe,es:boolean) {

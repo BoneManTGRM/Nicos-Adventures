@@ -1,3 +1,4 @@
+import {suggest,dayNumber} from "../labs/dailyMissions";
 import { WorldIcon } from "./WorldIcon";
 import { useArcadeFavorites } from "./ArcadeFavorites";
 import { destinationArt } from "./destinationAtlas";
@@ -17,7 +18,6 @@ import { NicoVideoCard } from "./NicoVideoCard";
 import { nextAdventure } from "./journey";
 import { TlalmanalcoEntry } from "./TlalmanalcoEntry";
 import { AppleHollowEntry } from "./AppleHollowEntry";
-import { NicoVolcanCupEntry, nicoVolcanCupTitle } from "./NicoVolcanCupEntry";
 import { MoonpawEntry } from "./MoonpawEntry";
 import { MascarasEntry } from "./MascarasEntry";
 import { SkullwingEntry } from "./SkullwingEntry";
@@ -36,7 +36,6 @@ const LivingWorldAtlas = lazy(() => import("./LivingWorldAtlas").then((module) =
 
 const picks = [
   ["apple-hollow", "Apple Hollow", AppleHollowEntry, "Valle Manzana"],
-  ["nico-volcan-cup", nicoVolcanCupTitle.en, NicoVolcanCupEntry, nicoVolcanCupTitle["es-MX"]],
   ["moonpaw", "Moonpaw: Star Breaker", MoonpawEntry, "Moonpaw · Rompeastros"],
   ["tlalmanalco", "Tlalmanalco", TlalmanalcoEntry],
   ["luma-lagoon", "Luma Lagoon", LumaLagoonEntry, "Laguna Luma"],
@@ -101,6 +100,7 @@ export function WorldMap({
   advanceStarBridge: (event: StarBridgeEvent) => void;
   onCreate?: () => void; initialBridgeOpen?: boolean;
 }) {
+  const mission = suggest(profile.dailyMissions??{},dayNumber(),profile.id).reason;
   const language = profile.language;
   const es = language === "es-MX";
   const next = nextAdventure(profile.adventures.starBridge.step, language);
@@ -158,7 +158,10 @@ export function WorldMap({
       <button type="button" className="world-labs" data-testid="world-labs" onClick={() => open("nico-labs")}>
         <img src={destinationArt("nico-labs")} alt="" width="144" height="86" />
         <span><strong>Nico <b>Labs</b></strong>
-          <span>{es ? "¿Qué vas a inventar hoy?" : "What will you invent today?"}</span>
+          <span>{mission==="complete" ? (es?"¡Misión de hoy cumplida!":"Today’s mission complete!")
+            : mission==="resume" ? (es?"Continúa tu misión":"Continue your mission")
+            : mission==="practiced" ? (es?"Práctica registrada":"Practice logged")
+            : (es?"Tu misión de hoy está lista":"Today’s mission is ready")}</span>
         </span>
         <span className="world-labs-go">{es ? "Entrar" : "Open"}<WorldIcon name="next" /></span>
       </button>

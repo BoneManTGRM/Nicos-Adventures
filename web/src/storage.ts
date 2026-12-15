@@ -1,3 +1,5 @@
+import { normalizeLabProgress } from "./labs/labProgress";
+import { normalizeDailyMissions } from "./labs/dailyMissions";
 import { normalizeGames } from "./creativeGames/save";
 import { normalizeProgress } from "./learning/engine";
 import { normalizeShots } from "./showtime/director";
@@ -523,6 +525,8 @@ function normalizeProfile(candidate: unknown): LocalProfile | null {
   }
 
   const activePetId = pets.some((pet) => pet.id === value.activePetId) ? String(value.activePetId) : null;
+  const labProgress = normalizeLabProgress(value.labProgress);
+  const dailyMissions = normalizeDailyMissions(value.dailyMissions);
   const legacyDisplayedArtworkId = artwork.at(-1)?.id ?? null;
   const displayedArtworkId = artwork.some((item) => item.id === value.displayedArtworkId)
     ? String(value.displayedArtworkId)
@@ -558,6 +562,8 @@ function normalizeProfile(candidate: unknown): LocalProfile | null {
     movieProjects,
     adventures: normalizeGoldenAdventureProgress(value.adventures),
     lumaLagoon: normalizeLumaPet(value.lumaLagoon),
+    ...(labProgress ? { labProgress } : {}),
+    ...(dailyMissions ? { dailyMissions } : {}),
     ...(value.learningLab ? { learningLab: normalizeProgress(value.learningLab) } : {}),
     ...(value.creativeGames ? { creativeGames: normalizeGames(value.creativeGames) } : {}),
     nico: normalizeNico(value.nico),
@@ -610,6 +616,19 @@ export type ProfileEventDetail = {
   source: "app" | "shared";
   store: LocalSaveStore;
 };
+
+// A write in another tab is visible before its storage event arrives. Check
+// the last persisted owner (not the new selection) before a local app save.
+export function switchedProfile(owner: string): LocalSaveStore | undefined {
+  try {
+    const previous = localStorage.getItem(STORAGE_KEY);
+    if (!previous) return;
+    const stored = asRecord(JSON.parse(previous));
+    if (!stored || typeof stored.activeProfileId !== "string" || stored.activeProfileId === owner) return;
+    const latest = normalizeStore(stored);
+    if (latest.activeProfileId === stored.activeProfileId) return latest;
+  } catch { /* Save failure handling stays with the normal storage path. */ }
+}
 
 export const saveLocalStore = (store: LocalSaveStore, source: ProfileEventDetail["source"] = "shared"): boolean => {
   if (unsafeLocalRead) return false;

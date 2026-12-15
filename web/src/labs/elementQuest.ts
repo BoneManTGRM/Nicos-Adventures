@@ -1,3 +1,4 @@
+import {legacyLabKeys,normalizeStickers} from "./labProgress";
 import {elements} from "./periodicData";
 
 // Pictured objects in row-major order. The correct tile can occupy any position.
@@ -12,14 +13,13 @@ export const pictures=[
  {n:79,options:[14,7,79],clue:["Which yellow metal makes my crown shine?","¿Qué metal amarillo hace brillar mi corona?"],hint:["Its symbol is Au, for the Latin word aurum.","Su símbolo es Au, por la palabra latina aurum."]},
  {n:1,options:[10,1,6],clue:["The Sun turns this element into helium. What is its fuel?","El Sol convierte este elemento en helio. ¿Cuál es su combustible?"],hint:["Number 1, the lightest element.","El número 1, el elemento más ligero."]},
 ] as const;
-export type Collection={pictures:number[];atoms:number[];symbols:number[]};
-const key="nico-labs/element-stickers/v1";
+import type {Collection} from "./labProgress";
+export type {Collection} from "./labProgress";
+// Compatibility for the old device-wide format only. Live play uses useLabProgress.
+const key=legacyLabKeys.stickers;
 export function readCollection():Collection{
- const read=(nums:unknown,max:number)=>Array.isArray(nums)?[...new Set<number>(nums.filter(n=>Number.isInteger(n)&&n>=1&&n<=max))]:[];
- try{
-   const data=JSON.parse(localStorage.getItem(key)||"{}");
-   return {pictures:read(data.pictures,pictures.length),atoms:read(data.atoms,20),symbols:read(data.symbols,elements.length)};
- }catch{return {pictures:[],atoms:[],symbols:[]};}
+ try{return normalizeStickers(JSON.parse(localStorage.getItem(key)||"null"));}
+ catch{return {pictures:[],atoms:[],symbols:[]};}
 }
 export function saveCollection(collection:Collection){
  try{localStorage.setItem(key,JSON.stringify(collection));return true;}catch{return false;}

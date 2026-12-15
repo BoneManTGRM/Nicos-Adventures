@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type Dispatch,
   type ReactNode,
@@ -15,6 +16,7 @@ import {
   normalizeStore,
   PROFILE_EVENT,
   saveLocalStore,
+  switchedProfile,
   touchProfile,
   type ProfileEventDetail,
 } from "../storage";
@@ -64,19 +66,27 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   });
 
   const setStore = useCallback<Dispatch<SetStateAction<LocalSaveStore>>>((action) => {
-    setStoreState((current) => normalizeStore(
-      typeof action === "function"
-        ? (action as (value: LocalSaveStore) => LocalSaveStore)(current)
-        : action,
-    ));
+    setStoreState(current => {
+      const next = typeof action === "function" ? action(current) : action;
+      return current === next ? current : normalizeStore(next);
+    });
   }, []);
 
-  const refreshStore = useCallback(() => {
-    setStoreState(loadLocalStore());
+  const persistedOwner = useRef(store.activeProfileId);
+  const receiveStore = useCallback((latest: LocalSaveStore) => {
+    persistedOwner.current = latest.activeProfileId;
+    setStoreState(latest);
   }, []);
+  const refreshStore = useCallback(() => receiveStore(loadLocalStore()), [receiveStore]);
 
   useEffect(() => {
+    const switched = switchedProfile(persistedOwner.current);
+    if (switched) {
+      receiveStore(switched);
+      return;
+    }
     const saved = saveLocalStore(store, "app");
+    if (saved) persistedOwner.current = store.activeProfileId;
     setSaveState(saved
       ? { status: "saved", lastSavedAt: new Date().toISOString(), message: null }
       : {
@@ -84,7 +94,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
           lastSavedAt: null,
           message: "Nico's World could not save this change in the browser.",
         });
-  }, [store]);
+  }, [store, receiveStore]);
 
   useEffect(() => {
     const synchronize = (event: Event) => {
@@ -96,7 +106,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         ? event.detail as ProfileEventDetail | undefined
         : undefined;
       if (!detail || detail.source === "app") return;
-      setStoreState(normalizeStore(detail.store));
+      receiveStore(normalizeStore(detail.store));
     };
 
     // A restored arcade tab can still have the language from before the trip.
@@ -111,12 +121,12 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("storage", synchronize);
       window.removeEventListener(PROFILE_EVENT, synchronize);
     };
-  }, [refreshStore]);
+  }, [refreshStore, receiveStore]);
 
   const profile = useMemo(() => getActiveProfile(store), [store]);
 
   const updateProfile = useCallback((nextProfile: LocalProfile) => {
-    setStore((current) => ({
+    setStore((current) => current.activeProfileId !== nextProfile.id ? current : ({
       ...current,
       profiles: current.profiles.map((profile) => profile.id === current.activeProfileId
         ? touchProfile(nextProfile)
@@ -126,6 +136,8 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
 
   const commitProfile = useCallback((mutate: (profile: LocalProfile) => LocalProfile) => {
     setStore((current) => {
+      // Late events from a previous player must never run against a new one.
+      if (current.activeProfileId !== profile.id) return current;
       const active = getActiveProfile(current);
       const nextProfile = touchProfile(mutate(active));
       return {
@@ -135,7 +147,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
           : profile),
       };
     });
-  }, [setStore]);
+  }, [setStore, profile.id]);
 
   const value = useMemo<AppStoreContextValue>(() => ({
     store,
@@ -148,6 +160,10 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   }), [commitProfile, profile, refreshStore, saveState, setStore, store, updateProfile]);
 
   return <AppStoreContext.Provider value={value}>{children}</AppStoreContext.Provider>;
+}
+
+export function useOptionalAppStore() {
+  return useContext(AppStoreContext);
 }
 
 export function useAppStore(): AppStoreContextValue {

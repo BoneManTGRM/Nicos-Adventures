@@ -3,19 +3,6 @@ import cover from "../assets/atlas/nl-blackhole.webp";
 import {drawClocks, drawTrail, starChart} from "./blackHoleMaps";
 import {lightPath, starPath, starPresets} from "./blackHolePhysics";
 
-const key="nico-labs/black-hole/v1";
-
-export function readDiscoveries():number[]{
-  try{
-    const found=JSON.parse(localStorage.getItem(key)||"[]");
-    return Array.isArray(found)?[...new Set<number>(found.filter(n=>Number.isInteger(n)&&n>=1&&n<=5))]:[];
-  }catch{return []}
-}
-
-export function rememberDiscoveries(ids:number[]){
-  try{localStorage.setItem(key,JSON.stringify(ids))}catch{/* In-memory play still works. */}
-}
-
 const facts=[
   ["Twice the mass, twice the radius.","Doble masa, doble radio."],
   ["Sideways speed helps a star orbit.","La velocidad lateral ayuda a orbitar."],

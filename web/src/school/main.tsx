@@ -3,10 +3,10 @@ import {createRoot} from "react-dom/client";
 import {language,memory,params,tFor,validCode,workshop} from "./common";
 import {Student,type Membership} from "./Student";
 import {Builder,Directory} from "./Teacher";
-import {Live} from "./Live";
-import {Reports} from "./Reports";
+import {DeviceCheck} from "./DeviceCheck";
+import {TeacherGate} from "./TeacherGate";
 import {updateLesson} from "./LessonPicker";
-import {validPlan} from "./model";
+import {validPlan,type Plan} from "./model";
 import "../labs/labs.css";
 import "./school.css";
 
@@ -22,15 +22,24 @@ function School(){
  const [es,setEs]=useState((params.get("lang")||navigator.language).startsWith("es"));
  const t=tFor(es), lang=language(es);
  const resume=memory("resume");
- const code=params.get("board");
+ const [code,setCode]=useState(params.get("board"));
+ const [pending,setPending]=useState<Plan>();
+ const [draft,setDraft]=useState<Plan>();
  const invite=Boolean(params.get("join")?.trim());
  const [room,setRoom]=useState<Membership>();
  const student=invite||!!room||params.has("do");
  function enter(room:Membership){setRoom(room);window.scrollTo(0,0);}
  const lab=params.get("do")||params.get("teach")||"";
  const w=workshop(lab);
+ const devicePage=!student&&!lab&&!code&&!params.has("reports")&&params.get("check")==="device";
  const [lesson,setLesson]=useState(Number(params.get("lesson")??1));
- function pick(n:number){updateLesson(n);setLesson(n);}
+ function pick(n:number){
+   if(n!==lesson&&params.has("task")){
+     params.delete("task");
+     const url=new URL(location.href);url.searchParams.delete("task");history.replaceState(null,"",url);
+   }
+   updateLesson(n);setLesson(n);
+ }
  const plan={lab:w.id,lesson,es,level:Number(params.get("level")??1),count:Number(params.get("count")??3),seed:Number(params.get("seed")??42)};
  useEffect(()=>{
    document.documentElement.lang=lang;
@@ -47,15 +56,20 @@ function School(){
   <main className="sch-main">
    <nav className="sch-nav" aria-label={t("Explore","Explorar")}>
     <a href={"/?play=nico-labs&lang="+lang}>‹ Nico Labs</a>
-    {(student||lab||params.has("reports")||code)&&<a href={home+"#lessons"}>{t("All lessons","Lecciones")} →</a>}
+    {(student||lab||params.has("reports")||code||devicePage)&&<a href={home+"#lessons"}>{t("All lessons","Lecciones")} →</a>}
+    {!student&&!lab&&!code&&!devicePage&&!params.has("reports")&&<a href={home+"&check=device"} data-device-link>{t("Check this device","Probar este dispositivo")}</a>}
     {!student&&validCode(resume)&&resume!==code&&<a className="sch-active" href={"/school/?board="+resume+"&lang="+lang}>{t("Resume room","Volver a la sala")} ●</a>}
     {!student&&!params.has("reports")&&<a href={"/school/?reports&lang="+lang}>{t("Weekly reports","Informes semanales")} ↗</a>}
    </nav>
    <Boundary es={es}>
-    {room?<Student {...room} es={es}/>:invite?<Directory es={es} invite onJoin={enter}/>:lab&&w.id!==lab||lab&&!validPlan(plan)?
+    {devicePage?<DeviceCheck es={es}/>:room?<Student {...room} es={es}/>:invite?<Directory es={es} invite onJoin={enter}/>:lab&&w.id!==lab||lab&&!validPlan(plan)?
      <a href={home} className="sch-btn">{t("Check this link. Choose another lesson.","Revisa el enlace. Elige otra clase.")}</a>:
-     params.has("do")?<Student key={lesson} plan={plan} es={es} onLesson={pick}/>:code?<Live code={code} es={es}/>:params.has("reports")?<Reports es={es}/>:
-     params.has("teach")?<Builder w={w} es={es} lesson={lesson} onLesson={pick}/>:<Directory es={es} onJoin={enter}/>}
+     params.has("do")?<Student key={lesson} plan={plan} es={es} onLesson={pick}/>:code||pending||params.has("reports")?
+     <TeacherGate es={es} code={code} pending={pending} cancel={()=>{setDraft(pending);setPending(undefined);}} started={created=>{
+       history.replaceState(null,"","/school/?board="+created+"&lang="+lang);
+       setCode(created);setPending(undefined);
+     }}/>:
+     params.has("teach")?<Builder draft={draft} start={chosen=>{setPending(chosen);window.scrollTo(0,0);}} w={w} es={es} lesson={lesson} onLesson={pick}/>:<Directory es={es} onJoin={enter}/>}
    </Boundary>
   </main>
  </>;

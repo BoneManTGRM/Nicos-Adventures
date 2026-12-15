@@ -1,5 +1,7 @@
 import {DurableObject} from "cloudflare:workers";
+import {lessonsPerWorkshop} from "../web/src/labs/dailyMissions";
 import {validPlan,score,type Plan,type Seat,type Picked} from "../web/src/school/model";
+import {isVolcan,volcan} from "./volcan";
 
 interface Env {CLASSROOMS:DurableObjectNamespace<Classroom>; ASSETS:Fetcher}
 type Session={plan:Plan;expires:number;open:boolean;owner:string;students:Record<string,Seat>};
@@ -32,13 +34,19 @@ export default {
   if(!Number.isInteger(length)||length>1000||length<2)return fail("size",413);
   try{
    const data=await request.json() as Record<string,unknown>;
+   // A same-origin browser can check connectivity without allocating a room.
+   if(data?.action==="probe"&&Object.keys(data).length===1){
+     if(!allowed(request,false))return fail("busy",429);
+     return output({service:"nico-school",lessons:lessonsPerWorkshop});
+   }
    if(!data||typeof data!=="object"||typeof data.token!=="string"||!secretPattern.test(data.token))return fail("invalid");
-   if(!["create","join","progress","board","lock","end"].includes(String(data.action)))return fail("action");
-   const creating=data.action==="create";
+   const duel=isVolcan(data.action);
+   if(!duel&&!["create","join","progress","board","lock","end"].includes(String(data.action)))return fail("action");
+   const creating=data.action==="create"||data.action==="volcan-create";
    if(!allowed(request,creating))return fail("busy",429);
    const code=creating?newCode():data.code;
    if(typeof code!=="string"||!codePattern.test(code))return fail("code");
-   const stub=env.CLASSROOMS.get(env.CLASSROOMS.idFromName(code));
+   const stub=env.CLASSROOMS.get(env.CLASSROOMS.idFromName(duel?"volcan:"+code:code));
    return await stub.fetch("https://room.local/",{method:"POST",body:JSON.stringify({...data,code})});
   }catch{return fail("unavailable",503);}
  }
@@ -49,6 +57,7 @@ export class Classroom extends DurableObject<Env>{
   const data=await req.json() as {action:string;code:string;token:string;plan:Plan;open:boolean;answers:Picked[]};
   return this.ctx.blockConcurrencyWhile(async()=>{
    const store=this.ctx.storage;
+   if(isVolcan(data.action))return volcan(store,data,output);
    const {action,code,token,plan,open,answers}=data;
    const room=await store.get<Session>("room");
    if(action==="create"){

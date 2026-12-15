@@ -1,6 +1,7 @@
+import {useLabProgress} from "./useLabProgress";
 import {useRef,useState,type ReactNode} from "react";
 import {art} from "./creatures/art";
-import {cardNumber,earn,finishes,forMix,fresh,keyFor,nameFor,persist,putCard,readDeck,safeName,type Card,type Deck} from "./creatures/deck";
+import {cardNumber,earn,finishes,forMix,fresh,keyFor,nameFor,putCard,safeName,type Card,type Deck} from "./creatures/deck";
 import {species} from "./creatures/species";
 import Hybrid,{CreatureArt,type Recipe} from "./creatures/Hybrid";
 import FieldLab from "./creatures/FieldLab";
@@ -26,7 +27,8 @@ type Mode="cards"|"mix"|"album"|"quests";
 type Pane="lab"|"make";
 export default function Creature({es,lesson=1}:{es:boolean;lesson?:number}){
  const t=(en:string,mx:string)=>es?mx:en,l=+es;
- const [deck,setDeck]=useState(readDeck);
+ const {progress,keep:save,saved:available}=useLabProgress();
+ const deck:Deck=progress.creatures??{stars:[],cards:[]};
  const [mode,setMode]=useState<Mode>(lesson>1?"mix":"cards");
  const [pane,setPane]=useState<Pane>("lab");
  const [card,setCard]=useState<Card>(()=>deck.cards.find(c=>!c.recipe&&c.id===0)??fresh(0));
@@ -34,13 +36,12 @@ export default function Creature({es,lesson=1}:{es:boolean;lesson?:number}){
  const [run,setRun]=useState(0);
  const [reply,setReply]=useState(-1);
  const [message,say]=useState<"added"|"png"|"error"|"">("");
- const [available,setAvailable]=useState(true);
  const [ready,setReady]=useState(false);
  const canvas=useRef<HTMLCanvasElement>(null);
  const top=useRef<HTMLDivElement>(null),panel=useRef<HTMLDivElement>(null);
  const id=card.id,item=species[id],star=deck.stars.includes(id),won=reply===item.correct;
  const saved=deck.cards.find(c=>keyFor(c)===keyFor(card));
- function keep(next:Deck){setAvailable(persist(next));setDeck(next);}
+ function keep(next:Deck){save({creatures:next});}
  function focusTop(){
    requestAnimationFrame(()=>{
      if(top.current&&top.current.getBoundingClientRect().top<72)top.current.scrollIntoView({block:"start"});
@@ -96,7 +97,7 @@ export default function Creature({es,lesson=1}:{es:boolean;lesson?:number}){
     <button data-cc="quests" aria-pressed={mode==="quests"} onClick={()=>openTab("quests")}><Icon kind="bolt"/>{t("Quests","Misiones")}</button>
     <button data-cc="album" aria-pressed={mode==="album"} onClick={()=>openTab("album")}><Icon kind="album"/>{t("Album","Álbum")} {deck.cards.length||""}</button>
    </div>
-   {!available&&<p role="status">{t("Storage unavailable. Download your card before leaving.","No hay espacio. Descarga tu carta antes de salir.")}</p>}
+   {!available&&<p role="status">{t("Session only. Download your card before leaving.","Solo para esta sesión. Descarga tu carta antes de salir.")}</p>}
    {mode==="mix"&&<Hybrid es={es} start={mix} onDraft={setMix} onForge={forge}/>}
    {mode==="quests"&&<Quests es={es} completed={gems} reward={reward} inspect={wild}/>}
    {mode==="album"&&<section className="nc-album">
@@ -107,14 +108,14 @@ export default function Creature({es,lesson=1}:{es:boolean;lesson?:number}){
        {c.recipe?<CreatureArt recipe={c.recipe}/>:<img src={art[c.id]} alt="" loading="lazy"/>}
        <span>{gems.includes(c.id)&&"◆ "}{deck.stars.includes(c.id)&&"★ "}{nameFor(c)}</span>
       </button>)}</div>}
-     <p className="nc-caption">{t("Your album stays in this browser. One card per creature or mix.","Tu álbum se guarda en este navegador. Una carta por criatura o mezcla.")}</p>
+     <p className="nc-caption">{t("Each player can keep one card per creature or mix.","Cada jugador puede guardar una carta por criatura o mezcla.")}</p>
      {deck.stars.length===species.length&&<h3 className="nc-done">{t("All 12 science stars earned!","¡Ganaste las 12 estrellas de ciencia!")}</h3>}
      <PrintCards key={l} es={es}/>
      <h3>{t("Find a power","Elige un poder")}</h3>
      <div className="nc-tiles">{species.map((sp,i)=>
        <button key={i} data-browse={i} onClick={()=>wild(i)}><img src={art[i]} alt=""/><span>{gems.includes(i)&&"◆ "}{deck.stars.includes(i)&&"★ "}{sp.name}</span></button>)}</div>
      {(!empty||deck.stars.length>0||gems.length>0)&&<button className="nc-delete" onClick={()=>{
-      if(confirm(t("Clear all creature cards, gems and science stars in this browser?","¿Borrar las cartas, gemas y estrellas de ciencia de este navegador?"))){
+      if(confirm(t("Clear this player’s creature cards, gems and science stars?","¿Borrar las cartas, gemas y estrellas de ciencia de este jugador?"))){
         keep({cards:[],stars:[]});setCard(fresh(0));setReply(-1);setMix(undefined);setPane("lab");
       }
      }}>{t("Clear album","Borrar álbum")}</button>}
