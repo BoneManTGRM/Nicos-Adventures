@@ -1,7 +1,17 @@
+import {whyMath} from "./modules/whyMath";
+import {whyWords} from "./modules/whyWords";
+import {whyScience} from "./modules/whyScience";
+import {whySpace} from "./modules/whySpace";
+import {whyDesign} from "./modules/whyDesign";
+import {whyWorld} from "./modules/whyWorld";
 import type {LabId} from "../labs/workshops";
 import {lessons} from "../labs/lessons";
 import {bank} from "./bank";
-import {blackhole} from "./modules/blackhole";
+import {nextMath} from "./modules/nextMath";
+import {nextScience} from "./modules/nextScience";
+import {nextWords} from "./modules/nextWords";
+import {nextDesign} from "./modules/nextDesign";
+import {blackholeWhy,blackhole} from "./modules/blackhole";
 import {create} from "./modules/create";
 import {discovery} from "./modules/discovery";
 import {language} from "./modules/language";
@@ -13,7 +23,13 @@ import {world} from "./modules/world";
 // family reports lack a lesson number and always resolve to the original lesson.
 type Unit={title:string;steps:readonly string[];questions:readonly string[]};
 export type LessonRef={lab:LabId;lesson?:number};
-export const modules:Record<LabId,readonly Unit[]>={blackhole,...discovery,...language,...maths,...world,...nature,...create};
+const original:Record<LabId,readonly Unit[]>={blackhole,...discovery,...language,...maths,...world,...nature,...create};
+type Topic="number"|"geometry"|"data"|"life"|"matter"|"space"|"physics"|"models"|"reading"|"writing"|"listening"|"past"|"places"|"visual"|"music"|"programming";
+export type Challenge=Unit & {topic:Topic;why:readonly string[]};
+const challenges:Record<LabId,readonly [Challenge,Challenge]>={...nextMath,...nextScience,...nextWords,...nextDesign};
+export const modules = Object.fromEntries<readonly Unit[]>((Object.keys(original) as LabId[]).map(id =>
+  [id,[...original[id],...challenges[id]]])) as Record<LabId,readonly Unit[]>;
+export const challengeFor=({lab,lesson=1}:LessonRef):Challenge|undefined=>challenges[lab][lesson-6];
 const first:Record<LabId,string>={
  blackhole:"The point of no return~El límite sin regreso",
  periodic:"The secret of water~El secreto del agua",body:"Meet your organs~Conoce tus órganos",globe:"A tale of two flags~Dos banderas",science:"Light the bulb~Enciende el foco",
@@ -39,3 +55,16 @@ export function stepsFor(ref:LessonRef,es:boolean){
 }
 export const titlesFor=(lab:LabId,es:boolean)=>Array.from({length:lessonCount(lab)},(_,i)=>lessonTitle({lab,lesson:i+1},es));
 export const lessonParam=(ref:LessonRef)=>(ref.lesson??1)===1?"":"&lesson="+ref.lesson;
+
+// Adaptive checks reorder questions. Always look up reasoning by the original
+// bank ID. This keeps printed keys and saved reports independent of shuffle order.
+const originalReasons:Record<Exclude<LabId,"blackhole">,readonly (readonly string[])[]>={
+  ...whyMath,...whyWords,...whyScience,...whySpace,...whyDesign,...whyWorld
+};
+export function explanationFor(ref:LessonRef,id:number,es:boolean):string|undefined {
+  if (!validLesson(ref) || !Number.isInteger(id) || id<0 || id>4) return;
+  const why=challengeFor(ref)?.why[id];
+  if(why)return local(why,es);
+  if(ref.lab==="blackhole")return blackholeWhy(ref.lesson,id,es);
+  return local(originalReasons[ref.lab][(ref.lesson??1)-1][id],es);
+}

@@ -1,3 +1,4 @@
+import { assignCollection, unassignedCollections } from "../labs/legacyLabProgress";
 import { lazy, Suspense } from "react";
 import { learningLabEnabled } from "../learning/enabled";
 const LearningParent = lazy(() => import("../learning/LearningLab").then(m => ({ default: m.LearningParent })));
@@ -47,6 +48,13 @@ export function Settings({
   announce: Announce;
 }) {
   const language = profile.language;
+  const es = language === "es-MX";
+  const unassigned = useMemo(unassignedCollections, [store]);
+  const collections = {
+    creatures: es ? "Cartas de criaturas" : "Creature cards",
+    stickers: es ? "Estampas de química" : "Chemistry stickers",
+    discoveries: es ? "Descubrimientos de agujeros negros" : "Black hole discoveries",
+  };
   const [newName, setNewName] = useState("");
   const [renameValue, setRenameValue] = useState(profile.playerName);
   const [status, setStatus] = useState("");
@@ -184,6 +192,26 @@ export function Settings({
           <button type="button" disabled={profilesFull} onClick={() => fileInput.current?.click()}><SettingsIcon name="restore" /> {language === "es-MX" ? "Restaurar respaldo" : "Restore backup"}</button>
         </div>
         <input hidden ref={fileInput} type="file" accept=".json,application/json" onChange={(event) => { const file = event.target.files?.[0]; if (file) void restore(file); }} />
+
+        {unassigned.length > 0 && <>
+          <h3>{es ? "Colecciones de Labs sin asignar" : "Unassigned Labs collections"}</h3>
+          <p>{es
+            ? `Antes se compartían en este navegador. Elige solo las de ${profile.playerName}. Si ya tiene una colección de ese tipo, cambia a un perfil que aún no tenga una.`
+            : `These used to be shared in this browser. Choose only the collections belonging to ${profile.playerName}. If a collection is disabled, switch to a profile without one of that kind.`}</p>
+          <div className="fw-action-row">
+            {unassigned.map(kind => (
+              <button key={kind} type="button" disabled={!!profile.labProgress?.[kind]} onClick={() => {
+                if (!window.confirm(es
+                  ? `¿Mover «${collections[kind]}» solo al perfil de ${profile.playerName} y quitar la copia compartida?`
+                  : `Move “${collections[kind]}” to ${profile.playerName} alone and remove the shared copy?`)) return;
+                const success = assignCollection(kind, profile.id);
+                setStatus(success
+                  ? (es ? "Colección guardada en el perfil." : "Collection saved to this profile.")
+                  : (es ? "No se completó la transferencia. Revisa el perfil y el espacio disponible." : "Transfer incomplete. Check your profile and available storage."));
+              }}>{collections[kind]}</button>
+            ))}
+          </div>
+        </>}
       </section>
 
       {learningLabEnabled && <Suspense fallback={null}><LearningParent key={profile.id}/></Suspense>}

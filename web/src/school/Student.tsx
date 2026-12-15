@@ -1,6 +1,8 @@
+import {IndependentPractice,clearTabPractice} from "../labs/useLabProgress";
 import {Suspense,useEffect,useRef,useState} from "react";
-import {stepsFor,lessonTitle,lessonCount} from "./course";
-import {blackholeWhy} from "./modules/blackhole";
+import {explanationFor,stepsFor,lessonTitle,lessonCount} from "./course";
+import {AssignedTask} from "./AssignedTask";
+import {TeachNico} from "./TeachNico";
 import {LessonPicker} from "./LessonPicker";
 import {api,explain,levels,localLink,memory,params,secret,tFor,validCode,workshop} from "./common";
 import {score,validPlan,type Plan,type Seat,type Picked} from "./model";
@@ -39,6 +41,12 @@ export function Join({es,onJoin,close}:{es:boolean;onJoin:(room:Membership)=>voi
 export function Student({plan,es,code="",token="",seat,onLesson}:{onLesson?:(id:number)=>void;plan:Plan;es:boolean;code?:string;token?:string;seat?:Seat}){
  const t=tFor(es),w=workshop(plan.lab),lang=+es;
  const [goal,...steps]=stepsFor(plan,es);
+ function nextLearner(){
+   if(!confirm(t("Clear independent collections in this tab for the next learner? Download any cards you want to keep first.",
+      "¿Borrar las colecciones de práctica de esta pestaña para el siguiente estudiante? Descarga primero las cartas que quieras conservar.")))return;
+   if(!clearTabPractice())return alert(t("Close this tab and start in a new one.","Cierra esta pestaña y empieza en una nueva."));
+   location.reload();
+ }
  const discover=plan.lab==="periodic"&&(plan.lesson??1)===1&&!seat;
  const [answers,setAnswers]=useState<Picked[]>(seat?.answers??[]);
  const [checking,setChecking]=useState(answers.length>0);
@@ -71,9 +79,11 @@ export function Student({plan,es,code="",token="",seat,onLesson}:{onLesson?:(id:
    return()=>window.removeEventListener("beforeunload",warn);
  },[pending]);
  const last=review===null?null:result.items[review];
+ const why=last&&explanationFor(plan,last.id,es);
  return <section className="sch-student" tabIndex={-1} ref={top}>
    <div className="sch-status">
     <span>{seat?t("Seat ","Lugar ")+seat.num:t("Independent practice","Práctica individual")}</span>
+    {!seat&&<button className="sch-btn" type="button" data-next-learner onClick={nextLearner}>{t("Next learner","Siguiente estudiante")}</button>}
     <span>{levels(es)[plan.level]} · {answers.length}/{plan.count}</span>
    </div>
    <h1>{w.title[lang]}</h1>
@@ -83,18 +93,19 @@ export function Student({plan,es,code="",token="",seat,onLesson}:{onLesson?:(id:
       <div>{!discover&&<strong>{steps[0]}</strong>}<details>
         <summary>{t("See the plan","Ver el plan")}</summary><p>{goal}</p>
         <ol start={discover?1:2}>{discover&&<li>{steps[0]}</li>}<li>{steps[1]}</li><li>{steps[2]}</li></ol></details></div>
-      <button className="sch-btn sch-yellow" onClick={()=>{setChecking(true);focus();}}>{answers.length?t("Continue","Continuar"):t("Start check","Responder")} →</button></div>
-     <div className="nl-desk"><Suspense fallback={<p role="status">{t("Setting up…","Preparando…")}</p>}><w.Panel es={es} {...(w.id==="creature"||w.id==="blackhole"?{lesson:plan.lesson}:{})}/></Suspense></div>
+      <button className="sch-btn sch-yellow" onClick={()=>{setChecking(true);focus();}}>{result.done?t("See results","Ver resultados"):answers.length?t("Continue","Continuar"):t("Start check","Responder")} →</button></div>
+     {!seat&&<AssignedTask plan={plan} es={es} kind={params.get("task")} beforeCheck={!result.done}/>}
+     <div className="nl-desk"><IndependentPractice.Provider value={!seat}><Suspense fallback={<p role="status">{t("Setting up…","Preparando…")}</p>}><w.Panel es={es} {...(w.id==="creature"||w.id==="blackhole"?{lesson:plan.lesson}:{})}/></Suspense></IndependentPractice.Provider></div>
      <div className="sch-card sch-next"><h3>{t("Try this next","Ahora intenta esto")}</h3>
       <ol start={2}><li>{steps[1]}</li><li>{steps[2]}</li></ol>
-      <button className="sch-btn sch-dark" onClick={()=>{setChecking(true);focus();}}>{t("Answer the questions","Contestar las preguntas")} →</button></div></>:
+      <button className="sch-btn sch-dark" onClick={()=>{setChecking(true);focus();}}>{result.done?t("See results","Ver resultados"):t("Answer the questions","Contestar las preguntas")} →</button></div></>:
     <div className="sch-card sch-quiz">
       <div className="sch-pips" aria-hidden>{Array.from({length:plan.count},(_,i)=><span key={i} data-outcome={result.items[i]?(result.items[i].passed?"pass":"review"):""} />)}</div>
       {last?<><b>{last.passed?t("You got it!","¡Muy bien!"):t("Let’s look again","Vamos a repasar")}</b>
        <h2>{last.prompt}</h2>
        <p>{t("Correct answer","Respuesta correcta")} · <b>{last.options[last.correct]}</b></p>
-       {plan.lab==="blackhole"
-        ?<p data-bh-why><strong>{t("Why?","¿Por qué?")}</strong>{" "}{blackholeWhy(plan.lesson,last.id,es)}</p>
+       {why
+        ?<p data-why data-bh-why={plan.lab==="blackhole"?true:undefined}><strong>{t("Why?","¿Por qué?")}</strong>{" "}{why}</p>
         :!last.passed&&<p>{t("Try it with a partner. ","Prueba con alguien. ")}{steps[1]}</p>}
        <button className="sch-btn sch-yellow" data-continue onClick={()=>{setReview(null);focus();}}>{result.done?t("See results","Ver resultados"):t("Next question","Otra pregunta")} →</button>
       </>:q?<><strong>{t("Question","Pregunta")} {answers.length+1} / {plan.count}</strong>
@@ -112,7 +123,9 @@ export function Student({plan,es,code="",token="",seat,onLesson}:{onLesson?:(id:
         <small>{t("Your results","Tu resultado")}</small>
         <h2 className="sch-score">{result.right} / {plan.count}</h2>
         <p>{t("Hints used","Pistas usadas")} · {result.hints}{seat&&!pending&&<b> · {t("Sent to your teacher","Enviado a tu docente")} ✓</b>}</p>
+        {!seat&&<AssignedTask plan={plan} es={es} kind={params.get("task")} revisit={()=>{setChecking(false);focus();}}/>}
         <ol className="sch-review">{result.items.map(item=><li key={item.id}><b>{item.prompt}</b> {item.passed?"✓":t("Review","Repasa")+" → "+item.options[item.correct]}</li>)}</ol>
+        <TeachNico plan={{...plan,es}} items={result.items}/>
         <h3>{t("Next step","Siguiente paso")} · {levels(es)[result.level]}</h3>
         <p>{result.right<plan.count?steps[1]:steps[2]}</p>
         <div className="sch-row">

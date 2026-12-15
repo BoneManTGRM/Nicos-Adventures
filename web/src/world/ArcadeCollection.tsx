@@ -12,7 +12,6 @@ import { WorldIcon } from './WorldIcon';
 import { useArcadeFavorites } from './ArcadeFavorites';
 import { TlalmanalcoEntry } from './TlalmanalcoEntry';
 import { AppleHollowEntry } from './AppleHollowEntry';
-import { NicoVolcanCupEntry, nicoVolcanCupTitle } from './NicoVolcanCupEntry';
 import { MoonpawEntry } from './MoonpawEntry';
 import { MascarasEntry } from './MascarasEntry';
 import { SkullwingEntry } from './SkullwingEntry';
@@ -53,8 +52,6 @@ type Poster = {
 const games: Poster[] = [
   { id: 'friends-map', genre: 'explore', title: 'Nico & Friends', spanish: 'Nico y sus amigos', art: friends,
     keywords: 'clockwork canopy owls búhos', description: ['Swing through the treetops with five friends. Can you rescue all nine owlets?', 'Recorre las copas de los árboles con cinco amigos. ¿Podrás rescatar a los nueve búhos?'] },
-  { id: 'nico-volcan-cup', genre: 'action', title: nicoVolcanCupTitle.en, spanish: nicoVolcanCupTitle['es-MX'], entry: NicoVolcanCupEntry,
-    keywords: 'Number Dash Carrera de números math matemáticas arithmetic aritmética sums sumas restas operaciones fighting fighter battle combo pelea luchador combate' },
   { id: 'apple-hollow', genre: 'explore', title: 'Apple Hollow', spanish: 'Valle Manzana', entry: AppleHollowEntry, keywords: 'wildwood dragon dragón aldea' },
   { id: 'monster-garage', genre: 'create', title: 'Nico’s Truck Workshop', spanish: 'Taller de Nico', art: garage, keywords: 'Nico’s Monster Garage truck car auto camión taller',
     description: ['Build a truck and test it on the ramps.', 'Arma un camión y pruébalo en las rampas.'] },
@@ -191,7 +188,7 @@ export function ArcadeCollection({ profile, open, view, updateView }: ShelfProps
       <div className="ac-count" role="status">{es ? `${total} ${total === 1 ? 'juego' : 'juegos'}` : `${total} ${total === 1 ? 'game' : 'games'}`}</div>
       {!total && <div className="ac-empty">
         <WorldIcon name="heart" />
-        <p>{filter === 'saved' && !favorites.length
+        <p>{filter === 'saved' && !search
           ? (es ? 'Toca el corazón de un juego para guardarlo aquí.' : 'Tap the heart on a game to save it here.')
           : (es ? 'No encontramos juegos con esos filtros.' : 'No games match those filters.')}</p>
         <button type="button" onClick={() => { updateView({filter: 'all', query: ''}); }}>{es ? 'Ver todos los juegos' : 'Show all games'}</button>

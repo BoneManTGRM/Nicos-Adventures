@@ -213,3 +213,11 @@ small{color:#305395;font-size:.97rem;letter-spacing:.045em}
 .sch-join h2{padding-inline:18px}
 .sch-close-code{position:absolute;right:6px;top:6px;font-size:1.7rem;width:44px;height:44px;line-height:1}
 @media(max-width:380px){.sch-grid .sch-choice .sch-practice{font-size:1rem}}
+.sch-groups{margin:16px 0}
+.sch-groups article{border-radius:15px;background:#eaf7fb;padding:12px 16px;margin:10px 0;overflow-wrap:anywhere}
+.sch-groups article h3{margin:0 0 8px;color:#145658}
+.sch-groups article p{margin:6px 0}
+.sch-course button[data-challenge]:not([aria-pressed=true]){background:#dffaf4;border-color:#83cfc5;color:#105d60}
+.sch-course button{overflow-wrap:anywhere}
+@media(min-width:901px){.sch-course>div{grid-template-columns:repeat(12,minmax(0,1fr))}.sch-course button{grid-column:span 3}.sch-course button:nth-child(n+5){grid-column:span 4}}
+@media print{#sheet .sch-reason{font-size:10pt;color:#163a4a}}

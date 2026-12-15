@@ -1,0 +1,107 @@
+/* Three activities, one roster and one room code. */
+#sports{width:min(100%,650px);margin-inline:auto;display:grid;grid-template-columns:1fr 1fr 1.22fr;gap:6px;transform:skew(-6deg)}
+#sports button{font-size:clamp(15px,1.6vw,22px);gap:.32em;letter-spacing:.01em;color:#dfe4ff;background:#191b40;border:1.5px solid #5b638e;border-radius:7px;padding:.3em;min-height:42px;white-space:nowrap}
+#sports button[aria-pressed=true]{color:#111333;background:linear-gradient(#fff08a,#ffd134);border-color:#fff4af;box-shadow:0 3px 0 #b85630}
+#sports button[data-sport=tennis][aria-pressed=true]{background:linear-gradient(#dfff83,#94f756);border-color:#edffb6;box-shadow:0 3px 0 #188354}
+#sports button[data-sport=basketball][aria-pressed=true]{background:linear-gradient(#ffdb85,#ff9149);border-color:#ffe599;box-shadow:0 3px 0 #a23c42}
+#sports button:hover{border-color:#fff}
+#menu:not([data-activity=fight]) #online{flex:1;min-height:40px}
+#menu:not([data-activity=fight]) .portrait.second .picture{display:grid;align-items:center;background:linear-gradient(150deg,#483171,#152042 68%)}
+#menu:not([data-activity=fight]) .portrait.second canvas{width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}
+#menu:not([data-activity=fight]) .portrait.second{--p:#bbfc73}
+#menu[data-activity=basketball] .portrait.second{--p:#ffae5a}
+#menu:not([data-activity=fight]) .portrait.second .move{justify-content:center;right:8%;left:auto}
+#menu:not([data-activity=fight]) #play{font-size:clamp(18px,2.5vw,40px)}
+#sport-match{margin:auto;display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,1.4dvh,16px);padding:max(10px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom));width:min(100%,1050px,110dvh);min-height:100dvh;text-align:center}
+.sp-bar,.sp-player,.sp-score,#sp-choices,#sport-result{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sp-bar h2{font-size:clamp(22px,3.2dvh,38px);text-transform:uppercase;transform:skew(-8deg);color:var(--gold)}
+.sp-bar .utility{font-size:16px;min-height:42px}
+.sp-score{font-size:clamp(15px,2.35dvh,26px);gap:clamp(3px,1vw,12px)}
+.sp-player{--side:var(--blue);flex:1;min-width:0;gap:.5em;align-items:center;border:2px solid #444779;background:#161838;padding:4px 12px 4px 4px;border-radius:12px;justify-content:start;text-align:left}
+.sp-player.sp-active{border-color:var(--side);background:linear-gradient(100deg,#19355c,#24274c)}
+.sp-player.sp-1{--side:#ff737b;flex-direction:row-reverse;text-align:right;padding:4px 4px 4px 12px}
+.sp-player.sp-active.sp-1{background:linear-gradient(-100deg,#541e46,#24274c)}
+.sp-player .face{position:relative;flex:0 0 2.4em;aspect-ratio:1;border-radius:8px}
+.sp-player>div{flex:1}
+.sp-player b,.sp-player>div span{display:block}
+.sp-player>div span{font:700 .7em var(--body);color:var(--side)}
+.sp-player strong{font-size:1.65em;color:var(--side)}
+.sp-score-mid{text-transform:uppercase;color:#fcdb66;max-width:6em}
+#sport-court{display:block;width:100%;aspect-ratio:16/9;border-radius:16px;outline:2px solid #ffffff3d;outline-offset:-2px;background:#142449}
+#sp-summary{color:var(--blue);font-size:clamp(19px,3.2dvh,32px);min-height:1.25em}
+#sp-pad{background:#181a40eb;border:1px solid #51547e;padding:10px 14px 13px;border-radius:16px;display:flex;align-items:center;justify-content:space-around;gap:10px}
+#sport-equation{font:900 clamp(32px,5.3dvh,64px)/1.18 var(--body);letter-spacing:-.025em;white-space:nowrap}
+#sp-choices{flex:1;max-width:54%;min-height:60px}
+#sp-choices:empty{display:none}
+.sport-answer,#sport-result a,#sport-result button{border-radius:12px;background:linear-gradient(#fff19a,#ffce42);color:#171328;box-shadow:0 4px #b4541a;min-height:50px;flex:1;font-size:clamp(26px,4.5dvh,45px);padding:6px 5px}
+.sport-answer:disabled{box-shadow:none;background:#383f6b;color:#ccd2e9}
+.sport-answer:hover:not(:disabled){filter:brightness(1.12)}
+.sp-hint{font:700 clamp(13px,1.7dvh,19px)/1.3 var(--body);color:#c8caed}
+#sport-result{justify-content:center;flex-wrap:wrap;gap:12px}
+#sport-result strong,#sport-result span{display:block}
+#sport-result strong{color:#ffdc58;font-size:1.5em}
+#sport-result button,#sport-result a{font-size:18px;padding:8px 14px;flex:0 1 auto}
+#sport-result #cup-coach{background:var(--blue);box-shadow:0 4px #116889}
+@media(max-width:650px),(orientation:portrait){
+ #sports{width:min(96%,500px)}
+ #sports button{font-size:clamp(13px,3.75vw,20px);min-height:40px}
+ #menu{gap:clamp(8px,1.05dvh,14px)}
+ #menu:not([data-activity=fight]) #play{font-size:clamp(20px,6.3vw,34px)}
+ #sp-pad{flex-direction:column;padding:12px 9px 15px}
+ #sp-choices{max-width:none;width:100%}
+ .sport-answer{min-height:58px}
+ .sp-player{font-size:clamp(13px,3.6vw,22px);gap:.3em;padding:5px}
+ .sp-player.sp-1{padding:5px}
+ .sp-player>div span{font-size:.85em}
+ .sp-score-mid{font-size:clamp(13px,3.6vw,22px);max-width:4em}
+ .sp-player .face{flex-basis:2.1em}
+ #sport-result>div{width:100%}
+}
+@media(max-width:365px){.sp-player .face{display:none}#sports button{font-size:12px}#sport-match{padding-inline:8px}}
+@media(orientation:landscape) and (max-height:600px) {
+ #menu{gap:8px}
+ #sports{width:60%;min-width:335px}
+ #sports button{min-height:34px;font-size:14px}
+ #sport-match{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(215px,34%);grid-template-rows:auto auto 1fr auto;gap:8px 14px;align-items:center;min-height:100dvh;padding:8px 12px}
+ #sport-court{grid-column:1;grid-row:2/5;max-height:calc(100dvh - 75px);object-fit:contain}
+ .sp-bar{grid-column:2;grid-row:1}
+ .sp-score{grid-column:1;grid-row:1;font-size:14px}
+ #sp-summary,#sp-pad,.sp-hint,#sport-result{grid-column:2}
+ .sp-bar h2{font-size:17px}
+ .sp-bar .utility{min-height:35px;font-size:13px}
+ #sp-summary{font-size:16px}
+ #sp-pad{flex-direction:column;padding:9px}
+ #sport-equation{font-size:clamp(22px,3.5vw,32px)}
+ #sp-choices{max-width:none;width:100%;gap:6px}
+ .sport-answer{font-size:23px;min-height:44px}
+ #sport-result{gap:7px}
+ #sport-result button,#sport-result a{font-size:14px;min-height:35px}
+}
+#menu:not([data-activity=fight]) :is(.move,.play) svg{fill:none;stroke:currentColor}
+#menu:not([data-activity=fight]) .portrait.second .picture{background:repeating-linear-gradient(118deg,#222552 0 9px,#20204c 9px 18px)}
+/* On short screens the portraits already show the P1 and rival labels. */
+@media(orientation:portrait) and (max-height:665px){
+ #menu{padding-block:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-bottom));gap:7px}
+ #menu[data-activity=fight] #status{display:none}
+ #menu .portrait{width:min(44vw,19.5dvh)}
+ #menu .portrait .side{font-size:9px}
+ #sports button{min-height:36px}
+ #menu:not([data-activity=fight]) #status{display:none}
+ #menu .portrait .move{font-size:10px}
+}
+@media(orientation:landscape){
+ #menu{gap:clamp(5px,1.1dvh,15px)}
+ #menu .pick{gap:1.1dvh}
+}
+@media(orientation:landscape) and (max-height:550px){
+ #menu{gap:clamp(4px,1.55dvh,6px)}
+ #menu[data-activity=fight] #status,#menu .stats{display:none}
+ #menu .portrait{flex-basis:min(28vw,50dvh)}
+ #menu footer{margin-top:.4dvh}
+ #menu:not([data-activity=fight]) #online{min-height:32px}
+}
+@media(orientation:landscape) and (max-height:350px){
+ #menu #status{display:none}
+ #menu .pick{gap:3px}
+ #sports button{min-height:30px}
+}

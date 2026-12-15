@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
 
-test("Number Dash opens Nico’s Volcán Cup with the active language and leaves the arcade link intact", async ({ page }, testInfo) => {
+test("Old Number Dash links still open Volcán Cup and Back skips the redirect", async ({ page }, testInfo) => {
   test.skip(!["chromium-desktop-en", "webkit-iphone-es"].includes(testInfo.project.name));
   const lang = testInfo.project.metadata.language === "es-MX" ? "es-MX" : "en";
   await page.goto("/?play=arcade&lang=" + lang);
-  await expect(page.getByTestId("open-nico-volcan-cup")).toHaveAttribute("href", "/games/nico-volcan-cup/?lang=" + lang);
   await expect(page.getByTestId("open-signal-run")).toBeVisible();
+  await expect(page.locator('a[href*="/games/nico-volcan-cup/"]')).toHaveCount(0);
   await page.goto("/?play=number-dash", { waitUntil: "commit" });
   await expect(page).toHaveURL(url => url.pathname === "/games/nico-volcan-cup/" && url.searchParams.get("lang") === lang);
   await expect(page.locator('#roster button[data-id="0"]')).toBeVisible();
@@ -14,10 +14,12 @@ test("Number Dash opens Nico’s Volcán Cup with the active language and leaves
   ]);
   await expect(page.locator("#play")).toBeEnabled();
   await expect(page.locator("#classic")).toHaveAttribute("href", /[?&]mode=math\b/);
+  await expect(page.locator("#labs")).toHaveAttribute("href", "/?play=nico-labs&topic=math&lang=" + lang);
   await page.goBack();
-  await expect(page.getByTestId("open-nico-volcan-cup")).toBeVisible();
+  await expect(page.getByTestId("open-signal-run")).toBeVisible();
   await expect(page).toHaveURL(url => url.searchParams.get("play") === "arcade");
-  await page.getByTestId("open-nico-volcan-cup").click();
+  await page.goto("/?play=nico-labs&topic=math&lang=" + lang);
+  await page.getByTestId("labs-volcan-cup").click();
   await page.locator("#play").click();
   await expect(page.locator("#game canvas")).toBeVisible();
   const equation = page.locator("#equation");

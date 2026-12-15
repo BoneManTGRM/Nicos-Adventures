@@ -1,6 +1,7 @@
+import {useLabProgress} from "./useLabProgress";
 import {useEffect,useRef,useState,type CSSProperties} from "react";
 import {elements,families} from "./periodicData";
-import {collectionSize,pictures,readCollection,saveCollection,symbolRound,totalStickers,type Collection} from "./elementQuest";
+import {collectionSize,pictures,symbolRound,totalStickers,type Collection} from "./elementQuest";
 import "./discovery.css";
 
 type Mode="pictures"|"atoms"|"symbols"|"album";
@@ -66,8 +67,8 @@ function Builder({n,es,complete}:{n:number;es:boolean;complete:()=>void}){
 }
 export default function Discovery({es,reveal}:Props){
  const t=(en:string,mx:string)=>es?mx:en, l=+es;
- const [record,setRecord]=useState(readCollection);
- const [saved,setSaved]=useState(true);
+ const {progress,saved,keep}=useLabProgress();
+ const record:Collection=progress.stickers??{pictures:[],atoms:[],symbols:[]};
  const [mode,setMode]=useState<Mode>("pictures");
  const [turns,setTurns]=useState({pictures:0,atoms:0,symbols:0});
  const [wrong,setWrong]=useState(0);
@@ -104,12 +105,7 @@ export default function Discovery({es,reveal}:Props){
  function win(){
    setWon(true);setWrong(0);chime(sound);
    if(!record[active].includes(earned)){
-     const fresh=readCollection();
-     const next={...record};
-     for(const key of ["pictures","atoms","symbols"] as const)next[key]=[...new Set([...record[key],...fresh[key]])];
-     next[active].push(earned);
-     next[active]=[...new Set(next[active])];
-     setSaved(saveCollection(next));setRecord(next);
+     keep({stickers:{...record,[active]:[...record[active],earned]}});
    }
  }
  const tabs:{id:Mode;label:string}[]=[{id:"pictures",label:t("Clues","Pistas")},{id:"atoms",label:t("Build","Armar")},{id:"symbols",label:t("Symbols","Símbolos")},{id:"album",label:t("Album","Álbum")}];
@@ -132,10 +128,10 @@ export default function Discovery({es,reveal}:Props){
       <button onClick={()=>switchMode(k)}>{k==="atoms"?t("Atoms built","Átomos armados"):t("Symbols found","Símbolos encontrados")} · {record[k].length}/{k==="atoms"?20:118} →</button>
       <div>{record[k].map(i=><button key={i} style={{background:color(i)}} onClick={()=>reveal(i)}>{elements[i-1].symbol}</button>)}</div>
     </div>)}
-    <small>{saved?t("Your collection stays in this browser.","Tu colección se guarda en este navegador."):t("Storage unavailable. Stickers last until you leave.","No hay almacenamiento. Las estampas duran hasta que salgas.")}</small>
+    <small>{saved?t("Your stickers are saved to this profile.","Tus estampas se guardan en este perfil."):t("These stickers last only for this session.","Estas estampas duran solo durante esta sesión.")}</small>
     {collectionSize(record)>0&&<button className="dq-clear" onClick={()=>{
-     if(confirm(t("Clear all chemistry stickers in this browser?","¿Borrar todas las estampas de química de este navegador?"))){
-       const blank={pictures:[],atoms:[],symbols:[]};setSaved(saveCollection(blank));setRecord(blank);setTurns({atoms:0,pictures:0,symbols:0});
+     if(confirm(t("Clear this player’s chemistry stickers?","¿Borrar las estampas de química de este jugador?"))){
+       keep({stickers:undefined});setTurns({atoms:0,pictures:0,symbols:0});
      }
     }}>{t("Clear collection","Borrar colección")}</button>}
    </div>:<>

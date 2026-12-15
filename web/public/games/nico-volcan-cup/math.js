@@ -1,7 +1,8 @@
 import { DT, Match } from './engine.js';
 
+import { deck, problem, makeQuestion } from './questions.js';
+
 const moves = ['punch','kick','special'];
-const decks = [];
 const pick = (random, n) => Math.min(n-1, Math.floor(random()*n));
 
 // Each quest stage hides one term of a complete equation: 0 = first operand,
@@ -17,40 +18,6 @@ const stages = [
   {hp:150, counter:20, hide:[2,0,1], random:true}
 ];
 
-function deck(level) {
-  if (decks[level]) return decks[level];
-  const cards = [], limit = [20,50,12][level];
-  for (let a=1; a<=limit; a++) {
-    for (let b=1; b<=limit; b++) {
-      if (level === 2) {
-        cards.push([a,'×',b,a*b], [a*b,'÷',b,a]);
-      } else if (a+b <= limit) {
-        cards.push([a,'+',b,a+b]);
-        if (level === 1) cards.push([a+b,'−',b,a]);
-      }
-    }
-  }
-  return decks[level] = cards;
-}
-
-function problem(card, level, random, hidden) {
-  const [a,op,b,c] = card;
-  const terms = [a,b,c], answer = terms[hidden];
-  terms[hidden] = '?';
-  const wide = (op === '÷' && hidden === 0) || (op === '×' && hidden === 2);
-  const max = level === 2 ? (wide ? 144 : 12) : [20,50][level];
-  const near = wide ? [1,2,a,b] : [1,2,3];
-  const pool = [...new Set(near.flatMap(d => [answer+d,answer-d]))]
-    .filter(n => n >= (hidden === 2 ? 0 : 1) && n <= max);
-  const choices = [answer];
-  for (let i=0; i<2; i++) choices.push(pool.splice(pick(random,pool.length),1)[0]);
-  for (let i=2; i>0; i--) {
-    const j = pick(random,i+1);
-    [choices[i],choices[j]] = [choices[j],choices[i]];
-  }
-  return {prompt:terms[0]+' '+op+' '+terms[1]+' = '+terms[2],answer,choices};
-}
-
 export class MathMatch extends Match {
   // Solo options: boosts enables the pre-answer power/shield decision. A quest
   // index (0–7) selects one encounter. Duels keep the symmetric base rules.
@@ -60,6 +27,7 @@ export class MathMatch extends Match {
     this.timed = false;
     this.level = level;
     this.dual = dual;
+    this.rank = options.rank;
     this.boosts = !dual && options.boosts === true;
     this.quest = !dual && Number.isInteger(options.quest) && stages[options.quest] ? options.quest : null;
     if (this.quest !== null) {
@@ -88,15 +56,20 @@ export class MathMatch extends Match {
   }
 
   ask() {
-    // Exclude the previous card without relying on an unbounded random retry.
-    const cards = deck(this.level);
-    let i = pick(this.random,cards.length - Number(this.lastCard >= 0));
-    if (this.lastCard >= 0 && i >= this.lastCard) i++;
-    this.lastCard = i;
     const stage = stages[this.quest];
-    const hidden = stage ? stage.hide[stage.random ? pick(this.random,stage.hide.length) :
-      this.total[0] % stage.hide.length] : 2;
-    this.question = problem(cards[i],this.level,this.random,hidden);
+    if (stage || this.rank === undefined) {
+      // The original Summit campaign has its own missing-term patterns.
+      const cards = deck(this.level, this.rank);
+      let i = pick(this.random,cards.length - Number(this.lastCard >= 0));
+      if (this.lastCard >= 0 && i >= this.lastCard) i++;
+      this.lastCard = i;
+      const hidden = stage ? stage.hide[stage.random ? pick(this.random,stage.hide.length) :
+        this.total[0] % stage.hide.length] : 2;
+      this.question = problem(cards[i],this.level,this.random,hidden,this.rank);
+    } else {
+      const turn = this.total[0] + this.total[1];
+      this.question = makeQuestion(this.level,this.rank,turn,this.random,this.question?.prompt);
+    }
     this.specialChoice = 'power';
     this.feedback = this.play = null;
     this.asking = true;

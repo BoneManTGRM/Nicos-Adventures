@@ -1,13 +1,21 @@
 import {useCallback,useEffect,useRef,useState} from "react";
-import {api,explain,language,levels,localLink,memory,QR,roomLink,tFor,validCode,workshop} from "./common";
-import {lessonTitle,stepsFor} from "./course";
-import {score,type Board} from "./model";
+import {api,explain,language,levels,localLink,memory,QR,roomLink,tFor,workshop} from "./common";
+import {teachingGroups} from "./followUp";
+import {explanationFor,lessonTitle,stepsFor} from "./course";
+import {question,score,type Board,type Plan,type Seat} from "./model";
 import {SaveResult} from "./Reports";
+import type {Vault} from "./vault";
 
-export function Live({code,es}:{code:string;es:boolean}){
- const t=tFor(es),owner=validCode(code)&&memory("teacher/"+code);
+export function Live({code,es,owner,vault}:{code:string;es:boolean;owner:string;vault:Vault}){
+ const t=tFor(es);
  const [board,setBoard]=useState<Board>();
- const [error,setError]=useState(""),[project,setProject]=useState(false),[ended,setEnded]=useState(false);
+ const [error,setError]=useState(""),[ended,setEnded]=useState(false);
+ // Resuming a locked or reloaded projector must never reveal seat results.
+ const [project,setProject]=useState(()=>memory("project/"+code)==="qr");
+ function toggleProjection(){
+   memory("project/"+code,project?"":"qr");
+   setProject(!project);
+ }
  const [refresh,setRefresh]=useState(0),[busy,setBusy]=useState(false);
  const request=useRef(0),working=useRef(false);
  const sync=useCallback(async(action="board",details={})=>{
@@ -20,14 +28,14 @@ export function Live({code,es}:{code:string;es:boolean}){
     if(n!==request.current)return;
     setError("");
     if(action==="end"){
-     memory("teacher/"+code,"");if(memory("resume")===code)memory("resume","");
+     memory("teacher/"+code,"");memory("project/"+code,"");if(memory("resume")===code)memory("resume","");
      setEnded(true);setBoard(undefined);
     }else{setBoard(b);setRefresh(Date.now());}
    }catch(e){
     if(n!==request.current)return;
     if(e instanceof Error&&["expired","denied"].includes(e.message)){
       if(memory("resume")===code)memory("resume","");
-      memory("teacher/"+code,"");setBoard(undefined);setEnded(true);
+      memory("teacher/"+code,"");memory("project/"+code,"");setBoard(undefined);setEnded(true);
     }
     setError(explain(e,es));
    }finally{working.current=false;if(n===request.current)setBusy(false);}
@@ -66,7 +74,7 @@ export function Live({code,es}:{code:string;es:boolean}){
    <div><small>{board.open?t("OPEN FOR STUDENTS","ENTRADA ABIERTA"):t("NEW JOINS PAUSED","ENTRADA EN PAUSA")}</small>
     <h1>{w.title[+es]}</h1><h3>{lessonTitle(plan,es)}</h3><p>{t("Scan or enter at nicos-world.com/school/","Escanea o escribe en nicos-world.com/school/")}</p>
     <strong data-room>{code.slice(0,4)} {code.slice(4)}</strong>
-    <div className="sch-row"><button className="sch-btn sch-yellow" data-project aria-pressed={project} onClick={()=>setProject(!project)}>{project?t("Show private results","Ver resultados privados"):t("Project QR only","Proyectar solo QR")}</button>
+    <div className="sch-row"><button className="sch-btn sch-yellow" data-project aria-pressed={project} onClick={toggleProjection}>{project?t("Show private results","Ver resultados privados"):t("Project QR only","Proyectar solo QR")}</button>
     {!project&&<button className="sch-btn" data-lock disabled={busy} onClick={()=>sync("lock",{open:!board.open})}>{board.open?t("Pause entry","Pausar entrada"):t("Open entry","Abrir entrada")}</button>}</div>
     <p>{rows.length}/60 · {t("Closes at","Cierra a las")} {time(board.expires)}</p>
    </div>
@@ -81,6 +89,7 @@ export function Live({code,es}:{code:string;es:boolean}){
     <div>{t("Finished","Terminaron")}<b data-finished>{finished.length}</b></div>
     <div>{t("Average on finished checks","Promedio al terminar")}<b>{finished.length?Math.round(100*hits/(plan.count*finished.length))+"%":"—"}</b></div>
    </div>
+   {finished.length>0&&<NextGroups plan={plan} seats={board.seats}/>}
    {rows.length>0?<div className="sch-columns">
     <section className="sch-card"><h2>{t("Results by seat","Resultados por lugar")}</h2>
      <p>{t("Open a seat to review answers. Save finished checks to a weekly report on this device.","Abre un lugar para revisar respuestas. Guarda las evaluaciones completas en un informe semanal en este dispositivo.")}</p>
@@ -89,7 +98,7 @@ export function Live({code,es}:{code:string;es:boolean}){
       {r.items.map(q=><p key={q.id}>{q.prompt}<br/><b>{q.passed?"✓ ":"✕ "}{q.options[q.choice]}</b>
         {!q.passed&&<> → {q.options[q.correct]}</>} {q.hint&&<em>· {t("Hint used","Con pista")}</em>}</p>)}
       {r.done&&<><a className="sch-btn" href={localLink({...plan,level:r.level,seed:(plan.seed+1)%10000})} target="_blank" rel="noopener noreferrer">{t("Next","Siguiente")} · {levels(es)[r.level]} ↗</a>
-       <SaveResult es={es} code={code} plan={plan} seat={r.seat}/></>}
+       <SaveResult vault={vault} es={es} code={code} plan={plan} seat={r.seat}/></>}
      </details>)}
     </section>
     <section className="sch-card"><h2>{t("What to revisit","Qué repasar")}</h2>
@@ -108,4 +117,31 @@ export function Live({code,es}:{code:string;es:boolean}){
    </div>
   </>}
  </div>;
+}
+
+function NextGroups({plan,seats}:{plan:Plan;seats:Seat[]}){
+ const {es}=plan,t=tFor(es);
+ const {groups,ready,working,next}=teachingGroups(plan,seats);
+ const steps=stepsFor(plan,es);
+ return <details className="sch-card sch-groups" data-teaching-groups>
+   <summary>{t("Plan the next small groups","Organiza el trabajo en grupos pequeños")}</summary>
+   <p>{t("One starting point per finished check. Listen to each explanation before regrouping.",
+     "Un punto de partida por evaluación terminada. Escucha cada explicación antes de reagrupar.")}</p>
+   {groups.map(({kind,id,seats})=>{
+     const q=question(plan,id);
+     return <article key={kind+id}>
+       <h3>{kind==="revisit"?t("Model together","Resuelvan juntos"):t("Try without a hint","Intenten sin pista")} · {t("Seats","Lugares")} {seats.join(", ")}</h3>
+       <b>{q.prompt}</b>
+       <p>{kind==="revisit"?steps[2]:t("Cover the options. Have each student explain their answer before you reveal it.",
+         "Tapa las opciones. Pide que cada estudiante explique su respuesta antes de revelarla.")}</p>
+       <p><strong>{q.options[q.correct]}</strong> · {explanationFor(plan,id,es)??steps[4]}</p>
+     </article>;
+   })}
+   {ready.length>0&&<article>
+     <h3>{t("Apply it","Pónganlo en práctica")} · {t("Seats","Lugares")} {ready.join(", ")}</h3>
+     <p>{steps[3]}</p>
+     {next&&<a className="sch-btn" href={localLink(next)} target="_blank" rel="noopener noreferrer">{t("Next practice","Práctica siguiente")} · {lessonTitle(next,es)} →</a>}
+   </article>}
+   {working.length>0&&<p>{t("Still working","En curso")} · {working.join(", ")}</p>}
+ </details>;
 }

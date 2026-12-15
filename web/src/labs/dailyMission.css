@@ -1,0 +1,46 @@
+.nl-mission,.nl-check{
+  --nm-ink:#f6faff;--nm-cyan:#8af3e5;
+  color:var(--nm-ink);background:#142e48;border:1px solid #377080;
+  border-radius:20px;overflow:hidden;line-height:1.38;font-weight:700;
+  overflow-wrap:anywhere;margin:16px 0;
+}
+.nm-lead{display:grid;grid-template-columns:clamp(96px,15%,158px) 1fr auto;align-items:center;gap:clamp(14px,2vw,24px);padding:14px 22px 14px 14px;background:linear-gradient(115deg,#134458,#162d49 60%)}
+.nm-lead img{width:100%;height:auto;aspect-ratio:1.5;object-fit:cover;border-radius:13px}
+.nm-lead>div{display:grid;gap:3px;font-size:.97rem;color:#d2e9f4}
+.nm-label{font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;font-weight:950;color:var(--nm-cyan)}
+.nm-lead strong{font:850 clamp(1.28rem,2.7vw,1.85rem)/1.07 var(--display);color:white}
+.nm-action,.nm-switch,.nl-check fieldset button,.nm-history button{
+  font-size:1rem;font-weight:850;line-height:1.26;
+  min-height:44px;padding:10px 16px;border-radius:14px;white-space:normal;overflow-wrap:anywhere;
+}
+.nm-action{background:#ffdb71;color:#19253c;border:1px solid #ffeeaa;box-shadow:0 3px 0 #a36320}
+.nm-action:hover{background:#ffeb98}
+.nm-history{border-top:1px solid #39607c}
+.nm-history summary{cursor:pointer;min-height:44px;padding:11px 18px;color:var(--nm-cyan);font-weight:850}
+.nm-history>div{display:grid;max-height:40vh;overflow:auto;padding:5px 12px 14px;gap:6px}
+.nm-history button,.nm-switch,.nl-check fieldset button{color:#fff;background:#254360;border:1px solid #53809e}
+.nm-history button{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:6px 18px;flex-wrap:wrap}
+.nm-history button span{color:var(--nm-cyan);font-size:.94rem}
+.nl-check{padding:12px clamp(12px,2.2vw,22px) 15px;background:#172b48}
+.nm-check-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.nm-check-head>div{flex:1 1 12em;color:var(--nm-cyan)}
+.nl-check p,.nl-mission p{margin:.4em 0;color:#f1f8ff;max-width:72ch}
+.nl-mission p{padding-inline:16px}
+.nl-check fieldset{padding:0;border:0;margin:16px 0 0;display:flex;gap:10px;flex-wrap:wrap;min-inline-size:0}
+.nl-check legend{font:800 1.25rem/1.3 var(--display);margin-bottom:12px;max-width:100%}
+.nl-check fieldset button{flex:1 1 9em}
+.nm-history button:hover,.nm-switch:hover,.nl-check fieldset button:hover{background:#385c7c;border-color:#95f8e6}
+.nm-check-feedback{color:#f6faff;border-radius:12px;display:grid;gap:4px;border-left:4px solid #ffdb71;padding:8px 12px;margin-top:14px;background:#10243b}
+.nm-check-feedback b{color:#ffdb71}
+.fw-app :is(.nl-mission,.nl-check) :is(button,summary):focus-visible{outline:3px solid white;outline-offset:2px}
+@media(max-width:620px){
+  .nm-lead{grid-template-columns:70px minmax(0,1fr);gap:12px;padding:14px}
+  .nm-lead img{aspect-ratio:1}
+  .nm-lead>div{font-size:.92rem}
+  .nm-lead .nm-action{grid-column:1/-1}
+  .nm-check-head>div{flex-basis:9em}
+  .nm-check-head button{flex-grow:1}
+  .nl-check fieldset button{flex-basis:100%}
+}
+@media print{.nl-check,.nl-mission{display:none}}
+.nm-task summary{padding:6px 0;color:#fff;cursor:pointer;line-height:1.42}

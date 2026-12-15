@@ -1,12 +1,12 @@
 import {useEffect,useState} from "react";
 import {createPortal,flushSync} from "react-dom";
-import {stepsFor,lessonTitle,questionsFor,validLesson} from "./course";
+import {explanationFor,stepsFor,lessonTitle,questionsFor,validLesson} from "./course";
 import {bank} from "./bank";
 import {language,levels,localLink,params,QR,tFor,workshop} from "./common";
 import {local,score,validPlan,type Plan,type Seat} from "./model";
+import {reportPrefix as prefix,readReport,removeReport,saveReport,type Vault} from "./vault";
 import "./reports.css";
 
-const prefix="nico-school/reports/1/";
 const change="nico-report-change";
 const books=Array.from({length:60},(_,i)=>i+1);
 const dayMs=86400000;
@@ -23,7 +23,7 @@ function dateText(day:number,es:boolean,year=false){
 // the room, its shuffle seed, or the order in which students joined.
 type Row={id:number;pick:number;hint:boolean};
 type Entry={lesson?:number;day:number;book:number;lab:Plan["lab"];level:number;next:number;rows:Row[]};
-type Saved=Entry&{key:string};
+type Saved=Entry&{key:string;sealed:string};
 function parse(raw:string|null):Entry|null{
  if(!raw)return null;
  try{
@@ -50,16 +50,17 @@ function listen(refresh:()=>void){
   window.removeEventListener("pageshow",refresh);
  };
 }
-type SaveProps={es:boolean;code:string;seat:Seat;plan:Plan};
+type SaveProps={vault:Vault;es:boolean;code:string;seat:Seat;plan:Plan};
 export function SaveResult(props:SaveProps){
  const {code,seat,plan}=props;
  if(!code||!validPlan(plan)||seat.answers.length!==plan.count)return null;
  return <FileResult key={code+"-"+seat.num} {...props}/>;
 }
-function FileResult({es,code,seat,plan}:SaveProps){
+function FileResult({vault,es,code,seat,plan}:SaveProps){
  const t=tFor(es);
  const [book,setBook]=useState(0);
  const [key,setKey]=useState("");
+ const [saving,setSaving]=useState(false);
  const [saved,setSaved]=useState(0);
  const [failed,setFailed]=useState(false);
  useEffect(()=>{
@@ -69,27 +70,34 @@ function FileResult({es,code,seat,plan}:SaveProps){
  },[code,seat.num]);
  useEffect(()=>{
   if(!key)return;
-  function read(){
-   try{setSaved(parse(localStorage.getItem(key))?.book??0);}
-   catch{setFailed(true);}
+  let revision=0;
+  async function read(){
+    const current=++revision;
+    try{
+      const record=await readReport(localStorage,vault,key);
+      if(current===revision)setSaved(parse(record?.raw??null)?.book??0);
+    }catch{if(current===revision)setFailed(true);}
   }
-  read();
-  return listen(read);
- },[key]);
- function save(){
-  if(!key||!books.includes(book))return;
+  void read();
+  const close=listen(read);
+  return ()=>{revision++;close();};
+ },[key,vault]);
+ async function save(){
+  if(saving||!key||!books.includes(book))return;
+  setSaving(true);
   try{
-    const prior=parse(localStorage.getItem(key));
+    const prior=parse((await readReport(localStorage,vault,key))?.raw??null);
     if(prior){setSaved(prior.book);return;}
     const result=score(plan,seat.answers);
     const record:Entry={
      day:today(),book,lab:plan.lab,lesson:plan.lesson,level:plan.level,next:result.level,
      rows:result.items.map(q=>({id:q.id,pick:(q.choice-q.correct+3)%3,hint:q.hint}))
     };
-    localStorage.setItem(key,JSON.stringify(record));
+    await saveReport(localStorage,vault,key,JSON.stringify(record));
+    setSaved(book);
     setFailed(false);
     window.dispatchEvent(new Event(change));
-  }catch{setFailed(true);}
+  }catch{setFailed(true);}finally{setSaving(false);}
  }
  return <div className="sch-rep sch-rep-save">
    {saved?<div role="status" className="sch-rep-flex" data-report-saved={saved}>
@@ -100,29 +108,31 @@ function FileResult({es,code,seat,plan}:SaveProps){
      <p>{t("Seat numbers change with join order. Choose the same book for this child each time. Use a different number for each child, even across classes.","Los lugares cambian según el orden de llegada. Elige siempre la misma libreta para cada estudiante. Usa números distintos incluso en grupos diferentes.")}</p>
      <div className="sch-rep-flex">
        <label>{t("Book number","N.º de libreta")}
-         <select data-save-book value={book} onChange={e=>setBook(Number(e.target.value))}>
+         <select data-save-book disabled={saving} value={book} onChange={e=>setBook(Number(e.target.value))}>
            <option value={0} disabled>{t("Choose","Elegir")}</option>
            {books.map(n=><option key={n} value={n}>{n}</option>)}
          </select>
        </label>
-       <button type="button" className="sch-btn sch-yellow" data-save-result disabled={!book||!key} onClick={save}>{t("Save result","Guardar resultado")}</button>
+       <button type="button" className="sch-btn sch-yellow" data-save-result disabled={!book||!key||saving} onClick={save}>{t("Save result","Guardar resultado")}</button>
      </div>
-     <small>{t("Saved in this browser only. Anyone using this browser can see the reports.","Solo se guarda en este navegador. Quien lo use podrá ver los informes.")}</small>
+     <small>{t("Encrypted in this browser only. Lock the teacher view before sharing the device.","Se guarda cifrado solo en este navegador. Bloquea la vista docente antes de compartir el dispositivo.")}</small>
      {failed&&<p role="alert">{t("Couldn’t save. Check browser storage and available space.","No se pudo guardar. Revisa el almacenamiento del navegador y el espacio disponible.")}</p>}
    </>}
  </div>;
 }
 
-function readAll(){
+async function readAll(vault:Vault){
  const list:Saved[]=[];
  let skipped=0;
  try{
-  for(let i=0;i<localStorage.length;i++){
-    const key=localStorage.key(i);
-    if(!key?.startsWith(prefix))continue;
-    const entry=parse(localStorage.getItem(key));
-    if(entry)list.push({...entry,key});
-    else skipped++;
+  for(const key of Object.keys(localStorage).filter(k=>k.startsWith(prefix))){
+    try{
+      const record=await readReport(localStorage,vault,key);
+      if(!record)continue;
+      const entry=parse(record.raw);
+      if(entry)list.push({...entry,key,sealed:record.sealed});
+      else skipped++;
+    }catch{skipped++;}
   }
   return {list:list.sort((a,b)=>b.day-a.day),skipped,blocked:false};
  }catch{return {list:[],skipped:0,blocked:true};}
@@ -191,10 +201,12 @@ function Sheet({es,book,period,checks,remove}:SheetProps){
        {!!review.length&&<ol>
         {review.map(({id,pick,hint})=>{
           const [prompt,answer,...others]=questionsFor(entry)[id].split("|").map(s=>local(s,es));
+          const why=explanationFor(entry,id,es);
           return <li key={id} data-review={pick?"miss":"hint"}>
             <b>{prompt}</b> {hint&&<em>{t("Hint used","Con pista")}</em>}
             {pick!==0&&<div>{t("I chose","Elegí")} · {others[pick-1]}</div>}
             <div>{t("Correct answer","Respuesta correcta")} · <strong>{answer}</strong></div>
+            {why&&<div>{why}</div>}
           </li>;
         })}
        </ol>}
@@ -205,19 +217,28 @@ function Sheet({es,book,period,checks,remove}:SheetProps){
  </article>;
 }
 
-export function Reports({es}:{es:boolean}){
+export function Reports({es,vault}:{es:boolean;vault:Vault}){
  const t=tFor(es);
- const [db,setDb]=useState(readAll);
+ const [db,setDb]=useState<Awaited<ReturnType<typeof readAll>>>();
  const [book,setBook]=useState(()=>{
    const requested=Number(params.get("book"));
-   return books.includes(requested)?requested:db.list[0]?.book??1;
+   return books.includes(requested)?requested:0;
  });
  const [end,setEnd]=useState(today);
  const [week,setWeek]=useState(0);
  const [printing,setPrinting]=useState(false);
  const [failed,setFailed]=useState(false);
  useEffect(()=>{
-   const refresh=()=>{setDb(readAll());setEnd(today());};
+   let revision=0;
+   async function refresh(){
+     const current=++revision;
+     const records=await readAll(vault);
+     if(current!==revision)return;
+     setDb(records);
+     setBook(old=>old||records.list[0]?.book||1);
+     setEnd(today());
+   }
+   void refresh();
    const close=listen(refresh);
    const timer=setInterval(()=>setEnd(today()),60000);
    const print=()=>flushSync(()=>setPrinting(true));
@@ -226,12 +247,14 @@ export function Reports({es}:{es:boolean}){
    window.addEventListener("beforeprint",print);
    window.addEventListener("afterprint",done);
    return ()=>{
-     close();clearInterval(timer);
+     revision++;close();clearInterval(timer);
      window.removeEventListener("focus",refresh);
      window.removeEventListener("beforeprint",print);
      window.removeEventListener("afterprint",done);
    };
- },[]);
+ },[vault]);
+ if(!db)return <p role="status">{t("Opening reports…","Abriendo informes…")}</p>;
+ const {list,skipped}=db;
  const saved=db.list.filter(entry=>entry.book===book);
  const oldest=saved[saved.length-1]?.day??end;
  const page=Math.min(week,Math.max(0,Math.floor((end-oldest)/7)));
@@ -240,20 +263,16 @@ export function Reports({es}:{es:boolean}){
  const period=interval(last);
  const checks=saved.filter(c=>c.day>=last-6&&c.day<=last);
  const weeks=[...new Set(saved.filter(e=>e.day<=end).map(e=>Math.floor((end-e.day)/7)))];
- const any=db.list.length>0||db.skipped>0;
+ const any=list.length>0;
  const inUse=new Set(db.list.map(c=>c.book));
  function erase(which:Saved|"book"|"all"){
-   const ask=which==="all"?t("Erase all saved reports for every book in this browser?","¿Borrar los informes de todas las libretas de este navegador?"):
+   const ask=which==="all"?t("Erase all readable reports for every book in this browser?","¿Borrar los informes legibles de todas las libretas de este navegador?"):
     which==="book"?t("Erase all weeks for book ","¿Borrar todas las semanas de la libreta ")+book+"?":
     t("Remove this result from book ","¿Borrar este resultado de la libreta ")+book+"?";
    if(!window.confirm(ask))return;
    try{
-     if(which==="all"){
-       const keys=Object.keys(localStorage).filter(k=>k.startsWith(prefix));
-       for(const k of keys)localStorage.removeItem(k);
-     }else if(which==="book"){
-       for(const c of saved)localStorage.removeItem(c.key);
-     }else localStorage.removeItem(which.key);
+     const selected=which==="all"?list:which==="book"?saved:[which];
+     for(const c of selected)removeReport(localStorage,vault,c.key,c.sealed);
      setFailed(false);
    }catch{setFailed(true);}
    window.dispatchEvent(new Event(change));
@@ -303,12 +322,12 @@ export function Reports({es}:{es:boolean}){
      </div>}
    <div className="sch-card sch-rep-manage">
      <b>{t("On this device","En este dispositivo")}</b>
-     <p>{t("Anyone using this browser can read these results. Keep the number list separately. Clearing site data removes the reports.","Quien use este navegador podrá leer los resultados. Guarda la lista de números por separado. Al borrar los datos del sitio se eliminan los informes.")}</p>
+     <p>{t("These results are encrypted in this browser. Keep the number list separately. Clearing site data removes the reports.","Estos resultados se guardan cifrados en este navegador. Guarda la lista de números por separado. Al borrar los datos del sitio se eliminan los informes.")}</p>
      {!!db.skipped&&<p role="alert">{t("Unreadable results skipped","Resultados que no se pudieron leer")} · {db.skipped}</p>}
      {failed&&<p role="alert">{t("Could not remove these results.","No se pudieron borrar estos resultados.")}</p>}
      {any&&<div className="sch-rep-flex">
        {!!saved.length&&<button type="button" className="sch-rep-delete" data-clear-book onClick={()=>erase("book")}>{t("Clear book ","Vaciar libreta ")}{book}</button>}
-       <button type="button" className="sch-rep-delete" data-clear-reports onClick={()=>erase("all")}>{t("Clear all reports","Borrar todos los informes")}</button>
+       <button type="button" className="sch-rep-delete" data-clear-reports onClick={()=>erase("all")}>{skipped?t("Clear readable reports","Borrar informes legibles"):t("Clear all reports","Borrar todos los informes")}</button>
      </div>}
    </div>
    {printing&&checks.length>0&&createPortal(<div className="sch-rep sch-rep-paper"><Sheet {...sheet}/></div>,document.body)}

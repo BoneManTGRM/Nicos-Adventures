@@ -1,0 +1,36 @@
+.nl-coach, .nl-coach-quiz {
+  display:grid; grid-template-columns:minmax(0,1fr); justify-items:center;
+  gap:14px; text-align:center; overflow-wrap:anywhere; text-wrap:balance;
+}
+.nl-coach {
+  width:100%; max-width:660px; box-sizing:border-box; margin:0 auto 24px;
+  padding:clamp(14px,3vw,24px); border:1px solid #566995; border-radius:24px;
+  background:radial-gradient(ellipse at 50% -55%,#394679,transparent 70%),#111e3c;
+  box-shadow:inset 0 1px #8ecdf34d,0 8px 24px #050a2033;
+  color:#eff7ff; font:800 1.04rem/1.4 Nunito,system-ui,sans-serif;
+}
+.nl-coach-stage, .nl-coach-status strong { color:#84f6e0; font-size:1.12rem }
+.nl-coach-status { scroll-margin-block:96px; border-radius:8px }
+.nl-coach-question, .nl-coach-status [role=math] {
+  font:900 clamp(1.7rem,7vw,2.5rem)/1.25 var(--display,system-ui);
+  font-variant-numeric:tabular-nums; color:#ffdf80;
+}
+.nl-coach-quiz { width:100%; margin:6px 0 }
+.nl-coach-quiz input {
+  box-sizing:border-box; width:5em; max-width:100%; min-height:60px; padding:5px;
+  text-align:center; color:#112146; background:#f8fffe; border:3px solid #7aebd8;
+  border-radius:14px; font:900 1.8rem/1.2 Nunito,system-ui,sans-serif;
+}
+.nl-coach .nl-coach-action, .nl-coach .nl-coach-close {
+  display:inline-flex; gap:8px; align-items:center; justify-content:center;
+  min-height:50px; box-sizing:border-box; cursor:pointer; max-width:100%;
+  margin:0 0 4px; padding:10px 20px; color:#172442; border:1px solid #fff7b6;
+  background:#ffdb68; font:900 1.06rem/1.25 Nunito,system-ui,sans-serif;
+  box-shadow:0 4px #c28339; border-radius:15px; text-decoration:none; touch-action:manipulation;
+}
+.nl-coach .nl-coach-action:hover { background:#ffe89d }
+.nl-coach .nl-coach-action:disabled { color:#dbdfec; background:#3c5073; border-color:#7184a6; box-shadow:none; cursor:default }
+.nl-coach .nl-coach-close { min-height:44px; margin:0; color:#b5fff4; border-color:#658eb3; background:#263c5f; box-shadow:none }
+.nl-coach :is(.nl-coach-status,input,.nl-coach-action,.nl-coach-close):focus-visible {
+  outline:3px solid #fff4b2; outline-offset:4px;
+}

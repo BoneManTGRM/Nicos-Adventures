@@ -248,6 +248,8 @@ export type LocalProfile = {
   movieProjects: MovieProject[];
   adventures: GoldenAdventureProgress;
   lumaLagoon?: LumaPet;
+  labProgress?: import("./labs/labProgress").LabProgress;
+  dailyMissions?: import("./labs/dailyMissions").DailyMissions;
   learningLab?: import("./learning/engine").Progress;
   creativeGames?: import("./creativeGames/save").CreativeGamesSave;
   nico: NicoPreferences;

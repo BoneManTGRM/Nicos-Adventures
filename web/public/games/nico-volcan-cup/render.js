@@ -1,3 +1,4 @@
+import { drawFinale } from './finale.js';
 import { STATS } from './engine.js';
 import { Effects } from './effects.js';
 import { rects } from './frames.js';
@@ -259,6 +260,11 @@ export class Renderer {
     this.dual=dual;
     this.fx=new Effects();
     this.elapsed=0;
+  }
+
+  finale(match, side, style, time) {
+    const {c,images,es,names,fx} = this;
+    drawFinale(c,{match,side,style,time,images,es,names,sprite,shadow,reduced:!!fx.motion?.matches});
   }
 
   draw(dt,m,events=[]) {

@@ -4,7 +4,7 @@ import type { Announce, UpdateProfile } from './common';
 import { learningLabEnabled } from '../learning/enabled';
 import { FRIENDLY_DUEL_ID } from './friendlyDuel';
 import { ArcadeCollection, ArcadeQuiz, type ArcadeView } from './ArcadeCollection';
-import { NicoVolcanCupEntry, nicoVolcanCupUrl } from './NicoVolcanCupEntry';
+import { nicoVolcanCupUrl } from '../labs/volcanCup';
 import './monster-entry.css';
 import './signal-run.css';
 import './playable-world.css';
@@ -92,7 +92,7 @@ export function Arcade(props: { profile: LocalProfile; update: UpdateProfile; an
       case 'monster-rift': return <MonsterRift {...props} close={close} />;
       case 'friends-map': return <FriendsMap key={profile.id} {...props} close={close} />;
       case 'star-tag': return <StarTagArcade {...props} close={close} />;
-      case 'nico-volcan-cup': return <NicoVolcanCupEntry es={es} />;
+      case 'nico-volcan-cup': return null; // Only reachable while replacing a legacy URL.
       case 'signal-run': return <SignalRun {...props} close={close} />;
       case FRIENDLY_DUEL_ID: return <FriendlyDuel {...props} close={close} />;
       case 'word-rescue':

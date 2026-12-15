@@ -32,7 +32,7 @@ const world = () => ({activeProfileId:'second', profiles:[
 ]});
 for (const [entry, slug] of Object.entries(entries)) {
   const route = 'games/' + slug + '/';
-  const card = read('src/world/' + entry + 'Entry.tsx');
+  const card = read(entry === 'NicoVolcanCup' ? 'src/labs/volcanCup.ts' : 'src/world/' + entry + 'Entry.tsx');
   const html = read((entry === 'Tlalmanalco' ? '' : 'public/') + route + 'index.html');
   const query = entry === 'AppleHollow' ? 'play=wildwood&' : '';
   for (const lang of ['en','es-MX']) {

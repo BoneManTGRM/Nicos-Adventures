@@ -23,6 +23,12 @@ const bossTheme = [
 ];
 const hz = note => 440 * 2 ** ((note - 69) / 12);
 
+// In roster order. Each four-note call returns over the trophy, up an octave.
+const signatureCalls = [
+  [62,69,78,74], [50,50,57,62], [66,69,73,78], [74,71,78,81],
+  [57,62,69,66], [62,65,62,69], [69,76,83,78], [50,57,54,62]
+];
+
 // Reuse the same drum transients on every beat. No worklets or audio downloads.
 function percussion(ctx) {
   const kit = {};
@@ -110,7 +116,7 @@ export class Sound {
   }
 
   _start() {
-    if (!this.mix || this.mode === 'off' || this.backing) return;
+    if (!this.mix || this.mode === 'off' || this.mode === 'combo' || this.backing) return;
     this.backing = this.ctx.createGain();
     this.backing.gain.value = this.mode === 'select' ? .57 : .68;
     this.backing.connect(this.mix);
@@ -240,6 +246,139 @@ export class Sound {
     });
     [50,57,66,69,74].forEach(m => this._tone(bus,now+.55,hz(m),.9,.12));
     this._drum(bus,now+.55,'bass',.52);
+  }
+
+  _signature(bus, id, reduced) {
+    const now=this.ctx.currentTime+.008, call=signatureCalls[id];
+    const note=(t,n,d,v=.16,w='lead',to=0)=>
+      this._tone(bus,now+t,hz(n),d,v,w,to ? hz(to) : 0);
+    const drum=(t,name,v,rate)=>this._drum(bus,now+t,name,v,rate);
+    if (reduced) {
+      call.forEach((n,i)=>note(.15*i,n,i===3 ? .68 : .24,.14,'triangle'));
+      [50,57,66].forEach(n=>note(.46,n,.89,.085,'sine'));
+      return;
+    }
+    call.forEach((n,i)=>note(.13*i,n,i===3 ? .34 : .16));
+    drum(.44,'air',.36,.58);
+    switch (id) {
+      case 0: // Star Dragon • rising, curling flights with a trail of bells
+        [62,69,74].forEach((n,i)=>{
+          const t=.58+i*.58;
+          note(t,n-12,.65,.15,'triangle',n+12);
+          [0,7,12].forEach((step,j)=>note(t+.28+j*.1,n+step,.34,.13,'sine'));
+        });
+        break;
+      case 1: // Thunder Titan • split lightning and rolling drum replies
+        [.62,1.34,1.69,2.22].forEach((t,i)=>{
+          drum(t,'bass',.55,.82);
+          drum(t+.09,'snare',.23,.68);
+          note(t,[74,81,78,86][i],.19,.14,'triangle',50);
+          note(t+.1,50,.45,.23,'lead',38);
+        });
+        break;
+      case 2: // Solar Phoenix • three wingbeats lifting a harmonized melody
+        [62,66,69].forEach((n,i)=>{
+          const t=.58+i*.6;
+          drum(t,'air',.55,.45);
+          note(t,n,.64,.13,'triangle');
+          note(t+.1,n+7,.42,.17,'lead',n+12);
+          note(t+.41,n+12,.48,.13,'sine');
+        });
+        break;
+      case 3: // Comet Hearts • two crossing chimes above a double heartbeat
+        [74,78,81,86,81,78,74].forEach((n,i)=>{
+          note(.62+i*.26,n,.39,.17,'sine');
+          note(.73+i*.26,160-n,.37,.12,'triangle');
+        });
+        for (const t of [.62,.78,1.4,1.56,2.18,2.34]) drum(t,'bass',.32,1.23);
+        break;
+      case 4: // Axolotl Cyclone • three quickening spirals and a bright splash
+        [.6,1.28,1.84].forEach((t,i)=>{
+          drum(t,'air',.31,.55+i*.15);
+          [62,66,69,74,69].forEach((n,j)=>{
+            const pitch=n+[0,5,7][i];
+            note(t+j*(.128-i*.022),pitch-5,.20,.14,'sine',pitch);
+          });
+        });
+        [74,81,86].forEach((n,i)=>note(2.31+i*.09,n,.45,.12,'triangle'));
+        break;
+      case 5: // Jade Roar • syncopated paws and a low two-voice growl
+        [0,3,6,8,11,14].forEach((beat,i)=>{
+          const t=.6+.115*beat;
+          drum(t,'bass',.48,.92+i*.09);
+          note(t,[50,57,62,57,65,69][i],.27,.21);
+        });
+        note(2.15,62,.55,.21,'lead',43);
+        note(2.19,69,.55,.14,'triangle',50);
+        break;
+      case 6: // Galaxy Spin • an orbit tightens as the star forms
+        for(let i=0;i<15;i++) {
+          const t=.58+.19*i-.0045*i*i;
+          note(t,[62,69,76,81,86][i%5],.27,.15,'sine');
+          note(t+.078,[81,76,69][i%3],.21,.075,'triangle');
+        }
+        break;
+      case 7: // Magma Crown • stepping stone bass and a rising brass chord
+        [38,45,50,54,57,62].forEach((n,i)=>{
+          const t=.58+i*.32;
+          drum(t,'bass',.47,.75+i*.1);
+          note(t,n,.45,.2);
+          note(t+.08,n+12,.43,.125,'triangle');
+        });
+        [57,62,66,69].forEach(n=>note(2.34,n,.42,.12));
+        break;
+    }
+    drum(2.8,'bass',.56,.82);
+    drum(2.8,'air',.5,.55);
+    [50,57,62,66].forEach(n=>note(2.81,n,.63,.12,'triangle'));
+    call.forEach((n,i)=>note(3.15+i*.1,n+12,i===3 ? .94 : .18,.18));
+    drum(3.45,'bass',.44,1);
+    [50,57,66,69].forEach(n=>note(3.45,n,1.22,.11,'triangle'));
+    [74,78,81,86].forEach((n,i)=>note(3.88+i*.115,n,.56,.115,'sine'));
+  }
+
+  // Use the backing bus so skipping, muting or hiding the page cancels
+  // the whole cue, including notes scheduled ahead on the audio clock.
+  comboFinish(style, reduced=false) {
+    if (this.dead) return;
+    this._stop();
+    this.mode='combo';
+    if (!this.mix) return;
+    const bus=this.backing=this.ctx.createGain();
+    bus.gain.value=.71;
+    bus.connect(this.mix);
+    if (signatureCalls[style-3]) return this._signature(bus,style-3,reduced);
+    if (reduced) return this._fanfare(bus);
+    const now=this.ctx.currentTime+.008;
+    const note=(t,n,d,v=.18,w='lead')=>this._tone(bus,now+t,hz(n),d,v,w);
+    const drum=(t,name,v,rate)=>this._drum(bus,now+t,name,v,rate);
+    const scale=[62,66,69,74,78,81,86];
+    scale.forEach((n,i)=>note(i*.082,n,.18,.15));
+    drum(.5,'air',.48,.58);
+    if (style===0) {
+      [.62,.77,.92].forEach((t,i)=>{
+        this._tone(bus,now+t,220,.5,.16,'triangle',1320+i*180);
+        note(t+.36,81+5*i,.32,.15,'sine');
+      });
+    } else if (style===1) {
+      scale.forEach((n,i)=>{
+        drum(.58+i*.13,'air',.18,.46+i*.08);
+        note(.62+i*.12,n,.48,.18,'sine');
+      });
+    } else {
+      for(let i=0;i<7;i++) {
+        drum(.58+i*.14,'bass',.37,.82+i*.11);
+        note(.64+i*.14,scale[i]-24,.16,.16);
+      }
+    }
+    drum(1.7,'bass',.66,.78);
+    drum(1.7,'smack',.35,.78);
+    drum(1.77,'air',.46,.52);
+    [50,57,62,66].forEach(n=>note(1.71,n,.68,.12));
+    [74,81,78,86].forEach((n,i)=>note(2.06+i*.13,n,i===3 ? .93 : .18,.23));
+    [50,57,66,69,74].forEach(n=>note(2.45,n,1.14,.12,'triangle'));
+    drum(2.45,'bass',.48,1);
+    [81,86,90,93].forEach((n,i)=>note(2.79+i*.103,n,.48,.12,'sine'));
   }
 
   effect(name) {

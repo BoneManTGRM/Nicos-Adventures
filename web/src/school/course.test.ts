@@ -13,14 +13,14 @@ const plans = labs.flatMap(lab => Array.from({ length: lessonCount(lab) }, (_, i
 const base: Plan = { lab: "periodic", es: false, count: 5, level: 1, seed: 4101 };
 
 describe("School course", () => {
-  it("publishes five numbered lessons per lab in both languages", () => {
+  it("publishes seven numbered lessons per lab in both languages", () => {
     expect(Object.keys(modules).sort()).toEqual([...labs].sort());
-    expect(plans).toHaveLength(155);
+    expect(plans).toHaveLength(217);
     for (const lab of labs) {
-      expect(lessonCount(lab), lab).toBe(5);
+      expect(lessonCount(lab), lab).toBe(7);
       for (const es of [false, true]) {
         const titles = titlesFor(lab, es);
-        expect(new Set(titles).size, lab).toBe(5);
+        expect(new Set(titles).size, lab).toBe(7);
         titles.forEach((title, i) => {
           const ref = { lab, lesson: i + 1 };
           expect(title, lab).toMatch(/^[^~|]+$/);

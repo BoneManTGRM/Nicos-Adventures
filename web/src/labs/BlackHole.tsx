@@ -4,7 +4,8 @@ import {drawClocks, drawRadius, drawTrail, starChart} from "./blackHoleMaps";
 import {clockRatio, horizonKm, lightPath, lightPresets, starPath, starPresets} from "./blackHolePhysics";
 import {narration} from "./blackHoleNarration";
 import {lessonTitle} from "../school/course";
-import {ExplorerCard, readDiscoveries, rememberDiscoveries} from "./BlackHoleCard";
+import {useLabProgress} from "./useLabProgress";
+import {ExplorerCard} from "./BlackHoleCard";
 import "./blackHole.css";
 
 const icons={
@@ -275,17 +276,20 @@ function Checkpoint({mode,t,next,solved,pass,total}:{total:number;mode:Mode;t:Tr
 
 export default function BlackHole({es,lesson=1,onLesson}:{es:boolean;lesson?:number;onLesson?:(n:number)=>void}){
   const t:Translate=(en,mx)=>es?mx:en;
-  const [solved,setSolved]=useState<number[]>(()=>onLesson?readDiscoveries():[]);
+  const {progress,keep}=useLabProgress();
+  const solved=onLesson?progress.discoveries??[]:[];
   const [fresh,setFresh]=useState(false);
   function pass(){
     if(solved.includes(lesson))return;
     const discoveries=[...solved,lesson];
-    rememberDiscoveries(discoveries);
-    setSolved(discoveries);
+    keep({discoveries});
     if(discoveries.length===topics.length)setFresh(true);
   }
   const lab=useRef<HTMLDivElement>(null);
-  const mode=topics[lesson-1][0];
+  // Extension tasks use the existing ruler and disk experiments. Their
+  // lesson checks are independent of the five original explorer stamps.
+  const experiment=lesson===6?1:lesson===7?4:lesson;
+  const mode=topics[experiment-1][0];
   function next(){
     onLesson?.(lesson%5+1);
     lab.current?.scrollIntoView({block:"start"});
@@ -294,15 +298,15 @@ export default function BlackHole({es,lesson=1,onLesson}:{es:boolean;lesson?:num
   return <div ref={lab} className="nl-blackhole" data-bh-lesson={lesson}>
     {onLesson&&<div className="bh-tabs" role="group" aria-label={t("Experiments","Experimentos")}>
       {topics.map(([icon,en,mx],i)=><button type="button" key={icon} data-bh-tab={i+1}
-        aria-pressed={lesson===i+1} onClick={()=>onLesson(i+1)}>
+        aria-pressed={experiment===i+1} onClick={()=>onLesson(i+1)}>
         <Icon name={icon}/>{t(en,mx)}
         {solved.includes(i+1)&&<span aria-label={t("Solved","Resuelto")}><Icon name="check"/></span>}
       </button>)}
     </div>}
-    <Activity key={mode} {...{lesson,es,t,mode}}/>
+    <Activity key={lesson} {...{lesson,es,t,mode}}/>
     <div className="bh-bottom">
-      <Listen key={mode+es} es={es} lesson={lesson}/>
-      {onLesson&&<Checkpoint key={mode} t={t} mode={mode} next={next} solved={solved.includes(lesson)}
+      <Listen key={mode+es} es={es} lesson={experiment}/>
+      {onLesson&&lesson<=topics.length&&<Checkpoint key={mode} t={t} mode={mode} next={next} solved={solved.includes(lesson)}
         pass={pass} total={solved.length}/>}
     </div>
     {onLesson&&solved.length===topics.length&&<ExplorerCard order={solved} es={es} fresh={fresh}/>}
