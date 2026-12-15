@@ -77,6 +77,15 @@
  #sport-result{gap:7px}
  #sport-result button,#sport-result a{font-size:14px;min-height:35px}
 }
+/* Keep names and the CPU label clear of the center tally and Leave
+   button when a small phone is turned sideways. */
+@media(orientation:landscape) and (max-width:720px) {
+ #sport-match .sp-player{font-size:13px;gap:4px;padding:5px}
+ #sport-match .sp-score-mid{font-size:13px;max-width:4em}
+}
+@media(orientation:landscape) and (max-width:625px) {
+ #sport-match .sp-player .face{display:none}
+}
 #menu:not([data-activity=fight]) :is(.move,.play) svg{fill:none;stroke:currentColor}
 #menu:not([data-activity=fight]) .portrait.second .picture{background:repeating-linear-gradient(118deg,#222552 0 9px,#20204c 9px 18px)}
 /* On short screens the portraits already show the P1 and rival labels. */
@@ -104,4 +113,24 @@
  #menu #status{display:none}
  #menu .pick{gap:3px}
  #sports button{min-height:30px}
+}
+
+/* Solo starts immediately. Friend play and joining a code keep the room flow. */
+#menu:not([data-activity=fight]) #play{
+  color:#f4f5ff;background:linear-gradient(#414795,#282a6b);
+  border-color:#989dff;border-bottom-color:#5d62bc;box-shadow:0 4px 0 #161641
+}
+#menu:not([data-activity=fight]) footer :is(#play,#solo){
+  font-size:clamp(14px,2.05vw,34px);white-space:nowrap;min-width:20%;padding-inline:.55em
+}
+@media(orientation:portrait){
+  #menu:not([data-activity=fight]) footer{display:grid;grid-template-columns:42fr 58fr;column-gap:3.5%}
+  #menu:not([data-activity=fight]) #settings{grid-column:1/-1}
+  #menu:not([data-activity=fight]) footer :is(#play,#solo){
+    width:100%;font-size:clamp(14px,min(4.9vw,3dvh),27px);min-height:44px
+  }
+}
+@media(orientation:landscape) and (max-width:1150px){
+  #menu:not([data-activity=fight]) footer :is(#play,#solo){font-size:min(2.25vw,4dvh);padding-inline:.2em;gap:.2em}
+  #menu:not([data-activity=fight]) #settings .setting{padding-inline:.36em}
 }

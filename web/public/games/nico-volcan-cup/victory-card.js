@@ -1,15 +1,19 @@
 // A collectible still is separate from the live match. The cameo in each
 // illustration is fixed, while the live arena always shows the two players.
-import { signatures } from './signatures.js';
+import { signatureFor } from './signatures.js';
+import { styleName } from './combos.js';
 import { poly, star } from './sig-art.js';
 
-export function drawVictoryCard(canvas, image, id, name, es) {
+export function drawVictoryCard(canvas, image, style, name, es) {
   const c=canvas.getContext('2d');
-  const { names, palette }=signatures[id];
-  const accent=palette[2], night='#0b0a26';
+  const title=styleName(style,(en,mx)=>es?mx:en);
+  const accent=signatureFor(style)?.palette[2] ?? ['#ffdf45','#5cfff6','#ff7541'][style];
+  const night='#0b0a26';
   c.save();
   c.setTransform(canvas.width/1600,0,0,canvas.height/900,0,0);
-  c.drawImage(image,0,0,1600,900);
+  const scale=Math.max(1600/image.width,900/image.height);
+  const w=image.width*scale, h=image.height*scale;
+  c.drawImage(image,(1600-w)/2,(900-h)*.4,w,h);
   // Keep the skyline, faces and power free of type. The same illustration
   // carries both languages, using a separate live arcade ribbon at its foot.
   const shade=c.createLinearGradient(0,640,0,900);
@@ -31,7 +35,7 @@ export function drawVictoryCard(canvas, image, id, name, es) {
   c.fillStyle='#fffdf4';
   c.textBaseline='middle';c.textAlign='left';
   c.font='700 104px Dash,Impact,sans-serif';
-  c.fillText(names[Number(es)].toUpperCase(),62,32,852);
+  c.fillText(title.toUpperCase(),62,32,852);
   c.fillStyle=night;
   c.font='700 74px Dash,Impact,sans-serif';
   c.textAlign='center';

@@ -1,14 +1,14 @@
 import { limitFor,makeCombo } from './questions.js';
-import { comboPicker, comboChallenge, styleName, workedSteps } from './combos.js';
+import { comboPicker, comboChallenge, powerArt, styleName, workedSteps } from './combos.js';
 import { drawVictoryCard } from './victory-card.js';
-import { signatureStyle, finaleDuration } from './signatures.js';
+import { signatureStyle, revealAt, finaleDuration } from './signatures.js';
 import { roomClient, savedSeat, validCode, cleanCode } from './online.js';
 import { createCoach, practiceLevel } from './coach.js';
 import { MathMatch } from './math.js';
 import { STATS } from './engine.js';
 import { Renderer } from './render.js';
 import { Sound } from './sound.js';
-import {mountSport,sportTitle,rules,preview} from './sports.js';
+import {mountSport,mountSoloSport,sportTitle,rules,preview} from './sports.js';
 import { Controls } from './input.js';
 import { createJourney, rival, route, auras, thresholds } from './journey.js';
 
@@ -107,7 +107,7 @@ function portrait(side) {
         '<strong class="name">'+names[picks[0]]+'</strong><span class="move">'+icon('online')+t('Your player','Tu jugador')+'</span>';
     } else {
       button.innerHTML='<span class="picture"><canvas width="1200" height="675"></canvas></span><span class="side">'+
-        t('2 players','2 jugadores')+'</span><span class="move">'+icon(sport)+sportName()+'</span>';
+        t('1–2 players','1–2 jugadores')+'</span><span class="move">'+icon(sport)+sportName()+'</span>';
       const canvas=button.querySelector('canvas');
       const selected=sport, arena=stage;
       preview(canvas,selected,arena);
@@ -209,7 +209,10 @@ function menu() {
       '<small>'+caption+'</small><b>'+label+'</b>';
     b.onclick=()=>pickOption(key,val);
   }
-  $('play').innerHTML=sports()?icon(sport)+t('Play a friend','Jugar con amigo'):icon('bolt')+t('Fight!','¡Pelear!');
+  $('solo').hidden=!sports();
+  $('solo').innerHTML=icon(sport)+t('1 player','1 jugador');
+  $('solo').setAttribute('aria-label',t('1 player against the computer','1 jugador contra la computadora'));
+  $('play').innerHTML=sports()?icon('online')+t('Play a friend','Jugar con amigo'):icon('bolt')+t('Fight!','¡Pelear!');
   $('summit').innerHTML=icon(journey.total===24?'crown':'summit')+runName()+'<b>★ '+journey.total+'/24</b>';
   $('boost').setAttribute('aria-label',t('Choose a special','Elige tu especial'));
   $('power').innerHTML=icon('bolt')+t('Power hit','Golpe fuerte');
@@ -226,6 +229,13 @@ $('audio').onclick=toggleAudio;
 $('player').onclick=()=>selectSide(0);
 $('opponent').onclick=()=>selectSide(1);
 $('play').onclick=()=>sports()?lobby():start(0);
+$('solo').onclick=()=>{
+  if(!sports() || online || court)return;
+  activate();
+  openCourt();
+  court=mountSoloSport({sport,level,rank,arena:stage,ids:[...picks],t,es,names,face,sound,
+    trackMatch,exit:home,loadBackground:()=>load(stages[stage])});
+};
 $('summit').onclick=()=>openMap();
 $('online').onclick=()=>{lobby();if(sports())$('join-code').focus()};
 $('power').onclick=()=>chooseBoost('power');
@@ -568,6 +578,12 @@ function lobby(message='') {
     connect({code,fighter:picks[0]});
   };
 }
+function openCourt(){
+  close();
+  $('menu').hidden=true;
+  controls.playing=false;
+  sound.music('off');
+}
 function connect(settings,seat) {
   // Once a child opts into a room after practice, refresh can restore that room.
   if (practice !== undefined && !seat) {
@@ -587,7 +603,9 @@ function connect(settings,seat) {
     netPending=false;
     networkNote('');
     if(room.phase==='waiting'){
-      const msg=t('On the other device, open Volcán Cup → 2P Online and enter this code.',
+      const msg=sports() ? t('On the other device, choose Join with code and enter this code.',
+        'En el otro dispositivo, elige Entrar con código e ingresa este código.') :
+        t('On the other device, open Volcán Cup → 2P Online and enter this code.',
         'En el otro dispositivo, abre Copa Volcán → 2J en línea y escribe este código.');
       show(sportName()+' · '+t('Room code','Código de sala'),'<div id="room-code">'+room.code+'</div><p class="room-help">'+msg+'</p>'+
         '<p class="room-msg">'+(saved?t('Waiting for player 2…','Esperando al jugador 2…'):t('Keep this tab open. Refresh recovery unavailable.','Mantén esta pestaña abierta. No podrás recargarla.'))+'</p>',
@@ -597,10 +615,7 @@ function connect(settings,seat) {
     }
     if(sports()){
       if(court) return court.update(room);
-      close();
-      $('menu').hidden=true;
-      controls.playing=false;
-      sound.music('off');
+      openCourt();
       court=mountSport({state:room,t,es,names,face,sound,trackMatch,exit:home,
         loadBackground:()=>load(stages[room.arena]),submit:choice=>client.submit('play',{choice})});
       return;
@@ -694,16 +709,16 @@ function resultPanel() {
   if(!replay)return;
   replay.onclick=playFinale;
   const id=match.ids[match.winner];
-  if(bonus.style!==signatureStyle(id))return;
+  const style=bonus.style;
   const portrait=panel.querySelector('.result');
   // Keep the regular result portrait if the optional artwork is offline.
-  Promise.all([load('victory-'+id),document.fonts.ready]).then(([image])=>{
+  Promise.all([load(powerArt(style)),document.fonts.ready]).then(([image])=>{
     if(!portrait.isConnected || !panel.open)return;
     const card=document.createElement('button');
     card.id='victory-card';
     card.setAttribute('aria-label',t('Enlarge victory card','Ampliar tarjeta de victoria')+' · '+names[id]+' · '+styleName(bonus.style,t));
     card.innerHTML='<canvas width="960" height="540" aria-hidden="true"></canvas><span aria-hidden="true">⤢</span>';
-    drawVictoryCard(card.firstChild,image,id,names[id],es);
+    drawVictoryCard(card.firstChild,image,style,names[id],es);
     portrait.replaceWith(card);
     card.onclick=()=>{
       const content=$('content'), previous=[...content.childNodes], back=modalBack;
@@ -717,7 +732,7 @@ function resultPanel() {
         '<canvas width="1672" height="941" aria-label="'+styleName(bonus.style,t)+'"></canvas>',
         [[t('Back','Volver'),restore,'primary']],restore);
       panel.dataset.page='art';
-      drawVictoryCard(content.querySelector('canvas'),image,id,names[id],es);
+      drawVictoryCard(content.querySelector('canvas'),image,style,names[id],es);
     };
   }).catch(()=>{});
 }
@@ -789,30 +804,55 @@ function resolveBonus(correct) {
     return;
   }
   bonus.solved=true;
-  const id=match.ids[match.winner];
-  if(bonus.style===signatureStyle(id))load('victory-'+id).catch(()=>{});
   playFinale();
 }
 // Replay is local to this screen. It never sends a new answer or records
 // the win again, even when both players are watching the celebration.
 function playFinale() {
   const reduced=!!renderer.fx.motion?.matches;
-  finale={time:0,duration:finaleDuration(bonus.style,reduced)};
+  const {style,question}=bonus;
+  const id=match.ids[match.winner], name=names[id];
+  const session=finale={time:0,reveal:revealAt(style,reduced),duration:finaleDuration(style,reduced)};
   close();
   $('pause').hidden=true;
   pad.dataset.result='finale';
   pad.className='';
-  const title=styleName(bonus.style,t);
-  const solved=bonus.question.prompt.replace('?',bonus.question.answer);
-  pad.innerHTML='<div class="notice">'+title+'<span>'+solved+'</span></div><button>'+t('Results','Resultados')+' ›</button>';
+  const title=styleName(style,t);
+  const win=t(name+' wins!','¡Gana '+name+'!');
+  const steps=workedSteps(question.prompt);
+  const math=steps.map(step=>{
+    const [problem,answer]=step.split(' = ');
+    return '<span>'+problem+' = <b>'+answer+'</b></span>';
+  }).join('<i aria-hidden="true">›</i>');
+  pad.innerHTML='<div class="encore" data-power="'+style+'">'+
+    '<div class="champ"><span class="medal">'+face(id)+'</span><strong>'+win+'</strong></div>'+
+    '<div class="painting" aria-hidden="true"></div>'+
+    '<div class="recap"><h2>'+title+'</h2><div class="solution" data-steps="'+steps.length+'">'+math+'</div></div>'+
+    '<button>'+t('Results','Resultados')+' <span aria-hidden="true">›</span></button></div>';
+  session.poster=pad.firstElementChild;
+  // The other device can enter here without ever seeing the picker.
+  // The real arena remains visible until the painting is ready.
+  load(powerArt(style)).then(image=>{
+    if(finale!==session)return;
+    session.poster.style.setProperty('--scene','url("'+image.src+'")');
+    session.ready=true;
+    revealPoster(session);
+  }).catch(()=>{});
   pad.querySelector('button').onclick=endFinale;
-  $('announcer').textContent=title+' · '+solved;
-  sound.comboFinish(bonus.style,reduced);
+  $('announcer').textContent=[win,title,...steps].join(' · ');
+  sound.comboFinish(style,reduced);
   last=performance.now();
   controls.playing=true;
 }
+function revealPoster(session) {
+  if(!session.shown && session.ready && session.time>=session.reveal) {
+    session.poster.classList.add('revealed');
+    session.shown=true;
+  }
+}
 function endFinale() {
   if(!finale)return;
+  finale.poster.classList.add('finished');
   finale=null;
   finish();
 }
@@ -860,9 +900,9 @@ function padMenu(command) {
     if(buttons.length)buttons[(i+(['up','left'].includes(command)?-1:1)+buttons.length)%buttons.length].focus();
     return;
   }
-  if(command==='pause')return $('play').click();
+  if(command==='pause')return $(sports()?'solo':'play').click();
   if(command==='back'||command==='switch')return selectSide(1-editing);
-  const btns=[...document.querySelectorAll('#roster button,#sports button,#summit:not([hidden]),#online,#settings button:not([hidden]),#play')];
+  const btns=[...document.querySelectorAll('#roster button,#sports button,#summit:not([hidden]),#online,#settings button:not([hidden]),#solo:not([hidden]),#play')];
   let i=btns.indexOf(document.activeElement);
   if(i<0)i=picks[editing];
   if(command==='ok')return btns[i].click();
@@ -884,7 +924,7 @@ window.addEventListener('keydown',e=>{
   if(court && !e.repeat && /^[123]$/.test(e.key)){e.preventDefault();return court.answer(Number(e.key)-1)}
   if(court && e.key==='Enter' && document.activeElement===document.body)return;
   if(e.code.startsWith('Arrow')){ e.preventDefault();padMenu(e.code.slice(5).toLowerCase()); }
-  else if(e.code==='Enter'&&document.activeElement===document.body){e.preventDefault(); $('play').click();}
+  else if(e.code==='Enter'&&document.activeElement===document.body){e.preventDefault(); $(sports()?'solo':'play').click();}
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&controls.playing&&!online)pause()});
 window.addEventListener('blur',()=>{if(controls.playing&&!online)pause()});
@@ -901,7 +941,8 @@ function frame(now) {
   last=now;
   if (finale) {
     finale.time+=dt;
-    renderer.finale(match,match.winner,bonus.style,finale.time);
+    revealPoster(finale);
+    if(!finale.shown)renderer.finale(match,match.winner,bonus.style,finale.time);
     if(finale.time>=finale.duration)endFinale();
     return;
   }

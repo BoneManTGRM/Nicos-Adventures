@@ -16,18 +16,29 @@ const names=[
   ['Axolotl Cyclone', 'Ciclón de ajolote'], ['Jade Roar','Rugido de jade'],
   ['Galaxy Spin','Giro galáctico'], ['Magma Crown','Corona de magma']
 ];
+const shared=[
+  ['Star Rush','Ráfaga estelar','star-rush'],
+  ['Rainbow Wave','Ola arcoíris','rainbow-wave'],
+  ['Volcano Pop','Fiesta volcánica','volcano-pop']
+];
 const useWebkit=process.argv.includes('--webkit');
 const engine=useWebkit ? webkit : chromium;
 const browser=await engine.launch(useWebkit ? {} : {executablePath:process.env.CHROMIUM_PATH});
 const shots=process.env.VOLCAN_SHOTS;
 const failed=[];
 try {
-  for(let id=0;id<8;id++){
-    const lang=(id+Number(useWebkit))%2;
-    const title=names[id][lang].toUpperCase();
+  for(let run=0;run<names.length+shared.length;run++){
+    const sharedIndex=run-names.length;
+    const id=sharedIndex<0 ? run : 0;
+    const style=sharedIndex<0 ? 3+id : sharedIndex;
+    const key=sharedIndex<0 ? 'victory-'+id : shared[style][2];
+    const lang=(run+Number(useWebkit))%2;
+    const signature=names[id][lang].toUpperCase();
+    const title=sharedIndex<0 ? signature : shared[style][lang].toUpperCase();
     url.searchParams.set('lang',lang?'es-MX':'en');
-    const [width,height]=[[390,844],[320,568],[844,390],[1280,800]][id%4];
-    const page=await browser.newPage({viewport:{width,height},reducedMotion:id>3?'reduce':'no-preference'});
+    const [width,height]=sharedIndex<0 ? [[390,844],[320,568],[844,390],[1280,800]][id%4] :
+      [[320,568],[844,390],[390,650]][style];
+    const page=await browser.newPage({viewport:{width,height},reducedMotion:id>3||style===1?'reduce':'no-preference'});
     page.setDefaultTimeout(12000);
     page.on('pageerror',error=>failed.push(error.message));
     page.on('request',req=>{
@@ -36,7 +47,7 @@ try {
     const get=s=>page.locator(s);
     const click=s=>get(s).evaluate(el=>el.click());
     const capture=async n=>{
-      if(shots)await page.screenshot({path:shots+'/'+engine.name()+id+n+'.png',animations:'disabled'});
+      if(shots)await page.screenshot({path:shots+'/'+engine.name()+run+n+'.png',animations:'disabled'});
     };
     async function advance(selector) {
       for(let n=0;n<36;n++){
@@ -59,9 +70,9 @@ try {
     await page.clock.pauseAt(new Date('2026-01-01T12:00:30Z'));
     await click('#audio');
     await click('#roster [data-id="'+id+'"]');
-    assert.equal((await get('#player .move').textContent()).trim().toUpperCase(),title);
+    assert.equal((await get('#player .move').textContent()).trim().toUpperCase(),signature);
     await fits('#player .move,#opponent .move,#play');
-    if(id===0)await capture('menu');
+    if(run===0)await capture('menu');
     await click('#summit');
     await click('#panel .primary');
     await get('#game').waitFor();
@@ -76,12 +87,17 @@ try {
     await fits('[data-style],#panel .minor');
     const offered=await get('[data-style]').evaluateAll(items=>items.map(b=>Number(b.dataset.style)));
     assert.deepEqual(offered,[id+3,0,1,2]);
-    assert.equal((await get('.signature-card b').textContent()).toUpperCase(),title);
+    assert.equal((await get('.signature-card b').textContent()).toUpperCase(),signature);
+    assert.equal(await get('[data-style] img').count(),4);
+    await get('[data-style] img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
+    const choice='[data-style="'+style+'"]';
+    const source=await get(choice+' img').evaluate(img=>img.src);
+    if(url.protocol!=='file:')assert(source.endsWith('/art/'+key+'.webp'));
     const earned=()=>page.evaluate(()=>localStorage.getItem('nicos-world-summit-v1:guest'));
     const original=await earned();
     assert.equal(JSON.parse(original).stars[0],3);
     await capture('menu-card');
-    await click('.signature-card');
+    await click(choice);
     const prompt=await get('#combo-equation').textContent();
     const sum=prompt.match(/\d+/g).reduce((acc,x)=>acc+Number(x),0);
     const correct='[data-combo-value="'+sum+'"]';
@@ -92,8 +108,15 @@ try {
     await click(correct);
     await advance('#pads[data-result=finale]');
     assert((await get('#pads').textContent()).toUpperCase().includes(title));
-    await page.clock.fastForward(320);
-    if(id>3)await capture('still');
+    await advance('.encore.revealed');
+    await page.clock.fastForward(350);
+    const poster=get('.encore.revealed');
+    assert.equal(await poster.getAttribute('data-power'),String(style));
+    assert(await poster.locator('.painting').evaluate((el,src)=>getComputedStyle(el).backgroundImage.includes(src),source));
+    assert.equal(await poster.locator('.solution b').last().textContent(),String(sum));
+    await poster.evaluate(el=>el.getAnimations({subtree:true}).forEach(animation=>animation.finish()));
+    await fits('.champ,.encore h2,.solution span,.encore button');
+    await capture('still');
     await advance('#panel[open][data-page=result] #replay-combo');
     assert((await get('#replay-combo').textContent()).toUpperCase().includes(title));
     const card='#panel[open][data-page=result] #victory-card';

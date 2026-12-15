@@ -19,15 +19,7 @@ export const signatures = [
 ];
 export const signatureStyle = id => 3 + id;
 export const signatureFor = style => signatures[style-3];
-export const finaleDuration = (style,reduced) => reduced ? 1.6 : signatureFor(style) ? 4.9 : 3.8;
-
-// Draw an actual frame of the power on the selection card. No duplicate
-// thumbnail downloads and no moving animation until the math is solved.
-export function paintPreview(canvas, id) {
-  const c=canvas.getContext('2d');
-  c.save();
-  c.scale(canvas.width/960,canvas.height/585);
-  c.translate(-135,6);
-  signatures[id].paint(c,.84);
-  c.restore();
-}
+// Cut from the live arena at the burst. Leave the solved steps on screen
+// long enough to follow, including when motion is turned off.
+export const revealAt = (style,reduced) => reduced ? 0 : signatureFor(style) ? 3.1 : 2.05;
+export const finaleDuration = (style,reduced) => revealAt(style,reduced) + 4;
