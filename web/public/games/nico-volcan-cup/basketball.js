@@ -184,56 +184,140 @@ function net(c,front,stretch,sway) {
   c.restore();
 }
 
-// Coordinates of the nearer glove in each crouch, relative to its atlas crop.
-// Cover a little of the ball with this hand so both hands cradle it.
-const grips=[
-  [.55,.38,24],[.62,.28,18],[.66,.27,16],[.59,.33,21],
-  [.6,.27,21],[.62,.28,18],[.61,.33,19],[.6,.30,21]
+// Front palm in the crouch, elbow in the shooting pose, and palm in the
+// celebration. All three are local to the matching crop in the Battle atlas.
+const form=[
+  [.55,.37, .65,.34, .82,.046],
+  [.62,.28, .66,.24, .19,.040],
+  [.66,.25, .67,.25, .56,.032],
+  [.59,.33, .65,.27, .76,.048],
+  [.60,.27, .65,.24, .31,.046],
+  [.62,.28, .65,.24, .19,.041],
+  [.61,.33, .65,.252,.61,.042],
+  [.60,.30, .65,.258,.19,.051]
 ];
-const rise=110, reach=170, release=210, contact=855;
-const launchX=184, launchY=303;
-function hold(c,player,bounds,dir,age) {
-  if(age>=rise){
-    const lift=(age-rise)/(release-rise);
-    ball(c,600-dir*mix(285,launchX,lift),mix(352,launchY,lift),54,-.21+dir*lift*.48);
-    return;
-  }
-  const {x,y,w,h}=bounds, [u,v,r]=grips[player.id];
-  const handX=x+w*(dir===1?u:1-u), handY=y+h*v;
-  ball(c,handX+dir*36,handY+34,54,-.21);
+const gather=125,release=324,contact=890;
+const smooth=t=>(t=clamp(t),t*t*(3-2*t));
+const baseline=606;
+
+// Reuse the extended hand from each athlete's follow-through. The crop
+// starts at the wrist, leaving the fingers free to wrap around the ball.
+const palms=[
+  [.854,.302,.165],[.889,.213,.082],[.903,.252,.116],[.889,.261,.100],
+  [.897,.226,.075],[.882,.210,.061],[.881,.256,.127],[.869,.245,.071]
+];
+function palm(c,player,x,y,angle,mirror=1) {
+  const {id,sheet}=player;
+  const [u,v,top]=palms[id], [sx,sy,w,h]=rects[id][15];
+  const scale=385/rects[id][0][3];
+  const length=(1-u)*w*scale;
   c.save();
-  c.beginPath(); c.ellipse(handX,handY,r,r+10,.68*dir,0,TAU); c.clip();
-  c.translate(x+(dir===1?0:w),y); c.scale(dir,1);
-  c.drawImage(player.sheet,...rects[player.id][12],0,0,w,h);
+  c.translate(x,y);
+  c.rotate(angle);
+  c.scale(mirror,1);
+  const size=(v-top+.052)*h*scale;
+  c.drawImage(sheet,sx+u*w,sy+top*h,w*(1-u),h*(v-top+.052),
+    -length*.36,(top-v)*h*scale,length,size);
   c.restore();
 }
 
-function shooter(c,player,side,age,made,finish,winner) {
-  const dir=side?-1:1;
-  const celebrate=finish ? winner===null||side===winner : made && age>contact;
-  // Keep the stance planted as the size of the outstretched pose changes.
-  const pose=celebrate?7:finish?0:age<rise?12:age<reach?0:age<540?15:0;
-  const x=600-dir*(pose===15?359:402);
-  const y=606;
-  const height=385*rects[player.id][pose][3]/rects[player.id][0][3];
-  const color=celebrate?'#ffd436':inks[side];
-  if(!finish||celebrate){
-    glow(c,x,y-150,248,color+'8f');
-    c.beginPath(); c.ellipse(600-dir*402,y,166,25,0,0,TAU);
-    fill(c,color+'50');stroke(c,color,6);
+function spotlight(c,x,color) {
+  glow(c,x,baseline-150,248,color+'8f');
+  c.beginPath(); c.ellipse(x,baseline,166,25,0,0,TAU);
+  fill(c,color+'50');stroke(c,color,6);
+}
+
+function celebrate(c,player) {
+  const {id}=player;
+  const [,,,,hx,hy]=form[id];
+  const height=385*rects[id][7][3]/rects[id][0][3];
+  spotlight(c,198,'#ffd436');
+  const body=drawAthlete(c,player,{x:198,y:baseline,height,pose:7});
+  const x=body.x+body.w*hx,y=body.y+body.h*hy-47;
+  glow(c,x,y,133,'#ffdf467d');
+  ball(c,x,y,56,-.38);
+  palm(c,player,x,y+45,-.44);
+  star(c,x-57,y-33,14,'#fff4a4');
+  star(c,x+57,y+8,9,'#fffbee');
+}
+
+// Model the shot from the left, then mirror the pose and trajectory for
+// the right shooter. The last point in the lift is also the launch point.
+function lift(id,ms) {
+  const [gx,gy,ex,ey]=form[id];
+  const unit=385/rects[id][0][3];
+  const [, ,cw,ch]=rects[id][12], [, ,sw,sh]=rects[id][15];
+  const w=sw*unit, h=sh*unit;
+  const px=236+w*(ex-.5),py=baseline-h*(1-ey);
+  const u=smooth((ms-gather)/(release-gather));
+  const angle=-.99*u-.13*smooth((ms-release)/85)+.43*smooth((ms-release-105)/200);
+  const dx=mix(28,w*.29,u),dy=mix(-2,-h*.064,u);
+  // Rise from bent knees with the ball fixed between the palms. Only
+  // move it out in front once the arms extend.
+  const rise=smooth(ms/gather);
+  const stanceX=198+20*rise, stanceH=ch*unit*(1+.105*rise);
+  const set=smooth((ms-gather)/100);
+  const x=mix(stanceX+cw*unit*(gx-.5)+44,px+dx*Math.cos(angle)-dy*Math.sin(angle),set);
+  const y=mix(baseline-stanceH*(1-gy)+29,py+dx*Math.sin(angle)+dy*Math.cos(angle),set);
+  return {w,h,px,py,x,y,angle,stanceX,stanceH,progress:u};
+}
+
+function extend(c,player,pose,holding) {
+  const {w,h,px,py,angle,x}=pose;
+  const half=h*.155;
+  // The atlas contains outstretched open palms. Pivot the forearms at
+  // the elbows, clipping the original horizontal reach out of the torso.
+  c.save();
+  c.beginPath();
+  c.rect(0,0,W,H);
+  c.rect(px,py-half,236+w/2-px+2,half*2);
+  c.clip('evenodd');
+  drawAthlete(c,player,{x:236,y:baseline,height:h,pose:15});
+  c.restore();
+  c.save();
+  if(holding){
+    c.beginPath();c.rect(0,0,x+21,H);c.clip();
   }
-  const bounds=drawAthlete(c,player,{x,y,height,dir,pose});
-  if(!finish&&age<release)hold(c,player,bounds,dir,age);
+  c.translate(px,py);
+  c.rotate(angle);
+  c.beginPath();
+  c.moveTo(0,-half); c.quadraticCurveTo(-h*.11,0,0,half);
+  c.lineTo(w/2,half); c.lineTo(w/2,-half);
+  c.closePath();c.clip();
+  c.drawImage(player.sheet,...rects[player.id][15],236-w/2-px,baseline-h-py,w,h);
+  c.restore();
+}
+
+function shooter(c,player,side,ms) {
+  spotlight(c,198,inks[side]);
+  if(ms>contact+110){
+    drawAthlete(c,player,{x:198,y:baseline,height:385,pose:1});
+    return;
+  }
+  const pose=lift(player.id,ms);
+  const {x,y,stanceX,stanceH}=pose;
+  if(ms<gather){
+    drawAthlete(c,player,{x:stanceX,y:baseline,height:stanceH,pose:12});
+  } else extend(c,player,pose,ms<release);
+  if(ms>=release)return;
+  // The last part of the lift already exposes the open shooting hands.
+  const t=pose.progress;
+  if(t<.85)palm(c,player,x+mix(26,34,t),y+mix(-34,24,t),mix(.94,-.2,t),-1);
+  ball(c,x,y,54,-.21+.58*t);
+  if(t<.85)palm(c,player,x+mix(-40,-20,t),y+mix(-20,39,t),mix(.65,-.31,t));
 }
 
 // The ball travels up and away from the extended hands. Divide its height
 // and radius by depth so they meet the same rim from either side.
-function shot(ms,made,dir) {
+function shot(ms,made,dir,launch) {
   const t=clamp((ms-release)/(contact-release));
   if(t<1) {
     const depth=mix(1,1.6,t);
-    const x=600+dir*mix(launchX,made?0:56*1.6,t)/depth;
-    const y=(mix(launchY,1.6*(made?rim:rim-34),t)-788*t*(1-t))/depth;
+    const x=600+dir*mix(600-launch.x,made?0:56*1.6,t)/depth;
+    const target=1.6*(made?rim:rim-34);
+    // At half time the depth is 1.3. Keep the arc clear of the top edge.
+    const arc=4*(mix(launch.y,target,.5)-1.3*79);
+    const y=(mix(launch.y,target,t)-arc*t*(1-t))/depth;
     return [x,y,54/depth];
   }
   const dt=ms-contact;
@@ -281,26 +365,32 @@ export function drawBasketball(c,{age,last,active,done,reduced,background,player
   c.drawImage(backdrop,0,0);
   net(c,false,stretch,sway);
   if(!through)net(c,true,stretch,sway);
-  shooter(c,players[side],side,ms,made,finish,winner);
-  if(finish)shooter(c,players[1-side],1-side,ms,false,true,winner);
-  else drawAthlete(c,players[1-side],{x:600-dir*407,y:565,dir,height:342});
+  for(let i=0;i<2;i++){
+    c.save();
+    if(i){c.translate(W,0);c.scale(-1,1)}
+    if(finish && (winner===null || winner===i))celebrate(c,players[i]);
+    else if(!finish && i===side)shooter(c,players[i],i,ms);
+    else drawAthlete(c,players[i],{x:193,y:565,height:342,pose:1});
+    c.restore();
+  }
   if(ms>=release) {
-    const [x,y,r]=shot(ms,made,dir);
+    const launch=lift(players[side].id,release);
+    const [x,y,r]=shot(ms,made,dir,launch);
     const ground=mix(606,455,clamp((54-r)/20));
     oval(c,'#1011348c',x,ground,r*1.1,r*.15);
     if(dt>0)sparks(c,dt,made,color,dir);
-    c.globalAlpha=clamp((1350-ms)/121);
+
     if(!reduced) {
       c.save();
       for(let i=6;i>0;i--){
-        const [px,py,pr]=shot(ms-i*18,made,dir);
+        const [px,py,pr]=shot(ms-i*18,made,dir,launch);
         c.globalAlpha=(1-i/7)*.36*clamp((ms-release)/100)*clamp((1350-ms)/121);
         oval(c,color,px,py,pr*.88);
       }
       c.restore();
     }
     glow(c,x,y,r*1.6,'#ffe65eca');
-    ball(c,x,y,r,-.21-dir*(.48+(ms-release)*.009));
+    ball(c,x,y,r,-dir*(.37+(ms-release)*.009));
     c.globalAlpha=1;
     if(through)net(c,true,stretch,sway);
   }
