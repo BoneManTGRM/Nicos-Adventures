@@ -1,3 +1,6 @@
+import {drawAthlete} from './athletes.js';
+import {rects} from './frames.js';
+
 // Side-on court, projected from above the sideline. All times are in ms.
 // A shot is a pure function of the referee's last turn and its age, so a
 // spectator never needs a physics simulation running in sync with the server.
@@ -52,106 +55,52 @@ function diamond(c,x,y,r,color) {
     x+r,y,x+.18*r,y+.18*r,x,y+r,x-.18*r,y+.18*r);
 }
 
-// Reuse the local illustrations that ship in the offline game. Keep a single
-// still layer for the current court; only rackets, shadows and ball redraw.
-let layer, stamped, stampedArena;
-function background(c,{arena=0,background:image}) {
-  const ready=image && (image.naturalWidth||image.width) && image.complete!==false ? image : null;
-  if(!layer && typeof document!=='undefined') {
+// Paint the lines directly on the Battle arena. Its stone, timber, lights
+// and reflections show through the playing surface, even under the net.
+let layer,stamped;
+function background(c,{background:image}) {
+  if(!layer){
     layer=document.createElement('canvas');
     layer.width=1200;
     layer.height=675;
   }
-  const paint=layer?.getContext('2d',{alpha:false});
-  if(!paint)return paintCourt(c,ready,arena);
-  if(stamped!==ready||stampedArena!==arena) {
-    paintCourt(paint,ready,arena);
-    stamped=ready;
-    stampedArena=arena;
+  if(stamped!==image){
+    const paint=layer.getContext('2d',{alpha:false});
+    paint.drawImage(image,0,0,1200,675);
+    paintCourt(paint);
+    stamped=image;
   }
   c.drawImage(layer,0,0);
 }
 
-function paintCourt(c,art,arena) {
+function paintCourt(c) {
   c.save();
-  if(art) {
-    c.drawImage(art,0,-[52,77,4,4][arena],1200,675);
-  } else {
-    fill(c,ramp(c,0,0,0,260,'#45358e','#fe7362','#ffef86'),0,0,1200,280);
-    oval(c,'#ffef9b',462,145,60,60);
-    polygon(c,'#49509c',0,235,320,202,548,109,606,107,700,156,871,209,1200,165,1200,291,0,291);
-    polygon(c,'#ffe1ca',475,139,548,109,606,107,670,143,585,120,553,138,546,119);
+  fill(c,ramp(c,0,406,0,675,'#12143d00','#0e124989','#060931be'),0,406,1200,269);
+  polygon(c,ramp(c,0,446,0,647,'#03828a88','#128dba85','#08429bae'),
+    106,450,1018,450,1243,647,-23,647);
+  polygon(c,'#46e7ff27',328,470,796,470,918,613,299,613);
+  polygon(c,'#aaf9ff1f',106,450,1018,450,1041,470,93,470);
+  polygon(c,'#aaf9ff1f',-1,613,1204,613,1243,647,-23,647);
+  for(const [width,ink] of [[9,'#08205388'],[5,'#e2ffffdb']]){
+    line(c,ink,width,106,450,1018,450,1243,647,-23,647,106,450);
+    line(c,ink,width,93,470,1041,470);
+    line(c,ink,width,-1,613,1204,613);
+    line(c,ink,width,328,470,299,613);
+    line(c,ink,width,796,470,918,613);
+    line(c,ink,width,315,532,849,532);
   }
-  // Low sun, striped spectator rail and two lines of papel picado.
-  glow(c,arena===2?393:486,154,260,arena===2?'#84f4ff22':'#ffe16d26');
-  for(let i=0;i<2;i++) {
-    c.save();
-    if(i){c.translate(1200,0);c.scale(-1,1)}
-    const wire=x=>14+.18*x-.00054*x*x;
-    for(let x=0;x<390;x+=42) {
-      line(c,'#201736',3,x,wire(x),x+42,wire(x+42));
-      c.save();
-      c.translate(x,wire(x));
-      c.rotate(Math.atan(.18-.00108*x));
-      polygon(c,['#f92c5b','#ffdb31','#14cbb4','#a53ad9','#1f9cff'][(x/42+i)%5],
-        3,1,39,1,39,28,30,34,21,28,12,34,3,28);
-      diamond(c,21,16,10,'#fff6ca');
-      c.restore();
-    }
-    c.restore();
+  polygon(c,'#0c0a365c',558,442,578,442,842,656,643,656);
+  for(let i=0;i<22;i++){
+    const t=i/21;
+    line(c,'#08164555',2,563+89*t,442+212*t,569+272*t,442+212*t);
   }
-  fill(c,'#101833',0,251,1200,44);
-  fill(c,ramp(c,0,251,0,290,'#34446e','#17286a','#102148'),0,254,1200,36);
-  fill(c,'#ffde89',0,250,1200,3);
-  fill(c,'#63dbc4',0,289,1200,4);
-  for(let x=4;x<1200;x+=120) {
-    const color=x<600?team[0]:team[1];
-    for(let j=0;j<3;j++) {
-      const h=x+23*j+26,d=x<600?1:-1;
-      polygon(c,color,h,260,h+10*d,260,h+22*d,271,h+10*d,282,h,282,h+11*d,271);
-    }
-    fill(c,'#071934',x-4,254,3,35);
-    diamond(c,x+99,271,13,'#ffde66');
-  }
-  // The doubles sidelines are narrower at the far end. The net shares
-  // the service boxes' vanishing point and the central strap meets the T.
-  fill(c,ramp(c,0,293,0,675,'#025277','#1bafac','#54dfbf'),0,293,1200,382);
-  polygon(c,ramp(c,0,316,0,644,'#0a7cb4','#119bd3','#227bcd','#1355b5'),
-    173,316,887,316,1192,644,150,644);
-  polygon(c,'#66ffff18',170,347,916,347,1151,598,153,598);
-  polygon(c,'#4de8ff27',340,347,747,347,917,598,387,598);
-  polygon(c,'#042c7522',0,293,644,293,0,410);
-  polygon(c,'#caefff14',1200,318,1200,430,300,648);
-  // Surface grit is deterministic, including after a resize or arena change.
-  let seed=23;
-  for(let i=0;i<5600;i++) {
-    seed=Math.imul(seed,1664525)+1013904223|0;
-    fill(c,i%2?'#ffffff18':'#08256d1a',(seed&65535)%1200,293+((seed>>>16)%382),3,1.4);
-  }
-  c.lineJoin='round';
-  for(const [w,color] of [[10,'#03347166'],[6,'#f6ffff']]) {
-    line(c,color,w,173,316,887,316,1192,644,150,644,173,316);
-    line(c,color,w,171,347,916,347);
-    line(c,color,w,153,598,1150,598);
-    line(c,color,w,340,347,387,598);
-    line(c,color,w,747,347,917,598);
-    line(c,color,w,361,460,823,460);
-    line(c,color,w,164,460,184,460);
-    line(c,color,w,1000,460,1020,460);
-  }
-  polygon(c,'#06286955',518,301,536,306,894,644,707,659);
-  for(let i=0;i<23;i++) {
-    const t=i/22;
-    line(c,'#0635793f',3,522+165*t,305+340*t,540+341*t,308+340*t);
-  }
-  fill(c,ramp(c,0,574,0,675,'#00144700','#05225452'),0,574,1200,101);
   c.restore();
 }
 
 function net(c,ripple) {
   // Far post, sagging white tape, dark woven squares and a padded near post.
-  const top=t=>207+241*t+69*t*(1-t), floor=t=>305+345*t;
-  const x=(t,f)=>522+166*t+ripple*Math.sin(t*Math.PI)*Math.sin(f*Math.PI);
+  const top=t=>306+157*t+62*t*(1-t), floor=t=>442+212*t;
+  const x=(t,f)=>563+89*t+ripple*Math.sin(t*Math.PI)*Math.sin(f*Math.PI);
   c.save();
   for(const side of [0,1]) {
     const h=top(side),base=floor(side),center=x(side,0),w=side?15:9;
@@ -164,11 +113,11 @@ function net(c,ripple) {
   }
   c.beginPath();
   for(let i=0;i<=22;i++)c.lineTo(x(i/22,0),top(i/22));
-  c.lineTo(688,650);c.lineTo(522,305);
+  c.lineTo(652,654);c.lineTo(563,442);
   c.fillStyle='#07103073';c.fill();
   c.lineCap='round';
-  for(let i=0;i<=20;i++) {
-    const t=i/20;
+  for(let i=0;i<=14;i++) {
+    const t=i/14;
     const mesh=[];
     for(let j=0;j<=8;j++)mesh.push(x(t,j/8),mix(top(t),floor(t),j/8));
     line(c,'#071a3be6',2+t,...mesh);
@@ -179,8 +128,8 @@ function net(c,ripple) {
     line(c,'#081533df',2.7,...mesh);
   }
   // The bottom band follows the court surface.
-  line(c,dark,5,522,305,688,650);
-  line(c,'#dde7ec',7,605,top(.5),605,floor(.5));
+  line(c,dark,5,563,442,652,654);
+  line(c,'#dde7ec',7,607.5,top(.5),607.5,floor(.5));
   const tape=[];
   for(let i=0;i<=26;i++)tape.push(x(i/26,0),top(i/26));
   line(c,dark,16,...tape);
@@ -188,21 +137,53 @@ function net(c,ripple) {
   c.restore();
 }
 
-function racket(c,side,age,active,breath) {
-  const color=team[side], shadow=side?'#ac113e':'#016ed8';
-  const wind=ease(age/139), drive=ease((age-139)/190), recover=ease((age-329)/450);
-  const lift=wind-recover;
+// Leading glove centers as fractions of each original frame's crop.
+// The racket pivots at the wrist, including the different stances of the
+// shorter players. Flight starts at the string bed on the contact frame.
+const hands={
+   0:[[.76,.32],[.74,.23],[.73,.20],[.77,.26],[.77,.23],[.75,.24],[.72,.22],[.71,.24]],
+  12:[[.80,.31],[.80,.26],[.79,.24],[.76,.31],[.82,.27],[.79,.29],[.77,.29],[.77,.28]],
+  13:[[.91,.27],[.91,.23],[.91,.24],[.93,.26],[.92,.24],[.92,.25],[.93,.22],[.90,.24]],
+   2:[[.93,.28],[.92,.18],[.93,.18],[.94,.21],[.93,.17],[.93,.20],[.94,.20],[.93,.19]]
+};
+const hit=262, bounce=955, caught=1350, snag=654;
+const foot=565, rest=[424,356], scale=.66;
+function stroke(id,age,breath) {
+  const pose=age<130?12:age<215?13:age<382?2:age<505?13:0;
+  const wind=ease(age/130),drive=ease((age-130)/132),recover=ease((age-337)/310);
+  const step=drive-recover;
+  const height=(id===0?320:366)*rects[id][pose][3]/rects[id][0][3]+breath*3;
+  const w=height*rects[id][pose][2]/rects[id][pose][3];
+  const x=182+step*34+(pose===2?12:0);
+  const [a,b]=hands[pose][id];
+  const angle=.89-.59*wind+.96*drive+.82*ease((age-hit)/108)-1.19*recover+.025*breath;
+  return {pose,height,x,gripX:x+w*(a-.5),gripY:foot-height*(1-b),angle};
+}
+
+function player(c,athlete,side,age,active,breath,won) {
+  const {id}=athlete;
+  const {x,height,pose,gripX,gripY,angle}=stroke(id,age,breath);
+  const color=team[side],shadow=side?'#ac113e':'#016ed8';
   c.save();
   if(side){c.translate(1200,0);c.scale(-1,1)}
-  oval(c,'#07325d57',178,568,114,21);
-  oval(c,'#06204148',144,564,72,10);
-  if(active) {
-    oval(c,color,143,561,38,5);
-    glow(c,165,375,168,color+'80');
+  if(active||won) {
+    const light=won?'#ffda32':color;
+    glow(c,x,foot-height*.5,235,light+'94');
+    oval(c,light+'99',x,foot+2,138,16);
+    oval(c,'#142056',x,foot+2,127,12);
   }
-  // Swing the head through the ball about the wrapped grip.
-  c.translate(103+42*(drive-recover),521+breath*5+16*lift);
-  c.rotate(.36-.55*wind+1.34*drive-.79*recover+.028*breath);
+  if(won) {
+    drawAthlete(c,athlete,{x,y:foot,height:height*1.1,pose:7});
+    diamond(c,x+112,foot-height,23,'#fff3ac');
+    diamond(c,x-126,foot-height*.86,16,bright);
+    c.restore();
+    return;
+  }
+  // Put the grip behind the illustrated glove, with the cap peeking out.
+  c.save();
+  c.translate(gripX,gripY);
+  c.rotate(angle);
+  c.scale(scale,scale);
   c.lineCap='round';
   c.lineJoin='round';
   for(const [width,ink] of [[22,dark],[13,shadow],[7,color]]) {
@@ -219,7 +200,7 @@ function racket(c,side,age,active,breath) {
   fill(c,dark,-21,32,42,20);
   fill(c,color,-17,35,34,10);
   c.translate(0,-182);
-  c.scale(1-.25*Math.sin(drive*Math.PI),1);
+  c.scale(1-.25*Math.sin(ease((age-190)/160)*Math.PI),1);
   oval(c,ramp(c,0,-100,0,100,'#0e214e8c','#14294ba3'),0,0,81,101);
   c.save();
   c.clip();
@@ -242,6 +223,8 @@ function racket(c,side,age,active,breath) {
   rim(shadow,7,0,0,2.1,2.76);
   for(const angle of [2.8,3.02,5.22,5.44,5.66])rim(bright,9,0,0,angle,angle+.065);
   if(active)diamond(c,-60,-61,21,'#fffde2');
+  c.restore();
+  drawAthlete(c,athlete,{x,y:foot,height,pose});
   c.restore();
 }
 
@@ -281,58 +264,63 @@ function burst(c,x,y,t,color,spread) {
   c.restore();
 }
 
-const hit=262, bounce=955, caught=1350, snag=654;
-// The hard court reverses vertical velocity once. A failed return instead
-// hits the mesh, drops on the sender's side and gives way to a new ball.
-function flight(t,correct) {
-  if(t<hit)return [280,360-28*Math.sin(t/hit*Math.PI)];
-  if(correct) {
-    if(t<bounce) {
+// The hard court reverses vertical velocity once. A failed return hits
+// the mesh and drops on the sender's side. Both trajectories end before
+// the next question opens, even when the referee awards a shared point.
+function flight(t,correct,[x,y]) {
+  if(t<hit){
+    const u=ease(t/hit);
+    return [mix(rest[0],x,u),mix(rest[1],y,u)-32*Math.sin(u*Math.PI)];
+  }
+  if(correct){
+    if(t<bounce){
       const u=(t-hit)/(bounce-hit);
-      return [280+510*u,360+104*u-1170*u*(1-u)];
+      return [mix(x,702,u),mix(y,532,u)-939*u*(1-u)];
     }
     const u=clamp((t-bounce)/(caught-bounce));
-    return [790+130*u,464-104*u-225*u*(1-u)];
+    return [mix(702,1200-rest[0],u),mix(532,rest[1],u)-334*u*(1-u)];
   }
-  if(t<snag) {
+  if(t<snag){
     const u=(t-hit)/(snag-hit);
-    return [280+294*u,360+29*u-133*u*(1-u)];
+    return [mix(x,599,u),mix(y,428,u)-90*u*(1-u)];
   }
   const u=clamp((t-snag)/455);
-  return [574-134*u,u<.4?389+75*(u/.4)**2:464-236*(u-.4)*(1-u)];
+  return [599-109*u,u<.4?428+104*(u/.4)**2:532-260*(u-.4)*(1-u)];
 }
 
-function airborne(c,last,age) {
+function airborne(c,last,age,athlete) {
+  const {gripX,gripY,angle}=stroke(athlete.id,hit,0);
+  const start=[gripX+182*scale*Math.sin(angle),gripY-182*scale*Math.cos(angle)];
   const {correct,side,shared}=last;
   c.save();
   if(side){c.translate(1200,0);c.scale(-1,1)}
-  const [x,y]=flight(age,correct);
-  const height=clamp((464-y)/310);
+  const [x,y]=flight(age,correct,start);
+  const height=clamp((532-y)/310);
   const size=correct?1:1-ease((age-1065)/150);
   if(size>0) {
-    oval(c,'#08224a66',x+9*height,497,38*size,10*size);
-    oval(c,'#08224a66',x,497,(33-20*height)*size,7*size);
+    oval(c,'#08224a66',x+9*height,565,38*size,10*size);
+    oval(c,'#08224a66',x,565,(33-20*height)*size,7*size);
     if(age>hit && age<(correct?caught:snag+100)) {
       c.save();
       c.lineCap='round';
       for(let i=12;i>=1;i--) {
         const then=age-12*i;
         if(then<hit)continue;
-        const [a,b]=flight(then,correct),[d,e]=flight(then+12,correct);
+        const [a,b]=flight(then,correct,start),[d,e]=flight(then+12,correct,start);
         c.globalAlpha=(13-i)*.068*(1-ease((age-1190)/145));
         line(c,team[side],6+(13-i)*3,a,b,d,e);
         line(c,'#fffc86',2+(13-i)*1.5,a,b,d,e);
       }
       c.restore();
     }
-    burst(c,280,360,(age-hit)/300,'#fff56a',106);
-    if(correct)burst(c,790,487,(age-bounce)/240,team[side],68);
-    else burst(c,574,389,(age-snag)/280,'#fff2ae',74);
+    burst(c,...start,(age-hit)/300,'#fff56a',106);
+    if(correct)burst(c,702,555,(age-bounce)/240,team[side],68);
+    else burst(c,599,428,(age-snag)/280,'#fff2ae',74);
     const impact=correct?bounce:snag+182;
     const squash=.18*clamp(1-Math.abs(age-impact)/54);
     ball(c,x,y,(age-hit)*.013,squash,size);
   }
-  if(!correct && age>1110)ball(c,920,360,0,0,ease((age-1110)/240));
+  if(!correct && age>1110)ball(c,1200-rest[0],rest[1],0,0,ease((age-1110)/240));
   if(shared) {
     burst(c,310,263,(age-740)/610,team[0],189);
     burst(c,890,263,(age-740)/610,team[1],189);
@@ -353,19 +341,15 @@ export function drawTennis(c,frame) {
     (last.side?-1:1)*22*Math.sin(pulse*tau)*(1-pulse):0;
   net(c,flex);
   for(let side=0;side<2;side++) {
-    racket(c,side,side===last?.side?age:Infinity,
-      side===active&&!moving&&!done,side?-breath:breath);
+    const striking=moving && side===last.side;
+    player(c,frame.players[side],side,striking?age:Infinity,side===active&&!moving&&!done,
+      striking?0:side?-breath:breath,done&&!moving&&(frame.winner===null||frame.winner===side));
   }
-  if(moving)airborne(c,last,age);
-  else {
-    const side=active??(last?1-last.side:0);
-    const x=side?920:280;
-    oval(c,'#04224d77',x,497,29+breath*2,8);
-    ball(c,x,360+12*breath,.35+breath*.25,0);
-    if(done) {
-      diamond(c,x-45,321,23,'#ffffbd');
-      diamond(c,x+43,388,14,bright);
-    }
+  if(moving)airborne(c,last,age,frame.players[last.side]);
+  else if(!done){
+    const x=active?1200-rest[0]:rest[0];
+    oval(c,'#04224d77',x,foot,29+breath*2,8);
+    ball(c,x,rest[1]+12*breath,.35+breath*.25,0);
   }
   c.restore();
 }

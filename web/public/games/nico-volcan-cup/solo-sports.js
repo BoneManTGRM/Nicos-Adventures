@@ -1,11 +1,14 @@
 import {makeQuestion} from './questions.js';
 
+export function soloPlayers([player,rival]){
+  return [player,player===rival?(player+1)%8:rival];
+}
+
 // Local matches use the same question rotation and scoring as a room. The
 // child always opens. Only the computer's accuracy changes with difficulty.
 export function startSoloSport({sport,arena,level,rank,ids},random=Math.random) {
-  const [player,rival]=ids;
   return {
-    sport,arena,level,rank,ids:[player,player===rival?(player+1)%8:rival],
+    sport,arena,level,rank,ids:soloPlayers(ids),
     side:0,active:0,turn:0,phase:'playing',winner:null,
     total:[0,0],correct:[0,0],points:[0,0],rally:0,
     question:makeQuestion(level,rank,0,random),last:null
