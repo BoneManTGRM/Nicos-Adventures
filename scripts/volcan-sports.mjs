@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import {randomBytes} from 'node:crypto';
 import {volcan} from '../worker/volcan.ts';
+import {startSoloSport,playSoloShot} from '../web/public/games/nico-volcan-cup/solo-sports.js';
 
 const worker = process.argv[2] && new URL(process.argv[2]);
 if (worker) assert.equal(worker.hostname, '127.0.0.1');
@@ -67,6 +68,11 @@ async function match(sport, sequence, scores, level, rank) {
   assert.deepEqual(waiting.points,[0,0]);
   let state = await api('join',1,{fighter:3,sport:'fight'});
   const first = state.active;
+  // Solo always starts on the child's side. Compare each local shot to
+  // the matching room turn, accounting for the room's coin toss.
+  const order = values => [values[first],values[1-first]];
+  let solo = startSoloSport({...state,ids:[3,3]},()=>.4);
+  assert.notEqual(solo.ids[0],solo.ids[1]);
   assert([0,1].includes(first));
   assert.equal(state.sport,sport);
   assert.deepEqual(state.ids,[0,3]);
@@ -111,8 +117,22 @@ async function match(sport, sequence, scores, level, rank) {
     rally %= 6;
     assert.equal(state.rally,rally);
     if (!tennis) assert.deepEqual(state.points,correct);
+
+    assert.equal(solo.active,turn%2);
+    assert.equal(solo.question.prompt.split(' ').indexOf('?'),previous.prompt.split(' ').indexOf('?'));
+    const key = (solve(solo.question)+Number(!right))%3;
+    assert.equal(playSoloShot(solo,solo.active ? key : undefined),solo);
+    solo = playSoloShot(solo,solo.active ? undefined : key,()=>right ? 0 : .99);
+    assert.equal(solo.last.correct,right);
+    assert.equal(solo.last.shared,state.last.shared);
+    assert.equal(solo.rally,state.rally);
+    for (const field of ['points','total','correct']) assert.deepEqual(solo[field],order(state[field]));
+    assert.equal(solo.phase,state.phase);
   }
   assert.equal(state.phase,'done');
+  assert.equal(solo.winner,state.winner===null ? null : Number(state.winner!==first));
+  assert.equal(playSoloShot(solo,0),solo);
+  assert.equal(solo.question,null);
   assert.equal(state.active,null);
   assert.equal(state.question,null);
   assert.deepEqual(state.points,first ? [...scores].reverse() : scores);
@@ -150,5 +170,5 @@ await match('basketball','1'.repeat(10)+'01',[5,6],0,2);
 await match('basketball','0'.repeat(10)+'110010',[2,1],1,1);
 await match('basketball','1'.repeat(16),[8,8],2,2);
 await match('basketball','0'.repeat(16),[0,0],2,1);
-console.log('PASS: 9 matches, '+requests+' requests via '+(worker?'local Worker':'in-memory referee')+
+console.log('PASS: 9 solo and 9 paired matches, '+requests+' requests via '+(worker?'local Worker':'in-memory referee')+
   ', two sports, private turns, ties, shared rallies, overtime, duplicate delivery, reconnect and leave.');

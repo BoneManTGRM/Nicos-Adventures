@@ -176,64 +176,10 @@ function confetti(c,t) {
   }
 }
 
-// Vector trophy with tapered handles, polished metal and an enamel star.
-function cup(c,t,signature) {
-  const scale=out(progress(t,2.03,.48))+.12*Math.sin(PI*progress(t,2.17,.4));
-  if(!scale)return;
-  c.save(); c.translate(600,376-8*Math.sin((t-2.5)*4)); c.scale(scale,scale);
-  glow(c,0,0,267,'#ff9b14');
-  const metal=c.createLinearGradient(-133,0,133,0);
-  ['#ff7a00','#ffdc2e','#fffcb4','#ffc00f','#fa7f02','#fff673'].forEach((x,i)=>metal.addColorStop(i/5,x));
-  for(const dir of [1,-1]) {
-    c.save(); c.scale(dir,1); c.beginPath(); c.moveTo(91,-109);
-    c.bezierCurveTo(207,-161,210,10,65,6);
-    c.lineWidth=45; c.strokeStyle=ink; c.stroke();
-    c.lineWidth=27; c.strokeStyle=gold; c.stroke();
-    c.lineWidth=11; c.strokeStyle='#ff931b'; c.stroke(); c.restore();
-  }
-  poly(c,ink,-125,-143,125,-143,113,-37,77,22,31,45,34,84,85,101,99,152,-99,152,-85,101,-34,84,-31,45,-77,22,-113,-37);
-  poly(c,metal,-117,-133,117,-133,104,-41,73,13,18,39,25,89,79,108,-79,108,-25,89,-18,39,-73,13,-104,-41);
-  poly(c,metal,-72,116,72,116,81,139,-81,139);
-  poly(c,'#ff9214',-121,-144,121,-144,121,-119,-121,-119);
-  poly(c,'#fff5b5',-121,-144,121,-144,121,-135,-121,-135);
-  if(signature) {
-    // Inlay the winning power in the trophy.
-    oval(c,0,-49,65,65,'#bb4c0d');
-    oval(c,0,-49,59,59,signature.palette[2]);
-    oval(c,0,-49,55,55,signature.palette[0]);
-    c.save(); c.clip();
-    c.translate(0,-49); c.scale(.18,.18); c.translate(-615,-266);
-    signature.paint(c,.83);
-    c.restore();
-  } else {
-    star(c,0,-45,68,'#ac370c'); star(c,0,-45,57,'#fb5d10'); star(c,0,-48,45,snow);
-  }
-  spark(c,89,-120,36+7*Math.sin(t*6)); spark(c,-99,-41,22); spark(c,-67,114,18);
-  c.restore();
-}
-
-function award(c,t,title,name,p,es) {
-  c.save();
-  c.translate(600,116-177*(1-out(progress(t,2.18,.39))));
-  c.rotate(-.044);
-  const w=Math.min(390,72+title.length*22);
-  poly(c,p[2],-w-120,-14,-w-37,-35,-w-56,-61,w+13,-54,w,-33,w+113,-44,w-24,60,-w-132,36,-w+4,14);
-  poly(c,ink,-w-86,-10,-w,-24,-w-40,-54,w+40,-51,w-24,-17,w+73,-20,w-44,51,-w-55,46,-w+4,6);
-  lettering(c,title,0,-6,83,w*2,snow);
-  c.restore();
-  c.save(); c.translate(600,603+180*(1-out(progress(t,2.27,.46))));
-  poly(c,ink,-365,28,-279,-46,344,-50,282,18,331,7,270,49,-348,42,-296,18);
-  poly(c,gold,-319,5,-277,-34,308,-38,264,10,282,7,254,35,-298,33,-252,2);
-  star(c,-241,-1,18,ink); star(c,240,-1,18,ink);
-  lettering(c,es?'¡GANA '+name+'!':name+' WINS!',0,-4,53,425,ink);
-  c.restore();
-}
-
 export function drawFinale(c,{time,style,side,match,images,es,names,reduced,sprite,shadow}) {
   const signature=signatureFor(style), p=signature?.palette ?? palettes[style];
   const title=styleName(style,(en,mx)=>es?mx:en).toUpperCase();
-  // Lengthen the action by 1.1 seconds for three distinct beats. The
-  // portrait, impact and award still run at their original speed.
+  // Lengthen the action by 1.1 seconds for three distinct beats.
   const u=progress(time,.6,2.2);
   const t=reduced ? 3.07 : signature ? time-1.1*u : time;
   const burst=progress(t,1.7,.76), reveal=progress(t,2.05,.66);
@@ -270,8 +216,7 @@ export function drawFinale(c,{time,style,side,match,images,es,names,reduced,spri
   glow(c,600,305,545,p[1]);
   rays(c,612,337,t,p[2]+'30');
   if(signature && reduced) {
-    // The accessible version is a still of the actual signature, with
-    // the localized victory banners and no dash, flash or camera movement.
+    // Fallback if the illustrated poster is unavailable.
     c.save(); c.translate(60,88); c.scale(.9,.9);
     signature.paint(c,.84);
     c.restore();
@@ -335,13 +280,9 @@ export function drawFinale(c,{time,style,side,match,images,es,names,reduced,spri
     }
     c.globalAlpha=1;
   }
-  if(t>1.7 && !(signature && reduced)) {
-    confetti(c,t);
-    cup(c,t,signature);
-  }
+  if(t>1.7 && !reduced)confetti(c,t);
   c.restore();
   const name=names[hero.id].toUpperCase();
   if(t<.82)intro(c,t,images.faces,hero.id,side,name,title,p);
-  if(t>2.18)award(c,t,title,name,p,es);
   c.restore();
 }

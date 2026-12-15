@@ -1,5 +1,6 @@
 import {drawTennis} from './tennis.js';
 import {drawBasketball} from './basketball.js';
+import {startSoloSport,playSoloShot} from './solo-sports.js';
 
 const byId = id => document.getElementById(id);
 const courts = {tennis:drawTennis, basketball:drawBasketball};
@@ -9,8 +10,8 @@ export function sportTitle(sport,t) {
 }
 export function rules(sport,t) {
   return sport==='tennis' ?
-    t('Solve to return the ball. A miss gives your friend one point. Six good returns in a row earn you both a point. First to three wins!',
-      'Resuelve para devolver la pelota. Si fallas, tu amigo gana un punto. Seis devoluciones seguidas dan un punto a cada quien. ¡Gana quien llegue a tres!') :
+    t('Solve to return the ball. A miss gives your opponent one point. Six good returns in a row earn you both a point. First to three wins!',
+      'Resuelve para devolver la pelota. Si fallas, tu rival gana un punto. Seis devoluciones seguidas dan un punto a cada quien. ¡Gana quien llegue a tres!') :
     t('Five shots each. Solve to score one point. Tied? Take up to three extra shots each. Still tied? You share the win!',
       'Cinco tiros por jugador. Cada acierto vale un punto. Si empatan, hay hasta tres tiros extra por jugador. ¡Si siguen empatados, ganan los dos!');
 }
@@ -19,24 +20,38 @@ export function preview(canvas,sport,arena,background) {
   if(context) courts[sport](context,{time:0,age:Infinity,last:null,active:0,arena,done:false,reduced:true,background});
 }
 
-// Only the room referee selects questions, validates answers and scores. The
-// canvas animates the last accepted shot. Neither animation nor reload can score.
-export function mountSport({state,t,es,names,face,sound,submit,exit,trackMatch,loadBackground}) {
+// A rematch gets a fresh court, question deck and coaching session. Keep
+// the handle used by keyboard controls and Leave pointing at the new court.
+export function mountSoloSport(options) {
+  let court;
+  function rematch(){
+    court?.stop();
+    court=mountSport({...options,state:startSoloSport(options),rematch});
+  }
+  rematch();
+  return {answer:index=>court.answer(index),stop:()=>court.stop()};
+}
+
+// For private matches only the room referee selects questions and scores.
+// The canvas always animates the last accepted shot.
+export function mountSport({state,t,es,names,face,sound,submit,exit,trackMatch,loadBackground,rematch}) {
   const {sport,side,arena,ids}=state;
+  const solo=!!rematch;
   const tennis=sport==='tennis';
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const parent=byId('sport-match');
-  const player=i=>(es?'J':'P')+(i+1)+' · '+names[ids[i]];
   const rival=1-side;
+  const player=i=>(solo && i===rival ? 'CPU' : (es?'J':'P')+(i+1))+' · '+names[ids[i]];
   let frameId, timer, lastFrame=-Infinity, background, current, pending=false, disconnected=false;
   let lastShot=-Infinity, reporting=false, ended=false;
   const history={dual:true,rank:state.rank};
   const coach=trackMatch(history,side);
   function playerBoard(i) {
     return '<div class="sp-player sp-'+i+'">'+face(ids[i])+'<div><b>'+player(i)+'</b><span>'+
-      (side===i ? t('You','Tú') : t('Friend','Amigo'))+'</span></div><strong data-points="'+i+'">0</strong></div>';
+      (side===i ? t('You','Tú') : solo ? t('Computer','Computadora') : t('Friend','Amigo'))+'</span></div><strong data-points="'+i+'">0</strong></div>';
   }
   parent.dataset.sport=sport;
+  parent.dataset.mode=solo?'solo':'room';
   parent.innerHTML='<div class="sp-bar"><button type="button" id="sp-leave" class="utility">'+t('Leave','Salir')+'</button>'+
     '<h2>'+sportTitle(sport,t)+'</h2><button type="button" id="sp-audio" class="utility"></button></div>'+
     '<div class="sp-score">'+playerBoard(0)+'<div class="sp-score-mid" id="sp-count"></div>'+playerBoard(1)+'</div>'+
@@ -82,10 +97,11 @@ export function mountSport({state,t,es,names,face,sound,submit,exit,trackMatch,l
     else if(pending)label.textContent=t('Checking…','Revisando…');
     else if(!reporting && current.phase==='playing')label.textContent=able()?
       (tennis?t('Your turn · Return the ball!','Tu turno · ¡Devuelve la pelota!'):t('Your shot!','¡Tu tiro!')):
-      t('Waiting for ','Turno de ')+player(rival);
+      solo?t('CPU turn','Turno de la CPU')+' · '+names[ids[rival]]:t('Waiting for ','Turno de ')+player(rival);
   }
   function answer(index) {
-    if(!able()||index<0||index>2)return;
+    if(!able()||![0,1,2].includes(index))return;
+    if(solo)return update(playSoloShot(current,index));
     pending=true;
     enable();
     submit(index);
@@ -114,7 +130,8 @@ export function mountSport({state,t,es,names,face,sound,submit,exit,trackMatch,l
     const button=document.createElement('button');
     button.type='button';
     button.textContent=t('Play again','Volver a jugar');
-    button.onclick=exit;
+    if(solo)button.id='sp-rematch';
+    button.onclick=rematch??exit;
     result.appendChild(button);
     parent.querySelector('.sp-hint').replaceWith(result);
     sound.effect('star');
@@ -136,6 +153,11 @@ export function mountSport({state,t,es,names,face,sound,submit,exit,trackMatch,l
       return b;
     }));
     enable();
+    if(solo && current.active===rival){
+      // Let the child's shot finish first, then show the CPU's problem.
+      // The same timer is cancelled by Leave, including during a rematch.
+      timer=setTimeout(()=>update(playSoloShot(current)),850);
+    }
   }
   function update(room){
     if(ended)return;
@@ -166,7 +188,8 @@ export function mountSport({state,t,es,names,face,sound,submit,exit,trackMatch,l
     lastShot=performance.now();
     const success=tennis?t('Return!','¡Devolución!'):t('Swish!','¡Canasta!');
     const miss=tennis?t('Point to ','Punto para ')+player(1-f.side):t('Off the rim','Pegó en el aro');
-    label.textContent=f.shared?t('Team rally! +1 each','¡En equipo! +1 cada uno'):f.correct?success:miss;
+    const feedback=f.shared?t('Team rally! +1 each','¡En equipo! +1 cada uno'):f.correct?success:miss;
+    label.textContent=solo && f.side===rival && !f.shared ? 'CPU · '+feedback : feedback;
     sound.effect(f.shared?'star':f.correct?'select':'guard');
     byId('sport-equation').textContent=f.prompt.replace('?',f.answer);
     choices.replaceChildren();
