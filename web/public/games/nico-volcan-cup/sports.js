@@ -1,3 +1,4 @@
+import {drawMatchup} from './athletes.js';
 import {drawTennis} from './tennis.js';
 import {drawBasketball} from './basketball.js';
 import {startSoloSport,playSoloShot} from './solo-sports.js';
@@ -15,9 +16,30 @@ export function rules(sport,t) {
     t('Five shots each. Solve to score one point. Tied? Take up to three extra shots each. Still tied? You share the win!',
       'Cinco tiros por jugador. Cada acierto vale un punto. Si empatan, hay hasta tres tiros extra por jugador. ¡Si siguen empatados, ganan los dos!');
 }
-export function preview(canvas,sport,arena,background) {
-  const context=canvas.getContext('2d');
-  if(context) courts[sport](context,{time:0,age:Infinity,last:null,active:0,arena,done:false,reduced:true,background});
+// Never put disembodied equipment on screen. A delayed response belongs
+// only to the canvas that requested it, even across quick rematches.
+function prepareCourt(canvas,arena,ids,{courtArt,load},onReady) {
+  const c=canvas.getContext('2d');
+  if(!c)return;
+  canvas.dataset.art='loading';
+  drawMatchup(c,ids);
+  load('faces').then(faces=>{
+    if(canvas.isConnected && canvas.dataset.art!=='ready')drawMatchup(c,ids,faces);
+  }).catch(()=>{});
+  courtArt(arena,ids).then(art=>{
+    if(!canvas.isConnected)return;
+    if(!art.background || !art.players.every(p=>p.sheet)){
+      canvas.dataset.art='fallback';
+      return;
+    }
+    onReady(c,art);
+    canvas.dataset.art='ready';
+  });
+}
+export function preview(canvas,sport,arena,ids,assets) {
+  prepareCourt(canvas,arena,ids,assets,(c,art)=>{
+    courts[sport](c,{time:0,age:Infinity,last:null,active:0,arena,done:false,reduced:true,...art});
+  });
 }
 
 // A rematch gets a fresh court, question deck and coaching session. Keep
@@ -34,7 +56,7 @@ export function mountSoloSport(options) {
 
 // For private matches only the room referee selects questions and scores.
 // The canvas always animates the last accepted shot.
-export function mountSport({state,t,es,names,face,sound,submit,exit,trackMatch,loadBackground,rematch}) {
+export function mountSport({state,t,es,names,face,sound,submit,exit,trackMatch,courtArt,load,rematch}) {
   const {sport,side,arena,ids}=state;
   const solo=!!rematch;
   const tennis=sport==='tennis';
@@ -42,7 +64,7 @@ export function mountSport({state,t,es,names,face,sound,submit,exit,trackMatch,l
   const parent=byId('sport-match');
   const rival=1-side;
   const player=i=>(solo && i===rival ? 'CPU' : (es?'J':'P')+(i+1))+' · '+names[ids[i]];
-  let frameId, timer, lastFrame=-Infinity, background, current, pending=false, disconnected=false;
+  let frameId, timer, lastFrame=-Infinity, art, current, pending=false, disconnected=false;
   let lastShot=-Infinity, reporting=false, ended=false;
   const history={dual:true,rank:state.rank};
   const coach=trackMatch(history,side);
@@ -56,8 +78,7 @@ export function mountSport({state,t,es,names,face,sound,submit,exit,trackMatch,l
     '<h2>'+sportTitle(sport,t)+'</h2><button type="button" id="sp-audio" class="utility"></button></div>'+
     '<div class="sp-score">'+playerBoard(0)+'<div class="sp-score-mid" id="sp-count"></div>'+playerBoard(1)+'</div>'+
     '<canvas width="1200" height="675" id="sport-court" role="img" aria-label="'+
-    (tennis?t('Tennis court with two rackets and a net','Cancha de tenis con dos raquetas y una red'):
-      t('Basketball court and free throw line','Cancha de basquetbol y línea de tiro libre'))+'"></canvas>'+
+    sportTitle(sport,t)+' · '+names[ids[0]]+' vs '+names[ids[1]]+'"></canvas>'+
     '<div id="sp-summary" aria-live="polite" role="status"></div>'+
     '<div id="sp-pad"><div id="sport-equation"></div><div id="sp-choices"></div></div>'+
     '<div class="sp-hint"></div>';
@@ -76,16 +97,34 @@ export function mountSport({state,t,es,names,face,sound,submit,exit,trackMatch,l
   audio.onclick=()=>{byId('audio').click();audioIcon()};
   audioIcon();
   byId('sp-leave').onclick=exit;
-  loadBackground().then(img=>{background=img}).catch(()=>{});
+  function ready(c,images){
+    art=images;
+    parent.style.setProperty('--arena-art','url("'+images.background.src+'")');
+    render(c,performance.now());
+  }
+  function recover(){
+    if(canvas.dataset.art==='fallback')prepareCourt(canvas,arena,ids,{courtArt,load},ready);
+  }
+  prepareCourt(canvas,arena,ids,{courtArt,load},ready);
+  window.addEventListener('online',recover);
+  function render(c,time) {
+    c.save();
+    courts[sport](c,{time,age:time-lastShot,last:current.last,active:current.active,done:current.phase==='done',
+      winner:current.winner,arena,reduced:reduced.matches,...art});
+    c.restore();
+  }
   function paint(time) {
     if(ended)return;
     frameId=requestAnimationFrame(paint);
     const age=time-lastShot;
-    if(document.hidden||!ctx||time-lastFrame<(reduced.matches?100:age<shotLength?15:40))return;
+    if(!art||document.hidden||!ctx||time-lastFrame<(reduced.matches?100:age<shotLength?15:40))return;
+    // The hoop, settled results and reduced-motion courts don't idle.
+    // Paint the first frame after the ball lands, then wait for a turn.
+    const still=!tennis||reduced.matches||current.phase==='done';
+    const endOfShot=lastShot+(reduced.matches?950:shotLength);
+    if(still && lastFrame>=endOfShot && lastFrame!==-Infinity)return;
     lastFrame=time;
-    ctx.save();
-    courts[sport](ctx,{time,age,last:current.last,active:current.active,done:current.phase==='done',arena,reduced:reduced.matches,background});
-    ctx.restore();
+    render(ctx,time);
   }
 
   function able(){
@@ -200,6 +239,14 @@ export function mountSport({state,t,es,names,face,sound,submit,exit,trackMatch,l
   window.scrollTo(0,0);
   return {
     update, answer, issue(){ disconnected=true; enable(); },
-    stop(){ended=true;cancelAnimationFrame(frameId);clearTimeout(timer);parent.hidden=true;parent.replaceChildren();}
+    stop(){
+      ended=true;
+      cancelAnimationFrame(frameId);
+      clearTimeout(timer);
+      window.removeEventListener('online',recover);
+      parent.hidden=true;
+      parent.style.removeProperty('--arena-art');
+      parent.replaceChildren();
+    }
   };
 }

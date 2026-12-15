@@ -8,6 +8,7 @@ import { MathMatch } from './math.js';
 import { STATS } from './engine.js';
 import { Renderer } from './render.js';
 import { Sound } from './sound.js';
+import {soloPlayers} from './solo-sports.js';
 import {mountSport,mountSoloSport,sportTitle,rules,preview} from './sports.js';
 import { Controls } from './input.js';
 import { createJourney, rival, route, auras, thresholds } from './journey.js';
@@ -78,6 +79,13 @@ function load(key) {
 function prefetch() {
   [stages[stage], 'faces', ...picks.map(id=>'fighter-'+id)].forEach(key=>load(key).catch(()=>{}));
 }
+// Share the Battle cache between the roster preview, solo and room play.
+// The room host chooses the arena and the two seats can change on join.
+function courtArt(arena,ids) {
+  const get=key=>load(key).catch(()=>load(key)).catch(()=>null);
+  return Promise.all([get(stages[arena]),...ids.map(id=>get('fighter-'+id))])
+    .then(([background,...sheets])=>({background,players:ids.map((id,i)=>({id,sheet:sheets[i]}))}));
+}
 function activate() { sound.unlock(); }
 window.addEventListener('pointerdown',activate,{passive:true});
 window.addEventListener('keydown',activate);
@@ -110,8 +118,8 @@ function portrait(side) {
         t('1–2 players','1–2 jugadores')+'</span><span class="move">'+icon(sport)+sportName()+'</span>';
       const canvas=button.querySelector('canvas');
       const selected=sport, arena=stage;
-      preview(canvas,selected,arena);
-      load(stages[arena]).then(bg=>{if(canvas.isConnected)preview(canvas,selected,arena,bg)}).catch(()=>{});
+      const ids=soloPlayers(picks);
+      preview(canvas,selected,arena,ids,{courtArt,load});
     }
     return;
   }
@@ -234,7 +242,7 @@ $('solo').onclick=()=>{
   activate();
   openCourt();
   court=mountSoloSport({sport,level,rank,arena:stage,ids:[...picks],t,es,names,face,sound,
-    trackMatch,exit:home,loadBackground:()=>load(stages[stage])});
+    trackMatch,exit:home,courtArt,load});
 };
 $('summit').onclick=()=>openMap();
 $('online').onclick=()=>{lobby();if(sports())$('join-code').focus()};
@@ -617,7 +625,7 @@ function connect(settings,seat) {
       if(court) return court.update(room);
       openCourt();
       court=mountSport({state:room,t,es,names,face,sound,trackMatch,exit:home,
-        loadBackground:()=>load(stages[room.arena]),submit:choice=>client.submit('play',{choice})});
+        courtArt,load,submit:choice=>client.submit('play',{choice})});
       return;
     }
     if(!match&&!loading) {

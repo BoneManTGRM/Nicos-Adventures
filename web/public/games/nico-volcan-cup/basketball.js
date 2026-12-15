@@ -1,5 +1,8 @@
-// Volcán Cup • a free throw from the painted key at sundown.
-const TAU = Math.PI*2, W = 1200, H = 675, rim = 239;
+// Volcán Cup • two shooters, one hoop, on the original Battle stages.
+import {drawAthlete} from './athletes.js';
+import {rects} from './frames.js';
+
+const TAU = Math.PI*2, W = 1200, H = 675, rim = 226;
 const inks = ['#4af8ff','#ff5770'];
 const clamp = x => Math.max(0, Math.min(1,x));
 const mix = (a,b,t) => a + (b-a)*t;
@@ -35,197 +38,86 @@ function star(c,x,y,r,color) {
     x,y+r*1.25,x-r*.22,y+r*.2,x-r,y,x-r*.22,y-r*.2);
 }
 
-function skyline(c,rand,arena) {
-  const twilight=['#46327f','#313187','#152972','#9f2459'][arena];
-  box(c,gradient(c,0,326,twilight,'#c7558d','#ff9065','#ffcf66','#fff5af'),0,0,W,400);
-  for(let i=0;i<40;i++){
-    const x=rand()*W,y=rand()*234,w=25+rand()*160;
-    poly(c,'#ffe6ae2c',x-w,y,x,y-4-rand()*11,x+w*.75,y-8,x+w,y,x,y+3);
-  }
-  for(let i=0;i<46;i++){
-    const x=rand()*W,y=rand()*120;
-    star(c,x,y,rand()*2.5,'#ffeaca9a');
-  }
-  glow(c,892,211,242,'#ffdc4b');
-  glow(c,892,211,104,'#fff7aa');
-  oval(c,'#fffde1',892,211,48);
-  for(let i=0;i<8;i++){
-    const y=182+rand()*86;
-    oval(c,'#fffcd37d',810+rand()*180,y,50+rand()*110,rand()*2);
-  }
-  poly(c,'#db6175',0,245,148,164,262,221,393,169,508,253,656,202,720,228,757,209,
-    813,243,861,234,890,247,956,212,987,220,1102,163,1200,201,1200,370,0,370);
-  poly(c,'#994376',765,326,845,268,936,254,986,223,1000,229,1086,196,1200,178,1200,354);
-  // Windblown steam and the snow-capped, backlit cone.
-  for(let i=0;i<46;i++){
-    const t=i/46,x=294-205*t,y=113-94*Math.sqrt(t)+Math.sin(t*10)*9,r=3+t*33;
-    oval(c,'#ffc49883',x+rand()*r,y-r*.31,r*1.45,r);
-    oval(c,'#e88ba28a',x-r*.47,y,r*1.5,r);
-  }
-  const peak=[-24,275,91,244,162,210,218,176,278,114,309,114,326,137,
-    336,142,359,169,400,191,447,226,537,262,611,285,607,340,-10,340];
-  poly(c,gradient(c,113,200,'#411f65','#79437b','#c16c85'),...peak);
-  poly(c,'#f78377',309,114,326,137,336,142,359,169,400,191,447,226,
-    537,262,397,227,356,190,370,217,320,154,337,193,305,142);
-  poly(c,'#b2a2d2',218,176,278,114,309,114,326,137,336,142,359,169,385,183,
-    343,174,321,153,327,173,294,141,289,159,283,149,243,184,263,153);
-  poly(c,'#ffeac6',259,137,278,114,309,114,326,137,336,142,359,169,
-    329,151,313,135,317,148,290,122,273,136,279,125);
-  poly(c,'#481f6666',40,260,161,211,216,181,266,161,200,209,193,220,140,229);
-  for(let i=0;i<3;i++){
-    const p=[0,345];
-    for(let x=0;x<=1220;x+=20)
-      p.push(x,250+21*i+21*Math.sin(i*4+x*.015)-rand()*12);
-    poly(c,['#7e4279','#5c3472','#382554'][i],...p,1220,380,0,380);
-  }
-  for(let x=0;x<W;x+=12) {
-    const y=301-rand()*26;
-    box(c,'#402659',x,y,12,48);
-    box(c,rand()<.4?'#ffa053':'#ffdc8f',x+2,y+3,5,3);
-  }
-  glow(c,890,226,231,'#ff963c6b');
-}
-
-function stands(c,rand,art,arena) {
-  const flags=['#f04076','#4bf7e9','#ffb32b','#673eb0','#f05638'];
-  const bulbs=['#ffad4b','#fff6c2','#d0a1e7','#5dd5ed','#ff616e'];
-  for(const side of [0,1]) {
-    c.save();
-    if(side){ c.translate(W,0); c.scale(-1,1); }
-    if(!art)for(let i=0;i<13;i++){
-      const x=rand()*190,y=204+rand()*67,w=rand()*20+13;
-      for(let j=0;j<5;j++)poly(c,'#271d48',x,y-55+j*17,x-w*.24*(j+1),y+4+j*14,x+w*.24*(j+1),y+4+j*14);
-    }
-    // Tiered concrete grandstand and colored spectator silhouettes.
-    for(let row=0;row<5;row++){
-      const y=266+row*20;
-      line(c,'#261836',21,0,y,358,y+65-row*14,602,y+65-row*14);
-      for(let x=0;x<600;x+=7+rand()*9){
-        const yy=y+Math.min(x/358,1)*(65-row*14)+rand()*5;
-        const r=(2+rand()*3)*(1.3-.35*Math.min(1,x/400));
-        if(rand()<.16){
-          line(c,'#e49697',2,x-5,yy,x-7,yy-10);
-          line(c,'#ecc395',2,x+5,yy,x+8,yy-12);
-        }
-        oval(c,bulbs[Math.floor(rand()*5)],x,yy,r*1.2,r*1.3);
-        oval(c,'#141638',x,yy-r*1.2,r*.84);
-        if(rand()>.86)oval(c,'#ffdd99',x,yy-r*1.55,r*.92,r*.3);
-      }
-    }
-    poly(c,'#101837',0,352,600,363,600,399,0,399);
-    line(c,inks[side],4,0,354,600,365);
-    line(c,'#fff2ab',3,0,389,600,389);
-    for(let x=28;x<576;x+=44)
-      poly(c,inks[side],x,371,x+11,371,x+21,377,x+11,383,x,383,x+10,377);
-
-    line(c,'#161539',12,94,301,94,119);
-    line(c,'#9054a0',3,99,275,99,114);
-    c.save(); c.translate(94,121); c.rotate(.13);
-    box(c,'#1e1945',-53,-24,106,48);
-    for(let i=-2;i<=2;i++)for(const y of [-10,10]){
-      oval(c,'#fff4c1',i*19,y,7);
-      glow(c,i*19,y,19,'#fff7b4d9');
-    }
-    c.restore(); glow(c,94,121,94,'#ffbf6470');
-    if(art&&(arena===0 || arena===2)){c.restore();continue;}
-    c.beginPath(); c.moveTo(0,27); c.quadraticCurveTo(176,116,427,-15);
-    stroke(c,'#2b184c',2.5);
-    for(let k=0;k<9;k++){
-      const t=(k+.5)/9;
-      c.save(); c.translate(t*(352+75*t),27+178*t-220*t*t);
-      c.rotate(Math.atan2(178-440*t,352+150*t));
-      poly(c,flags[(k+side*2)%flags.length],-17,0,17,0,17,24,0,33,-17,24);
-      star(c,0,14,9,'#fff3bc');
-      c.restore();
-    }
-    c.restore();
-  }
-}
-
-function floor(c,rand,arena) {
-  box(c,gradient(c,390,285,'#ffa359','#c55f4c','#853855'),0,390,W,285);
-  for(let i=-34;i<34;i++){
-    const x=600+i*19,w=600+i*66;
-    poly(c,i%2?'#ffd3802d':'#6627632a',x,390,x+19,390,w+66,H,w,H);
-    line(c,'#41184c56',1,x,390,w,H);
-    const t=rand();
-    line(c,'#30114a47',1,mix(x,w,t),390+285*t,mix(x+19,w+66,t),390+285*t);
-  }
-  for(let i=0;i<140;i++){
-    const y=rand()*260;
-    const x=600+(rand()<.5?-1:1)*(300+y*.4+rand()*110);
-    box(c,'#ffdf9358',x,390+y,rand()*114,rand()*3);
-  }
-  if(arena===2 || arena===3) {
-    box(c,gradient(c,390,285,'#33147e85','#25176a91','#361152a6'),0,390,W,285);
-    for(const x of [141,904]) {
-      c.save(); c.translate(x,394); c.scale(1,2.3);
-      glow(c,0,0,134,x===141?'#19b7fa9a':'#fc47b488');
-      c.restore();
-    }
-  }
-  const paint=gradient(c,407,208,'#4c5080','#284876','#202f61');
-  poly(c,paint,436,405,764,405,1046,600,154,600);
-  line(c,'#fff2c3',5,0,405,W,405);
-  line(c,'#fff8d8',7,436,405,154,600,1046,600,764,405);
+// Paint the key straight onto the Battle stage, keeping its paving, light and reflections.
+function court(c,art) {
+  c.drawImage(art,0,0,W,H);
+  box(c,gradient(c,0,H,'#11074544','#12123c05','#0c0b3370'),0,0,W,H);
+  const floor=gradient(c,452,220,'#14296d91','#182663b3','#141d50ab');
+  poly(c,floor,477,455,723,455,1000,640,200,640);
+  line(c,'#fff9ce',4,0,455,W,455);
   for(const side of [0,1]){
     c.save();
     if(side){ c.translate(W,0);c.scale(-1,1); }
-    poly(c,inks[side],431,412,418,413,109,598,144,598);
-    for(const h of [43,67,90,115]){
-      const x=436-1.45*h;
-      line(c,'#fff3c0',5,x,405+h,x-35,405+h);
+    poly(c,inks[side]+'c0',467,462,448,462,126,640,184,640);
+    line(c,'#fffde6',6,477,455,200,640,601,640);
+    for(const h of [26,47,75,104]){
+      const x=477-1.5*h;
+      line(c,'#fffce2',5,x,455+h,x-33,455+h);
     }
-    line(c,'#fff7c8',6,160,405,-4,442);
-    line(c,'#ffe2ae',5,0,508,114,470,196,449);
+    line(c,'#fffbe2',4,226,455,0,506);
     c.restore();
   }
-  c.beginPath(); c.ellipse(600,433,84,31,0,0,Math.PI); stroke(c,'#fffbe4',5);
-  c.beginPath(); c.ellipse(600,600,308,102,0,0,TAU);
-  fill(c,'#1719486a'); stroke(c,'#fff3c8',7);
-  c.beginPath(); c.ellipse(600,600,278,88,0,0,TAU); stroke(c,'#5a6097',3);
-  oval(c,'#100f31ac',590,398,133,8);
-  // Padded base, braces and a sky-reflecting glass backboard.
-  box(c,'#111333',580,163,40,230);
-  box(c,'#8e568a',608,313,7,72);
-  line(c,'#17102d',14,460,189,599,308,740,189);
-  box(c,'#161234',557,320,86,78);
-  box(c,'#323478',566,322,66,74);
-  poly(c,'#ffd761',570,383,599,339,628,383,601,362);
-  box(c,'#151436',426,100,348,167);
-  box(c,'#ffeba3',429,101,342,5);
-  box(c,'#9098c9',436,110,328,146);
-  box(c,gradient(c,114,137,'#272c63','#4561a0','#2b3261'),441,114,318,137);
-  poly(c,'#83dcff32',442,115,540,115,480,250,442,250);
-  poly(c,'#9de4ff24',718,115,759,115,759,138,704,250,651,250);
-  line(c,'#14163d',17,537,226,537,157,663,157,663,226,537,226);
-  line(c,'#fff5da',9,537,226,537,157,663,157,663,226,537,226);
-  for(const x of [452,748])for(const y of [125,239])oval(c,'#eefeff',x,y,3.5);
-  box(c,'#1c1124',575,216,50,19);
-  box(c,'#ff6134',580,220,40,13);
+  c.beginPath(); c.ellipse(600,469,87,27,0,0,Math.PI); stroke(c,'#fffbe4',4);
+  c.beginPath(); c.ellipse(600,640,284,97,0,0,TAU);
+  fill(c,'#10173f66'); stroke(c,'#fffadd',6);
+  c.beginPath(); c.ellipse(600,640,258,86,0,0,TAU); stroke(c,'#ebd59088',3);
+  // The Volcán Cup star painted in foreshortening on the free throw circle.
+  for(const size of [1,.61]){
+    c.beginPath();
+    for(let i=0;i<10;i++){
+      const a=i*Math.PI/5, r=size*(i%2?.47:1);
+      c.lineTo(600+Math.sin(a)*153*r,611-Math.cos(a)*47*r);
+    }
+    fill(c,size===1?'#ffd05ec9':'#182251c9');
+  }
 }
 
-let backdrop,leather,venue,painting;
+function goal(c) {
+  const steel='#101230';
+  oval(c,'#100f31ab',600,452,140,10);
+  box(c,steel,580,235,40,214);
+  box(c,'#655d98',608,252,6,111);
+  line(c,steel,16,474,208,599,339,726,208);
+  line(c,'#64608f',4,468,209,599,344,732,209);
+  box(c,steel,557,351,86,100);
+  box(c,gradient(c,355,92,'#48519a','#202548'),564,357,72,87);
+  poly(c,'#ffcf53',570,426,599,380,629,426,601,406);
+  // Bevelled glass with reflected highlights and the two players' colors.
+  box(c,gradient(c,90,162,'#102853eb','#225898bd','#151b47eb'),448,90,304,162);
+  c.beginPath();c.rect(448,90,304,162);stroke(c,steel,24);stroke(c,'#fff5bf',10);
+  line(c,'#ffbd4d',5,444,254,756,254);
+  poly(c,'#b1f6ff40',454,96,547,96,478,246,454,246);
+  poly(c,'#d2f5ff29',687,96,746,96,746,113,676,246,611,246);
+  for(const side of [0,1]){
+    c.save();
+    if(side){ c.translate(W,0); c.scale(-1,1); }
+    line(c,inks[side],6,439,146,439,81,565,81);
+    for(const x of [468,492])
+      poly(c,inks[side],x,154,x+12,154,x+25,173,x+12,192,x,192,x+12,173);
+    for(const y of [108,232])oval(c,'#eefeff',463,y,4);
+    c.restore();
+  }
+  c.beginPath();c.rect(539,143,122,77);
+  stroke(c,'#14163d',17); stroke(c,'#fff5da',9);
+  box(c,'#1c1124',575,204,50,20);
+  box(c,'#ff6134',580,208,40,13);
+  star(c,443,85,20,'#fffbe6');
+  star(c,753,251,12,'#fffbe6');
+}
+
+let backdrop,leather,painting;
 function surface(w,h) {
   const layer=document.createElement('canvas');
   layer.width=w; layer.height=h;
   return layer;
 }
-function build(arena,art) {
+function build(art) {
   painting=art;
-  venue=arena;
-  let seed=461;
-  const rand=()=>((seed=seed*16807%2147483647)/2147483647);
   backdrop=surface(W,H);
   const c=backdrop.getContext('2d');
-  if(art) {
-    // Frame the peak beside the glass rather than behind it.
-    if(arena===3)c.drawImage(art,0,-7,W*1.48,H*1.48);
-    else c.drawImage(art,0,arena===1?-126:0,W,H);
-    box(c,gradient(c,0,318,'#2e10542b','#260d4d00','#260d4d77'),0,0,W,320);
-  } else skyline(c,rand,arena);
-  stands(c,rand,art,arena);
-  floor(c,rand,arena);
+  court(c,art);
+  goal(c);
+  if(leather)return;
   leather=surface(256,256);
   const skin=leather.getContext('2d');
   const light=skin.createRadialGradient(178,53,5,128,128,127);
@@ -292,23 +184,65 @@ function net(c,front,stretch,sway) {
   c.restore();
 }
 
-// The free throw follows a parabola in world space. Divide both height and
-// radius by depth so the ball recedes toward the hoop at the same speed.
-function shot(ms, made, dir) {
-  const t=ms/790;
-  if(t<=1) {
-    const depth=1+2.2*t;
-    const x=600+dir*(made?0:56)*3.2*t/depth;
-    const y=(512*(1-t)+3.2*(made?rim:rim-34)*t-1910*t*(1-t))/depth;
-    return [x,y,109/depth];
+// Coordinates of the nearer glove in each crouch, relative to its atlas crop.
+// Cover a little of the ball with this hand so both hands cradle it.
+const grips=[
+  [.55,.38,24],[.62,.28,18],[.66,.27,16],[.59,.33,21],
+  [.6,.27,21],[.62,.28,18],[.61,.33,19],[.6,.30,21]
+];
+const rise=110, reach=170, release=210, contact=855;
+const launchX=184, launchY=303;
+function hold(c,player,bounds,dir,age) {
+  if(age>=rise){
+    const lift=(age-rise)/(release-rise);
+    ball(c,600-dir*mix(285,launchX,lift),mix(352,launchY,lift),54,-.21+dir*lift*.48);
+    return;
   }
-  const elapsed=ms-790;
+  const {x,y,w,h}=bounds, [u,v,r]=grips[player.id];
+  const handX=x+w*(dir===1?u:1-u), handY=y+h*v;
+  ball(c,handX+dir*36,handY+34,54,-.21);
+  c.save();
+  c.beginPath(); c.ellipse(handX,handY,r,r+10,.68*dir,0,TAU); c.clip();
+  c.translate(x+(dir===1?0:w),y); c.scale(dir,1);
+  c.drawImage(player.sheet,...rects[player.id][12],0,0,w,h);
+  c.restore();
+}
+
+function shooter(c,player,side,age,made,finish,winner) {
+  const dir=side?-1:1;
+  const celebrate=finish ? winner===null||side===winner : made && age>contact;
+  // Keep the stance planted as the size of the outstretched pose changes.
+  const pose=celebrate?7:finish?0:age<rise?12:age<reach?0:age<540?15:0;
+  const x=600-dir*(pose===15?359:402);
+  const y=606;
+  const height=385*rects[player.id][pose][3]/rects[player.id][0][3];
+  const color=celebrate?'#ffd436':inks[side];
+  if(!finish||celebrate){
+    glow(c,x,y-150,248,color+'8f');
+    c.beginPath(); c.ellipse(600-dir*402,y,166,25,0,0,TAU);
+    fill(c,color+'50');stroke(c,color,6);
+  }
+  const bounds=drawAthlete(c,player,{x,y,height,dir,pose});
+  if(!finish&&age<release)hold(c,player,bounds,dir,age);
+}
+
+// The ball travels up and away from the extended hands. Divide its height
+// and radius by depth so they meet the same rim from either side.
+function shot(ms,made,dir) {
+  const t=clamp((ms-release)/(contact-release));
+  if(t<1) {
+    const depth=mix(1,1.6,t);
+    const x=600+dir*mix(launchX,made?0:56*1.6,t)/depth;
+    const y=(mix(launchY,1.6*(made?rim:rim-34),t)-788*t*(1-t))/depth;
+    return [x,y,54/depth];
+  }
+  const dt=ms-contact;
   if(made) {
-    if(elapsed<=205)return [600,rim+.66*elapsed+.00047*elapsed*elapsed,34+elapsed*.01];
-    const dt=elapsed-205;
-    return [600+dir*dt*.22,394-dt*.67+dt*dt*.002,36+dt*.035];
+    if(dt<=215)return [600,rim+.77*dt+.00055*dt*dt,34+dt*.01];
+    const b=dt-215;
+    return [600+dir*b*.22,417-b*.67+b*b*.002,36+b*.035];
   }
-  return [600+dir*(56+elapsed*.83),rim-34-.72*elapsed+elapsed*elapsed*.00272,34+elapsed*.05];
+  return [600+dir*(56+dt*.386),rim-34-.64*dt+dt*dt*.00264,34+dt*.05];
 }
 
 function sparks(c,elapsed,made,color,dir) {
@@ -330,48 +264,45 @@ function sparks(c,elapsed,made,color,dir) {
   c.restore();
 }
 
-export function drawBasketball(c,{time,age,last,active,done,reduced,arena,background}) {
-  const zone=arena??0;
-  const art=background?.width && background.complete!==false ? background : null;
-  if(!backdrop || venue!==zone || painting!==art)build(zone,art);
-  const inFlight=last && age>=0 && age<1350;
-  const animate=inFlight&&!reduced;
-  const side=((inFlight||done)?last?.side:active)??0;
+export function drawBasketball(c,{age,last,active,done,reduced,background,players,winner}) {
+  if(!backdrop || painting!==background)build(background);
+  const taking=last && age>=0 && age<(reduced?950:1350);
+  const finish=done&&!taking;
+  const side=(taking?last.side:active)??0;
+  const made=taking&&last.correct;
+  const ms=taking?(reduced?contact+67:age):0;
   const color=inks[side],dir=side?1:-1;
-  const made=last?.correct;
-  const idleY=512+(reduced||done?0:Math.sin(time*.0032)*5);
+  const dt=ms-contact;
+  const ripple=dt<0?0:Math.sin(dt*.022)*Math.exp(-dt*.006);
+  const stretch=made?ripple:0, sway=ripple*(made?9:16)*dir;
+  const through=made && dt>=-37 && dt<155;
   c.save();
   c.lineJoin='round'; c.lineCap='round';
   c.drawImage(backdrop,0,0);
-  const [x,y,r]=animate?shot(age,made,dir):[600,idleY,109];
-  const dt=animate?age-790:-1;
-  const ripple=dt<0?0:Math.sin(dt*.022)*Math.exp(-dt*.006);
-  const stretch=made?ripple:0, sway=ripple*(made?9:16)*dir;
-  const through=made && dt>=-34 && dt<187;
-  // Floor contact and a small pool of light in the active player's color.
-  const far=animate?clamp(age/790):0;
-  const ground=animate?mix(636,428,3.2*far/(1+2.2*far))+Math.max(0,dt-205)*.16:636;
-  oval(c,'#12143370',x,ground,r*1.3,r*.17);
-  oval(c,'#1011348c',x,ground,r*.93,r*.1);
-  if(!animate){
-    c.beginPath(); c.ellipse(600,634,151,19,0,0,TAU); stroke(c,color,5);
-    glow(c,600,549,183,color+'70');
-  }
   net(c,false,stretch,sway);
   if(!through)net(c,true,stretch,sway);
-  if(dt>0)sparks(c,dt,made,color,dir);
-  if(animate) {
-    c.save();
-    for(let i=6;i>0;i--){
-      const [px,py,pr]=shot(Math.max(0,age-i*18),made,dir);
-      c.globalAlpha=(1-i/7)*.3*clamp(age/230);
-      oval(c,color,px,py,pr*.88);
+  shooter(c,players[side],side,ms,made,finish,winner);
+  if(finish)shooter(c,players[1-side],1-side,ms,false,true,winner);
+  else drawAthlete(c,players[1-side],{x:600-dir*407,y:565,dir,height:342});
+  if(ms>=release) {
+    const [x,y,r]=shot(ms,made,dir);
+    const ground=mix(606,455,clamp((54-r)/20));
+    oval(c,'#1011348c',x,ground,r*1.1,r*.15);
+    if(dt>0)sparks(c,dt,made,color,dir);
+    c.globalAlpha=clamp((1350-ms)/121);
+    if(!reduced) {
+      c.save();
+      for(let i=6;i>0;i--){
+        const [px,py,pr]=shot(ms-i*18,made,dir);
+        c.globalAlpha=(1-i/7)*.36*clamp((ms-release)/100)*clamp((1350-ms)/121);
+        oval(c,color,px,py,pr*.88);
+      }
+      c.restore();
     }
-    c.restore();
-    c.globalAlpha=clamp((1350-age)/121);
+    glow(c,x,y,r*1.6,'#ffe65eca');
+    ball(c,x,y,r,-.21-dir*(.48+(ms-release)*.009));
+    c.globalAlpha=1;
+    if(through)net(c,true,stretch,sway);
   }
-  ball(c,x,y,r,-.21+(animate?age*.009:0));
-  c.globalAlpha=1;
-  if(through)net(c,true,stretch,sway);
   c.restore();
 }
