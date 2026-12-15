@@ -41,7 +41,49 @@ try {
     });
     // Render at phone resolution while preserving the court aspect ratio.
     for(const c of [game,bare])c.scale(width/1200,width/1200);
-    const hands=[], balls=[];
+    const hands=[], balls=[], beforeGrip=[];
+    // Capture the finished ball (including seams) just before anything is
+    // painted over it. Compare actual pixels, without assuming a glove color
+    // or reusing the renderer’s hand offsets.
+    let inspectGrip=false, pending;
+    const {restore}=game;
+    game.drawImage=(image,...args)=>{
+      if(inspectGrip && image.width===256 && image.height===256){
+        const m=game.getTransform(), r=128*Math.hypot(m.a,m.b);
+        pending=[m.e-r,m.f-r,2*r,2*r];
+      }
+      drawImage.call(game,image,...args);
+    };
+    game.restore=()=>{
+      restore.call(game);
+      if(pending){
+        beforeGrip.push(game.getImageData(...pending));
+        pending=null;
+      }
+    };
+    function checkGrip(frame,label,{x,y,r},before,after){
+      if(!before)throw Error(label+' missing ball before grip');
+      let support=0,edge=0,center=0;
+      for(let i=0;i<after.length;i+=4){
+        const diff=k=>Math.abs(before.data[i+k]-after[i+k]);
+        if(Math.max(diff(0),diff(1),diff(2))<30)continue;
+        const u=(Math.floor(x-r)+i/4%before.width+.5-x)/r;
+        const v=(Math.floor(y-r)+Math.floor(i/4/before.width)+.5-y)/r;
+        const radius=Math.hypot(u,v);
+        if(radius<.16)center++;
+        if(radius>.94)continue;
+        // A ready grip comes from the player's side. During the lift
+        // it can move underneath, where it supports the victory ball.
+        const near=x<width/2?-u:u;
+        if(frame.done ? v>.25 : near>.15 || (frame.last && v>.15)){
+          support++;
+          if(radius>.78)edge++;
+        }
+      }
+      if(support<r*r*.035 || edge<r*r*.008)
+        throw Error(label+' no visible grip along ball edge '+[x,y,support,edge]);
+      if(center>r*r*.015)throw Error(label+' hand covers ball center '+[x,y,center]);
+    }
     // Compare with the identical final pixels minus the leather texture.
     // This catches a ball hidden behind another layer as well as a missing one.
     bare.drawImage=(image,...args)=>{
@@ -59,15 +101,18 @@ try {
     let count=0;
     function render(frame){
       const label=frame.players.map(p=>p.id).join(' vs ')+' at '+frame.age+'ms';
-      hands.length=balls.length=0;
+      hands.length=balls.length=beforeGrip.length=0;
+      inspectGrip=frame.done || !frame.last || frame.age===304;
       drawBasketball(game,frame);
       drawBasketball(bare,frame);
       const expected=frame.done && frame.winner===null ? 2 : 1;
       if(balls.length!==expected)throw Error(label+' expected '+expected+' visible, found '+balls.length);
-      for(const {x,y,r} of balls){
+      for(const [index,ball] of balls.entries()){
+        const {x,y,r}=ball;
         if(r<12 || x<r || x>width-r || y<r || y>height-r)throw Error(label+' cropped or tiny ball');
         const pixels=c=>c.getImageData(x-r,y-r,2*r,2*r).data;
         const a=pixels(game),b=pixels(bare);
+        if(inspectGrip)checkGrip(frame,label,ball,beforeGrip[index],a);
         let visible=0;
         for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])>45)visible++;
         if(visible<Math.PI*r*r*.25)throw Error(label+' obscured ball');
@@ -111,7 +156,7 @@ try {
     }
     return count;
   });
-  console.log('PASS',engine.name(),frames,'free throw frames, continuous releases and visible victory balls');
+  console.log('PASS',engine.name(),frames,'free throw frames, visible grips, continuous releases and supported victory balls');
 } finally {
   await browser.close();
 }

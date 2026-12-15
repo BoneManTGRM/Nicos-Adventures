@@ -1,6 +1,7 @@
 // Volcán Cup • two shooters, one hoop, on the original Battle stages.
 import {drawAthlete} from './athletes.js';
 import {rects} from './frames.js';
+import {guideArm,guideHand,forearm,shootingHand,guideTips,cradle} from './basketball-hands.js';
 
 const TAU = Math.PI*2, W = 1200, H = 675, rim = 226;
 const inks = ['#4af8ff','#ff5770'];
@@ -184,42 +185,27 @@ function net(c,front,stretch,sway) {
   c.restore();
 }
 
-// Front palm in the crouch, elbow in the shooting pose, and palm in the
-// celebration. All three are local to the matching crop in the Battle atlas.
+// Normalized wrist positions in the crouch and overhead sprite crops.
+// Last two columns give the elbow in the extended pose.
 const form=[
-  [.55,.37, .65,.34, .82,.046],
-  [.62,.28, .66,.24, .19,.040],
-  [.66,.25, .67,.25, .56,.032],
-  [.59,.33, .65,.27, .76,.048],
-  [.60,.27, .65,.24, .31,.046],
-  [.62,.28, .65,.24, .19,.041],
-  [.61,.33, .65,.252,.61,.042],
-  [.60,.30, .65,.258,.19,.051]
+  [.516,.400, .801,.091, .65,.34],
+  [.595,.304, .149,.067, .66,.24],
+  [.643,.283, .576,.065, .67,.25],
+  [.564,.369, .745,.100, .65,.27],
+  [.568,.303, .284,.078, .65,.24],
+  [.584,.306, .146,.064, .65,.24],
+  [.576,.348, .627,.075, .65,.252],
+  [.560,.355, .138,.106, .65,.258]
+];
+// Rear glove centres relative to the front wrist, in court units.
+// The small circular mask keeps the player's face outside the cutout.
+const rearFists=[
+  [82,-33,24],[69,-19,22],[48,-23,21],[58,-27,22],
+  [78,-17,23],[70,-19,22],[59,-17,21],[77,-32,25]
 ];
 const gather=125,release=324,contact=890;
 const smooth=t=>(t=clamp(t),t*t*(3-2*t));
 const baseline=606;
-
-// Reuse the extended hand from each athlete's follow-through. The crop
-// starts at the wrist, leaving the fingers free to wrap around the ball.
-const palms=[
-  [.854,.302,.165],[.889,.213,.082],[.903,.252,.116],[.889,.261,.100],
-  [.897,.226,.075],[.882,.210,.061],[.881,.256,.127],[.869,.245,.071]
-];
-function palm(c,player,x,y,angle,mirror=1) {
-  const {id,sheet}=player;
-  const [u,v,top]=palms[id], [sx,sy,w,h]=rects[id][15];
-  const scale=385/rects[id][0][3];
-  const length=(1-u)*w*scale;
-  c.save();
-  c.translate(x,y);
-  c.rotate(angle);
-  c.scale(mirror,1);
-  const size=(v-top+.052)*h*scale;
-  c.drawImage(sheet,sx+u*w,sy+top*h,w*(1-u),h*(v-top+.052),
-    -length*.36,(top-v)*h*scale,length,size);
-  c.restore();
-}
 
 function spotlight(c,x,color) {
   glow(c,x,baseline-150,248,color+'8f');
@@ -229,14 +215,20 @@ function spotlight(c,x,color) {
 
 function celebrate(c,player) {
   const {id}=player;
-  const [,,,,hx,hy]=form[id];
+  const [,,hx,hy]=form[id];
   const height=385*rects[id][7][3]/rects[id][0][3];
   spotlight(c,198,'#ffd436');
-  const body=drawAthlete(c,player,{x:198,y:baseline,height,pose:7});
-  const x=body.x+body.w*hx,y=body.y+body.h*hy-47;
+  const wrist=198+height*rects[id][7][2]/rects[id][7][3]*(hx-.5);
+  const top=baseline-height*(1-hy);
+  const dir=id===2||id===6?-1:1;
+  c.save();
+  c.beginPath();c.rect(0,0,W,H);c.rect(wrist-38,0,81,top+3);c.clip('evenodd');
+  drawAthlete(c,player,{x:198,y:baseline,height,pose:7});
+  c.restore();
+  const x=wrist+dir*6,y=top-65;
   glow(c,x,y,133,'#ffdf467d');
   ball(c,x,y,56,-.38);
-  palm(c,player,x,y+45,-.44);
+  cradle(c,id,wrist,top,dir);
   star(c,x-57,y-33,14,'#fff4a4');
   star(c,x+57,y+8,9,'#fffbee');
 }
@@ -244,67 +236,74 @@ function celebrate(c,player) {
 // Model the shot from the left, then mirror the pose and trajectory for
 // the right shooter. The last point in the lift is also the launch point.
 function lift(id,ms) {
-  const [gx,gy,ex,ey]=form[id];
+  const [gx,gy,,,ex,ey]=form[id];
   const unit=385/rects[id][0][3];
   const [, ,cw,ch]=rects[id][12], [, ,sw,sh]=rects[id][15];
   const w=sw*unit, h=sh*unit;
   const px=236+w*(ex-.5),py=baseline-h*(1-ey);
   const u=smooth((ms-gather)/(release-gather));
-  const angle=-.99*u-.13*smooth((ms-release)/85)+.43*smooth((ms-release-105)/200);
+  const angle=-.99*u;
   const dx=mix(28,w*.29,u),dy=mix(-2,-h*.064,u);
   // Rise from bent knees with the ball fixed between the palms. Only
   // move it out in front once the arms extend.
   const rise=smooth(ms/gather);
   const stanceX=198+20*rise, stanceH=ch*unit*(1+.105*rise);
   const set=smooth((ms-gather)/100);
-  const x=mix(stanceX+cw*unit*(gx-.5)+44,px+dx*Math.cos(angle)-dy*Math.sin(angle),set);
-  const y=mix(baseline-stanceH*(1-gy)+29,py+dx*Math.sin(angle)+dy*Math.cos(angle),set);
-  return {w,h,px,py,x,y,angle,stanceX,stanceH,progress:u};
+  const x=mix(stanceX+cw*unit*(1+.105*rise)*(gx-.5)+60,px+dx*Math.cos(angle)-dy*Math.sin(angle)+10*u,set);
+  const y=mix(baseline-stanceH*(1-gy)+18,py+dx*Math.sin(angle)+dy*Math.cos(angle)-20*u,set);
+  return {w,h,px,py,x,y,stanceX,stanceH,progress:u};
 }
 
-function extend(c,player,pose,holding) {
-  const {w,h,px,py,angle,x}=pose;
-  const half=h*.155;
-  // The atlas contains outstretched open palms. Pivot the forearms at
-  // the elbows, clipping the original horizontal reach out of the torso.
+function extend(c,player,pose){
+  const {w,h,px,py}=pose;
+  // Keep the shoulder and upper arm. Replace both horizontal forearms
+  // from the elbow so there are never extra palms behind the new grip.
   c.save();
   c.beginPath();
   c.rect(0,0,W,H);
-  c.rect(px,py-half,236+w/2-px+2,half*2);
+  c.rect(px,py-h*.19,236+w/2-px+2,h*.39);
   c.clip('evenodd');
   drawAthlete(c,player,{x:236,y:baseline,height:h,pose:15});
-  c.restore();
-  c.save();
-  if(holding){
-    c.beginPath();c.rect(0,0,x+21,H);c.clip();
-  }
-  c.translate(px,py);
-  c.rotate(angle);
-  c.beginPath();
-  c.moveTo(0,-half); c.quadraticCurveTo(-h*.11,0,0,half);
-  c.lineTo(w/2,half); c.lineTo(w/2,-half);
-  c.closePath();c.clip();
-  c.drawImage(player.sheet,...rects[player.id][15],236-w/2-px,baseline-h-py,w,h);
   c.restore();
 }
 
 function shooter(c,player,side,ms) {
+  const {id}=player;
   spotlight(c,198,inks[side]);
   if(ms>contact+110){
     drawAthlete(c,player,{x:198,y:baseline,height:385,pose:1});
     return;
   }
-  const pose=lift(player.id,ms);
-  const {x,y,stanceX,stanceH}=pose;
+  const pose=lift(id,Math.min(ms,release));
+  const {x,y,stanceX,stanceH,px,py,progress:t}=pose;
+  const flick=smooth((ms-release)/145);
+  const drop=smooth((ms-release-205)/361);
+  const wx=x-60+30*t+16*flick+21*drop,wy=y-18+78*t-29*flick+54*drop;
+  const turn=-.92+.71*t;
+  const gx=x+44-10*t+25*flick-20*drop,gy=y+17+22*t+88*flick+53*drop;
   if(ms<gather){
+    c.save();
+    const [dx,dy,radius]=rearFists[id];
+    const scale=stanceH/rects[id][12][3]*rects[id][0][3]/385;
+    const cx=wx+dx*scale,cy=wy+dy*scale;
+    c.beginPath();c.rect(0,0,W,H);c.moveTo(cx+radius*scale,cy);
+    c.arc(cx,cy,radius*scale,0,TAU);c.clip('evenodd');
     drawAthlete(c,player,{x:stanceX,y:baseline,height:stanceH,pose:12});
-  } else extend(c,player,pose,ms<release);
-  if(ms>=release)return;
-  // The last part of the lift already exposes the open shooting hands.
-  const t=pose.progress;
-  if(t<.85)palm(c,player,x+mix(26,34,t),y+mix(-34,24,t),mix(.94,-.2,t),-1);
-  ball(c,x,y,54,-.21+.58*t);
-  if(t<.85)palm(c,player,x+mix(-40,-20,t),y+mix(-20,39,t),mix(.65,-.31,t));
+    c.restore();
+  } else {
+    // The guide arm passes behind the shooting arm. Its elbow drops
+    // sooner, leaving room for the hand to follow the ball to the hoop.
+    guideArm(c,id,px-52,py-9,px+20,py-5+28*flick+22*drop,gx,gy);
+    extend(c,player,pose);
+  }
+  guideHand(c,id,gx,gy,turn+.27+.38*flick+.94*drop,flick,ms<release);
+  if(ms>=gather)forearm(c,id,px-20,py+5,wx,wy);
+  if(ms<release){
+    ball(c,x,y,54,-.21+.58*t);
+    guideTips(c,id,x,y,turn);
+  }
+  const tilt=[.04,0,.12,0,.07,0,.13,0][id]*(1-t);
+  shootingHand(c,id,wx,wy,.08+tilt-.15*t+.91*flick-.3*drop,flick);
 }
 
 // The ball travels up and away from the extended hands. Divide its height
