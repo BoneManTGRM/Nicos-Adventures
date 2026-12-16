@@ -19,6 +19,43 @@ function activity(code: string, page: number, goal: CambridgeEvidence["goal"],
 }
 
 const tasks: Partial<Record<LabId, Partial<Record<number, CambridgeEvidence>>>> = {
+  clouds: {
+    1: activity("2TWSc.01", 16, [
+      "Group cloud pictures by features you can see.",
+      "Agrupa imágenes de nubes por sus rasgos visibles.",
+    ], "Make two sketches each of cumulus, stratus and cirrus. Mix them up. Can a partner pair them again and name the shape clue for each pair?",
+    "Dibuja dos ejemplos de cúmulos, dos de estratos y dos de cirros. Mézclalos. ¿Puede otra persona juntar cada pareja y decir qué rasgo le dio la pista?"),
+    2: activity("5ESc.01", 26, [
+      "Connect cloud formation to the water cycle.",
+      "Relaciona la formación de nubes con el ciclo del agua.",
+    ], "Draw water travelling from a lake to a cloud and back as rain. Mark evaporation, condensation and precipitation. Which step made the cloud visible?",
+    "Dibuja el viaje del agua de un lago a una nube y su regreso en forma de lluvia. Marca evaporación, condensación y precipitación. ¿En qué paso se hizo visible la nube?"),
+    3: activity("4TWSc.02", 21, [
+      "Use a simple key to identify two cloud pictures.",
+      "Usa una clave sencilla para identificar dos imágenes de nubes.",
+    ], "Cover the names of stratus and altocumulus. A low, smooth sheet means stratus. Rounded patches at middle height mean altocumulus. Use these clues to identify each picture.",
+    "Tapa los nombres de los estratos y los altocúmulos. Una capa lisa y baja indica estratos. Los grupos redondeados a media altura indican altocúmulos. Usa las pistas para identificar cada dibujo."),
+    4: activity("2TWSc.05", 16, [
+      "Use the cloud guide to answer a question about a ring of light.",
+      "Usa la guía de nubes para responder una pregunta sobre un anillo de luz.",
+    ], "Which high cloud can make a halo around the Moon? Find the clue in the guide. Draw the cloud and tell a friend what you found.",
+    "¿Qué nube alta puede formar un halo alrededor de la Luna? Busca la pista en la guía. Dibuja la nube y cuéntale a alguien lo que descubriste."),
+    5: activity("4TWSp.05", 21, [
+      "Identify a risk and explain how to stay safe during a sky study.",
+      "Identifica un riesgo y explica cómo protegerte al estudiar el cielo.",
+    ], "Imagine you hear thunder during an outdoor cloud count. What makes it dangerous to stay outside? Explain why you would go inside a sturdy building immediately and continue with pictures.",
+    "Imagina que oyes un trueno mientras cuentas nubes al aire libre. ¿Qué peligro hay afuera? Explica por qué entrarías de inmediato a un edificio seguro y seguirías con imágenes."),
+    6: activity("5ESp.01", 26, [
+      "Explain how a mixture of gases surrounds Earth.",
+      "Explica cómo una mezcla de gases rodea la Tierra.",
+    ], "Draw a ring of air around Earth. Add a magnified view near the ground. Use a key to show nitrogen, oxygen and a small amount of carbon dioxide mixed together.",
+    "Dibuja una capa de aire alrededor de la Tierra. Agrega una vista ampliada cerca del suelo. Usa símbolos para mostrar la mezcla de nitrógeno, oxígeno y un poco de dióxido de carbono."),
+    7: activity("4TWSm.01", 21, [
+      "Explain what an atmosphere model leaves out.",
+      "Explica qué omite un modelo de la atmósfera.",
+    ], "Sketch the layers as coloured bands. Which information does the order show? Explain why a traveller would never see a painted line between two layers.",
+    "Dibuja las capas como franjas de colores. ¿Qué indica el orden? Explica por qué un viajero nunca vería una línea pintada entre dos capas."),
+  },
   periodic: {
     5: activity("6Pf.05", 28, [
       "Compare how changing a sealed box’s size or mass affects flotation.",

@@ -146,7 +146,7 @@ test("teachers can find and open a source-linked lesson with bilingual grade and
   await guide.locator("summary").first().click();
   await expect(guide.locator(".cur-focus a")).toHaveAttribute("href",/Programa_Sintetico_Fase_3\.pdf#page=45$/);
   await guide.locator("summary").last().click();
-  await expect(guide.getByRole("status")).toContainText(/217 (of|de) 217/);
+  await expect(guide.getByRole("status")).toContainText(/224 (of|de) 224/);
   await guide.locator("select").first().selectOption("mapped");
   await guide.locator("select").last().selectOption("mathematics");
   await guide.getByRole("searchbox").fill(lang==="en"?"pesos":"budget");

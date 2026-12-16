@@ -64,7 +64,7 @@ describe("Teaching after a check",()=>{
         count++;
       }
     }
-    expect(count).toBe(1085);
+    expect(count).toBe(1120);
     expect(explanationFor(plan,5,true)).toBeUndefined();
     expect(explanationFor({...plan,lesson:8},0,false)).toBeUndefined();
   });

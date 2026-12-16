@@ -21,7 +21,7 @@ function bilingual(pair: readonly string[]) {
 
 describe("Teacher curriculum", () => {
   it("indexes every lesson with a bilingual task linked to a SEP grade and programme page", () => {
-    expect(all).toHaveLength(217);
+    expect(all).toHaveLength(224);
     expect(new Set(all.map(id)).size).toBe(all.length);
     for (const row of all) {
       for (const l of [0, 1]) {
@@ -42,9 +42,9 @@ describe("Teacher curriculum", () => {
   });
   it("finds sourced lessons by grade and phase, including the challenge lessons", () => {
     const count = (level: string) => find("", "", level).length;
-    expect(count("mapped")).toBe(217);
+    expect(count("mapped")).toBe(224);
     expect(count("pending")).toBe(0);
-    expect(filterLessons(all, "", "", "mapped", "", true)).toHaveLength(62);
+    expect(filterLessons(all, "", "", "mapped", "", true)).toHaveLength(64);
     for (const grade of [1, 2, 3, 4, 5, 6]) expect(count("grade" + grade)).toBeGreaterThan(0);
     expect(count("phase3")).toBe(count("grade1") + count("grade2"));
     expect(count("phase4")).toBe(count("grade3") + count("grade4"));
@@ -53,6 +53,15 @@ describe("Teacher curriculum", () => {
     expect(connection({lab: "money"})).toEqual(connection({lab: "money", lesson: 1}));
     expect(connection({lab: "camera", lesson: 2}).cambridge.subject).toBe("mathematics");
     expect(connection({lab: "camera"}).cambridge.subject).toBe("art-and-design");
+  });
+  it("finds all seven sky lessons in both languages and links cloud formation to the water cycle", () => {
+    const sky = Array.from({length: 7}, (_, i) => "clouds/" + (i + 1));
+    for (const title of ["clouds atmosphere", "nubes atmosfera"]) {
+      expect(find(title, "science", "mapped", "coded").map(id)).toEqual(sky);
+    }
+    expect(find("5ESc.01", "science", "grade4").map(id)).toContain("clouds/2");
+    expect(find("5ESp.01", "science", "grade6").map(id)).toContain("clouds/6");
+    expect(connection({lab:"clouds", lesson:7}).cambridge.evidence.code).toBe("4TWSm.01");
   });
   it("keeps the nine enrichment contexts identifiable inside their cross-curricular grades", () => {
     const bridges = find("", "", "extension");
@@ -113,7 +122,7 @@ describe("Cambridge tasks", () => {
   it("filters by primary stage, including all members of a published range", () => {
     const bands: Record<string, number[]> = {"34MM.01": [3, 4], "456PCpf.01": [4, 5, 6], "E.01": [1, 2, 3, 4, 5, 6]};
     const coded = select("coded");
-    expect(coded).toHaveLength(209);
+    expect(coded).toHaveLength(216);
     expect(coded.map(id)).toEqual(all.filter(r => r.cambridge.evidence.code).map(id));
     expect(select("strand")).toHaveLength(0);
     for (const {cambridge: {evidence: e}} of coded) {

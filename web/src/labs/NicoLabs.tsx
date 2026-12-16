@@ -24,6 +24,11 @@ function linkedTopic(): Topic {
   return query.get("play") === "nico-labs" && id && Object.hasOwn(topics, id) ? id as Topic : "all";
 }
 
+// These workshops open the experiment for the chosen lesson directly.
+function guided(workshop: Workshop | null) {
+  return workshop?.id === "blackhole" || workshop?.id === "clouds";
+}
+
 function linkedCoach() {
   if (typeof window === "undefined") return null;
   const query = new URLSearchParams(location.search);
@@ -48,7 +53,7 @@ export default function NicoLabs({ es }: { es: boolean }) {
   const [active, setActive] = useState<Workshop | null>(linkedWorkshop);
   const [lesson,setLesson]=useState(()=>linkedLesson(active));
   const [topic, setTopic] = useState<Topic>(linkedTopic);
-  const [teaching, setTeaching] = useState(lesson>1&&active?.id!=="blackhole");
+  const [teaching, setTeaching] = useState(lesson>1&&!guided(active));
   const visible = workshops.filter(item => topic === "all" || topic === item.topic);
   const heading = useRef<HTMLHeadingElement>(null);
   const lastCard = useRef<string | null>(null);
@@ -64,7 +69,7 @@ export default function NicoLabs({ es }: { es: boolean }) {
   function selectLesson(n:number){
     updateLesson(n);
     setLesson(n);
-    if(active?.id!=="blackhole")setTeaching(true);
+    if(!guided(active))setTeaching(true);
   }
   function openCoach(op:Operation|null) {
     const url=new URL(location.href);
@@ -108,7 +113,7 @@ export default function NicoLabs({ es }: { es: boolean }) {
       setTopic(linkedTopic());
       setCoach(linkedCoach());
       setLesson(n);
-      setTeaching(n>1&&next?.id!=="blackhole");
+      setTeaching(n>1&&!guided(next));
       setActive(next);
     }
     window.addEventListener("popstate",follow);
@@ -194,7 +199,9 @@ export default function NicoLabs({ es }: { es: boolean }) {
         <Suspense fallback={<p role="status">{es ? "Abriendo el taller…" : "Opening the workshop…"}</p>}>
           {active.id==="blackhole"
             ? <active.Panel es={es} lesson={lesson} onLesson={selectLesson}/>
-            : <active.Panel es={es} {...(active.id==="creature"?{lesson,key:lesson}:{})} />}
+            : active.id==="creature" || active.id==="clouds"
+              ? <active.Panel key={lesson} es={es} lesson={lesson}/>
+              : <active.Panel es={es}/>}
         </Suspense>
       </div>
       <aside className="nl-pair">

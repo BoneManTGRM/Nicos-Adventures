@@ -15,7 +15,7 @@ const base: Plan = { lab: "periodic", es: false, count: 5, level: 1, seed: 4101 
 describe("School course", () => {
   it("publishes seven numbered lessons per lab in both languages", () => {
     expect(Object.keys(modules).sort()).toEqual([...labs].sort());
-    expect(plans).toHaveLength(217);
+    expect(plans).toHaveLength(224);
     for (const lab of labs) {
       expect(lessonCount(lab), lab).toBe(7);
       for (const es of [false, true]) {

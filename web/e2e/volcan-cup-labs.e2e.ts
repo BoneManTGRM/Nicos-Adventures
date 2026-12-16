@@ -12,7 +12,7 @@ test("Volcán Cup is separate math practice and returns to Labs in the chosen la
   const card = page.getByTestId("labs-volcan-cup");
   const workshops = page.locator(".nl-grid button");
   await expect(card).toContainText(es ? "Copa Volcán de Nico" : "Nico’s Volcán Cup");
-  await expect(workshops).toHaveCount(31);
+  await expect(workshops).toHaveCount(32);
   await page.locator('[data-topic="science"]').click();
   await expect(card).toHaveCount(0);
   await page.locator('[data-topic="math"]').click();
@@ -34,7 +34,7 @@ test("Volcán Cup is separate math practice and returns to Labs in the chosen la
   await expect(workshops).toHaveCount(5);
   await page.locator('[data-topic="all"]').click();
   await page.reload();
-  await expect(workshops).toHaveCount(31);
+  await expect(workshops).toHaveCount(32);
 });
 
 test("the game can be opened above the phone navigation without scrolling", async ({page}, info) => {

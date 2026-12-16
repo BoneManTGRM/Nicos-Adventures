@@ -4,6 +4,22 @@ type Activity = [goal:string, question:string, experiment:string, drawing:string
 
 // Prompts are shared by the classroom panel and its student handout. Teaching notes stay off the page.
 export const lessons: Record<LabId, [Activity,Activity]> = {
+  clouds: [
+    [
+      "Tell three cloud types apart by their shapes.",
+      "In Clouds, tap Cumulus. Trace the top and bottom with a finger. Which edge is flatter?",
+      "Compare Stratus and Cirrus. Which looks like a low blanket? Which looks like feathers high up?",
+      "Draw a puff, a blanket and a feather. Label each with its cloud name.",
+      "Cumulus clouds often have rounded tops and flat bottoms. Stratus spreads into a low sheet. Cirrus looks like fine threads high up. Ask which clues still work if all three drawings are the same color."
+    ],
+    [
+      "Distingue tres tipos de nubes por su forma.",
+      "En Nubes, toca Cúmulos. Sigue con el dedo el borde de arriba y el de abajo. ¿Cuál es más plano?",
+      "Compara los estratos y los cirros. ¿Cuáles parecen una cobija baja? ¿Cuáles parecen plumas en lo alto?",
+      "Dibuja una bolita de algodón, una cobija y una pluma. Escribe el nombre de cada tipo de nube.",
+      "Los cúmulos suelen tener la parte de arriba redondeada y la base plana. Los estratos forman una capa baja. Los cirros parecen hilos finos en lo alto. Pregunta qué pistas sirven si los tres dibujos son del mismo color."
+    ]
+  ],
   blackhole: [
     [
       "Find the event horizon, the boundary of no return.",

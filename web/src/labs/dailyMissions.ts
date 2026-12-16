@@ -41,7 +41,7 @@ export function validFact(op:Operation,x:unknown):x is Fact & Record<string,unkn
 export const subjects=[
   "numbers","plants","reading","clock","globe","drawbot","money","body","english","calendar","map","creature",
   "fractions","water","sentences","moon","history","sound","measure","science","fluency","planet","stars","graphs",
-  "microscope","writing","light","gravity","periodic","camera","blackhole"
+  "microscope","writing","light","gravity","periodic","camera","blackhole","clouds"
 ] as const;
 export function normalizeDailyMissions(value:unknown):DailyMissions|undefined{
   if(!record(value))return;
