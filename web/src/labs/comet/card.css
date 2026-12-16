@@ -4,5 +4,5 @@
 }
 .nl-comet .nl-cup-art { background:#71f5ff }
 .nl-comet .nl-cup-art img { object-position: 15% 50% }
-.nl-comet img.nl-comet-star { width:70%; left:11%; object-fit:contain; object-position:center; clip-path:none; transform:rotate(-12deg) }
+.nl-comet .nl-comet-star { position:absolute; inset:0 14% 0 6%; margin:auto; max-height:95%; aspect-ratio:1; background:url(../../assets/atlas/nl-comet-pals.webp) left top/200% 200%; filter:drop-shadow(0 3px 8px #1b114f) }
 .nl-comet .nl-cup-play { background:#71f5ff; box-shadow:0 4px #208fce }

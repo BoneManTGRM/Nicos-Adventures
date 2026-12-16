@@ -44,7 +44,7 @@ describe("Comet brick breaker", () => {
     const board = createBoard(1);
     const top = board.bricks[0];
     serve(board);
-    Object.assign(board.ball, { x: 10, y: 50, vx: -board.speed, vy: 0 });
+    Object.assign(board.ball, { x: 10, y: top.y + top.h / 2, vx: -board.speed, vy: 0 });
     expect(step(board, 0.1)).toBe("bounce");
     expect(board.ball.vx).toBeGreaterThan(0);
     board.ball.x = top.x - 15;
@@ -54,23 +54,96 @@ describe("Comet brick breaker", () => {
     expect(step(board, 0.12)).toBeNull();
   });
 
-  it("lets a player clear all three crystals in each formation by following the ball", () => {
+  it("starts with a crystal and asks the player to steer to keep the rally going", () => {
+    const board = createBoard(1);
+    expect(board.bricks.length).toBeGreaterThanOrEqual(20);
+    serve(board);
+    let first;
+    for (let frame=0; frame<90 && !first; frame++) first=step(board,1/60);
+    expect(first).toMatchObject({crystal:true});
+    for (let frame=0; frame<60*10 && !board.docked; frame++) step(board,1/60);
+    expect(board.docked).toBe(true);
+  });
+
+  it("chains bursts once per neighbor, leaving every quiz crystal intact", () => {
+    const board = createBoard(18);
+    const blasts = board.bricks.filter(b => b.burst);
+    const target = blasts[1];
+    serve(board);
+    Object.assign(board.ball, {
+      x:target.x+target.w/2, y:target.y+target.h+board.ball.r+1, vx:0, vy:-board.speed,
+    });
+    expect(step(board,1/60)).toBe(target);
+    expect(board.blast).not.toContain(target);
+    expect(board.blast).toContain(blasts[0]);
+    expect(board.blast).toContain(blasts[2]);
+    expect(board.blast.length).toBeGreaterThan(2);
+    expect(new Set(board.blast).size).toBe(board.blast.length);
+    expect(board.blast.every(b=>!b.alive && !b.crystal)).toBe(true);
+    expect(board.bricks.filter(b=>b.crystal && b.alive)).toHaveLength(3);
+    step(board,1/60);
+    expect(board.blast).toEqual([]);
+  });
+
+  it("saves one dropped ball with the shield and never spends it on a paddle catch", () => {
+    const board=createBoard(1);
+    board.shield=true;
+    serve(board);
+    Object.assign(board.ball,{y:434,vy:board.speed});
+    expect(step(board,1/30)).toBe("bounce");
+    expect(board.shield).toBe(true);
+    const drop={x:12,y:476,vx:0,vy:board.speed};
+    Object.assign(board.ball,drop);
+    expect(step(board,1/30)).toBe("bounce");
+    expect(board.ball.vy).toBeLessThan(0);
+    expect(board.shield).toBe(false);
+    expect(board.docked).toBe(false);
+    Object.assign(board.ball,drop);
+    expect(step(board,0.15)).toBe("miss");
+  });
+
+  it("uses pierce only for direct non-crystal hits, then restores normal rebounds", () => {
+    const board=createBoard(1);
+    board.pierce=2;
+    serve(board);
+    const hit = (b:typeof board.bricks[number]) => {
+      Object.assign(board.ball,{x:b.x+b.w/2,y:b.y+b.h+board.ball.r+1,vx:0,vy:-board.speed});
+      expect(step(board,1/60)).toBe(b);
+    };
+    hit(board.bricks.find(b=>b.crystal && b.x===184)!);
+    expect(board.pierce).toBe(2);
+    expect(board.ball.vy).toBeGreaterThan(0);
+    hit(board.bricks.find(b=>b.burst)!);
+    expect(board.blast.length).toBeGreaterThan(0);
+    expect(board.pierce).toBe(1);
+    expect(board.ball.vy).toBeLessThan(0);
+    const middle=board.bricks.filter(b=>b.alive && b.x===184);
+    hit(middle[2]);
+    expect(board.pierce).toBe(0);
+    expect(board.ball.vy).toBeLessThan(0);
+    hit(middle[1]);
+    expect(board.ball.vy).toBeGreaterThan(0);
+  });
+
+  it.each([30,60,120])("clears each of 24 unique formations by tracking the ball at %i fps", fps => {
     const patterns = new Set<string>();
-    for (let level = 1; level <= 12; level++) {
+    for (let level = 1; level <= 24; level++) {
       const board = createBoard(level);
-      patterns.add(board.bricks.map(b => [b.x, b.y, b.crystal].join(",")).join("|"));
-      expect(board.bricks.filter(b => b.crystal)).toHaveLength(3);
+      patterns.add(board.bricks.map(b => [b.x,b.y].join(",")).join("|"));
+      expect(board.bricks.filter(b=>b.crystal)).toHaveLength(3);
+      expect(board.bricks.some(b=>b.burst)).toBe(true);
+      expect(board.bricks.every(b=>b.y>=22 && b.y+b.h<=177 && b.x>=0 && b.x+b.w<=420)).toBe(true);
       serve(board);
       let crystals = 0;
-      for (let frame = 0; frame < 30 * 45 && crystals < 3; frame++) {
+      for (let frame = 0; frame < fps * 30 && crystals < 3; frame++) {
         movePaddle(board, board.ball.x);
-        const hit = step(board, 1 / 30);
-        if (hit === "miss") throw new Error(`Missed catch on level ${level}`);
+        const hit = step(board, 1 / fps);
+        if (hit === "miss") throw new Error("Missed catch on level "+level);
         if (hit && hit !== "bounce" && hit.crystal) crystals++;
       }
-      expect(crystals).toBe(3);
+      expect(crystals, "level "+level).toBe(3);
       expect(board.bricks.some(b => b.alive && b.crystal)).toBe(false);
     }
-    expect(patterns.size).toBe(12);
+    expect(patterns.size).toBe(24);
   });
 });

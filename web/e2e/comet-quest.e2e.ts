@@ -15,7 +15,7 @@ test("Comet Quest launches from Math, coaches a missed answer and returns in the
   await card.click();
   await expect(page.locator("#launch")).toBeInViewport();
   await page.locator("#map").click();
-  await expect(page.locator(".tile:disabled")).toHaveCount(11);
+  await expect(page.locator(".tile:disabled")).toHaveCount(5);
   await page.locator("#close").click();
   await page.locator("#launch").press("Enter");
   const prompt = page.locator(".quiz h2");
@@ -28,6 +28,9 @@ test("Comet Quest launches from Math, coaches a missed answer and returns in the
   const right = '[data-answer="'+(n+1)+'"]';
   await page.locator(".choice:not("+right+")").first().click();
   await expect(page.locator(".wrong")).toBeDisabled();
+  await expect(page.locator(".feedback")).toContainText(es?"number line":"recta numérica");
+  await expect(page.locator(".model .hole")).toHaveText("?");
+  await page.locator(".choice:enabled:not("+right+")").first().click();
   await expect(page.locator(".feedback")).toContainText(n+" + 1 = "+(n+1));
   await page.locator(right).click();
   await expect(page.locator(".right")).toBeDisabled();
@@ -38,5 +41,51 @@ test("Comet Quest launches from Math, coaches a missed answer and returns in the
   await page.locator("#labs").click();
   await expect(page.locator('[data-topic="math"]')).toHaveAttribute("aria-pressed","true");
   await expect(card).toContainText(es?"Comet Quest":"Misión Cometa");
+  expect(await page.pageErrors()).toEqual([]);
+});
+
+test("Practice opens every skill, remembers hints and counts an independent review", async ({page}, info) => {
+  await page.goto("/games/comet-quest/?lang="+info.project.metadata.language);
+  await page.locator("#practice").click();
+  await page.locator('button[data-world="3"]').click();
+  await page.locator('[data-skill="19"]').click();
+  const question=await page.locator(".quiz h2").textContent();
+  const [part,whole,total]=question!.match(/\d+/g)!.map(Number);
+  await page.locator("#hint").click();
+  await expect(page.locator(".model .take")).toHaveCount(part);
+  await expect(page.locator(".model i")).toHaveCount(total);
+  await expect(page.locator("#practice sup")).toHaveText("1");
+  await page.reload();
+  await page.locator("#practice").click();
+  await page.locator("#review").click();
+  await expect(page.locator(".quiz h2")).toHaveText(question!);
+  await page.locator('[data-answer="'+(total/whole*part)+'"]').click();
+  await page.locator("#continue").click();
+  await expect(page.locator(".recap")).toContainText("1 / 1");
+  await expect(page.locator("#practice sup")).toHaveCount(0);
+  await page.locator("#close").click();
+  await expect(page.locator("#score")).toHaveText("00000");
+  await page.locator("#map").click();
+  await expect(page.locator(".tile:enabled")).toHaveCount(1);
+  expect(await page.pageErrors()).toEqual([]);
+});
+
+test("An independent answer powers the comet and the speed setting survives a reload", async ({page}, info) => {
+  await page.goto("/games/comet-quest/?lang="+info.project.metadata.language);
+  await page.locator("#pals").click();
+  await expect(page.locator("#close")).toBeInViewport({ratio:0.99});
+  await page.locator("#close").click();
+  await page.locator("#help").click();
+  await page.locator('[data-pace="0"]').click();
+  await page.locator("#close").click();
+  await page.locator("#launch").press("Enter");
+  const n=Number((await page.locator(".quiz h2").innerText()).match(/\d+/)![0]);
+  await page.locator('[data-answer="'+(n+1)+'"]').click();
+  await expect(page.locator(".powers button")).toHaveCount(2);
+  await page.locator("#fire").click();
+  await expect(page.locator("#rally")).toContainText("×3");
+  await page.reload();
+  await page.locator("#pause").click();
+  await expect(page.locator('[data-pace="0"]')).toHaveAttribute("aria-pressed","true");
   expect(await page.pageErrors()).toEqual([]);
 });
