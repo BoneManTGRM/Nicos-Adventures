@@ -3,6 +3,7 @@ import { WorldIcon } from "../world/WorldIcon";
 import {DailyMission,LearningCheck} from "./DailyMission";
 import {operation, type Operation} from "./dailyMissions";
 const MathCoach = lazy(() => import("./MathCoach").then(m=>({default:m.MathCoach})));
+import { CometCard } from "./comet/CometCard";
 import { VolcanCupCard } from "./VolcanCupCard";
 import {workshops, type Workshop} from "./workshops";
 export type {LabId} from "./workshops";
@@ -155,6 +156,7 @@ export default function NicoLabs({ es }: { es: boolean }) {
     </div>
     {(topic === "all" || topic === "math") && <>
       <VolcanCupCard es={es} />
+      <CometCard es={es} />
       <DailyMission es={es} mathOnly={topic==="math"} show={show} coach={openCoach}/>
     </>}
     <div className="nl-directory-info">
