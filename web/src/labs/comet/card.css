@@ -1,0 +1,8 @@
+.nl-cup.nl-comet {
+  background: radial-gradient(#78ebff26 1px, transparent 1.4px) right/8px 8px, linear-gradient(110deg,#2d398b,#151942 50%,#153969);
+  border-color:#4386a8;
+}
+.nl-comet .nl-cup-art { background:#71f5ff }
+.nl-comet .nl-cup-art img { object-position: 15% 50% }
+.nl-comet img.nl-comet-star { width:70%; left:11%; object-fit:contain; object-position:center; clip-path:none; transform:rotate(-12deg) }
+.nl-comet .nl-cup-play { background:#71f5ff; box-shadow:0 4px #208fce }

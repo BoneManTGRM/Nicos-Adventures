@@ -75,7 +75,7 @@ const nicoVolcanCupFiles = readdirSync(path.join(dist, nicoVolcanCup), { recursi
   .map(entry => "/" + path.relative(dist, path.join(entry.parentPath, entry.name)).split(path.sep).join("/"));
 const manifest = {
   version: 1,
-  assets: [...new Set([...bundleUrls, "/games/language.js", "/games/language.css", "/orbit.svg", "/orbit-192.png", "/orbit-512.png", orchard, ...orchardFiles, nicoVolcanCup, ...nicoVolcanCupFiles, ...canonicalAssets, "/games/tlalmanalco/", "/games/tlalmanalco/cover.webp", "/" + fishingRoot + "/", ...fishingFiles, safari, ...safariAssets, lagoon, ...lagoonFiles, skullwing, ...skullwingFiles, mascaras, ...mascarasFiles, moonpaw, ...moonpawFiles])].sort(),
+  assets: [...new Set([...bundleUrls, "/games/comet-quest/", "/games/language.js", "/games/language.css", "/orbit.svg", "/orbit-192.png", "/orbit-512.png", orchard, ...orchardFiles, nicoVolcanCup, ...nicoVolcanCupFiles, ...canonicalAssets, "/games/tlalmanalco/", "/games/tlalmanalco/cover.webp", "/" + fishingRoot + "/", ...fishingFiles, safari, ...safariAssets, lagoon, ...lagoonFiles, skullwing, ...skullwingFiles, mascaras, ...mascarasFiles, moonpaw, ...moonpawFiles])].sort(),
 };
 writeFileSync(path.join(dist, "offline-assets.json"), `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
 console.log(`Generated offline-assets.json with ${manifest.assets.length} Golden Adventure assets.`);

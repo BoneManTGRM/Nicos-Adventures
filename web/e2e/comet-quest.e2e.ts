@@ -1,0 +1,42 @@
+import { expect, test } from "@playwright/test";
+
+test.use({ serviceWorkers:"block" });
+
+test("Comet Quest launches from Math, coaches a missed answer and returns in the selected language", async ({page}, info) => {
+  const es = info.project.metadata.language==="es-MX";
+  const lang = es?"es-MX":"en";
+  await page.goto("/?play=nico-labs&lang="+lang);
+  const card=page.getByTestId("labs-comet-quest");
+  await expect(card).toContainText(es?"Misión Cometa":"Comet Quest");
+  await page.locator('[data-topic="science"]').click();
+  await expect(card).toHaveCount(0);
+  await page.locator('[data-topic="math"]').click();
+  await expect(card).toHaveAttribute("href","/games/comet-quest/?lang="+lang);
+  await card.click();
+  await expect(page.locator("#launch")).toBeInViewport();
+  await page.locator("#map").click();
+  await expect(page.locator(".tile:disabled")).toHaveCount(11);
+  await page.locator("#close").click();
+  await page.locator("#launch").press("Enter");
+  const prompt = page.locator(".quiz h2");
+  await expect(prompt).toContainText(es?"después":"after");
+  const n = Number((await prompt.innerText()).match(/\d+/)![0]);
+  await page.locator("#language").click();
+  await expect(prompt).toContainText(es?"after":"después");
+  await expect(prompt).toContainText(String(n));
+  await expect(page.locator(".choice")).toHaveCount(4);
+  const right = '[data-answer="'+(n+1)+'"]';
+  await page.locator(".choice:not("+right+")").first().click();
+  await expect(page.locator(".wrong")).toBeDisabled();
+  await expect(page.locator(".feedback")).toContainText(n+" + 1 = "+(n+1));
+  await page.locator(right).click();
+  await expect(page.locator(".right")).toBeDisabled();
+  await expect(page.locator("#gems svg:not(.dim)")).toHaveCount(1);
+  await page.locator("#continue").click();
+  await page.locator("#pause").click();
+  await expect(page.locator("#close")).toBeVisible();
+  await page.locator("#labs").click();
+  await expect(page.locator('[data-topic="math"]')).toHaveAttribute("aria-pressed","true");
+  await expect(card).toContainText(es?"Comet Quest":"Misión Cometa");
+  expect(await page.pageErrors()).toEqual([]);
+});
