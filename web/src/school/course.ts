@@ -12,6 +12,7 @@ import {nextScience} from "./modules/nextScience";
 import {nextWords} from "./modules/nextWords";
 import {nextDesign} from "./modules/nextDesign";
 import {blackholeWhy,blackhole} from "./modules/blackhole";
+import {clouds,cloudChallenges,cloudReasons} from "./modules/clouds";
 import {create} from "./modules/create";
 import {discovery} from "./modules/discovery";
 import {language} from "./modules/language";
@@ -23,14 +24,15 @@ import {world} from "./modules/world";
 // family reports lack a lesson number and always resolve to the original lesson.
 type Unit={title:string;steps:readonly string[];questions:readonly string[]};
 export type LessonRef={lab:LabId;lesson?:number};
-const original:Record<LabId,readonly Unit[]>={blackhole,...discovery,...language,...maths,...world,...nature,...create};
+const original:Record<LabId,readonly Unit[]>={blackhole,...discovery,...language,...maths,...world,...nature,...create,clouds};
 type Topic="number"|"geometry"|"data"|"life"|"matter"|"space"|"physics"|"models"|"reading"|"writing"|"listening"|"past"|"places"|"visual"|"music"|"programming";
 export type Challenge=Unit & {topic:Topic;why:readonly string[]};
-const challenges:Record<LabId,readonly [Challenge,Challenge]>={...nextMath,...nextScience,...nextWords,...nextDesign};
+const challenges:Record<LabId,readonly [Challenge,Challenge]>={...nextMath,...nextScience,...nextWords,...nextDesign,clouds:cloudChallenges};
 export const modules = Object.fromEntries<readonly Unit[]>((Object.keys(original) as LabId[]).map(id =>
   [id,[...original[id],...challenges[id]]])) as Record<LabId,readonly Unit[]>;
 export const challengeFor=({lab,lesson=1}:LessonRef):Challenge|undefined=>challenges[lab][lesson-6];
 const first:Record<LabId,string>={
+ clouds:"Puffs, sheets and wisps~Bolitas, capas y plumas",
  blackhole:"The point of no return~El límite sin regreso",
  periodic:"The secret of water~El secreto del agua",body:"Meet your organs~Conoce tus órganos",globe:"A tale of two flags~Dos banderas",science:"Light the bulb~Enciende el foco",
  microscope:"A closer look~Mira de cerca",fluency:"Pause like a storyteller~Pausas de cuentacuentos",english:"A day at the beach~Un día en la playa",
@@ -59,7 +61,7 @@ export const lessonParam=(ref:LessonRef)=>(ref.lesson??1)===1?"":"&lesson="+ref.
 // Adaptive checks reorder questions. Always look up reasoning by the original
 // bank ID. This keeps printed keys and saved reports independent of shuffle order.
 const originalReasons:Record<Exclude<LabId,"blackhole">,readonly (readonly string[])[]>={
-  ...whyMath,...whyWords,...whyScience,...whySpace,...whyDesign,...whyWorld
+  ...whyMath,...whyWords,...whyScience,...whySpace,...whyDesign,...whyWorld,clouds:cloudReasons
 };
 export function explanationFor(ref:LessonRef,id:number,es:boolean):string|undefined {
   if (!validLesson(ref) || !Number.isInteger(id) || id<0 || id>4) return;

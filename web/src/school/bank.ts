@@ -3,6 +3,12 @@ import type {LabId} from "../labs/workshops";
 // Four columns per row: prompt, correct answer, two distractors. A tilde separates
 // translations. The order shown to children is permuted for each question.
 export const bank:Record<LabId,string[]>={
+ clouds:[
+  "Which clouds look like separate puffs of cotton?~¿Qué nubes parecen bolitas de algodón separadas?|Cumulus~Cúmulos|Stratus~Estratos|Cirrus~Cirros",
+  "Which clouds spread out like a low gray blanket?~¿Qué nubes se extienden como una cobija gris a poca altura?|Stratus~Estratos|Cirrus~Cirros|Cumulus~Cúmulos",
+  "Nico draws fine white feathers high in the sky. Which clouds did he draw?~Nico dibuja plumas blancas y finas en lo alto del cielo. ¿Qué nubes dibujó?|Cirrus~Cirros|Cumulus~Cúmulos|Stratus~Estratos",
+  "How could you finish a sketch of a small cumulus cloud with a flat base?~Ya dibujaste la base plana de un cúmulo pequeño. ¿Cómo lo completarías?|Add a rounded top~Con una parte superior redondeada|Add long thin threads~Con hilos largos y finos|Cover the sky with one sheet~Con una capa que cubra todo el cielo",
+  "A drawing shows white cirrus and white cumulus. Which clue points to cirrus?~Un dibujo muestra cirros y cúmulos blancos. ¿Qué pista señala a los cirros?|Thin wisps high up~Hebras finas en lo alto|Round tops with flat bases~Cimas redondas con bases planas|White color alone~Solo el color blanco"],
  blackhole:[
   "What can get back out after crossing the horizon into a black hole?~¿Qué puede volver a salir tras cruzar el horizonte hacia dentro de un agujero negro?|Nothing~Nada|Light~La luz|A fast rocket~Un cohete veloz",
   "How do you measure a circle’s radius?~¿Cómo mides el radio de un círculo?|From center to edge~Del centro al borde|All the way around~Alrededor de todo el borde|From edge to opposite edge~De un borde al opuesto",

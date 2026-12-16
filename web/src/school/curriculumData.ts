@@ -246,6 +246,7 @@ const topics: Record<LabId, Topic[]> = {
   measure: five(geometry), clock: five(geometry), calendar: five(geometry),
   body: five(life), plants: five(life), moon: five(space), water: [space, models, matter, matter, space],
   microscope: [models, life, life, life, models], science: [physics, physics, space, physics, physics],
+  clouds: [models, space, models, space, space],
   blackhole: five(space), periodic: [matter, matter, matter, matter, physics],
   gravity: [physics, physics, physics, models, space], planet: [space, models, places, space, space],
   map: [places, places, places, geometry, places], globe: five(places), history: [past, life, past, past, past],

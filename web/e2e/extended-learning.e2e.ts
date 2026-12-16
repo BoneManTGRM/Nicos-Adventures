@@ -9,11 +9,11 @@ test.afterEach(async({page})=>{
 test("a grade, a Cambridge objective and the new lessons filter open a specific task",async({page},info)=>{
   const es=info.project.metadata.language==="es-MX";
   await page.goto("/school/?lang="+(es?"es-MX":"en")+"#lessons");
-  await expect(page.locator("[data-total-lessons]")).toContainText("217");
+  await expect(page.locator("[data-total-lessons]")).toContainText("224");
   await page.locator("[data-curriculum-open]").click();
   const guide=page.locator(".cur-library");
   await guide.locator("[data-new-lessons]").check();
-  await expect(guide.getByRole("status")).toContainText(/^62 /);
+  await expect(guide.getByRole("status")).toContainText(/^64 /);
   await guide.locator("select").first().selectOption("grade5");
   await guide.locator("[data-cur-stage]").selectOption("coded");
   await guide.getByRole("searchbox").fill("6bs.02");

@@ -12,7 +12,7 @@ test("the nine cross-curricular tasks retain their grade, source page and succes
   await page.goto("/school/?lang="+lang+"#lessons");
   await page.locator("[data-curriculum-open]").click();
   const guide=page.locator(".cur-library");
-  await expect(guide.locator("[data-coverage] strong")).toHaveText(["217 / 217","209 / 217"]);
+  await expect(guide.locator("[data-coverage] strong")).toHaveText(["224 / 224","216 / 224"]);
   await guide.locator("select").first().selectOption("extension");
   await expect(guide.getByRole("status")).toContainText(/^9 /);
   await guide.getByRole("button",{name:/Show more lessons|Ver más lecciones/}).click();

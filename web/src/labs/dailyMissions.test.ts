@@ -48,17 +48,17 @@ describe("daily practice",()=>{
       .toEqual({cup:{mul:evidence},checks:{"clock:2":partial}});
   });
 
-  it("can reach all 217 distinct lessons and resume their adaptive questions in either language",()=>{
+  it("can reach all 224 distinct lessons and resume their adaptive questions in either language",()=>{
     expect([...subjects].sort()).toEqual(Object.keys(modules).sort());
     const keys=new Set<string>();
     let data:DailyMissions={};
-    for(let n=1;n<=217;n++){
+    for(let n=1;n<=224;n++){
       const {key,reason}=suggest(data,50,"local");
       expect(reason).toBe("discover");
       keys.add(key);
       data=putCheck(data,key,finish(emptyCheck(),49,3,3));
     }
-    expect(keys.size).toBe(217);
+    expect(keys.size).toBe(224);
     for(const lab of subjects)for(let lesson=1;lesson<=lessonCount(lab);lesson++){
       expect(keys.has(lessonKey(lab,lesson))).toBe(true);
       const plan={lab,lesson,seed:239,level:lesson%3,count:3};

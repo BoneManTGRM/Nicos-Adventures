@@ -95,7 +95,7 @@ export function Student({plan,es,code="",token="",seat,onLesson}:{onLesson?:(id:
         <ol start={discover?1:2}>{discover&&<li>{steps[0]}</li>}<li>{steps[1]}</li><li>{steps[2]}</li></ol></details></div>
       <button className="sch-btn sch-yellow" onClick={()=>{setChecking(true);focus();}}>{result.done?t("See results","Ver resultados"):answers.length?t("Continue","Continuar"):t("Start check","Responder")} →</button></div>
      {!seat&&<AssignedTask plan={plan} es={es} kind={params.get("task")} beforeCheck={!result.done}/>}
-     <div className="nl-desk"><IndependentPractice.Provider value={!seat}><Suspense fallback={<p role="status">{t("Setting up…","Preparando…")}</p>}><w.Panel es={es} {...(w.id==="creature"||w.id==="blackhole"?{lesson:plan.lesson}:{})}/></Suspense></IndependentPractice.Provider></div>
+     <div className="nl-desk"><IndependentPractice.Provider value={!seat}><Suspense fallback={<p role="status">{t("Setting up…","Preparando…")}</p>}><w.Panel es={es} {...(w.id==="creature"||w.id==="blackhole"||w.id==="clouds"?{lesson:plan.lesson}:{})}/></Suspense></IndependentPractice.Provider></div>
      <div className="sch-card sch-next"><h3>{t("Try this next","Ahora intenta esto")}</h3>
       <ol start={2}><li>{steps[1]}</li><li>{steps[2]}</li></ol>
       <button className="sch-btn sch-dark" onClick={()=>{setChecking(true);focus();}}>{result.done?t("See results","Ver resultados"):t("Answer the questions","Contestar las preguntas")} →</button></div></>:

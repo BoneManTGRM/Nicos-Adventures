@@ -29,6 +29,7 @@ import money from "../assets/atlas/nl-money.webp";
 import writing from "../assets/atlas/nl-writing.webp";
 import history from "../assets/atlas/nl-history.webp";
 
+import clouds from "../assets/atlas/nl-clouds.webp";
 import blackhole from "../assets/atlas/nl-blackhole.webp";
 import periodic from "../assets/atlas/nl-periodic.webp";
 
@@ -45,6 +46,13 @@ export const workshops = [
     hint: ["Launch a star, bend light and race two clocks.", "Lanza una estrella, desvía la luz y compara dos relojes."],
     together: ["Take turns choosing a launch speed. Can the other person predict where the star will go?",
       "Túrnense para elegir la velocidad de salida. ¿Puede la otra persona predecir adónde irá la estrella?"],
+  },
+  {
+    id: "clouds", topic: "science", art: clouds, Panel: lazy(() => import("./Clouds")),
+    title: ["Clouds & Atmosphere", "Nubes y atmósfera"],
+    hint: ["Make a cloud and explore five layers of sky.", "Crea una nube y explora cinco capas del cielo."],
+    together: ["Describe a cloud without saying its name. Can your partner find it in the guide?",
+      "Describe una nube sin decir su nombre. ¿Puede tu compañero encontrarla en la guía?"],
   },
   {
     id: "body", topic: "science", art: body, Panel: lazy(() => import("./Body")),
