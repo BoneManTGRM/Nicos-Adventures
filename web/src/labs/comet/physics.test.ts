@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aim, createBoard, dock, movePaddle, serve, step } from "./physics";
+import { aim, createBoard, dock, movePaddle, resizeBoard, serve, step } from "./physics";
 
 describe("Comet brick breaker", () => {
   it("keeps a docked ball on the paddle, including when a power-up widens it", () => {
@@ -8,14 +8,14 @@ describe("Comet brick breaker", () => {
     movePaddle(board, -50);
     expect(board.ball.x).toBe(75);
     movePaddle(board, 500);
-    expect(board.ball.x).toBe(345);
+    expect(board.ball.x).toBe(465);
     expect(step(board, 0.1)).toBeNull();
     const guide = aim(board);
     serve(board);
     expect(board.ball).toMatchObject(guide);
     movePaddle(board, 210);
     serve(board);
-    expect(board.ball.x).toBe(345);
+    expect(board.ball.x).toBe(465);
     dock(board);
     expect(board.ball).toMatchObject({ x: 210, vx: 0, vy: 0 });
   });
@@ -23,7 +23,7 @@ describe("Comet brick breaker", () => {
   it("catches near the edge, steers the ball and preserves speed", () => {
     const board = createBoard(3);
     serve(board);
-    Object.assign(board.ball, { x: 268, y: 434, vx: 0, vy: board.speed });
+    Object.assign(board.ball, { x: 320, y: 448, vx: 0, vy: board.speed });
     expect(step(board, 1 / 60)).toBe("bounce");
     expect(board.ball.vx).toBeGreaterThan(0);
     expect(board.ball.vy).toBeLessThan(0);
@@ -56,11 +56,14 @@ describe("Comet brick breaker", () => {
 
   it("starts with a crystal and asks the player to steer to keep the rally going", () => {
     const board = createBoard(1);
-    expect(board.bricks.length).toBeGreaterThanOrEqual(20);
+    expect(board.bricks.length).toBeGreaterThanOrEqual(50);
     serve(board);
     let first;
     for (let frame=0; frame<90 && !first; frame++) first=step(board,1/60);
     expect(first).toMatchObject({crystal:true});
+    expect(board.blast.length).toBeGreaterThan(0);
+    expect(board.blast.every(b=>!b.crystal && !b.alive && b.x+b.w/2===270)).toBe(true);
+    expect(board.bricks.filter(b=>b.crystal && b.alive)).toHaveLength(2);
     for (let frame=0; frame<60*10 && !board.docked; frame++) step(board,1/60);
     expect(board.docked).toBe(true);
   });
@@ -68,15 +71,15 @@ describe("Comet brick breaker", () => {
   it("chains bursts once per neighbor, leaving every quiz crystal intact", () => {
     const board = createBoard(18);
     const blasts = board.bricks.filter(b => b.burst);
-    const target = blasts[1];
+    const target = blasts.find(b=>b.x+b.w/2===270)!;
     serve(board);
     Object.assign(board.ball, {
       x:target.x+target.w/2, y:target.y+target.h+board.ball.r+1, vx:0, vy:-board.speed,
     });
     expect(step(board,1/60)).toBe(target);
     expect(board.blast).not.toContain(target);
-    expect(board.blast).toContain(blasts[0]);
-    expect(board.blast).toContain(blasts[2]);
+    expect(board.blast).toContain(blasts.at(-3));
+    expect(board.blast).toContain(blasts.at(-1));
     expect(board.blast.length).toBeGreaterThan(2);
     expect(new Set(board.blast).size).toBe(board.blast.length);
     expect(board.blast.every(b=>!b.alive && !b.crystal)).toBe(true);
@@ -89,7 +92,7 @@ describe("Comet brick breaker", () => {
     const board=createBoard(1);
     board.shield=true;
     serve(board);
-    Object.assign(board.ball,{y:434,vy:board.speed});
+    Object.assign(board.ball,{y:448,vy:board.speed});
     expect(step(board,1/30)).toBe("bounce");
     expect(board.shield).toBe(true);
     const drop={x:12,y:476,vx:0,vy:board.speed};
@@ -110,32 +113,72 @@ describe("Comet brick breaker", () => {
       Object.assign(board.ball,{x:b.x+b.w/2,y:b.y+b.h+board.ball.r+1,vx:0,vy:-board.speed});
       expect(step(board,1/60)).toBe(b);
     };
-    hit(board.bricks.find(b=>b.crystal && b.x===184)!);
+    hit(board.bricks.find(b=>b.crystal && b.x+b.w/2===270)!);
     expect(board.pierce).toBe(2);
     expect(board.ball.vy).toBeGreaterThan(0);
     hit(board.bricks.find(b=>b.burst)!);
     expect(board.blast.length).toBeGreaterThan(0);
     expect(board.pierce).toBe(1);
     expect(board.ball.vy).toBeLessThan(0);
-    const middle=board.bricks.filter(b=>b.alive && b.x===184);
-    hit(middle[2]);
+    const middle=board.bricks.filter(b=>b.alive && b.x+b.w/2===229);
+    hit(middle.at(-1)!);
     expect(board.pierce).toBe(0);
     expect(board.ball.vy).toBeLessThan(0);
-    hit(middle[1]);
+    hit(middle.at(-2)!);
     expect(board.ball.vy).toBeGreaterThan(0);
   });
 
-  it.each([30,60,120])("clears each of 24 unique formations by tracking the ball at %i fps", fps => {
+  it("keeps the same field and relative ball position on rotation", () => {
+    const board=createBoard(1);
+    const start={...board.ball};
+    resizeBoard(board,680);
+    expect(board.height).toBe(680);
+    expect(board.paddle.y).toBe(643);
+    expect(board.ball.y).toBe(start.y+180);
+    serve(board);
+    board.ball.y=350;
+    resizeBoard(board,500);
+    expect(board.ball.y).toBeGreaterThan(188);
+    expect(board.ball.y).toBeLessThan(350);
+    resizeBoard(board,680);
+    expect(board.ball.y).toBeCloseTo(350);
+    board.ball.y=100;
+    resizeBoard(board,500);
+    expect(board.ball.y).toBe(100);
+    Object.assign(board.ball,{x:15,y:465,vx:0,vy:board.speed});
+    resizeBoard(board,680);
+    expect(board.ball.y).toBe(645);
+    board.shield=true;
+    expect(step(board,0.03)).toBeNull();
+    expect(step(board,0.1)).toBe("bounce");
+    expect(board.shield).toBe(false);
+    expect(board.ball.vy).toBeLessThan(0);
+  });
+
+  it("has 24 distinct walls, each with three double-height pods and no overlapping tiles",()=>{
     const patterns = new Set<string>();
     for (let level = 1; level <= 24; level++) {
-      const board = createBoard(level);
-      patterns.add(board.bricks.map(b => [b.x,b.y].join(",")).join("|"));
-      expect(board.bricks.filter(b=>b.crystal)).toHaveLength(3);
-      expect(board.bricks.some(b=>b.burst)).toBe(true);
-      expect(board.bricks.every(b=>b.y>=22 && b.y+b.h<=177 && b.x>=0 && b.x+b.w<=420)).toBe(true);
+      const {bricks}=createBoard(level);
+      patterns.add(bricks.map(b => [b.x,b.y].join(",")).join("|"));
+      expect(bricks.length).toBeGreaterThanOrEqual(50);
+      expect(bricks.filter(b=>b.crystal)).toHaveLength(3);
+      expect(bricks.some(b=>b.burst)).toBe(true);
+      expect(bricks[0]).toMatchObject({y:38,crystal:false,burst:false});
+      expect(bricks.every(b=>b.y>=38 && b.y+b.h<=180 && b.x>=0 && b.x+b.w<=540)).toBe(true);
+      expect(bricks.every(b=>b.w===39 && b.h===(b.crystal?34:16))).toBe(true);
+      for(const a of bricks) {
+        expect(bricks.some(b=>a!==b && a.x<b.x+b.w && b.x<a.x+a.w && a.y<b.y+b.h && b.y<a.y+a.h)).toBe(false);
+      }
+    }
+    expect(patterns.size).toBe(24);
+  });
+
+  it.each([30,60,120])("clears every formation on short and tall fields by tracking the ball at %i fps", fps => {
+    for (const height of [500,680]) for (let level = 1; level <= 24; level++) {
+      const board = createBoard(level,height);
       serve(board);
       let crystals = 0;
-      for (let frame = 0; frame < fps * 30 && crystals < 3; frame++) {
+      for (let frame = 0; frame < fps * 40 && crystals < 3; frame++) {
         movePaddle(board, board.ball.x);
         const hit = step(board, 1 / fps);
         if (hit === "miss") throw new Error("Missed catch on level "+level);
@@ -144,6 +187,5 @@ describe("Comet brick breaker", () => {
       expect(crystals, "level "+level).toBe(3);
       expect(board.bricks.some(b => b.alive && b.crystal)).toBe(false);
     }
-    expect(patterns.size).toBe(24);
   });
 });

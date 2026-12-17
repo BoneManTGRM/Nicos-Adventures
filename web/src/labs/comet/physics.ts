@@ -5,6 +5,7 @@ export interface Brick {
 }
 
 export interface Board {
+  height: number;
   bricks: Brick[];
   ball: { x: number; y: number; vx: number; vy: number; r: number };
   paddle: { x: number; y: number; w: number; h: number };
@@ -17,61 +18,282 @@ export interface Board {
   blast: Brick[];
 }
 
-// Seven columns. * marks a math crystal, ! a burst, . an empty space.
+// The first row provides a ledge for the lookout. Each * pod occupies two
+// rows, with : reserving the lower cell. A ! chains into nearby bricks.
 const layouts = [
-  // Sky: wings, star, constellation, crescent, comet, crown.
-  ["...o...", ".ooooo.", "ooooooo", "o*o.o*o", "o!.*.!o"],
-  ["...*...", "..ooo..", "oo!o!oo", ".ooooo.", ".*...*."],
-  ["o.*..oo", ".ooo.!.", "..!oo.*", "oo.o.o.", ".*.oo.."],
-  ["..oooo.", ".o*...o", "o!o....", "ooo...*", ".o*ooo."],
-  ["oo...o*", ".o!.ooo", "o.o!ooo", ".o.*oo.", "*..oo.."],
-  ["*..o..*", "oo.o.oo", "o!o*o!o", ".oo.oo.", ".!.o.!."],
-  // Reef: fish, wave, jellyfish, shell, bubbles, crab.
-  ["..ooo.o", ".o*ooo*", "oo!ooo.", ".oo*ooo", "..ooo.o"],
-  [".oo..oo", "oo*.oo*", "o..o!..", ".oo*..o", "oo..ooo"],
-  ["..ooo..", ".o!o!o.", "ooooooo", ".o.o.o.", ".*.*.*."],
-  [".o.o.o.", "oo!o!oo", "o*ooo*o", ".ooooo.", "..o*o.."],
-  ["o*o..o.", "o.o.o!o", "ooo..*.", "...o.oo", ".!o*o.o"],
-  ["oo...oo", "*..!..*", ".ooooo.", "oo.o.oo", "o..*..o"],
-  // Grove: leaves, mushroom, butterfly, vines, flower, tree.
-  ["oo...oo", "o*o.o*o", ".!ooo!.", "..ooo..", "...*..."],
-  ["..ooo..", ".o*o*o.", "o!ooo!o", "..ooo..", "..o*o.."],
-  ["oo...oo", "o*o.o*o", ".oo!oo.", "oo.*.oo", ".oo.oo."],
-  ["ooooooo", "o.o.o.o", "*.!.o.*", "..o.!..", "....*.."],
-  ["..o*o..", ".o.o.o.", "o!ooo!o", ".*.o.*.", "..ooo.."],
-  ["...*...", "..ooo..", ".o!!!o.", "ooo.ooo", "*..o..*"],
-  // Peaks: volcano, falling embers, twin peaks, lava flow, meteor, sun.
-  ["..o.o..", ".o.*.o.", "..o!o..", ".ooooo.", "o*ooo*o"],
-  ["o..*.oo", ".o..o!.", "..!..o.", ".*.oo.*", "o.o..o."],
-  [".*...*.", "ooo.ooo", "o!ooo!o", "o.o*o.o", ".o...o."],
-  ["o.*.ooo", "o.o.!..", "o!!oo.o", "....o.o", "o*ooo.*"],
-  ["*o..o.*", ".oo..o.", "o.!oo..", "..ooo..", "..o*o.."],
-  ["o..*..o", ".oo!oo.", "*o!o!o*", ".ooooo.", "o..o..o"],
+  // Comet Caverns
+  [
+    "..o.......o..",
+    ".ooo.....ooo.",
+    "ooooo...ooooo",
+    "ooooooooooooo",
+    "oo.ooo.ooo.oo",
+    ".............",
+    "oo*oo!*o!o*oo",
+    "o.:.o.:.o.:.o",
+  ], [
+    "......o......",
+    ".....ooo.....",
+    "...ooooooo...",
+    ".oooo...oooo.",
+    "oo!ooo*ooo!oo",
+    "o.....:.....o",
+    ".oo*ooooo*oo.",
+    "ooo:oo.oo:ooo",
+  ], [
+    ".oo.......oo.",
+    "oooo.....oooo",
+    "oo!ooo.ooo!oo",
+    ".ooooo.ooooo.",
+    "...ooo*ooo...",
+    "oo....:....oo",
+    "oo*o.....o*oo",
+    ".o:ooo!ooo:o.",
+  ], [
+    "...o.....o...",
+    "..ooo...ooo..",
+    ".ooo*ooo*ooo.",
+    "oooo:ooo:oooo",
+    "ooo!.ooo.!ooo",
+    ".o....*....o.",
+    "..oo..:..oo..",
+    ".ooooo!ooooo.",
+  ], [
+    ".........oo..",
+    "......oooooo.",
+    "....ooo!ooooo",
+    "..ooo......oo",
+    "ooo!o.oo*oo.o",
+    "o.....o.:.o..",
+    ".o*oo.o.o.o*o",
+    "oo:oooo.ooo:o",
+  ], [
+    ".o....o....o.",
+    ".oo..ooo..oo.",
+    ".ooo!ooo!ooo.",
+    "..oo..*..oo..",
+    "...ooo:ooo...",
+    "oo.........oo",
+    "ooo*o!!!o*ooo",
+    ".oo:ooooo:oo.",
+  ],
+  // Pearl Reef
+  [
+    "....oo.......",
+    "...oooo....oo",
+    "..ooooooo.ooo",
+    "oo!o.ooooo!oo",
+    "oooooo*oo.ooo",
+    ".oooo.:....oo",
+    "..o*oo...o*o.",
+    ".oo:ooo.oo:o.",
+  ], [
+    "........o....",
+    "..o....oooo..",
+    ".ooo..ooo!oo.",
+    "ooo!ooo...ooo",
+    "oo...o*oooooo",
+    "....oo:..ooo.",
+    "oo*oo...o*o..",
+    "oo:oooooo:ooo",
+  ], [
+    ".....ooo.....",
+    "...ooooooo...",
+    "..oo!ooo!oo..",
+    ".ooooooooooo.",
+    ".o.o.ooo.o.o.",
+    ".*.o..*..o.*.",
+    ".:.o..:..o.:.",
+    ".o.oo.o.oo.o.",
+  ], [
+    "......o......",
+    ".o..ooooo..o.",
+    "ooooo.o.ooooo",
+    ".o!oo.o.oo!o.",
+    "..ooo.*.ooo..",
+    "...ooo:ooo...",
+    "oo*o.....o*oo",
+    "oo:oo!!!oo:oo",
+  ], [
+    "...oo......o.",
+    "..oooo..o.ooo",
+    ".oo..oo...o!o",
+    "o.o*o!o....o.",
+    "..o:oo..ooo..",
+    "o..oo..oo.oo.",
+    "oo.*.o.oo*oo.",
+    "ooo:ooo.o:o.o",
+  ], [
+    "o..o.....o..o",
+    "oooo.ooo.oooo",
+    ".oo.ooooo.oo.",
+    "..oo!o*o!oo..",
+    ".ooooo:ooooo.",
+    "oo.oo...oo.oo",
+    ".o*o.ooo.o*o.",
+    "oo:o.....o:oo",
+  ],
+  // Glow Grove
+  [
+    "...o.....o...",
+    "..ooo...ooo..",
+    ".o!ooo.ooo!o.",
+    "oooooo.oooooo",
+    ".ooooo*ooooo.",
+    "...o..:..o...",
+    ".oo*o.o.o*oo.",
+    "ooo:oo!oo:ooo",
+  ], [
+    "....ooooo....",
+    "...ooooooo...",
+    "..!oo.oo.oo..",
+    ".oooo*ooooo!.",
+    "ooooo:ooooooo",
+    ".....ooo.....",
+    ".o*o.o!o.o*o.",
+    "oo:ooooooo:oo",
+  ], [
+    ".o.........o.",
+    "ooo...o...ooo",
+    "oooo.o*o.oooo",
+    "oo!ooo:ooo!oo",
+    ".ooo.ooo.ooo.",
+    "..oo..o..oo..",
+    ".oo*o.o.o*oo.",
+    ".oo:o...o:oo.",
+  ], [
+    "o..o..o..o..o",
+    "ooooooooooooo",
+    "oo.oo.o.oo.oo",
+    ".!.*..o..*.!.",
+    ".oo:..!..:oo.",
+    "..oo.ooo.oo..",
+    "...oo.*.oo...",
+    "oooooo:oooooo",
+  ], [
+    "...oo...oo...",
+    "..oooo.oooo..",
+    "..oo!o*o!oo..",
+    "ooo.oo:oo.ooo",
+    "oo*oo.o.oo*oo",
+    ".o:o.ooo.o:o.",
+    ".....o!o.....",
+    ".ooo.ooo.ooo.",
+  ], [
+    "......o......",
+    "....ooooo....",
+    "..ooo!o!ooo..",
+    ".ooooo*ooooo.",
+    "oooooo:oooooo",
+    "o..o.ooo.o..o",
+    "oo*..ooo..*oo",
+    ".o:oo!!!oo:o.",
+  ],
+  // Ember Peak
+  [
+    "....o...o....",
+    "...ooo.ooo...",
+    "..oo!o*o!oo..",
+    ".oooo.:.oooo.",
+    "oooo..o..oooo",
+    "o..oo.o.oo..o",
+    ".o*ooooooo*o.",
+    "oo:oo!!!oo:oo",
+  ], [
+    "o.....o....oo",
+    "oo.oo.oo..ooo",
+    "ooo.o..o..!o.",
+    ".o..oo.*.oo..",
+    "..o..!.:.o.oo",
+    "o*oo...o...!o",
+    ".:ooo.ooo.o*o",
+    "oo.oooo.ooo:o",
+  ], [
+    "...o.....o...",
+    "..ooo...ooo..",
+    ".o!ooo.ooo!o.",
+    "ooo*ooooo*ooo",
+    "oo.:.o*o.:.oo",
+    ".....o:o.....",
+    "o!oo.ooo.oo!o",
+    "ooooo...ooooo",
+  ], [
+    "...oo....oo..",
+    "..oooo..oooo.",
+    ".oo!ooooo!ooo",
+    "oo....o....oo",
+    "o.o*o.o.o*o.o",
+    "o.o:o.*.o:o.o",
+    "o.ooo.:.ooo.o",
+    "ooo..o!o..ooo",
+  ], [
+    "....o.....o..",
+    "...o!o...ooo.",
+    "..o.o...oo!oo",
+    ".ooo...oo*oo.",
+    "o!o...ooo:o.o",
+    "oo...ooo...oo",
+    ".o*oooo..o*o.",
+    "oo:ooooooo:oo",
+  ], [
+    "..o...o...o..",
+    ".ooo.ooo.ooo.",
+    "oo!ooo*ooo!oo",
+    ".oooo.:.oooo.",
+    "oo..ooooo..oo",
+    "o.*oo...oo*.o",
+    ".o:oo!!!oo:o.",
+    "ooo..ooo..ooo",
+  ],
 ];
 
-const width = 420, height = 500;
-const pitchX = 58, pitchY = 29;
+export const width = 540;
+const pitchX = 41, pitchY = 18, gap = 2;
+const left = (width - 13 * pitchX + gap) / 2;
+const top = 38, wallBottom = top + 8 * pitchY - gap;
+const bands = [
+  [0,1,2,2,3,3,2,3],
+  [0,3,4,4,5,3,4,1],
+  [0,1,3,1,1,2,5,3],
+  [0,5,2,2,1,4,3,2],
+];
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
 
-export function createBoard(level: number): Board {
+export function createBoard(level: number, height = 500): Board {
   const index = clamp(Math.trunc(level) - 1, 0, layouts.length - 1);
   const bricks: Brick[] = [];
   layouts[index].forEach((line, row) => {
     [...line].forEach((tile, col) => {
-      if (tile !== ".") bricks.push({
-        x: 10 + col * pitchX, y: 22 + row * pitchY, w: 52, h: 23,
-        color: (index + row) % 6, crystal: tile === "*", burst: tile === "!", alive: true,
+      if (tile === "." || tile === ":") return;
+      const crystal = tile === "*";
+      bricks.push({
+        x: left + col * pitchX, y: top + row * pitchY,
+        w: pitchX - gap, h: (crystal ? 2 : 1) * pitchY - gap,
+        color: bands[Math.floor(index / 6)][row], crystal, burst: tile === "!", alive: true,
       });
     });
   });
   const board: Board = {
-    bricks, speed: 270 + index * 4, docked: true, returnsSinceCrystal: 0,
-    paddle: { x: width / 2, y: 450, w: 112 - index, h: 14 },
+    bricks, height, speed: 270 + index * 4, docked: true, returnsSinceCrystal: 0,
+    paddle: { x: width / 2, y: height - 37, w: 100 - Math.round(index * 20 / (layouts.length - 1)), h: 12 },
     ball: { x: width / 2, y: 0, vx: 0, vy: 0, r: 8 },
     shield: false, pierce: 0, blast: [],
   };
   dock(board);
   return board;
+}
+
+// Resize the open part of the field without moving the wall, spending a life,
+// or bringing an already missed ball back above the paddle.
+export function resizeBoard(board: Board, height: number) {
+  const { ball, paddle } = board;
+  const wall = wallBottom + ball.r;
+  const catchY = paddle.y - paddle.h / 2 - ball.r;
+  const delta = height - board.height;
+  board.height = height;
+  paddle.y += delta;
+  if (board.docked || ball.y >= catchY) ball.y += delta;
+  else if (ball.y > wall) ball.y += delta * (ball.y - wall) / (catchY - wall);
 }
 
 export function dock(board: Board) {
@@ -129,7 +351,10 @@ function rebound(board: Board) {
 function burst(board: Board, source: Brick) {
   for (const b of board.bricks) {
     if (!b.alive || b.crystal) continue;
-    if (Math.abs(b.x-source.x) > pitchX || Math.abs(b.y-source.y) > pitchY) continue;
+    // Striking a pod opens an escape route straight up through the wall.
+    if (source.crystal) {
+      if (b.x!==source.x || b.y>=source.y) continue;
+    } else if (Math.abs(b.x-source.x) > pitchX || Math.abs(b.y-source.y) > pitchY) continue;
     b.alive = false;
     board.blast.push(b);
     if (b.burst) burst(board, b);
@@ -139,7 +364,7 @@ function burst(board: Board, source: Brick) {
 export function step(board: Board, seconds: number): Brick | "bounce" | "miss" | null {
   if (board.blast.length) board.blast = [];
   if (board.docked || seconds <= 0) return null;
-  const { ball, paddle, bricks } = board;
+  const { ball, paddle, bricks, height } = board;
   const r = ball.r, catchY = paddle.y - paddle.h / 2 - r;
   // Limit catch-up after a hidden tab and subdivide slow frames to avoid tunneling.
   const elapsed = Math.min(seconds, 0.15);
@@ -183,7 +408,7 @@ export function step(board: Board, seconds: number): Brick | "bounce" | "miss" |
       // Adjacent corners can overlap a ball. Ignore contacts it's already leaving.
       if (dx * ball.vx + dy * ball.vy > 0) continue;
       b.alive = false;
-      if (b.burst) burst(board, b);
+      if (b.burst || b.crystal) burst(board, b);
       if (b.crystal) board.returnsSinceCrystal = 0;
       if (!b.crystal && board.pierce > 0) board.pierce--;
       else if (Math.abs(dx) > Math.abs(dy)) ball.vx *= -1;

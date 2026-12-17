@@ -15,7 +15,13 @@ test("Comet Quest launches from Math, coaches a missed answer and returns in the
   await card.click();
   await expect(page.locator("#launch")).toBeInViewport();
   await page.locator("#map").click();
-  await expect(page.locator(".tile:disabled")).toHaveCount(5);
+  await expect(page.locator(".tile:disabled")).toHaveCount(11);
+  await expect(page.locator(".stage[aria-current]")).toHaveAttribute("data-level","1");
+  await page.locator('[data-page="1"]').click();
+  await expect(page.locator('[data-level="24"]')).toBeDisabled();
+  await expect(page.locator(".stage")).toHaveCount(12);
+  await page.locator('[data-page="0"]').click();
+  await expect(page.locator('[data-level="1"]')).toBeEnabled();
   await page.locator("#close").click();
   await page.locator("#launch").press("Enter");
   const prompt = page.locator(".quiz h2");

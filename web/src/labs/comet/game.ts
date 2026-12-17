@@ -1,11 +1,11 @@
-import { createBoard, movePaddle, serve, step } from "./physics";
+import { width, createBoard, movePaddle, resizeBoard, serve, step, type Brick } from "./physics";
 import { topics } from "./questions";
 import { painter } from "./paint";
 import { chimes } from "./audio";
 import { icon, trio } from "./icons";
 import { fresh, progress, worldSize } from "./progress";
 import { challenge, choose, coaching, independent, type Challenge } from "./coaching";
-import { worlds, portrait, chapter, mapView, collection, paceName } from "./adventure";
+import { worlds, portrait, chapter, practiceGrid, levelGrid, levelPage, collection, paceName } from "./adventure";
 
 const get = (id:string) => document.getElementById(id)!;
 const canvas = get("board") as HTMLCanvasElement;
@@ -25,7 +25,8 @@ type Phase = "ready" | "flying" | "crystal" | "quiz" | "resume" | "won" | "lost"
 type Panel = "pause" | "help" | "levels" | "pals" | "practice" | "round" | "recap" | null;
 let phase:Phase = "ready", panel:Panel = null;
 let level = Math.min(book.records.length + 1, topics.length);
-let board = createBoard(level), page=chapter(level);
+let board = createBoard(level), page=chapter(level), stages=levelPage(level);
+let pod:Brick|undefined;
 let lives=3, gems=0, stars=0, score=0, delay=0, combo=0, maxCombo=0;
 let saved=true, newPal=false, newCrown=false;
 let arcade:Challenge;
@@ -51,7 +52,9 @@ function start(n:number) {
   seen.clear();
   phase="ready";
   panel=null;
-  board=createBoard(level);
+  board=createBoard(level,board.height);
+  stages=levelPage(level);
+  pod=undefined;
   paint.reset();
   render();
 }
@@ -68,7 +71,8 @@ function showPanel(next:Panel) {
     phase="resume";
     delay=0.95;
   }
-  if (next==="practice" || next==="levels") page=chapter(level);
+  if (next==="practice") page=chapter(level);
+  if (next==="levels") stages=levelPage(level);
   panel=next;
   render();
 }
@@ -114,6 +118,7 @@ function answer(n:number) {
     if (first) drillStars++;
   } else {
     gems++;
+    if (pod) paint.rescue(pod);
     score+=first?250:100;
     if (first) stars++;
     board.paddle.w+=12;
@@ -187,8 +192,8 @@ function showRally() {
 function status() {
   get("lives").innerHTML=trio("heart",lives);
   label("lives",t("Lives","Vidas")+" "+lives);
-  get("gems").innerHTML=trio("gem",gems);
-  label("gems",t("Crystals","Cristales")+" "+gems+"/3");
+  get("gems").innerHTML=trio("paw",gems);
+  label("gems",t("Friends rescued","Amigos rescatados")+" "+gems+"/3");
   get("score").textContent=String(score).padStart(5,"0");
   showRally();
 }
@@ -199,12 +204,12 @@ function speedControl() {
 
 function panelContent() {
   const back=button("close",t("Back","Volver"),"minor");
-  if (panel==="levels" || panel==="practice") {
-    const training=panel==="practice";
-    const review=training && book.review.length ?
+  if (panel==="levels") return levelGrid(book.records,level,stages,es,score,false);
+  if (panel==="practice") {
+    const review=book.review.length ?
       button("review",icon("retry")+t("Review","Repasar")+" ("+book.review.length+")","minor"):"";
-    return heading(training?t("Practice any skill","Practica un tema"):t("World map","Mapa de mundos"))+
-      mapView(book.records,level,page,es,training)+'<div class="actions">'+back+review+'</div>';
+    return heading(t("Practice any skill","Practica un tema"))+
+      practiceGrid(page,es)+'<div class="actions">'+back+review+'</div>';
   }
   if (panel==="pals") {
     return heading(t("My team","Mi equipo"))+collection(book.records,book.companion,es)+
@@ -222,8 +227,8 @@ function panelContent() {
     return heading(t("How to play","Cómo jugar"))+
       '<div class="tips"><p>'+icon("play")+t("Drag or use ← → to catch the comet. Aim with the edge of your paddle.",
         "Arrastra o usa ← → para atrapar el cometa. Apunta con el borde de la barra.")+'</p><p>'+
-      icon("gem")+t("Solve 3 crystals. Lightning blocks pop nearby bricks. Chain hits for bonus points.",
-        "Resuelve 3 cristales. Los rayos rompen bloques cercanos. Encadena golpes para ganar puntos.")+'</p><p>'+
+      icon("paw")+t("Hit the cages and solve the math to free 3 friends. Lightning breaks nearby bricks.",
+        "Golpea las jaulas y resuelve los retos para liberar a 3 amigos. Los rayos rompen bloques cercanos.")+'</p><p>'+
       icon("star")+t("Answer on your first try without a hint for a star and a power. Practice tricky questions anytime.",
         "Acierta a la primera sin pistas y gana una estrella y un poder. Repasa en Práctica.")+'</p></div>'+
       speedControl()+back;
@@ -239,7 +244,7 @@ function quizContent(c:Challenge,training=false) {
   const good=independent(c);
   const intro=c.solved ? good?t("Correct!","¡Correcto!"):t("You got it!","¡Lo lograste!") :
     c.missed.size ? t("Try again","Inténtalo otra vez") : training ?
-      t("Practice","Práctica")+" "+(position+1)+" / "+drill.length : t("Crystal","Cristal")+" "+(gems+1)+" / 3";
+      t("Practice","Práctica")+" "+(position+1)+" / "+drill.length : t("Rescue","Rescate")+" "+(gems+1)+" / 3";
   const bonus=c.solved && !training ? '<span>'+(good?icon("star")+" +250":"+100")+'</span>':"";
   let action="";
   if (c.solved) {
@@ -258,26 +263,25 @@ function quizContent(c:Challenge,training=false) {
 }
 
 function resultContent() {
-  const won=phase==="won", last=level===topics.length;
-  const title=won ? last?t("Quest complete!","¡Misión cumplida!"):newCrown?t("World complete!","¡Mundo completo!"):
-    newPal?world().pal+t(" joined you!"," se unió al equipo"):t("Level clear!","¡Nivel superado!"):t("Out of lives","Sin vidas");
+  const last=level===topics.length;
+  const title=last?t("Quest complete!","¡Misión cumplida!"):newCrown?t("World complete!","¡Mundo completo!"):
+    newPal?world().pal+t(" joined you!"," se unió al equipo"):t("Level clear!","¡Nivel superado!");
   const total=book.records.reduce((n,r)=>n+r.stars,0);
-  const stats = won && last ? total+" / "+topics.length*3+" "+t("stars","estrellas") :
-    won ? t("Best","Récord")+" "+book.records[level-1].best : t("Crystals","Cristales")+" "+gems+" / 3";
-  const first=won&&!last ? button("next",t("Next level","Siguiente nivel")+icon("next")) : "";
+  const stats = last ? total+" / "+topics.length*3+" "+t("stars","estrellas") :
+    t("Best","Récord")+" "+book.records[level-1].best;
+  const first=!last ? button("next",t("Next level","Siguiente nivel")+icon("next")) : "";
   const practice=book.review.length?button("review",icon("book")+t("Review","Repasar"),"minor"):"";
   return '<div class="champion">'+portrait(newPal||newCrown?chapter(level):pal())+(newCrown?icon("crown"):"")+'</div>'+
     heading(title)+'<div class="awards">'+trio("star",stars)+'</div><p>'+score+" "+t("points","puntos")+
     " · "+stats+(maxCombo>1?" · ×"+maxCombo:"")+'</p>'+first+'<div class="actions">'+
     button("retry",icon("retry")+t("Replay","Repetir"),first?"minor":"primary")+practice+'</div>'+
-    (won&&!saved?'<small>'+t("Progress lasts for this session only.","Tu avance solo dura esta sesión.")+'</small>':"");
+    (!saved?'<small>'+t("Progress lasts for this session only.","Tu avance solo dura esta sesión.")+'</small>':"");
 }
 
 function ready() {
-  return '<div class="welcome">'+portrait(pal())+'<div><div class="world-label">'+world()[es?"es":"en"]+'</div>'+
-    heading(lives===3?t("Break 3 crystals!","¡Rompe 3 cristales!"):t("Try another shot!","¡Inténtalo de nuevo!"))+
-    button("launch",icon("play")+t("Launch","Lanzar"))+'</div></div><p>'+
-    t("Drag or use ← → to move","Arrastra o usa ← → para moverte")+'</p>';
+  const title=lives===3?t("Rescue 3 friends!","¡Rescata a 3 amigos!"):t("Try another shot!","¡Inténtalo de nuevo!");
+  return heading(title)+button("launch",icon("play")+t("Launch","Lanzar"))+
+    '<p>'+t("Drag or use ← → to move","Arrastra o usa ← → para moverte")+'</p>';
 }
 function render(focus=true) {
   const lang=es?"es-MX":"en";
@@ -296,9 +300,10 @@ function render(focus=true) {
   (get("pause") as HTMLButtonElement).disabled=(!panel && (phase==="won"||phase==="lost")) || (!!panel && panel!=="pause");
   get("scoreLabel").textContent=t("Score","Puntos");
   get("map").innerHTML=icon("map")+t("Levels","Niveles");
-  const zone=panel==="levels"||panel==="practice"?page:panel==="round"?chapter(drill[position].puzzle.level):chapter(level);
+  const zone=panel==="practice"?page:panel==="round"?chapter(drill[position].puzzle.level):chapter(level);
   document.body.dataset.world=String(zone);
-  get("skill").textContent=t("Level ","Nivel ")+level+" · "+topics[level-1][es?"es":"en"];
+  get("skill").textContent=t("Level ","Nivel ")+level;
+  label("skill",get("skill").textContent+" · "+world()[es?"es":"en"]+" · "+topics[level-1][es?"es":"en"]);
   get("pals").innerHTML=icon("paw")+t("Team","Equipo");
   get("practice").innerHTML=icon("book")+t("Practice","Práctica")+
     (book.review.length?'<sup>'+book.review.length+'</sup>':"");
@@ -314,14 +319,15 @@ function render(focus=true) {
   if (panel) content=panelContent();
   else if (phase==="ready") content=ready();
   else if (phase==="quiz") content=quizContent(arcade);
-  else if (phase==="won" || phase==="lost") content=resultContent();
+  else if (phase==="won") content=resultContent();
+  else if (phase==="lost") content=levelGrid(book.records,level,stages,es,score,true);
   else if (phase==="resume") content=heading(t("Get ready!","¡Prepárate!"));
   overlay.className=mode;
   overlay.hidden=!content;
   overlay.innerHTML=content?'<section class="sheet">'+content+'</section>':"";
   canvas.tabIndex=panel||phase==="quiz"||phase==="won"||phase==="lost"?-1:0;
   if (focus) {
-    const target=overlay.querySelector<HTMLElement>("#continue,#launch,#next,#close")??
+    const target=overlay.querySelector<HTMLElement>("#continue,#launch,#next,#close,.lost #retry")??
       overlay.querySelector<HTMLElement>("h2")??canvas;
     target.focus({preventScroll:true});
   }
@@ -343,6 +349,12 @@ overlay.onclick=(event)=>{
   if (!b || b.disabled) return;
   const {dataset:d}=b;
   if (d.answer) answer(Number(d.answer));
+  if (d.page) {
+    stages=Number(d.page);
+    sound(440,660);
+    render(false);
+    overlay.querySelector<HTMLElement>(".page-key:enabled")?.focus({preventScroll:true});
+  }
   if (d.level) start(Number(d.level));
   if (d.skill) practice(Number(d.skill));
   if (d.world || d.pal || d.pace) {
@@ -368,7 +380,7 @@ overlay.onclick=(event)=>{
 function move(x:number) {
   if (panel || !["ready","resume","flying"].includes(phase)) return;
   const box=canvas.getBoundingClientRect();
-  movePaddle(board,(x-box.left)*420/box.width);
+  movePaddle(board,(x-box.left)*width/box.width);
 }
 canvas.onpointerdown=e=>{
   if (!e.isPrimary) return;
@@ -387,6 +399,11 @@ window.addEventListener("keydown",e=>{
   }
   if (e.key==="Escape" || e.key.toLowerCase()==="p") {
     if (panel || (phase!=="won" && phase!=="lost")) showPanel(panel?null:"pause");
+    return;
+  }
+  if ((panel==="levels" || (!panel && phase==="lost")) && ["ArrowUp","ArrowDown"].includes(e.key)) {
+    e.preventDefault();
+    overlay.querySelector<HTMLButtonElement>('[data-page="'+(stages+(e.key==="ArrowUp"?-1:1))+'"]')?.click();
     return;
   }
   const c=activeQuestion();
@@ -429,14 +446,15 @@ function tick(dt:number) {
     lives--;
     combo=0;
     phase=lives?"ready":"lost";
+    if (!lives) stages=levelPage(level);
     sound(294,220,165);
     render();
   } else if (event==="bounce") {
     if (hadShield && !board.shield) {
-      paint.catchBall(board.ball.x,480);
+      paint.catchBall(board.ball.x,board.height-20);
       sound(784,523,1047);
       showRally();
-    } else if (board.ball.y>410 && board.ball.vy<0) {
+    } else if (board.ball.y>board.paddle.y-30 && board.ball.vy<0) {
       paint.catchBall(board.ball.x,board.paddle.y);
       sound(392,523);
     } else sound(330);
@@ -450,6 +468,7 @@ function tick(dt:number) {
     }
     if (event.crystal) {
       sound(587,880);
+      pod=event;
       phase="crystal";
       delay=reduce.matches?0.12:0.46;
     } else if (event.burst) sound(523,784,988,1175);
@@ -467,5 +486,18 @@ function frame(now:number) {
   }
   requestAnimationFrame(frame);
 }
+// A phone gets a longer run below the same wall. Keep the comet circular and
+// the paddle under the pointer when the viewport changes mid-rally.
+function sizeBoard() {
+  const rect=canvas.getBoundingClientRect();
+  if (!rect.width) return;
+  const h=Math.max(500,Math.min(680,Math.round(width*rect.height/rect.width)));
+  if (board.height===h) return;
+  resizeBoard(board,h);
+  canvas.height=2*h;
+  paint.draw(board,performance.now()/1000,0,chapter(level));
+}
 render(false);
+sizeBoard();
+new ResizeObserver(sizeBoard).observe(canvas);
 requestAnimationFrame(frame);

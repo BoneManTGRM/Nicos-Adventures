@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="392" height="368" viewBox="0 0 392 368">
+  <defs>
+    <linearGradient id="steel" x1="0" y1="0" x2=".75" y2="1">
+      <stop stop-color="#a5accb"/><stop offset=".46" stop-color="#858bab"/>
+      <stop offset=".47" stop-color="#9198ba"/><stop offset=".62" stop-color="#858caf"/>
+      <stop offset=".63" stop-color="#787fa4"/><stop offset="1" stop-color="#606789"/>
+    </linearGradient>
+    <linearGradient id="lip" x2="0" y2="1">
+      <stop stop-color="#cfd4ea"/><stop offset=".1" stop-color="#8f9abc"/>
+      <stop offset=".8" stop-color="#606584"/><stop offset="1" stop-color="#474c70"/>
+    </linearGradient>
+    <g id="pin">
+      <circle cy="1" r="3.25" fill="#cad2f4" opacity=".64"/>
+      <circle r="3.25" fill="#383c5f"/><circle cx=".5" cy="-.5" r="1.6" fill="#656b8a"/>
+    </g>
+    <g id="panel">
+      <rect x="-1" y="1" width="141" height="102" rx="6" stroke="#373951" stroke-width="4" fill="#33375c"/>
+      <rect x="0" y="0" width="138" height="100" rx="5" stroke="#484d70" stroke-width="2.5" fill="url(#lip)"/>
+      <rect x="3" y="3" width="132" height="93" rx="3" fill="url(#steel)"/>
+      <use xlink:href="#pin" x="11" y="11"/><use xlink:href="#pin" x="127" y="11"/>
+      <use xlink:href="#pin" x="11" y="88"/><use xlink:href="#pin" x="127" y="88"/>
+    </g>
+    <g id="plates">
+      <use xlink:href="#panel" x="-40" y="60"/>
+      <use xlink:href="#panel" x="177" y="-14"/>
+      <use xlink:href="#panel" transform="translate(116 136) rotate(90)"/>
+      <use xlink:href="#panel" x="260" y="182"/>
+      <use xlink:href="#panel" transform="translate(270 220) rotate(90)"/>
+      <use xlink:href="#panel" x="72" y="306"/>
+      <use xlink:href="#panel" transform="translate(388 7) rotate(90)"/>
+      <use xlink:href="#panel" x="100" y="50"/>
+      <use xlink:href="#panel" transform="translate(223 137) rotate(90)"/>
+    </g>
+  </defs>
+  <rect width="392" height="368" fill="#575d84"/>
+  <path fill="none" stroke="#373953" stroke-width="8" d="M0 26H40V0M0 200H392M0 314H40V368M156 0V368M340 0V368M0 110H392"/>
+  <use xlink:href="#plates"/><use xlink:href="#plates" x="392"/>
+  <use xlink:href="#plates" x="-392"/><use xlink:href="#plates" y="-368"/><use xlink:href="#plates" y="368"/>
+</svg>
