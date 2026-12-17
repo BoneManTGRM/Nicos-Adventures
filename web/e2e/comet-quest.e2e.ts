@@ -25,6 +25,15 @@ test("Comet Quest launches from Math, coaches a missed answer and returns in the
   await page.locator("#close").click();
   await page.locator("#launch").press("Enter");
   const prompt = page.locator(".quiz h2");
+  const rescue=page.locator("#rescue");
+  await expect(rescue).toHaveText(es?"Rescatar":"Rescue");
+  await expect(page.locator("#finish")).toBeHidden();
+  const firstHit=await page.locator("#score").innerText();
+  // The paddle and bricks remain in play even with a rescue waiting.
+  await expect(page.locator("#score")).not.toHaveText(firstHit);
+  await expect(page.locator("#lives svg:not(.dim)")).toHaveCount(3);
+  await expect(prompt).toHaveCount(0);
+  await page.keyboard.press("r");
   await expect(prompt).toContainText(es?"después":"after");
   const n = Number((await prompt.innerText()).match(/\d+/)![0]);
   await page.locator("#language").click();
@@ -34,6 +43,11 @@ test("Comet Quest launches from Math, coaches a missed answer and returns in the
   const right = '[data-answer="'+(n+1)+'"]';
   await page.locator(".choice:not("+right+")").first().click();
   await expect(page.locator(".wrong")).toBeDisabled();
+  await page.locator("#playOn").click();
+  await expect(prompt).toHaveCount(0);
+  await rescue.click();
+  await expect(prompt).toContainText(String(n));
+  await expect(page.locator(".wrong")).toBeDisabled();
   await expect(page.locator(".feedback")).toContainText(es?"number line":"recta numérica");
   await expect(page.locator(".model .hole")).toHaveText("?");
   await page.locator(".choice:enabled:not("+right+")").first().click();
@@ -41,9 +55,9 @@ test("Comet Quest launches from Math, coaches a missed answer and returns in the
   await page.locator(right).click();
   await expect(page.locator(".right")).toBeDisabled();
   await expect(page.locator("#gems svg:not(.dim)")).toHaveCount(1);
-  await expect(page.locator(".reward")).toContainText(es?"45 seconds":"45 segundos");
+  await expect(page.locator(".reward")).toContainText(es?"90 seconds":"90 segundos");
   await page.locator("#continue").click();
-  await expect(page.locator("#playtime")).toContainText("0:45");
+  await expect(page.locator("#playtime")).toContainText("1:30");
   await page.locator("#pause").click();
   await expect(page.locator("#close")).toBeVisible();
   const time=await page.locator("#clock").textContent();
@@ -91,6 +105,7 @@ test("An independent answer powers the comet and the speed setting survives a re
   await page.locator('[data-pace="0"]').click();
   await page.locator("#close").click();
   await page.locator("#launch").press("Enter");
+  await page.locator("#rescue").click();
   const n=Number((await page.locator(".quiz h2").innerText()).match(/\d+/)![0]);
   await page.locator('[data-answer="'+(n+1)+'"]').click();
   await expect(page.locator(".picks button")).toHaveCount(4);
@@ -101,7 +116,7 @@ test("An independent answer powers the comet and the speed setting survives a re
   await page.locator("#fire").click();
   await expect(page.locator("#rally")).toContainText("×3");
   await expect(page.locator("#playtime")).toBeVisible();
-  await expect(page.locator("#clock")).toHaveText(/0:4[0-2]/);
+  await expect(page.locator("#clock")).toHaveText(/1:2[0-7]/);
   await expect(page.locator("#lives svg:not(.dim)")).toHaveCount(3);
   await expect(page.locator(".quiz")).toHaveCount(0);
   await expect(page.locator("#finish")).toBeHidden();
@@ -120,6 +135,7 @@ test("A power can be chosen from the full collection and carried through a pause
   await page.locator("#toHelp").click();
   await page.locator("#close").click();
   await page.locator("#launch").click();
+  await page.locator("#rescue").click();
   const n=Number((await page.locator(".quiz h2").innerText()).match(/\d+/)![0]);
   await page.locator('[data-answer="'+(n+1)+'"]').click();
   await page.locator("#morePowers").click();
@@ -130,6 +146,6 @@ test("A power can be chosen from the full collection and carried through a pause
   await expect(page.locator("#pickup")).toBeHidden();
   await page.locator("#close").click();
   await expect(page.locator("#rally")).toBeVisible();
-  await expect(page.locator("#clock")).toHaveText("0:45");
+  await expect(page.locator("#clock")).toHaveText("1:30");
   expect(await page.pageErrors()).toEqual([]);
 });

@@ -12,7 +12,7 @@ export interface Board {
   speed: number;
   docked: boolean;
   returnsSinceCrystal: number;
-  /** Remaining active seconds without quizzes or lost lives. Infinity after the last rescue. */
+  /** Active safety-net time. Unlimited while a rescue is waiting or the level is won. */
   freePlay: number;
   shield: boolean;
   pierce: number;
@@ -250,7 +250,7 @@ const layouts = [
 ];
 
 export const width = 540;
-export const playSeconds = 45;
+export const playSeconds = 90;
 const pitchX = 41, pitchY = 18, gap = 2;
 const left = (width - 13 * pitchX + gap) / 2;
 const top = 38, wallBottom = top + 8 * pitchY - gap;
@@ -447,7 +447,7 @@ function moveBall(board: Board, seconds: number, expiring = false): Brick | "bou
       if (!b.crystal && board.pierce > 0) board.pierce--;
       else if (Math.abs(dx) > Math.abs(dy)) ball.vx *= -1;
       else ball.vy *= -1;
-      // Return only one direct hit per frame so the game can pause on every crystal.
+      // Report at most one direct hit per frame, before any further contacts.
       return b;
     }
   }
