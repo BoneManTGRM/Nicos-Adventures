@@ -523,12 +523,9 @@ window.addEventListener("keydown",e=>{
     else if (phase==="ready") launch();
   }
 });
-function pauseOnLeave() {
-  keys.clear();
-  if (!panel && (phase==="flying" || phase==="resume")) showPanel("pause");
-}
-window.addEventListener("blur",pauseOnLeave);
-document.addEventListener("visibilitychange",()=>{ if(document.hidden) pauseOnLeave(); });
+// In-app browsers can briefly lose focus while the board is still visible.
+// Release held arrows without opening a menu or interrupting a touch rally.
+window.addEventListener("blur",()=>keys.clear());
 
 function collectBricks(bricks:Brick[]) {
   for (const brick of bricks) {
@@ -616,15 +613,21 @@ function tick(dt:number) {
     status();
   }
 }
-let last=0;
+let last:number | undefined;
+document.addEventListener("visibilitychange",()=>{
+  keys.clear();
+  // Exclude background time from ball movement, protection and power-ups.
+  last=undefined;
+});
 function frame(now:number) {
-  const dt=Math.min(0.05,(now-last)/1000);
+  requestAnimationFrame(frame);
+  if (document.hidden) return;
+  const dt=last===undefined?0:Math.min(0.05,(now-last)/1000);
   last=now;
   if (!panel && phase!=="quiz" && phase!=="won" && phase!=="lost") {
-    tick(dt);
+    if (dt>0) tick(dt);
     paint.draw(board,now/1000,dt,chapter(level),powers);
   }
-  requestAnimationFrame(frame);
 }
 // A phone gets a longer run below the same wall. Keep the comet circular and
 // the paddle under the pointer when the viewport changes mid-rally.
