@@ -3,7 +3,7 @@ import { worldSize, type RecordBook } from "./progress";
 import { icon, trio } from "./icons";
 
 export const worlds = [
-  { en:"Star Valley", es:"Valle Estelar", pal:"Nova" },
+  { en:"Comet Caverns", es:"Cuevas del Cometa", pal:"Nova" },
   { en:"Pearl Reef", es:"Arrecife Perla", pal:"Lumi" },
   { en:"Glow Grove", es:"Bosque de Luz", pal:"Pipo" },
   { en:"Ember Peak", es:"Pico de Fuego", pal:"Sol" }
@@ -16,29 +16,53 @@ export function paceName(i:number,es:boolean) {
   return (es ? ["Suave","Normal","Turbo"] : ["Slow","Classic","Turbo"])[i];
 }
 
-export function mapView(records:RecordBook, level:number, page:number, es:boolean, practice:boolean) {
+const perPage=12;
+export const levelPage=(level:number)=>Math.floor((level-1)/perPage);
+
+export function levelGrid(records:RecordBook, level:number, page:number, es:boolean, currentScore:number, lost:boolean) {
+  const offset=page*perPage;
+  const finalPage=levelPage(topics.length);
+  const title=lost ? (es?"Fin del juego":"Game Over") : (es?"Niveles":"Select level");
+  const arrows=(direction:number)=>{
+    const dest=page+direction;
+    const label=direction<0 ? (es?"Página anterior":"Previous page") : (es?"Página siguiente":"Next page");
+    return '<button class="page-key" data-page="'+dest+'" aria-label="'+label+'" '+
+      (dest<0 || dest>finalPage?"disabled":"")+'>'+icon("chevrons")+'</button>';
+  };
+  const tiles=topics.slice(offset,offset+perPage).map((skill,index)=>{
+    const n=offset+index+1, record=records[n-1];
+    const current=n===level, locked=n>records.length+1;
+    const best=Math.max(record?.best??0,current?currentScore:0);
+    const label=(es?"Nivel ":"Level ")+n+" · "+skill[es?"es":"en"]+
+      (locked?(es?" · Bloqueado":" · Locked"):" · "+(record?.stars??0)+"/3 · "+best+(es?" puntos":" points"));
+    const face=locked?'<span class="latch">'+icon("lock")+'</span>':
+      '<small>'+best+'</small><b>'+n+'</b><span>'+trio("star",record?.stars??0)+'</span>';
+    return '<button class="tile stage" data-level="'+n+'" aria-label="'+label+'" title="'+label+'" '+
+      (locked?'disabled':current?'aria-current="true"':'')+'>'+face+'</button>';
+  }).join("");
+  const total=records.reduce((n,r)=>n+r.stars,0);
+  const action=lost ? '<button id="retry">'+icon("retry")+(es?"Reintentar":"Retry")+'</button>':
+    '<button id="close">'+icon("next")+(es?"Volver":"Back")+'</button>';
+  return '<div class="picker"><div class="rim"></div><h2 tabindex="-1"><span>'+title+'</span></h2>'+
+    '<div class="stage-grid">'+tiles+'</div><div class="pager">'+arrows(-1)+arrows(1)+'</div>'+
+    '<div class="readout"><strong>'+icon("star")+total+'/'+topics.length*3+'</strong>'+
+    '<span aria-live="polite">'+(offset+1)+'–'+Math.min(offset+perPage,topics.length)+'</span>'+action+'</div></div>';
+}
+
+export function practiceGrid(page:number,es:boolean) {
   const lang=es?"es":"en";
-  const world=worlds[page];
   const choices=worlds.map((w,i)=>
     '<button class="world world-'+i+'" aria-label="'+w[lang]+'" aria-pressed="'+(i===page)+'" data-world="'+i+'">'+
-    portrait(i)+(records.length>=(i+1)*worldSize?icon("crown"):"")+'</button>'
+    portrait(i)+'</button>'
   ).join("");
   const offset=page*worldSize;
-  const stars = records.slice(offset,offset+worldSize).reduce((a,b)=>a+b.stars,0);
-  const banner='<div class="world-list">'+choices+'</div><div class="world-name">'+world[lang]+
-    (practice?"":'<small>'+icon("star")+stars+' / 18</small>')+'</div>';
   const tiles=topics.slice(offset,offset+worldSize).map((skill,index)=>{
-    const n=offset+index+1, record=records[n-1];
-    const locked=!practice && n>records.length+1;
-    const name=(es?"Nivel ":"Level ")+n+" · "+skill[lang];
-    const info=practice?"":record?" · "+record.stars+"/3 · "+record.best+(es?" puntos":" points")
-        : locked ? (es?" · Bloqueado":" · Locked") : "";
-    const flag=locked ? icon("lock") : record && !practice ? trio("star",record.stars) : icon("play");
-    return '<button class="tile" data-'+(practice?"skill":"level")+'="'+n+'" aria-label="'+name+info+'" title="'+name+info+'" '+
-      (locked?'disabled':n===level && !practice?'aria-current="true"':'')+'><b>'+n+'</b><strong>'+skill[lang]+
-      '</strong><span>'+flag+(record&&!practice?'<small>'+record.best+'</small>':"")+'</span></button>';
+    const n=offset+index+1;
+    return '<button class="tile" data-skill="'+n+'"><b>'+n+'</b><strong>'+skill[lang]+
+      '</strong><span>'+icon("play")+'</span></button>';
   }).join("");
-  return banner+'<div class="tiles">'+tiles+'</div>';
+  return '<div class="world-list">'+choices+'</div><div class="world-name">'+worlds[page][lang]+
+    '</div><div class="tiles">'+tiles+'</div>';
 }
 
 export function collection(records:RecordBook, current:number, es:boolean) {

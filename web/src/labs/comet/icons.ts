@@ -1,4 +1,5 @@
 const icons = {
+  chevrons: '<path fill="currentColor" stroke="none" d="M2 2l10 6 10-6v7l-10 6L2 9zm0 9 10 6 10-6v6l-10 6L2 17Z"/>',
   shield: '<path d="M12 2 3 6v5c0 5 4 9 9 11 5-2 9-6 9-11V6z"/><path d="m8 12 3 3 5-6"/>',
   bolt: '<path fill="currentColor" d="m13 2-10 12h8l-1 8 11-13h-9z"/>',
   book: '<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/>',
@@ -22,6 +23,6 @@ const icons = {
 export function icon(name:keyof typeof icons, dim=false) {
   return '<svg aria-hidden="true" viewBox="0 0 24 24" class="'+(dim?'dim':'')+'">'+icons[name]+'</svg>';
 }
-export function trio(name:"star"|"heart"|"gem",count:number) {
+export function trio(name:"star"|"heart"|"gem"|"paw",count:number) {
   return [0,1,2].map(i=>icon(name,i>=count)).join("");
 }
