@@ -49,6 +49,15 @@ test("Only the player opens Pause during a rally", async ({page,hasTouch}, info)
   await blur();
   await page.clock.runFor(1500);
   await expect(overlay).toBeHidden();
+  // Only 14.5 seconds of play have elapsed. The hidden page and the
+  // pause countdown must not use up the opening rally.
+  await page.clock.runFor(5000);
+  await expect(overlay).toBeHidden();
+  await expect(page.locator(".math-count")).toContainText("1 s");
+  await page.clock.runFor(1000);
+  await expect(page.locator(".quiz h2")).toContainText(info.project.metadata.language==="es-MX"?"después":"after");
+  await expect(page.locator(".choice")).toHaveCount(4);
+  await expect(page.locator("#gems svg:not(.dim)")).toHaveCount(0);
   expect(await page.pageErrors()).toEqual([]);
 });
 
