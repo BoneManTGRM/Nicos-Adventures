@@ -110,12 +110,12 @@ describe("Comet brick breaker", () => {
     const pod = board.bricks.find(b => b.crystal && b.x + b.w / 2 === 270)!;
     board.freePlay = playSeconds;
     step(board, 0.05);
-    expect(board.freePlay).toBe(45);
+    expect(board.freePlay).toBe(90);
     serve(board);
     const approach = {x:270, y:pod.y + pod.h + board.ball.r + 1, vx:0, vy:-board.speed};
     Object.assign(board.ball, approach);
     expect(step(board, 0.05 * pace, 0.05)).toBeNull();
-    expect(board.freePlay).toBeCloseTo(44.95);
+    expect(board.freePlay).toBeCloseTo(89.95);
     expect(pod.alive).toBe(true);
     board.freePlay = 0.05;
     Object.assign(board.ball, approach);

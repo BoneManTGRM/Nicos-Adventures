@@ -25,7 +25,7 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 const paint = painter(canvas, reduce);
 const keys = new Set<string>();
 
-type Phase = "ready" | "flying" | "crystal" | "quiz" | "resume" | "won" | "lost";
+type Phase = "ready" | "flying" | "quiz" | "resume" | "won" | "lost";
 type Panel = "pause" | "help" | "levels" | "pals" | "practice" | "round" | "recap" | "power-list" | "guide" | null;
 let phase:Phase = "ready", panel:Panel = null;
 let level = Math.min(book.records.length + 1, topics.length);
@@ -82,9 +82,24 @@ function showPanel(next:Panel) {
   panel=next;
   render();
 }
-function ask() {
-  phase="quiz";
+// Bank one challenge. The comet keeps moving, and repeated visits to the
+// question retain the same numbers, hint and previous attempts.
+function queueRescue(hit:Brick) {
+  pod=hit;
   arcade=uniquePuzzle(level,gems,seen);
+  board.freePlay=Infinity;
+  playClock();
+  say(t("Rescue ready! Press R or tap Rescue when you want to solve it.",
+    "¡Rescate listo! Pulsa R o toca Rescatar cuando quieras resolverlo."));
+}
+function ask() {
+  if (!pod || panel || phase!=="flying") return;
+  phase="quiz";
+  render();
+}
+function playOn() {
+  if (panel || phase!=="quiz" || arcade.solved) return;
+  phase="flying";
   render();
 }
 function practice(skill?:number) {
@@ -125,6 +140,8 @@ function answer(n:number) {
   } else {
     gems++;
     if (pod) paint.rescue(pod);
+    pod=undefined;
+    board.freePlay=0;
     score+=first?250:100;
     if (first) stars++;
     board.paddle.w+=12;
@@ -198,7 +215,8 @@ function playClock() {
   const playing=!panel && (phase==="flying" || phase==="resume") && board.freePlay>0;
   const endless=board.freePlay===Infinity;
   get("skill").hidden=playing;
-  get("finish").hidden=!playing || !endless;
+  get("rescue").hidden=!playing || !pod;
+  get("finish").hidden=!playing || gems!==3;
   get("playtime").hidden=!playing || endless;
   if (playing && !endless) {
     const left=Math.ceil(board.freePlay);
@@ -283,10 +301,10 @@ function panelContent() {
     return heading(t("How to play","Cómo jugar"))+
       '<div class="tips"><p>'+icon("play")+t("Drag or use ← → to catch the comet. Aim with the edge of your paddle.",
         "Arrastra o usa ← → para atrapar el cometa. Apunta con el borde de la barra.")+'</p><p>'+
-      icon("paw")+t("Hit a bright cage and solve the puzzle to save a friend.",
-        "Golpea una jaula brillante y resuelve el reto para salvar a un amigo.")+'</p><p>'+
-      icon("shield")+t("Each rescue gives you "+playSeconds+" seconds with no questions or lost hearts. After 3, play as long as you like!",
-        "Cada rescate te da "+playSeconds+" segundos sin preguntas ni perder vidas. ¡Después de 3, juega sin límite!")+'</p><p>'+
+      icon("paw")+t("Hit a cage and keep playing. Tap Rescue or press R when you want to solve the puzzle.",
+        "Golpea una jaula y sigue jugando. Toca Rescatar o pulsa R cuando quieras resolver el reto.")+'</p><p>'+
+      icon("shield")+t("Each answer protects your hearts for "+playSeconds+" seconds. Rescue 3 friends to unlock the next level.",
+        "Cada respuesta protege tus vidas por "+playSeconds+" segundos. Rescata a 3 amigos para pasar de nivel.")+'</p><p>'+
       powerIcon("twins")+t("Solve on your first try for a star and a power. Catch falling prizes with your paddle to stack more!",
         "Acierta a la primera para ganar una estrella y un poder. ¡Atrapa premios con la barra para combinar poderes!")+'</p></div>'+
       speedControl()+'<div class="actions">'+back+button("guide",t("Power-ups","Poderes")+icon("next"))+'</div>';
@@ -307,7 +325,7 @@ function quizContent(c:Challenge,training=false) {
   const reward=!c.solved || training ? "" : gems===3 ?
     t("Unlimited play + twin comets!","¡Juego sin límite y cometas gemelos!") :
     t(playSeconds+" seconds of free play!", "¡"+playSeconds+" segundos de juego libre!");
-  let action="";
+  let action=training?"":button("playOn",icon("play")+t("Back to the ball","Volver a jugar"),"minor");
   if (c.solved) {
     if (!training && gems===3) {
       action='<div class="actions">'+button("continue",icon("play")+t("Keep playing","Seguir jugando"))+
@@ -343,9 +361,10 @@ function resultContent() {
 }
 
 function ready() {
-  const title=lives===3?t("Rescue 3 friends!","¡Rescata a 3 amigos!"):t("Try another shot!","¡Inténtalo de nuevo!");
-  return heading(title)+button("launch",icon("play")+t("Launch","Lanzar"))+
-    '<p>'+t("Drag or use ← → to move","Arrastra o usa ← → para moverte")+'</p>';
+  return heading(t("Break bricks and rescue 3 friends!","¡Rompe bloques y rescata a 3 amigos!"))+
+    button("launch",icon("play")+t("Launch","Lanzar"))+
+    '<p>'+t("Drag or use ← →. Tap Rescue when you’re ready for math.",
+      "Arrastra o usa ← →. Toca Rescatar para resolver un reto.")+'</p>';
 }
 function render(focus=true) {
   const lang=es?"es-MX":"en";
@@ -369,6 +388,8 @@ function render(focus=true) {
   get("skill").textContent=t("Level ","Nivel ")+level;
   label("skill",get("skill").textContent+" · "+world()[es?"es":"en"]+" · "+topics[level-1][es?"es":"en"]);
   get("playLabel").textContent=t("Free play","Juego libre");
+  get("rescue").textContent=t("Rescue","Rescatar");
+  label("rescue",t("Rescue a friend (R)","Rescatar a un amigo (R)"));
   get("finish").textContent=t("Finish","Terminar");
   label("finish",t("Finish level","Terminar nivel"));
   playClock();
@@ -378,8 +399,8 @@ function render(focus=true) {
   for(const [id,view] of [["map","levels"],["pals","pals"],["practice","practice"]]) {
     get(id).setAttribute("aria-pressed",String(panel===view));
   }
-  label("board",t("Move with the arrow keys or drag. Space launches. P pauses.",
-    "Mueve la barra con las flechas o arrástrala. Espacio lanza. P pausa."));
+  label("board",t("Move with the arrow keys or drag. Space launches. R opens a rescue. P pauses.",
+    "Usa las flechas o arrastra. Espacio lanza. R abre un rescate. P pausa."));
   status();
   if (panel || (phase!=="flying" && phase!=="resume")) keys.clear();
   const mode=panel==="round"?"quiz practice-quiz":panel??phase;
@@ -411,6 +432,7 @@ get("map").onclick=()=>showPanel(panel==="levels"?null:"levels");
 get("pals").onclick=()=>showPanel(panel==="pals"?null:"pals");
 get("practice").onclick=()=>showPanel(panel==="practice"?null:"practice");
 get("pause").onclick=()=>showPanel(panel?null:"pause");
+get("rescue").onclick=ask;
 get("finish").onclick=finish;
 
 overlay.onclick=(event)=>{
@@ -436,6 +458,7 @@ overlay.onclick=(event)=>{
     overlay.querySelector<HTMLElement>('[data-'+attr+'="'+d[attr]+'"]')?.focus({preventScroll:true});
   }
   if (b.id==="launch") launch();
+  if (b.id==="playOn") playOn();
   if (b.id==="hint") hint();
   if (b.id==="guide") showPanel("guide");
   if (b.id==="toHelp") showPanel("help");
@@ -475,6 +498,8 @@ window.addEventListener("keydown",e=>{
     if (["ArrowLeft","ArrowRight","Enter"," "].includes(e.key)) e.preventDefault();
     return;
   }
+  if (e.key.toLowerCase()==="r") { ask(); return; }
+  if (e.key==="Escape" && !panel && phase==="quiz" && !arcade.solved) { playOn(); return; }
   if (e.key==="Escape" || e.key.toLowerCase()==="p") {
     if (panel || (phase!=="won" && phase!=="lost")) showPanel(panel?null:"pause");
     return;
@@ -516,11 +541,11 @@ function collectBricks(bricks:Brick[]) {
 }
 
 function tick(dt:number) {
-  if (phase==="crystal" || phase==="resume") {
+  if (phase==="resume") {
     delay-=dt;
     if (delay<=0) {
-      if (phase==="crystal") ask();
-      else { phase="flying"; render(); }
+      phase="flying";
+      render();
       return;
     }
   }
@@ -553,12 +578,19 @@ function tick(dt:number) {
     }
   }
   if (event==="miss") {
-    lives--;
     combo=0;
-    phase=lives?"ready":"lost";
-    if (!lives) stages=levelPage(level);
-    sound(294,220,165);
-    render();
+    // No first-shot penalty. Later, serve the next ball without a modal.
+    if (gems) lives--;
+    if (lives) {
+      serve(board);
+      sound(330,440);
+      status();
+    } else {
+      phase="lost";
+      stages=levelPage(level);
+      sound(294,220,165);
+      render();
+    }
   } else if (event==="save") {
     combo=0;
     paint.catchBall(board.ball.x,board.height-20);
@@ -578,9 +610,7 @@ function tick(dt:number) {
     collectBricks([event,...board.blast,...extra]);
     if (event.crystal) {
       sound(587,880);
-      pod=event;
-      phase="crystal";
-      delay=reduce.matches?0.12:0.46;
+      queueRescue(event);
     } else if (event.burst || extra.length) sound(523,784,988,1175);
     else sound([392,494,587,659,784][combo-1]);
     status();

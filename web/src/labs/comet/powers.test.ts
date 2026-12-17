@@ -115,7 +115,7 @@ describe("Comet power-ups",()=>{
         const dt=.05;
         let rescues=0, catches=0;
         serve(board);
-        for (let frame=0;frame<180/dt && rescues<3;frame++) {
+        for (let frame=0;frame<(2*playSeconds+90)/dt && rescues<3;frame++) {
           movePaddle(board,board.freePlay && state.drop ? state.drop.x : board.ball.x);
           const prize=moveDrop(state,board,dt);
           if (prize) { grant(state,board,prize); catches++; }

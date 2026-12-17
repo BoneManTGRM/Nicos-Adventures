@@ -339,15 +339,16 @@ main {
   clip-path:polygon(14% 0,86% 0,100% 100%,0 100%);
 }
 #skill { margin-left:auto; font:800 max(3.15cqw,15px)/1 var(--display); text-shadow:0 2px #140225 }
-#playtime,#finish { margin-left:auto }
+#playtime,#finish,#rescue { margin-left:auto }
 #playtime { color:#85ffdf; text-align:center; line-height:1; text-shadow:0 1px 2px #061337 }
 #playtime small { display:block; font-size:max(2cqw,10px) }
 #clock { font:800 max(3.65cqw,17px)/1 var(--display); font-variant-numeric:tabular-nums }
-#finish {
+#finish,#rescue {
   min-height:max(4.9cqw,31px); padding:0 1.5cqw; font-size:max(2.85cqw,13px); border-radius:1.6cqw;
   background:linear-gradient(#fff290,#ffbc2e); color:#311756; border-color:#fff8bb; box-shadow:0 2px #b55a12;
 }
-#finish[hidden] { display:none }
+#finish[hidden],#rescue[hidden] { display:none }
+#playOn { min-height:10cqw; font-size:4.1cqw; margin-bottom:1cqw }
 #pause { padding:0; font-size:max(2.5cqw,14px); border-radius:22%; min-width:max(4.9cqw,31px); min-height:max(4.9cqw,31px); background:var(--metal); border:1px solid #9ea0c2 }
 #pause:disabled { opacity:.48 }
 #field {
