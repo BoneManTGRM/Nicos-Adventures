@@ -2,6 +2,56 @@ import { expect, test } from "@playwright/test";
 
 test.use({ serviceWorkers:"block" });
 
+test("Only the player opens Pause during a rally", async ({page,hasTouch}, info) => {
+  const now=Date.now();
+  await page.clock.install({time:now});
+  await page.clock.pauseAt(now+1000);
+  await page.goto("/games/comet-quest/?lang="+info.project.metadata.language);
+  const overlay=page.locator("#overlay"), score=page.locator("#score");
+  const press=async (selector:string) => {
+    const control=page.locator(selector);
+    if (hasTouch) await control.tap();
+    else await control.click();
+  };
+  const blur=()=>page.evaluate(()=>{ window.dispatchEvent(new Event("blur")); });
+  const hide=async (hidden:boolean)=>page.evaluate(hidden=>{
+    if (hidden) Object.defineProperty(document,"hidden",{configurable:true,value:true});
+    else Reflect.deleteProperty(document,"hidden");
+    document.dispatchEvent(new Event("visibilitychange"));
+  },hidden);
+
+  await press("#launch");
+  await page.clock.runFor(2000);
+  await expect(page.locator("#rescue")).toBeVisible();
+  const opening=await score.innerText();
+  for (let i=0;i<3;i++) {
+    await press("#board");
+    await blur();
+    await page.clock.runFor(2000);
+    expect(await overlay.isVisible()).toBe(false);
+  }
+  expect(await score.innerText()).not.toBe(opening);
+
+  await hide(true);
+  const before=await score.innerText();
+  await page.clock.runFor(6000);
+  await hide(false);
+  expect(await score.innerText()).toBe(before);
+  expect(await overlay.isVisible()).toBe(false);
+  await page.clock.runFor(6000);
+  expect(await score.innerText()).not.toBe(before);
+
+  await press("#pause");
+  await hide(true);
+  await hide(false);
+  await expect(page.locator(".pause #close")).toBeVisible();
+  await press("#close");
+  await blur();
+  await page.clock.runFor(1500);
+  await expect(overlay).toBeHidden();
+  expect(await page.pageErrors()).toEqual([]);
+});
+
 test("Comet Quest launches from Math, coaches a missed answer and returns in the selected language", async ({page}, info) => {
   const es = info.project.metadata.language==="es-MX";
   const lang = es?"es-MX":"en";
