@@ -194,12 +194,17 @@ function brickLayer() {
     c.restore();
   }
   let cached:Board|undefined;
-  let theme=-1, count=-1;
+  let theme=-1, count=-1, dimPods=false;
   return (board:Board,world:number)=>{
     const left=board.bricks.reduce((n,b)=>n+Number(b.alive),0);
-    if (cached!==board || theme!==world || count!==left) {
+    if (cached!==board || theme!==world || count!==left || dimPods!==(board.freePlay>0)) {
+      dimPods=board.freePlay>0;
       c.clearRect(0,0,width,wallHeight);
-      for (const b of board.bricks) if (b.alive) tile(b,world);
+      for (const b of board.bricks) if (b.alive) {
+        c.globalAlpha=b.crystal && dimPods ? .32 : 1;
+        tile(b,world);
+      }
+      c.globalAlpha=1;
       cached=board;
       theme=world;
       count=left;
@@ -395,7 +400,7 @@ export function painter(canvas:HTMLCanvasElement,reduce:MediaQueryList) {
     c.setTransform(2,0,0,2,0,0);
     c.clearRect(0,0,width,board.height);
     c.drawImage(bricks(board,world),0,0,width,wallHeight);
-    for (const b of board.bricks) if (b.alive && b.crystal) {
+    for (const b of board.bricks) if (!board.freePlay && b.alive && b.crystal) {
       sparkle(b.x+b.w/2,b.y+3,4+2*Math.sin(t*4+b.x),"#fff");
     }
     const perch=board.bricks[0];
@@ -414,7 +419,7 @@ export function painter(canvas:HTMLCanvasElement,reduce:MediaQueryList) {
       sparkle(x-21,y+10,5,"#fff6c8");
       sparkle(x+21,y-9,7,"#ffd954");
     }
-    if (board.shield) shield(t,board.height);
+    if (board.shield || board.freePlay) shield(t,board.height);
     effects(elapsed);
     paddle(board.paddle,t);
     comet(board,t);

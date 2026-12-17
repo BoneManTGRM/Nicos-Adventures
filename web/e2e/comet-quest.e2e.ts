@@ -41,9 +41,15 @@ test("Comet Quest launches from Math, coaches a missed answer and returns in the
   await page.locator(right).click();
   await expect(page.locator(".right")).toBeDisabled();
   await expect(page.locator("#gems svg:not(.dim)")).toHaveCount(1);
+  await expect(page.locator(".reward")).toContainText(es?"45 seconds":"45 segundos");
   await page.locator("#continue").click();
+  await expect(page.locator("#playtime")).toContainText("0:45");
   await page.locator("#pause").click();
   await expect(page.locator("#close")).toBeVisible();
+  const time=await page.locator("#clock").textContent();
+  await page.locator("#close").click();
+  await expect(page.locator("#clock")).toHaveText(time!);
+  await expect(page.locator("#playLabel")).toHaveText(es?"Free play":"Juego libre");
   await page.locator("#labs").click();
   await expect(page.locator('[data-topic="math"]')).toHaveAttribute("aria-pressed","true");
   await expect(card).toContainText(es?"Comet Quest":"Misión Cometa");
@@ -90,6 +96,11 @@ test("An independent answer powers the comet and the speed setting survives a re
   await expect(page.locator(".powers button")).toHaveCount(2);
   await page.locator("#fire").click();
   await expect(page.locator("#rally")).toContainText("×3");
+  await expect(page.locator("#playtime")).toBeVisible();
+  await expect(page.locator("#clock")).toHaveText(/0:3[0-9]/);
+  await expect(page.locator("#lives svg:not(.dim)")).toHaveCount(3);
+  await expect(page.locator(".quiz")).toHaveCount(0);
+  await expect(page.locator("#finish")).toBeHidden();
   await page.reload();
   await page.locator("#pause").click();
   await expect(page.locator('[data-pace="0"]')).toHaveAttribute("aria-pressed","true");
