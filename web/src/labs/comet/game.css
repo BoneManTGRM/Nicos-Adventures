@@ -178,12 +178,32 @@ body[data-world="3"] { --art:var(--peak); --accent:#ffbd7a; }
 .quiz .sheet:has(.reward) { gap:1.5cqw; padding-bottom:3cqw }
 .quiz .sheet:has(.reward) .choice { min-height:13cqw; font-size:8cqw }
 #hint { background:#2d326c; color:#ffe592; font-size:4cqw; min-height:10.5cqw; margin-top:2cqw }
-.powers { display:flex; gap:2cqw; width:100%; margin-bottom:1.5cqw }
-.powers button { flex:1; gap:1.1cqw; min-width:0; min-height:15.5cqw; padding:.6cqw; font-size:4.25cqw; font-weight:1000; border-radius:3cqw }
-.powers small { display:block; font-weight:800; font-size:3.3cqw; margin-top:1cqw }
-.powers svg { width:7cqw; height:7cqw }
-.guard { background:linear-gradient(#9bffff,#43caef); color:#142055; border-color:#eeffff; box-shadow:0 1cqw #0868b1 }
-.fire { background:linear-gradient(#ffef87,#ffab28); color:#431850; border-color:#fffdcc; box-shadow:0 1cqw #ce541e }
+/* Rewards use the same badges here and on the falling prizes. */
+.quiz .sheet:has(.picks) .choices { grid-template-columns:repeat(4,1fr); gap:1.6cqw; margin:.6cqw 0 1.4cqw }
+.quiz .sheet:has(.picks) .choice { font-size:6.5cqw; min-height:10cqw; border-radius:2.5cqw }
+.quiz .sheet:has(.picks) .choice:not(.right) span { display:none }
+.quiz .sheet:has(.picks) .choice.right { padding-left:4cqw }
+.power-nav { display:flex; align-items:center; justify-content:space-between; gap:2cqw; width:100%; font:800 5cqw/1 var(--display) }
+.power-nav .minor { min-width:0; min-height:9cqw; padding:0 2.8cqw; font-size:4cqw; margin:0; border-radius:3cqw }
+.power-nav h2 { font-size:7cqw }
+.powers { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2cqw; width:100%; margin:1cqw 0 }
+.power-card {
+  min-width:0; min-height:15cqw; padding:.7cqw 1.2cqw; border-radius:2.8cqw; font-size:4.25cqw;
+  font-weight:1000; color:var(--tint); gap:1.25cqw; display:flex; align-items:center; justify-content:flex-start;
+  text-align:left; line-height:1.08; text-shadow:0 .3cqw #140d39;
+  border:1px solid var(--tint); background:linear-gradient(#364585,#172255);
+  background:linear-gradient(125deg,color-mix(in srgb,var(--tint) 28%,#243064),#1b2455 72%);
+  box-shadow:0 .8cqw #0d0a31,inset 0 .4cqw #ffffff29;
+}
+.power-card small { display:block; font-size:3.25cqw; color:white; font-weight:800; margin-top:.5cqw }
+.power-card svg { width:10cqw; height:10cqw; filter:drop-shadow(0 .5cqw #12113f99) }
+#overlay:is(.power-list,.guide) { display:grid; grid-template-columns:1fr; margin:0; gap:0 }
+#overlay:is(.power-list,.guide) .sheet { width:95cqw; padding:2cqw; gap:1.6cqw; max-height:100cqh }
+#overlay:is(.power-list,.guide) .power-nav { position:sticky; top:-2cqw; background:#14173f; z-index:1; padding:1.4cqw 0 }
+.catalog { gap:1.15cqw }
+.catalog .power-card { min-height:clamp(10cqw,9.7cqh,13cqw); font-size:3.6cqw; padding:.5cqw 1cqw; border-radius:2cqw }
+.catalog small { font-size:3cqw }
+.catalog svg { width:8cqw; height:8cqw }
 .actions,.speeds,.tally { display:flex; align-items:center; justify-content:center; gap:2cqw }
 .actions button,.speeds button,.tally button { min-width:0; min-height:10.5cqw; padding:0 2.7cqw; font-size:4.4cqw; border-radius:3cqw; margin:0 }
 .actions { width:100% }
@@ -365,8 +385,16 @@ main {
   font-size:max(4.7cqw,20px); border-radius:1.9cqw;
   box-shadow:0 .65cqw #e46111,0 1cqw #4b1037,0 2cqw 3cqw #280936ad,inset 0 .6cqw #fff9;
 }
-#rally { position:absolute; top:1cqw; right:1cqw; font-size:max(2.3cqw,11px); color:#fff7a3; pointer-events:none }
-#rally span { display:inline-flex; gap:.5cqw; padding:.3cqw 1.2cqw; align-items:center; background:#0a0a29b5; border-radius:2cqw }
+#rally { position:absolute; top:.4cqw; right:.6cqw; font-size:max(2.3cqw,11px); color:#fff7a3; pointer-events:none }
+#rally svg { width:4.3cqw; height:4.3cqw }
+#pickup:not([hidden]) {
+  display:flex; align-items:center; gap:1cqw; position:absolute; left:1.5cqw; top:40%; padding:.6cqw 2cqw .6cqw .8cqw;
+  font:800 3.6cqw/1 var(--display); pointer-events:none; background:#110932df; border:1px solid currentColor;
+  border-radius:6cqw; box-shadow:0 .4cqw #150f36; text-shadow:0 .3cqw #120f31;
+}
+#pickup svg { width:6cqw; height:6cqw }
+#pickup.right:not([hidden]) { left:auto; right:1.5cqw }
+#rally span { display:inline-flex; vertical-align:middle; gap:.4cqw; padding:.3cqw .8cqw; align-items:center; background:#0a0a29b5; border-radius:2cqw }
 #rally span+span { margin-left:1cqw }
 footer { height:var(--bar); display:flex; gap:8px; align-items:center; justify-content:center }
 footer button { width:min(28cqw,165px); font-size:clamp(13px,3.55cqw,17px); padding:0 1cqw }

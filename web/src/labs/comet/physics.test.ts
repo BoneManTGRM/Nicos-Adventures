@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aim, createBoard, dock, movePaddle, playSeconds, resizeBoard, serve, step } from "./physics";
+import { aim, beginFreePlay, createBoard, dock, movePaddle, playSeconds, resizeBoard, serve, step } from "./physics";
 
 describe("Comet brick breaker", () => {
   it("keeps a docked ball on the paddle, including when a power-up widens it", () => {
@@ -143,6 +143,23 @@ describe("Comet brick breaker", () => {
     Object.assign(board.ball, drop);
     expect(step(board, 0.05)).toBe("bounce");
     expect(board.shield).toBe(false);
+  });
+
+  it.each([false,true])("starts a sparse or bonus wave from the paddle with targets for powers (endless %s)", endless=>{
+    const board=createBoard(21);
+    const normal=board.bricks.filter(b=>!b.crystal);
+    const cages=board.bricks.filter(b=>b.crystal);
+    for (const b of normal.slice(endless?32:1)) b.alive=false;
+    cages[0].alive=cages[1].alive=false;
+    cages[2].alive=!endless;
+    serve(board);
+    board.ball.y=124;
+    beginFreePlay(board,endless);
+    expect(board.ball.y).toBeGreaterThan(400);
+    expect(board.ball.vy).toBeLessThan(0);
+    expect(normal.every(b=>b.alive)).toBe(true);
+    expect(cages.map(b=>b.alive)).toEqual([false,false,!endless]);
+    expect(board.freePlay).toBe(endless?Infinity:playSeconds);
   });
 
   it.each([playSeconds, Infinity])("refills only regular bricks when clear of the wall during %s seconds of play", duration => {
