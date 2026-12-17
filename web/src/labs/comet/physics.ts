@@ -338,6 +338,17 @@ export function serve(board: Board) {
   board.docked = false;
 }
 
+// Give big power-ups fresh targets if a previous rally nearly cleared the
+// wall. Relaunch from the paddle so bricks never appear around the ball.
+export function beginFreePlay(board: Board, endless: boolean) {
+  board.freePlay = endless ? Infinity : playSeconds;
+  const ordinary = board.bricks.filter(b => !b.crystal);
+  if (!endless && ordinary.filter(b => b.alive).length >= ordinary.length / 3) return;
+  for (const b of ordinary) b.alive = true;
+  dock(board);
+  serve(board);
+}
+
 function rebound(board: Board) {
   const { ball, paddle, speed } = board;
   const offset = clamp((ball.x - paddle.x) / (paddle.w / 2), -1, 1);

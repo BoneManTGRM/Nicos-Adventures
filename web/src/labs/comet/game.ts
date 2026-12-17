@@ -1,8 +1,12 @@
-import { width, createBoard, movePaddle, playSeconds, resizeBoard, serve, step, type Brick } from "./physics";
+import { width, beginFreePlay, createBoard, movePaddle, playSeconds, resizeBoard, serve, step, type Brick } from "./physics";
 import { topics } from "./questions";
 import { painter } from "./paint";
 import { chimes } from "./audio";
 import { icon, trio } from "./icons";
+import { powerColor, powerIcon, type Power } from "./powerArt";
+import { createPowers, available, allPowers, powerText, suggestions, grant, moveDrop,
+  releaseDrop, tickPowers, activePowers } from "./powers";
+import { strike } from "./comboHits";
 import { fresh, progress, worldSize } from "./progress";
 import { challenge, choose, coaching, independent, type Challenge } from "./coaching";
 import { worlds, portrait, chapter, practiceGrid, levelGrid, levelPage, collection, paceName } from "./adventure";
@@ -22,10 +26,11 @@ const paint = painter(canvas, reduce);
 const keys = new Set<string>();
 
 type Phase = "ready" | "flying" | "crystal" | "quiz" | "resume" | "won" | "lost";
-type Panel = "pause" | "help" | "levels" | "pals" | "practice" | "round" | "recap" | null;
+type Panel = "pause" | "help" | "levels" | "pals" | "practice" | "round" | "recap" | "power-list" | "guide" | null;
 let phase:Phase = "ready", panel:Panel = null;
 let level = Math.min(book.records.length + 1, topics.length);
 let board = createBoard(level), page=chapter(level), stages=levelPage(level);
+let powers=createPowers(), badgeDelay=0;
 let pod:Brick|undefined;
 let lives=3, gems=0, stars=0, score=0, delay=0, combo=0, maxCombo=0;
 let saved=true, newPal=false, newCrown=false;
@@ -53,6 +58,7 @@ function start(n:number) {
   phase="ready";
   panel=null;
   board=createBoard(level,board.height);
+  powers=createPowers();
   stages=levelPage(level);
   pod=undefined;
   paint.reset();
@@ -133,21 +139,23 @@ function answer(n:number) {
   render();
   if (!reduce.matches) confetti();
 }
-function advance(power:"shield"|"fire"="shield") {
+function activate(id:Power) {
+  lives=Math.min(3,lives+grant(powers,board,id));
+  sound(659,988,1319);
+  const text=powerText(id,es);
+  say(text.name+" · "+text.hint);
+}
+function advance(power?:Power) {
   const c=activeQuestion();
   if (!c?.solved) return;
   if (panel==="round") {
     position++;
     if (position===drill.length) panel="recap";
   } else {
-    board.freePlay=gems===3 ? Infinity : playSeconds;
-    if (gems<3 && independent(c)) {
-      if (power==="fire") board.pierce+=3;
-      else if (board.shield) board.paddle.w+=24;
-      else board.shield=true;
-      movePaddle(board,board.paddle.x);
-      sound(659,988);
-    }
+    beginFreePlay(board,gems===3);
+    powers.wait=0;
+    if (gems===3) activate("twins");
+    else if (independent(c)) activate(power??suggestions(available(board,lives),level,gems)[0]);
     phase="resume";
     delay=0.95;
   }
@@ -192,17 +200,35 @@ function playClock() {
   get("skill").hidden=playing;
   get("finish").hidden=!playing || !endless;
   get("playtime").hidden=!playing || endless;
-  if (playing && !endless) get("clock").textContent="0:"+String(Math.ceil(board.freePlay)).padStart(2,"0");
+  if (playing && !endless) {
+    const left=Math.ceil(board.freePlay);
+    get("clock").textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
+  }
 }
+let badgeKey="";
 function showRally() {
-  const badges=[
-    board.freePlay===Infinity?icon("shield")+t("Free play","Juego libre"):
-      board.shield?icon("shield")+t("Shield","Escudo"):"",
-    board.pierce?icon("bolt")+"×"+board.pierce:"",
-    combo>1?"Combo ×"+combo:""
-  ].filter(Boolean);
-  rally.hidden=!!panel || !["flying","resume","crystal"].includes(phase) || !badges.length;
-  rally.innerHTML=badges.map(s=>"<span>"+s+"</span>").join("");
+  const visible=!panel && (phase==="flying" || phase==="resume");
+  const pickup=get("pickup");
+  pickup.hidden=!visible || !powers.flash;
+  // Leave room for the comet before it crosses a prize announcement.
+  if (!pickup.hidden && Math.abs(board.ball.x-width/2)>width*.1) {
+    pickup.classList.toggle("right",board.ball.x<width/2);
+  }
+  if (!visible) { rally.hidden=true; return; }
+  const active=activePowers(powers,board);
+  const endless=board.freePlay===Infinity;
+  rally.hidden=!active.length && combo<2 && !endless;
+  const key=[es,endless,combo,powers.last,...active.map(a=>a.id+a.label)].join();
+  if (key===badgeKey) return;
+  badgeKey=key;
+  const badges=active.map(({id,label})=>'<span aria-label="'+powerText(id,es).name+' '+label+'">'+powerIcon(id)+label+'</span>');
+  if (combo>1) badges.push('<span>Combo ×'+combo+'</span>');
+  if (endless && badges.length<4) badges.unshift('<span>'+t("Free play","Juego libre")+'</span>');
+  rally.innerHTML=badges.join("");
+  if (powers.last) {
+    pickup.innerHTML=powerIcon(powers.last)+powerText(powers.last,es).name;
+    pickup.style.color=powerColor(powers.last);
+  }
 }
 function status() {
   get("lives").innerHTML=trio("heart",lives);
@@ -217,8 +243,23 @@ function speedControl() {
     [0,1,2].map(i=>'<button data-pace="'+i+'" aria-pressed="'+(book.pace===i)+'">'+paceName(i,es)+'</button>').join("")+'</div>';
 }
 
+function powerCards(ids:Power[],compact=false,readOnly=false) {
+  return '<div class="powers'+(compact?" picks":" catalog")+'">'+ids.map((id,i)=>{
+    const {name,hint}=powerText(id,es);
+    const key=compact && i===0?"continue":id==="fire"?"fire":"power-"+id;
+    const tag=readOnly?"div":'button id="'+key+'" data-power="'+id+'"';
+    return '<'+tag+' class="power-card" style="--tint:'+powerColor(id)+'">'+powerIcon(id)+
+      '<span>'+name+'<small>'+hint+'</small></span></'+(readOnly?"div":"button")+'>';
+  }).join("")+'</div>';
+}
 function panelContent() {
   const back=button("close",t("Back","Volver"),"minor");
+  if (panel==="guide" || panel==="power-list") {
+    const guide=panel==="guide";
+    return '<div class="power-nav">'+heading(guide?t("Power-ups","Poderes"):t("Choose one","Elige uno"))+
+      button(guide?"toHelp":"close",t("Back","Volver"),"minor")+'</div>'+
+      powerCards(guide?allPowers:available(board,lives),false,guide);
+  }
   if (panel==="levels") return levelGrid(book.records,level,stages,es,score,false);
   if (panel==="practice") {
     const review=book.review.length ?
@@ -246,9 +287,9 @@ function panelContent() {
         "Golpea una jaula brillante y resuelve el reto para salvar a un amigo.")+'</p><p>'+
       icon("shield")+t("Each rescue gives you "+playSeconds+" seconds with no questions or lost hearts. After 3, play as long as you like!",
         "Cada rescate te da "+playSeconds+" segundos sin preguntas ni perder vidas. ¡Después de 3, juega sin límite!")+'</p><p>'+
-      icon("star")+t("Solve on your first try without a hint for a star. Catch the comet to keep your combo.",
-        "Acierta a la primera sin pistas para ganar una estrella. Atrapa el cometa para mantener tu combo.")+'</p></div>'+
-      speedControl()+back;
+      powerIcon("twins")+t("Solve on your first try for a star and a power. Catch falling prizes with your paddle to stack more!",
+        "Acierta a la primera para ganar una estrella y un poder. ¡Atrapa premios con la barra para combinar poderes!")+'</p></div>'+
+      speedControl()+'<div class="actions">'+back+button("guide",t("Power-ups","Poderes")+icon("next"))+'</div>';
   }
   return portrait(pal())+heading(t("Paused","En pausa"))+
     '<p>'+t("Ball speed","Velocidad")+'</p>'+speedControl()+
@@ -264,7 +305,7 @@ function quizContent(c:Challenge,training=false) {
       t("Practice","Práctica")+" "+(position+1)+" / "+drill.length : t("Rescue","Rescate")+" "+(gems+1)+" / 3";
   const bonus=c.solved && !training ? '<span>'+(good?icon("star")+" +250":"+100")+'</span>':"";
   const reward=!c.solved || training ? "" : gems===3 ?
-    t("Free play unlocked!","¡Juego libre sin límite!") :
+    t("Unlimited play + twin comets!","¡Juego sin límite y cometas gemelos!") :
     t(playSeconds+" seconds of free play!", "¡"+playSeconds+" segundos de juego libre!");
   let action="";
   if (c.solved) {
@@ -272,10 +313,9 @@ function quizContent(c:Challenge,training=false) {
       action='<div class="actions">'+button("continue",icon("play")+t("Keep playing","Seguir jugando"))+
         button("finishNow",t("Finish","Terminar"),"minor")+'</div>';
     } else if (!training && good) {
-      const guard=board.shield ? t("Wide paddle","Barra larga") : t("Shield","Escudo");
-      const hint=board.shield ? t("Extra reach","Más alcance") : t("Saves a miss","Salva una caída");
-      action='<div class="powers">'+button("continue",icon("shield")+'<span>'+guard+'<small>'+hint+'</small></span>',"guard")+
-        button("fire",icon("bolt")+'<span>'+t("Fireball","Bola de fuego")+'<small>'+t("Pierce 3 blocks","Cruza 3 bloques")+'</small></span>',"fire")+'</div>';
+      action='<div class="power-nav"><strong>'+t("Choose a power","Elige un poder")+'</strong>'+
+        button("morePowers",t("See all","Ver todos")+icon("next"),"minor")+'</div>'+
+        powerCards(suggestions(available(board,lives),level,gems),true);
     } else {
       const last=training && position+1===drill.length;
       action=button("continue",(last?t("See results","Ver resultados"):t("Continue","Continuar"))+icon("next"));
@@ -397,9 +437,17 @@ overlay.onclick=(event)=>{
   }
   if (b.id==="launch") launch();
   if (b.id==="hint") hint();
-  if (b.id==="continue") advance();
+  if (b.id==="guide") showPanel("guide");
+  if (b.id==="toHelp") showPanel("help");
+  if (b.id==="morePowers") showPanel("power-list");
+  if (d.power) {
+    const id=available(board,lives).find(p=>p===d.power);
+    if (id) {
+      if (panel==="power-list") panel=null;
+      advance(id);
+    }
+  } else if (b.id==="continue") advance();
   if (b.id==="finishNow") finish();
-  if (b.id==="fire") advance("fire");
   if (b.id==="next") start(level+1);
   if (b.id==="retry") start(level);
   if (b.id==="close") showPanel(null);
@@ -457,6 +505,16 @@ function pauseOnLeave() {
 window.addEventListener("blur",pauseOnLeave);
 document.addEventListener("visibilitychange",()=>{ if(document.hidden) pauseOnLeave(); });
 
+function collectBricks(bricks:Brick[]) {
+  for (const brick of bricks) {
+    combo=Math.min(combo+1,5);
+    maxCombo=Math.max(combo,maxCombo);
+    const points=(powers.timers.double ? 100 : 50)*combo;
+    score+=points;
+    paint.burst(brick,points);
+  }
+}
+
 function tick(dt:number) {
   if (phase==="crystal" || phase==="resume") {
     delay-=dt;
@@ -472,7 +530,21 @@ function tick(dt:number) {
   if (phase!=="flying") return;
   const hadShield=board.shield;
   const remaining=Math.ceil(board.freePlay);
-  const event=step(board,dt*[0.72,1,1.24][book.pace],dt);
+  const caught=moveDrop(powers,board,dt);
+  if (caught) {
+    activate(caught);
+    paint.catchBall(board.paddle.x,board.paddle.y);
+  }
+  const {speed,broken}=tickPowers(powers,board,dt,[0.72,1,1.24][book.pace]);
+  if (broken.length) collectBricks(broken);
+  const event=step(board,dt*speed,dt);
+  releaseDrop(powers,board,lives,event && typeof event==="object" ? event : broken[0]);
+  badgeDelay-=dt;
+  if (caught || broken.length) status();
+  else if (badgeDelay<=0) {
+    badgeDelay=.15;
+    showRally();
+  }
   if (remaining!==Math.ceil(board.freePlay)) {
     playClock();
     if (!board.freePlay) {
@@ -502,19 +574,14 @@ function tick(dt:number) {
       sound(392,523);
     } else sound(330);
   } else if (event) {
-    for (const brick of [event,...board.blast]) {
-      combo=Math.min(combo+1,5);
-      maxCombo=Math.max(combo,maxCombo);
-      const points=50*combo;
-      score+=points;
-      paint.burst(brick,points);
-    }
+    const extra=strike(powers.hits,board,event);
+    collectBricks([event,...board.blast,...extra]);
     if (event.crystal) {
       sound(587,880);
       pod=event;
       phase="crystal";
       delay=reduce.matches?0.12:0.46;
-    } else if (event.burst) sound(523,784,988,1175);
+    } else if (event.burst || extra.length) sound(523,784,988,1175);
     else sound([392,494,587,659,784][combo-1]);
     status();
   }
@@ -525,7 +592,7 @@ function frame(now:number) {
   last=now;
   if (!panel && phase!=="quiz" && phase!=="won" && phase!=="lost") {
     tick(dt);
-    paint.draw(board,now/1000,dt,chapter(level));
+    paint.draw(board,now/1000,dt,chapter(level),powers);
   }
   requestAnimationFrame(frame);
 }
@@ -536,9 +603,13 @@ function sizeBoard() {
   if (!rect.width) return;
   const h=Math.max(500,Math.min(680,Math.round(width*rect.height/rect.width)));
   if (board.height===h) return;
+  if (powers.drop) {
+    powers.drop.y*= (h-37)/board.paddle.y;
+    powers.drop.speed*= (h-37)/board.paddle.y;
+  }
   resizeBoard(board,h);
   canvas.height=2*h;
-  paint.draw(board,performance.now()/1000,0,chapter(level));
+  paint.draw(board,performance.now()/1000,0,chapter(level),powers);
 }
 render(false);
 sizeBoard();

@@ -1,4 +1,8 @@
 import { aim, width, type Board, type Brick } from "./physics";
+import { drawDrop } from "./powerArt";
+import { drawHits } from "./comboHits";
+import { drawHelpers } from "./helpers";
+import type { Powers } from "./powers";
 
 const wallHeight=200;
 
@@ -394,7 +398,7 @@ export function painter(canvas:HTMLCanvasElement,reduce:MediaQueryList) {
     c.restore();
   }
 
-  function draw(board:Board,now:number,elapsed:number,theme=0) {
+  function draw(board:Board,now:number,elapsed:number,theme:number,powers:Powers) {
     world=theme;
     const t=reduce.matches?0:now;
     c.setTransform(2,0,0,2,0,0);
@@ -420,7 +424,18 @@ export function painter(canvas:HTMLCanvasElement,reduce:MediaQueryList) {
       sparkle(x+21,y-9,7,"#ffd954");
     }
     if (board.shield || board.freePlay) shield(t,board.height);
+    drawHits(c,powers.hits,elapsed,reduce.matches);
+    drawHelpers(c,powers.helpers,t,reduce.matches);
     effects(elapsed);
+    const {drop,timers}=powers;
+    if (timers.magnet) {
+      const {x,y,w}=board.paddle;
+      for (const side of [-1,1]) for (let i=0;i<3;i++) {
+        const pulse=(t*1.5+i/3)%1;
+        sparkle(x+side*(w*.42+8*pulse),y-12-pulse*42,6-3*pulse,"#ffb9fc");
+      }
+    }
+    if (drop) drawDrop(c,drop.id,drop.x,drop.y,t,reduce.matches);
     paddle(board.paddle,t);
     comet(board,t);
   }
