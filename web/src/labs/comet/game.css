@@ -174,6 +174,9 @@ body[data-world="3"] { --art:var(--peak); --accent:#ffbd7a; }
 .choice span { font-size:3.2cqw }
 .feedback { display:flex; align-items:center; padding:1.5cqw 2cqw; background:#121543a6; color:#c8f7ff; border-radius:2cqw; gap:1cqw; font-size:4cqw }
 .feedback svg { color:#8fffbb }
+.reward { display:flex; align-items:center; gap:.8cqw; font-size:4.25cqw; font-weight:1000; color:#85ffdf }
+.quiz .sheet:has(.reward) { gap:1.5cqw; padding-bottom:3cqw }
+.quiz .sheet:has(.reward) .choice { min-height:13cqw; font-size:8cqw }
 #hint { background:#2d326c; color:#ffe592; font-size:4cqw; min-height:10.5cqw; margin-top:2cqw }
 .powers { display:flex; gap:2cqw; width:100%; margin-bottom:1.5cqw }
 .powers button { flex:1; gap:1.1cqw; min-width:0; min-height:15.5cqw; padding:.6cqw; font-size:4.25cqw; font-weight:1000; border-radius:3cqw }
@@ -316,6 +319,15 @@ main {
   clip-path:polygon(14% 0,86% 0,100% 100%,0 100%);
 }
 #skill { margin-left:auto; font:800 max(3.15cqw,15px)/1 var(--display); text-shadow:0 2px #140225 }
+#playtime,#finish { margin-left:auto }
+#playtime { color:#85ffdf; text-align:center; line-height:1; text-shadow:0 1px 2px #061337 }
+#playtime small { display:block; font-size:max(2cqw,10px) }
+#clock { font:800 max(3.65cqw,17px)/1 var(--display); font-variant-numeric:tabular-nums }
+#finish {
+  min-height:max(4.9cqw,31px); padding:0 1.5cqw; font-size:max(2.85cqw,13px); border-radius:1.6cqw;
+  background:linear-gradient(#fff290,#ffbc2e); color:#311756; border-color:#fff8bb; box-shadow:0 2px #b55a12;
+}
+#finish[hidden] { display:none }
 #pause { padding:0; font-size:max(2.5cqw,14px); border-radius:22%; min-width:max(4.9cqw,31px); min-height:max(4.9cqw,31px); background:var(--metal); border:1px solid #9ea0c2 }
 #pause:disabled { opacity:.48 }
 #field {

@@ -12,6 +12,8 @@ export interface Board {
   speed: number;
   docked: boolean;
   returnsSinceCrystal: number;
+  /** Remaining active seconds without quizzes or lost lives. Infinity after the last rescue. */
+  freePlay: number;
   shield: boolean;
   pierce: number;
   /** Extra bricks cleared by this step, excluding its direct hit. */
@@ -248,6 +250,7 @@ const layouts = [
 ];
 
 export const width = 540;
+export const playSeconds = 45;
 const pitchX = 41, pitchY = 18, gap = 2;
 const left = (width - 13 * pitchX + gap) / 2;
 const top = 38, wallBottom = top + 8 * pitchY - gap;
@@ -277,7 +280,7 @@ export function createBoard(level: number, height = 500): Board {
     bricks, height, speed: 270 + index * 4, docked: true, returnsSinceCrystal: 0,
     paddle: { x: width / 2, y: height - 37, w: 100 - Math.round(index * 20 / (layouts.length - 1)), h: 12 },
     ball: { x: width / 2, y: 0, vx: 0, vy: 0, r: 8 },
-    shield: false, pierce: 0, blast: [],
+    freePlay: 0, shield: false, pierce: 0, blast: [],
   };
   dock(board);
   return board;
@@ -310,13 +313,15 @@ export function movePaddle(board: Board, x: number) {
   if (board.docked) board.ball.x = paddle.x;
 }
 
-// Aim through the nearest crystal, even if there's a brick to clear first.
-export function aim({ bricks, ball, speed }: Board) {
+// In free play, aim across the field at a live brick so centered catches
+// still send the player moving. Otherwise guide them to the nearest rescue.
+export function aim({ bricks, ball, speed, freePlay, returnsSinceCrystal }: Board) {
+  const offset = freePlay > 0 ? (ball.x < width / 2 ? 1 : -1) * (115 + 45 * (returnsSinceCrystal % 3)) : 0;
   let dx = 0, dy = -1, best = Infinity;
   for (const b of bricks) {
-    if (!b.alive || !b.crystal) continue;
+    if (!b.alive || b.crystal !== (freePlay === 0)) continue;
     const x = b.x + b.w / 2 - ball.x, y = b.y + b.h / 2 - ball.y;
-    const distance = Math.hypot(x, y);
+    const distance = Math.hypot(x - offset, y);
     if (distance < best && distance > 0) {
       best = distance;
       dx = x;
@@ -338,7 +343,7 @@ function rebound(board: Board) {
   const offset = clamp((ball.x - paddle.x) / (paddle.w / 2), -1, 1);
   // Center catches reward accuracy. Help on every third return prevents long rallies.
   board.returnsSinceCrystal++;
-  if (Math.abs(offset) <= 0.32 || board.returnsSinceCrystal % 3 === 0) {
+  if (Math.abs(offset) <= 0.32 || (!board.freePlay && board.returnsSinceCrystal % 3 === 0)) {
     Object.assign(ball, aim(board));
   } else {
     const angle = offset * Math.PI / 3;
@@ -361,11 +366,28 @@ function burst(board: Board, source: Brick) {
   }
 }
 
-export function step(board: Board, seconds: number): Brick | "bounce" | "miss" | null {
+export function step(board: Board, seconds: number, activeSeconds = seconds) {
   if (board.blast.length) board.blast = [];
   if (board.docked || seconds <= 0) return null;
+  if (!board.freePlay) return moveBall(board, seconds);
+
+  // Only rebuild a cleared wall once the comet is safely below it.
+  if (board.ball.y > wallBottom + board.ball.r && !board.bricks.some(b => b.alive && !b.crystal)) {
+    for (const b of board.bricks) if (!b.crystal) b.alive = true;
+  }
+  // Count active time independently of the ball speed. Keep the full final
+  // frame protected even when it ends on a brick hit or a missed catch.
+  const remaining = Math.max(0, board.freePlay - clamp(activeSeconds, 0, 0.15));
+  const hit = moveBall(board, seconds, remaining === 0);
+  board.freePlay = remaining;
+  return hit;
+}
+
+function moveBall(board: Board, seconds: number, expiring = false): Brick | "bounce" | "save" | "miss" | null {
   const { ball, paddle, bricks, height } = board;
   const r = ball.r, catchY = paddle.y - paddle.h / 2 - r;
+  // Save a drop already past the paddle when protection ends.
+  const netY = expiring ? catchY : height - 20;
   // Limit catch-up after a hidden tab and subdivide slow frames to avoid tunneling.
   const elapsed = Math.min(seconds, 0.15);
   const count = Math.ceil(elapsed * board.speed / (r / 3));
@@ -390,10 +412,11 @@ export function step(board: Board, seconds: number): Brick | "bounce" | "miss" |
       rebound(board);
       bounced = true;
     }
-    if (board.shield && ball.vy > 0 && ball.y >= height - 20) {
-      board.shield = false;
-      ball.y = height - 20;
+    if ((board.freePlay || board.shield) && ball.vy > 0 && ball.y >= netY) {
+      ball.y = Math.min(ball.y, height - 20);
       Object.assign(ball, aim(board));
+      if (board.freePlay) return "save";
+      board.shield = false;
       return "bounce";
     }
     if (ball.y > height + r) {
@@ -401,12 +424,12 @@ export function step(board: Board, seconds: number): Brick | "bounce" | "miss" |
       return "miss";
     }
     for (const b of bricks) {
-      if (!b.alive) continue;
+      if (!b.alive || (board.freePlay && b.crystal)) continue;
       const dx = ball.x - clamp(ball.x, b.x, b.x + b.w);
       const dy = ball.y - clamp(ball.y, b.y, b.y + b.h);
       if (dx * dx + dy * dy > r * r) continue;
       // Adjacent corners can overlap a ball. Ignore contacts it's already leaving.
-      if (dx * ball.vx + dy * ball.vy > 0) continue;
+      if ((dx === 0 && dy === 0) || dx * ball.vx + dy * ball.vy > 0) continue;
       b.alive = false;
       if (b.burst || b.crystal) burst(board, b);
       if (b.crystal) board.returnsSinceCrystal = 0;

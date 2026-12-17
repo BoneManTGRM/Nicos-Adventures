@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aim, createBoard, dock, movePaddle, resizeBoard, serve, step } from "./physics";
+import { aim, createBoard, dock, movePaddle, playSeconds, resizeBoard, serve, step } from "./physics";
 
 describe("Comet brick breaker", () => {
   it("keeps a docked ball on the paddle, including when a power-up widens it", () => {
@@ -105,6 +105,63 @@ describe("Comet brick breaker", () => {
     expect(step(board,0.15)).toBe("miss");
   });
 
+  it.each([0.72, 1, 1.24])("counts only active time and phases through cages at pace %s", pace => {
+    const board = createBoard(1);
+    const pod = board.bricks.find(b => b.crystal && b.x + b.w / 2 === 270)!;
+    board.freePlay = playSeconds;
+    step(board, 0.05);
+    expect(board.freePlay).toBe(45);
+    serve(board);
+    const approach = {x:270, y:pod.y + pod.h + board.ball.r + 1, vx:0, vy:-board.speed};
+    Object.assign(board.ball, approach);
+    expect(step(board, 0.05 * pace, 0.05)).toBeNull();
+    expect(board.freePlay).toBeCloseTo(44.95);
+    expect(pod.alive).toBe(true);
+    board.freePlay = 0.05;
+    Object.assign(board.ball, approach);
+    expect(step(board, 0.05 * pace, 0.05)).toBeNull();
+    expect(board.freePlay).toBe(0);
+    expect(pod.alive).toBe(true);
+    Object.assign(board.ball, approach);
+    expect(step(board, 0.05 * pace, 0.05)).toBe(pod);
+  });
+
+  it("saves drops through the last protected frame and keeps the earned shield for later", () => {
+    const board = createBoard(1);
+    board.freePlay = 0.1;
+    board.shield = true;
+    serve(board);
+    const drop = {x:12, y:476, vx:0, vy:board.speed};
+    Object.assign(board.ball, drop);
+    expect(step(board, 0.05)).toBe("save");
+    expect(board.ball.vy).toBeLessThan(0);
+    expect(board.freePlay).toBeCloseTo(0.05);
+    Object.assign(board.ball, {...drop, y:464});
+    expect(step(board, 0.05)).toBe("save");
+    expect(board.freePlay).toBe(0);
+    expect(board.shield).toBe(true);
+    Object.assign(board.ball, drop);
+    expect(step(board, 0.05)).toBe("bounce");
+    expect(board.shield).toBe(false);
+  });
+
+  it.each([playSeconds, Infinity])("refills only regular bricks when clear of the wall during %s seconds of play", duration => {
+    const board = createBoard(1);
+    board.freePlay = duration;
+    serve(board);
+    const pods = board.bricks.filter(b => b.crystal);
+    for (const b of board.bricks) b.alive = duration !== Infinity && b.crystal && b !== pods[0];
+    const remaining = pods.filter(b => b.alive);
+    Object.assign(board.ball, {x:270, y:120, vx:0, vy:board.speed});
+    step(board, 0.05);
+    expect(board.bricks.filter(b => b.alive)).toEqual(remaining);
+    board.ball.y = 200;
+    step(board, 0.05);
+    expect(board.bricks.every(b => b.crystal || b.alive)).toBe(true);
+    expect(pods.filter(b => b.alive)).toEqual(remaining);
+    if (duration === Infinity) expect(board.freePlay).toBe(Infinity);
+  });
+
   it("uses pierce only for direct non-crystal hits, then restores normal rebounds", () => {
     const board=createBoard(1);
     board.pierce=2;
@@ -173,16 +230,25 @@ describe("Comet brick breaker", () => {
     expect(patterns.size).toBe(24);
   });
 
-  it.each([30,60,120])("clears every formation on short and tall fields by tracking the ball at %i fps", fps => {
+  it.each([30,60,120])("plays between rescues and clears every short and tall field at %i fps", fps => {
     for (const height of [500,680]) for (let level = 1; level <= 24; level++) {
       const board = createBoard(level,height);
       serve(board);
-      let crystals = 0;
-      for (let frame = 0; frame < fps * 40 && crystals < 3; frame++) {
+      let crystals = 0, previous = 0, hits = 0;
+      for (let frame = 0; frame < fps * (2 * playSeconds + 40) && crystals < 3; frame++) {
         movePaddle(board, board.ball.x);
         const hit = step(board, 1 / fps);
-        if (hit === "miss") throw new Error("Missed catch on level "+level);
-        if (hit && hit !== "bounce" && hit.crystal) crystals++;
+        if (hit === "miss" || hit === "save") throw new Error("Missed catch on level "+level);
+        if (!hit || hit === "bounce") continue;
+        if (!hit.crystal) { hits++; continue; }
+        if (crystals) {
+          expect(frame - previous).toBeGreaterThanOrEqual(fps * playSeconds);
+          expect(hits).toBeGreaterThan(0);
+        }
+        previous = frame;
+        hits = 0;
+        crystals++;
+        board.freePlay = playSeconds;
       }
       expect(crystals, "level "+level).toBe(3);
       expect(board.bricks.some(b => b.alive && b.crystal)).toBe(false);
