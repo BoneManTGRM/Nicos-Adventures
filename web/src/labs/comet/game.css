@@ -397,6 +397,10 @@ main {
 #pickup.right:not([hidden]) { left:auto; right:1.5cqw }
 #rally span { display:inline-flex; vertical-align:middle; gap:.4cqw; padding:.3cqw .8cqw; align-items:center; background:#0a0a29b5; border-radius:2cqw }
 #rally span+span { margin-left:1cqw }
+#rally .math-count {
+  color:#241344; background:#ffeb88; padding:.5cqw 1.7cqw;
+  font-size:max(2.85cqw,13px); font-variant-numeric:tabular-nums;
+}
 footer { height:var(--bar); display:flex; gap:8px; align-items:center; justify-content:center }
 footer button { width:min(28cqw,165px); font-size:clamp(13px,3.55cqw,17px); padding:0 1cqw }
 #practice { width:min(34cqw,190px); position:relative }
