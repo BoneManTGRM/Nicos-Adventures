@@ -12,8 +12,9 @@ export interface Board {
   speed: number;
   docked: boolean;
   returnsSinceCrystal: number;
-  /** Active safety-net time. Unlimited while a rescue is waiting or the level is won. */
+  /** Active safety-net time. Unlimited only once all three friends are rescued. */
   freePlay: number;
+  rescuePending: boolean;
   shield: boolean;
   pierce: number;
   /** Extra bricks cleared by this step, excluding its direct hit. */
@@ -280,7 +281,7 @@ export function createBoard(level: number, height = 500): Board {
     bricks, height, speed: 270 + index * 4, docked: true, returnsSinceCrystal: 0,
     paddle: { x: width / 2, y: height - 37, w: 100 - Math.round(index * 20 / (layouts.length - 1)), h: 12 },
     ball: { x: width / 2, y: 0, vx: 0, vy: 0, r: 8 },
-    freePlay: 0, shield: false, pierce: 0, blast: [],
+    freePlay: 0, rescuePending: false, shield: false, pierce: 0, blast: [],
   };
   dock(board);
   return board;
@@ -315,11 +316,12 @@ export function movePaddle(board: Board, x: number) {
 
 // In free play, aim across the field at a live brick so centered catches
 // still send the player moving. Otherwise guide them to the nearest rescue.
-export function aim({ bricks, ball, speed, freePlay, returnsSinceCrystal }: Board) {
+export function aim({ bricks, ball, speed, freePlay, rescuePending, returnsSinceCrystal }: Board) {
+  const huntCage = freePlay === 0 && !rescuePending;
   const offset = freePlay > 0 ? (ball.x < width / 2 ? 1 : -1) * (115 + 45 * (returnsSinceCrystal % 3)) : 0;
   let dx = 0, dy = -1, best = Infinity;
   for (const b of bricks) {
-    if (!b.alive || b.crystal !== (freePlay === 0)) continue;
+    if (!b.alive || b.crystal !== huntCage) continue;
     const x = b.x + b.w / 2 - ball.x, y = b.y + b.h / 2 - ball.y;
     const distance = Math.hypot(x - offset, y);
     if (distance < best && distance > 0) {
@@ -341,6 +343,7 @@ export function serve(board: Board) {
 // Give big power-ups fresh targets if a previous rally nearly cleared the
 // wall. Relaunch from the paddle so bricks never appear around the ball.
 export function beginFreePlay(board: Board, endless: boolean) {
+  board.rescuePending = false;
   board.freePlay = endless ? Infinity : playSeconds;
   const ordinary = board.bricks.filter(b => !b.crystal);
   if (!endless && ordinary.filter(b => b.alive).length >= ordinary.length / 3) return;
@@ -380,12 +383,12 @@ function burst(board: Board, source: Brick) {
 export function step(board: Board, seconds: number, activeSeconds = seconds) {
   if (board.blast.length) board.blast = [];
   if (board.docked || seconds <= 0) return null;
-  if (!board.freePlay) return moveBall(board, seconds);
-
-  // Only rebuild a cleared wall once the comet is safely below it.
-  if (board.ball.y > wallBottom + board.ball.r && !board.bricks.some(b => b.alive && !b.crystal)) {
+  // A waiting question locks other cages, but does not activate the floor.
+  // Refill ordinary bricks after a cleared wall only from below the wall.
+  if ((board.freePlay || board.rescuePending) && board.ball.y > wallBottom + board.ball.r && !board.bricks.some(b => b.alive && !b.crystal)) {
     for (const b of board.bricks) if (!b.crystal) b.alive = true;
   }
+  if (!board.freePlay) return moveBall(board, seconds);
   // Count active time independently of the ball speed. Keep the full final
   // frame protected even when it ends on a brick hit or a missed catch.
   const remaining = Math.max(0, board.freePlay - clamp(activeSeconds, 0, 0.15));
@@ -435,7 +438,7 @@ function moveBall(board: Board, seconds: number, expiring = false): Brick | "bou
       return "miss";
     }
     for (const b of bricks) {
-      if (!b.alive || (board.freePlay && b.crystal)) continue;
+      if (!b.alive || ((board.freePlay || board.rescuePending) && b.crystal)) continue;
       const dx = ball.x - clamp(ball.x, b.x, b.x + b.w);
       const dy = ball.y - clamp(ball.y, b.y, b.y + b.h);
       if (dx * dx + dy * dy > r * r) continue;

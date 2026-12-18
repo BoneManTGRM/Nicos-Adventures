@@ -511,3 +511,8 @@ footer button[aria-pressed=true] svg { color:inherit }
   .stage-grid { gap:3.9cqw 2.7cqw }
   .readout button { min-height:10cqw }
 }
+
+/* Keep the math entry prominent without covering the paddle or playfield. */
+#rescue{min-width:48px;min-height:36px;padding-inline:clamp(8px,2cqw,15px)}
+#rescue[data-ready]:not([hidden]){box-shadow:0 2px #b55a12,0 0 12px #ffca53b0}
+#rescue:focus-visible{outline:3px solid #eaffff;outline-offset:2px}

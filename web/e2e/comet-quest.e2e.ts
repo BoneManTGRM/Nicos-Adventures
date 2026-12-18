@@ -23,6 +23,14 @@ test("Only the player opens Pause during a rally", async ({page,hasTouch}, info)
   await press("#launch");
   await page.clock.runFor(2000);
   await expect(page.locator("#rescue")).toBeVisible();
+  // Earn an actual safety net so deliberately idle input cannot end the
+  // game mid-test. The visible Pause panel still needs a player action.
+  await press("#rescue");
+  const number=Number((await page.locator(".quiz h2").innerText()).match(/\d+/)![0]);
+  await press('[data-answer="'+(number+1)+'"]');
+  await press("#continue");
+  await page.clock.runFor(1100);
+  await expect(page.locator("#playtime")).toBeVisible();
   const opening=await score.innerText();
   for (let i=0;i<3;i++) {
     await press("#board");
@@ -76,7 +84,7 @@ test("Comet Quest launches from Math, coaches a missed answer and returns in the
   await page.locator("#launch").press("Enter");
   const prompt = page.locator(".quiz h2");
   const rescue=page.locator("#rescue");
-  await expect(rescue).toHaveText(es?"Rescatar":"Rescue");
+  await expect(rescue).toHaveText(es?"Mate":"Math");
   await expect(page.locator("#finish")).toBeHidden();
   const firstHit=await page.locator("#score").innerText();
   // The paddle and bricks remain in play even with a rescue waiting.
@@ -198,4 +206,40 @@ test("A power can be chosen from the full collection and carried through a pause
   await expect(page.locator("#rally")).toBeVisible();
   await expect(page.locator("#clock")).toHaveText("1:30");
   expect(await page.pageErrors()).toEqual([]);
+});
+
+test("Math opens once after active play and is always easy to find before a rescue", async ({page,hasTouch},info)=>{
+ const es=info.project.metadata.language==="es-MX";
+ const now=Date.now();
+ await page.clock.install({time:now});
+ await page.clock.pauseAt(now+1000);
+ await page.goto("/games/comet-quest/?lang="+(es?"es-MX":"en"));
+ const press=async (selector:string)=>{
+   const button=page.locator(selector);
+   if(hasTouch)await button.tap();
+   else await button.click();
+ };
+ const question=page.locator(".quiz h2");
+ await press("#launch");
+ await expect(page.locator("#rescue")).toHaveText(es?"Mate":"Math");
+ await page.clock.runFor(7000);
+ await expect(question).toHaveCount(0);
+ await press("#pause");
+ await page.clock.runFor(30000);
+ await expect(question).toHaveCount(0);
+ await press("#close");
+ await page.clock.runFor(18000);
+ await expect(question).toBeVisible();
+ const text=await question.innerText();
+ await press("#playOn");
+ await page.clock.runFor(900);
+ await expect(question).toHaveCount(0);
+ await press("#rescue");
+ await expect(question).toHaveText(text);
+ const number=Number(text.match(/\d+/)![0]);
+ await expect(page.locator(".choice")).toHaveCount(4);
+ await press('[data-answer="'+(number+1)+'"]');
+ await expect(page.locator("#gems svg:not(.dim)")).toHaveCount(1);
+ await expect(page.locator(".reward")).toContainText(es?"90 segundos":"90 seconds");
+ expect(await page.pageErrors()).toEqual([]);
 });
