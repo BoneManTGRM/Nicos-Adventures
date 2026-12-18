@@ -34,6 +34,8 @@ let powers=createPowers(), badgeDelay=0;
 let pod:Brick|undefined;
 let lives=3, gems=0, stars=0, score=0, delay=0, combo=0, maxCombo=0;
 let saved=true, newPal=false, newCrown=false;
+const mathGraceSeconds=22;
+let mathElapsed=0, mathOffered=false;
 let arcade:Challenge;
 let drill:Challenge[]=[], position=0, drillStars=0;
 const seen=new Set<string>();
@@ -61,6 +63,8 @@ function start(n:number) {
   powers=createPowers();
   stages=levelPage(level);
   pod=undefined;
+  mathElapsed=0;
+  mathOffered=false;
   paint.reset();
   render();
 }
@@ -89,11 +93,25 @@ function queueRescue(hit:Brick) {
   arcade=uniquePuzzle(level,gems,seen);
   board.freePlay=Infinity;
   playClock();
-  say(t("Rescue ready! Press R or tap Rescue when you want to solve it.",
-    "¡Rescate listo! Pulsa R o toca Rescatar cuando quieras resolverlo."));
+  say(t("Math rescue ready. Tap Math to play now.",
+    "Rescate matemático listo. Toca Mate para jugar ahora."));
+}
+
+function mathAvailable() {
+  return gems<3 && (Boolean(pod) || board.freePlay===0);
 }
 function ask() {
-  if (!pod || panel || phase!=="flying") return;
+  if (panel || phase!=="flying" || !mathAvailable()) return;
+  if (!pod) {
+    // If the ball hasn't reached a cage, let the player reach one through math.
+    // Reserve exactly one remaining friend; don't award brick-hit points.
+    const cage=board.bricks.find(b=>b.crystal && b.alive);
+    if (!cage) return;
+    cage.alive=false;
+    board.returnsSinceCrystal=0;
+    queueRescue(cage);
+  }
+  mathOffered=true;
   phase="quiz";
   render();
 }
@@ -170,6 +188,8 @@ function advance(power?:Power) {
     if (position===drill.length) panel="recap";
   } else {
     beginFreePlay(board,gems===3);
+    mathElapsed=0;
+    mathOffered=false;
     powers.wait=0;
     if (gems===3) activate("twins");
     else if (independent(c)) activate(power??suggestions(available(board,lives),level,gems)[0]);
@@ -212,10 +232,13 @@ function heading(text:string) {
 function say(text:string) { get("notice").textContent=text; }
 
 function playClock() {
-  const playing=!panel && (phase==="flying" || phase==="resume") && board.freePlay>0;
+  const rallying=!panel && (phase==="flying" || phase==="resume");
+  const playing=rallying && board.freePlay>0;
+  const canAsk=!panel && phase==="flying" && mathAvailable();
   const endless=board.freePlay===Infinity;
-  get("skill").hidden=playing;
-  get("rescue").hidden=!playing || !pod;
+  get("skill").hidden=playing || canAsk;
+  get("rescue").hidden=!canAsk;
+  get("rescue").toggleAttribute("data-ready",Boolean(pod));
   get("finish").hidden=!playing || gems!==3;
   get("playtime").hidden=!playing || endless;
   if (playing && !endless) {
@@ -363,8 +386,8 @@ function resultContent() {
 function ready() {
   return heading(t("Break bricks and rescue 3 friends!","¡Rompe bloques y rescata a 3 amigos!"))+
     button("launch",icon("play")+t("Launch","Lanzar"))+
-    '<p>'+t("Drag or use ← →. Tap Rescue when you’re ready for math.",
-      "Arrastra o usa ← →. Toca Rescatar para resolver un reto.")+'</p>';
+    '<p>'+t("Drag or use ← →. Tap Math anytime before a rescue, or keep playing until a question appears.",
+      "Arrastra o usa ← →. Toca Mate para iniciar un rescate o sigue jugando hasta que aparezca una pregunta.")+'</p>';
 }
 function render(focus=true) {
   const lang=es?"es-MX":"en";
@@ -388,8 +411,8 @@ function render(focus=true) {
   get("skill").textContent=t("Level ","Nivel ")+level;
   label("skill",get("skill").textContent+" · "+world()[es?"es":"en"]+" · "+topics[level-1][es?"es":"en"]);
   get("playLabel").textContent=t("Free play","Juego libre");
-  get("rescue").textContent=t("Rescue","Rescatar");
-  label("rescue",t("Rescue a friend (R)","Rescatar a un amigo (R)"));
+  get("rescue").textContent=t("Math","Mate");
+  label("rescue",t("Open a math rescue (R)","Abrir un rescate matemático (R)"));
   get("finish").textContent=t("Finish","Terminar");
   label("finish",t("Finish level","Terminar nivel"));
   playClock();
@@ -550,6 +573,12 @@ function tick(dt:number) {
   const direction=Number(keys.has("ArrowRight"))-Number(keys.has("ArrowLeft"));
   if (direction) movePaddle(board,board.paddle.x+direction*445*dt);
   if (phase!=="flying") return;
+  // Open once per rescue after actual play, not on a bounce, miss, pause, or
+  // background tab. Deferring a question keeps it available without nagging.
+  if (!mathOffered && mathAvailable()) {
+    mathElapsed+=dt;
+    if (mathElapsed>=mathGraceSeconds) { ask(); return; }
+  }
   const hadShield=board.shield;
   const remaining=Math.ceil(board.freePlay);
   const caught=moveDrop(powers,board,dt);
