@@ -23,6 +23,14 @@ test("Only the player opens Pause during a rally", async ({page,hasTouch}, info)
   await press("#launch");
   await page.clock.runFor(2000);
   await expect(page.locator("#rescue")).toBeVisible();
+  // Earn an actual safety net so deliberately idle input cannot end the
+  // game mid-test. The visible Pause panel still needs a player action.
+  await press("#rescue");
+  const number=Number((await page.locator(".quiz h2").innerText()).match(/\d+/)![0]);
+  await press('[data-answer="'+(number+1)+'"]');
+  await press("#continue");
+  await page.clock.runFor(1100);
+  await expect(page.locator("#playtime")).toBeVisible();
   const opening=await score.innerText();
   for (let i=0;i<3;i++) {
     await press("#board");
@@ -224,7 +232,7 @@ test("Math opens once after active play and is always easy to find before a resc
  await expect(question).toBeVisible();
  const text=await question.innerText();
  await press("#playOn");
- await page.clock.runFor(26000);
+ await page.clock.runFor(900);
  await expect(question).toHaveCount(0);
  await press("#rescue");
  await expect(question).toHaveText(text);

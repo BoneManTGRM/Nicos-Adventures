@@ -35,7 +35,7 @@ let pod:Brick|undefined;
 let lives=3, gems=0, stars=0, score=0, delay=0, combo=0, maxCombo=0;
 let saved=true, newPal=false, newCrown=false;
 const mathGraceSeconds=22;
-let mathElapsed=0, mathOffered=false;
+let mathElapsed=0, mathOffered=false, openingMercy=true;
 let arcade:Challenge;
 let drill:Challenge[]=[], position=0, drillStars=0;
 const seen=new Set<string>();
@@ -65,6 +65,7 @@ function start(n:number) {
   pod=undefined;
   mathElapsed=0;
   mathOffered=false;
+  openingMercy=true;
   paint.reset();
   render();
 }
@@ -91,7 +92,7 @@ function showPanel(next:Panel) {
 function queueRescue(hit:Brick) {
   pod=hit;
   arcade=uniquePuzzle(level,gems,seen);
-  board.freePlay=Infinity;
+  board.rescuePending=true;
   playClock();
   say(t("Math rescue ready. Tap Math to play now.",
     "Rescate matemático listo. Toca Mate para jugar ahora."));
@@ -159,6 +160,7 @@ function answer(n:number) {
     gems++;
     if (pod) paint.rescue(pod);
     pod=undefined;
+    openingMercy=false;
     board.freePlay=0;
     score+=first?250:100;
     if (first) stars++;
@@ -386,8 +388,8 @@ function resultContent() {
 function ready() {
   return heading(t("Break bricks and rescue 3 friends!","¡Rompe bloques y rescata a 3 amigos!"))+
     button("launch",icon("play")+t("Launch","Lanzar"))+
-    '<p>'+t("Drag or use ← →. Tap Math anytime before a rescue, or keep playing until a question appears.",
-      "Arrastra o usa ← →. Toca Mate para iniciar un rescate o sigue jugando hasta que aparezca una pregunta.")+'</p>';
+    '<p>'+t("Drag or use ← →. Tap Math or keep playing until a question appears. Answer to earn a safety net.",
+      "Arrastra o usa ← →. Toca Mate o sigue jugando hasta que aparezca una pregunta. Responde para ganar una red de seguridad.")+'</p>';
 }
 function render(focus=true) {
   const lang=es?"es-MX":"en";
@@ -605,8 +607,16 @@ function tick(dt:number) {
   }
   if (event==="miss") {
     combo=0;
-    // No first-shot penalty. Later, serve the next ball without a modal.
-    if (gems) lives--;
+    // Make the math reachable even in a short first rally. This offers one
+    // question, not an invisible floor or an endlessly repeatable save.
+    if (lives===1 && !mathOffered && mathAvailable()) {
+      serve(board);
+      ask();
+      return;
+    }
+    // One forgiving opening miss. A queued question is not a safety net.
+    if (!openingMercy) lives--;
+    openingMercy=false;
     if (lives) {
       serve(board);
       sound(330,440);

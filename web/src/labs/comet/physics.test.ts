@@ -272,3 +272,23 @@ describe("Comet brick breaker", () => {
     }
   });
 });
+
+it("locks extra cages without a safety net until the queued math question is solved",()=>{
+  const board=createBoard(4);
+  serve(board);
+  const remaining=board.bricks.find(b=>b.crystal && b.alive)!;
+  board.rescuePending=true;
+  for (const b of board.bricks) if (!b.crystal) b.alive=false;
+  Object.assign(board.ball,{x:remaining.x+remaining.w/2,y:remaining.y+remaining.h+board.ball.r+1,vx:0,vy:-board.speed});
+  expect(step(board,1/60)).toBeNull();
+  expect(remaining.alive).toBe(true);
+  expect(board.freePlay).toBe(0);
+  Object.assign(board.ball,{x:20,y:board.height-10,vx:0,vy:board.speed});
+  expect(step(board,0.12)).toBe("miss");
+  beginFreePlay(board,false);
+  expect(board.rescuePending).toBe(false);
+  expect(board.freePlay).toBe(90);
+  serve(board);
+  Object.assign(board.ball,{x:20,y:board.height-10,vx:0,vy:board.speed});
+  expect(step(board,0.12)).toBe("save");
+});
