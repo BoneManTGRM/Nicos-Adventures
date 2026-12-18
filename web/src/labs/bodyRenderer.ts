@@ -82,6 +82,9 @@ export function bodyRenderer(ctx:CanvasRenderingContext2D,layer:Layer,surface=ma
    px.fill(0);
    for (const m of items){
      const {xyz,normal,triangles,rgb,key,id}=m;
+     // Broad velvet reflections for tissue, a drier finish for bone.
+     const diffuse=m.key==="support"?.025:layer==="bones"?.075:.14;
+     const polish=m.key==="support"?.09:layer==="bones"?.11:.22;
      const selectedPart=pick+1===id && !quiz;
      if(view==="solo"&&!selectedPart)continue;
      const film=key==="skin";
@@ -105,8 +108,10 @@ export function bodyRenderer(ctx:CanvasRenderingContext2D,layer:Layer,surface=ma
        const spec=Math.max(0,-.272*nx+.358*py+.892*pz);
        const f=spec*spec*spec*spec;
        const fill=Math.max(0,.8*nx+.38*py-.43*pz);
-       screen[j+3]=film?rim:ll*(.39+.59*keyLight+.11*py+.15*fill);
-       screen[j+4]=.08*rim+.17*fill*fill+.20*f*f*f*f*f*f+(selectedPart?.018:0);
+       const skylight=(py+1)*.5;
+       const reflectedLight=fill*fill;
+       screen[j+3]=film?rim:ll*(.36+.55*keyLight+.15*skylight+.19*fill);
+       screen[j+4]=.075*rim+.10*reflectedLight+diffuse*f+polish*f*f*f*f+(selectedPart?.014:0);
      }
      for(let i=0;i<triangles.length;i+=3){
        const a=triangles[i]*5,b=triangles[i+1]*5,d=triangles[i+2]*5;
@@ -130,9 +135,9 @@ export function bodyRenderer(ctx:CanvasRenderingContext2D,layer:Layer,surface=ma
            const q=j*4,reflection=255*(t0*screen[a+4]+t1*screen[b+4]+t2*screen[d+4]);
            // Cool bounce light lifts the shadows without washing out warm tissue.
            const shade=Math.max(0,.91-l);
-           px[q]=l*rgb[0]+reflection*.92;
-           px[q+1]=l*rgb[1]+reflection+16*shade;
-           px[q+2]=l*rgb[2]+reflection*1.18+42*shade;
+           px[q]=l*rgb[0]+reflection*.98;
+           px[q+1]=l*rgb[1]+reflection*.91+10*shade;
+           px[q+2]=l*rgb[2]+reflection+23*shade;
            px[q+3]=255;
          }
        }
@@ -149,10 +154,10 @@ export function bodyRenderer(ctx:CanvasRenderingContext2D,layer:Layer,surface=ma
          px[q+1]+=k*(203-px[q+1]);
          px[q+2]+=k*(255-px[q+2]);
        } else {
-         px[q]=33+153*r;
-         px[q+1]=138+126*r;
-         px[q+2]=229+35*r;
-         px[q+3]=45+207*r;
+         px[q]=47+150*r;
+         px[q+1]=116+113*r;
+         px[q+2]=156+92*r;
+         px[q+3]=26+167*r;
        }
      }
    }

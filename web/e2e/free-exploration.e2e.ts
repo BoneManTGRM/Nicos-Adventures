@@ -160,3 +160,24 @@ test("Anatomy close-up and outline controls leave the rotatable quiz intact",asy
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
  expect(await page.pageErrors()).toEqual([]);
 });
+
+test("Body systems trace five bilingual pathways and open the matching 3D organ",async({page},info)=>{
+ const es=info.project.metadata.language==="es-MX";
+ await page.goto("/?play=nico-labs&lab=body&lang="+(es?"es-MX":"en"));
+ const section=page.locator("[data-body-systems]");
+ await expect(section.getByRole("heading",{level:3})).toHaveText(es?"Cómo funciona tu cuerpo":"How your body works");
+ await expect(section.locator("[data-body-path]")).toHaveCount(5);
+ for(const key of ["breathing","circulation","digestion","urinary","nervous"]){
+   await section.locator("[data-body-path="+key+"]").click();
+   await expect(section.locator("[aria-current=step]")).toHaveCount(1);
+   await expect(section.locator("ol button")).toHaveCount(4);
+   await section.locator("ol button").last().click();
+   await expect(section.locator("ol button").last()).toHaveAttribute("aria-current","step");
+ }
+ await section.locator("[data-body-path=urinary]").click();
+ await section.locator("[data-body-path-organ=kidneys]").click();
+ await expect(page.locator(".nb-stage")).toHaveAttribute("data-view","focus");
+ await expect(page.locator(".nb-fact h3")).toHaveText(es?"Riñones":"Kidneys");
+ await page.locator("[data-body-quiz]").click();
+ await expect(section).toHaveCount(0);
+});
