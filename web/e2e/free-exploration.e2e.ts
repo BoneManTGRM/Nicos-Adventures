@@ -140,3 +140,23 @@ test("Body Atlas searches across systems and opens an illustrated cell view",asy
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
  expect(await page.pageErrors()).toEqual([]);
 });
+
+test("Anatomy close-up and outline controls leave the rotatable quiz intact",async({page},info)=>{
+ const es=info.project.metadata.language==="es-MX";
+ await page.goto("/?play=nico-labs&lab=body&lang="+(es?"es-MX":"en"));
+ const scope=page.locator(".nl-body"), stage=scope.locator(".nb-stage");
+ await expect(stage).toHaveAttribute("data-cutaway","false");
+ await scope.locator("[data-body-silhouette]").click();
+ await expect(stage).toHaveAttribute("data-cutaway","true");
+ await scope.locator("[data-body-part=lungs]").click();
+ await scope.locator("[data-body-zoom-control]").click();
+ await expect(stage).toHaveAttribute("data-view","focus");
+ await scope.locator("[data-body-rotate=right]").click();
+ await expect(stage.locator("canvas")).toBeVisible();
+ await scope.locator("[data-body-quiz]").click();
+ await expect(stage).toHaveAttribute("data-view","full");
+ await expect(stage).toHaveAttribute("data-cutaway","false");
+ await expect(stage.locator("[data-body-part]")).toHaveCount(7);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ expect(await page.pageErrors()).toEqual([]);
+});

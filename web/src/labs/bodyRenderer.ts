@@ -2,7 +2,7 @@ import {makeBody} from "./bodyModel";
 import {atlas,type Layer} from "./bodyParts";
 
 export type View="full"|"focus"|"solo";
-export type Pose={view:View; yaw:number; tilt:number; selected:string; quiz:boolean};
+export type Pose={view:View; yaw:number; tilt:number; selected:string; quiz:boolean; glass?:boolean};
 type Point=[number,number,number];
 export function projectAt(x:number,y:number,z:number,yaw:number,tilt:number):Point {
  const dz=z*Math.cos(yaw)-x*Math.sin(yaw);
@@ -66,12 +66,12 @@ export function bodyRenderer(ctx:CanvasRenderingContext2D,layer:Layer,surface=ma
    }
  }
 
- function draw({view,yaw,tilt,selected,quiz}:Pose,time:number){
+ function draw({view,yaw,tilt,selected,quiz,glass:showGlass=true}:Pose,time:number){
    const pick=names.indexOf(selected),box=bounds[pick];
    const focus=atlas[layer][pick].point;
    const [cx,cy,cz]=view==="solo"?box.center:view==="focus"?focus:[0,5.12,0];
-   const scale=view==="full"?Math.min(height/11.1,width/9.65):
-     Math.min(width,height)/(view==="solo"?box.span*1.19:3.05);
+   const scale=view==="full"?Math.min(height/10.9,width/7.9):
+     Math.min(width,height)/(view==="solo"?box.span*1.14:2.9);
    const c=Math.cos(yaw),s=Math.sin(yaw),u=Math.cos(tilt),v=Math.sin(tilt);
    const breath=.5-.5*Math.cos(time*1.49);
    const phase=time*1.32%1;
@@ -85,12 +85,13 @@ export function bodyRenderer(ctx:CanvasRenderingContext2D,layer:Layer,surface=ma
      const selectedPart=pick+1===id && !quiz;
      if(view==="solo"&&!selectedPart)continue;
      const film=key==="skin";
+     if(film&&!showGlass)continue;
      const heart=key==="heart",inflating=key==="lungs";
      const move=heart?pulse:inflating?.052*breath:0;
      const xy=1+move;
      // The heart contracts around its center. The lungs expand downward.
      const ax=cx+move*(heart?.106:0),ay=cy+move*(heart?7.06:7.79),az=cz+move*(heart?.312:.08);
-     const ll=view==="solo"||quiz?1:selectedPart?1.08:.91;
+     const ll=view==="solo"||quiz?1:selectedPart?1.08:.96;
      for(let i=0,j=0;i<xyz.length;i+=3,j+=5){
        const x=xyz[i]*xy-ax,y=xyz[i+1]*xy-ay,z=xyz[i+2]*xy-az;
        const dz=z*c-x*s;
@@ -104,8 +105,8 @@ export function bodyRenderer(ctx:CanvasRenderingContext2D,layer:Layer,surface=ma
        const spec=Math.max(0,-.272*nx+.358*py+.892*pz);
        const f=spec*spec*spec*spec;
        const fill=Math.max(0,.8*nx+.38*py-.43*pz);
-       screen[j+3]=film?rim:ll*(.43+.56*keyLight+.1*py+.12*fill);
-       screen[j+4]=.09*rim+.18*fill*fill+.23*f*f*f*f*f*f+(selectedPart?.018:0);
+       screen[j+3]=film?rim:ll*(.39+.59*keyLight+.11*py+.15*fill);
+       screen[j+4]=.08*rim+.17*fill*fill+.20*f*f*f*f*f*f+(selectedPart?.018:0);
      }
      for(let i=0;i<triangles.length;i+=3){
        const a=triangles[i]*5,b=triangles[i+1]*5,d=triangles[i+2]*5;
@@ -138,7 +139,7 @@ export function bodyRenderer(ctx:CanvasRenderingContext2D,layer:Layer,surface=ma
      }
    }
    shade(scale,quiz||view==="solo"?-1:pick+1);
-   if(layer!=="bones"&&view!=="solo"){
+   if(showGlass&&layer!=="bones"&&view!=="solo"){
      for(let j=0;j<glass.length;j++){
        if(glass[j]<=depth[j])continue;
        const q=j*4,r=light[j];
@@ -151,7 +152,7 @@ export function bodyRenderer(ctx:CanvasRenderingContext2D,layer:Layer,surface=ma
          px[q]=33+153*r;
          px[q+1]=138+126*r;
          px[q+2]=229+35*r;
-         px[q+3]=66+246*r;
+         px[q+3]=45+207*r;
        }
      }
    }

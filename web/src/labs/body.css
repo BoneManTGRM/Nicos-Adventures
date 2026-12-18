@@ -110,3 +110,20 @@
 .nb-micro figcaption p{margin:0;font-size:.89rem}
 .nb-micro figcaption small{color:#b9e0dc;text-align:left}
 @container(min-width:650px){.nb-atlas-head{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center}}
+
+/* Give the body the screen height, not the label columns. */
+.nb-figure{aspect-ratio:42/61}
+.nl-body .nb-stage{
+  background:radial-gradient(ellipse at 50% 40%,#263b4a 0%,#101f2c 52%,#080f19 94%);
+  border-color:#426175
+}
+.nb-stage[data-view=focus] .nb-figure:before,.nb-stage[data-view=solo] .nb-figure:before{opacity:.3}
+.nb-stage button.nb-tag{max-width:23%;width:23%;background:#0d2032ed;border-color:#597e8e;color:#edfaff}
+.nb-stage button.nb-tag[aria-pressed=true]{background:#ffe38b;color:#25283c}
+.nb-inspect-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.nb-inspect-controls button{border-color:#9ab6bf;color:#164451;background:#f3fcfb;justify-content:center}
+.nb-detail{display:grid;justify-items:center}
+.nb-detail button[data-body-detail]{width:min(100%,230px);padding:7px;border-radius:16px}
+.nb-detail>p{width:100%;text-align:left;font-size:clamp(1.03rem,4.3cqw,1.27rem)}
+.nb-micro figcaption p{font-size:clamp(.96rem,3.7cqw,1.17rem)}
+@container(max-width:400px){.nb-stage button.nb-tag{font-size:clamp(.82rem,3.5cqw,1rem)}}
