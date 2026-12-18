@@ -116,3 +116,27 @@ test("workshop history, 3D layers, labels, close-ups and all seven clues",async(
  await page.locator(".nl-back").click();
  await expect(page.locator("#lab-body")).toBeFocused();
 });
+
+test("Body Atlas searches across systems and opens an illustrated cell view",async({page},info)=>{
+ const es=info.project.metadata.language==="es-MX";
+ await page.goto("/?play=nico-labs&lab=body&lang="+(es?"es-MX":"en"));
+ const scope=page.locator(".nl-body");
+ const search=scope.getByRole("searchbox");
+ await expect(scope.locator(".nb-atlas-head h2")).toHaveText(es?"Atlas del cuerpo humano":"Human Body Atlas");
+ await search.fill(es?"femur":"ribs");
+ await scope.locator("[data-body-search-result="+(es?"femur":"ribs")+"]").click();
+ await expect(scope.locator(".nb-stage")).toHaveAttribute("data-layer","bones");
+ await expect(scope.locator(".nb-stage")).toHaveAttribute("data-view","focus");
+ await scope.locator("[data-body-cells]").click();
+ await expect(scope.locator("[data-body-micro=bone]")).toBeVisible();
+ await search.fill(es?"corazon":"heart");
+ await scope.locator("[data-body-search-result=heart]").click();
+ await expect(scope.locator("[data-body-micro]")).toHaveCount(0);
+ await scope.locator("[data-body-cells]").click();
+ await expect(scope.getByRole("img",{name:es?"Célula del músculo cardiaco":"Heart muscle cell"})).toBeVisible();
+ await scope.locator("[data-body-quiz]").click();
+ await expect(search).toHaveCount(0);
+ await expect(scope.locator("[data-body-micro]")).toHaveCount(0);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ expect(await page.pageErrors()).toEqual([]);
+});

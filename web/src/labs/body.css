@@ -84,3 +84,29 @@
   .nb-detail{gap:9px}
   .nb-detail p{font-size:.95rem}
 }
+
+/* Atlas header and microscopes are layered over the existing accessible turntable. */
+.nb-atlas-head{display:grid;gap:14px;background:radial-gradient(ellipse at 82% -12%,#214754,transparent 62%),#102332;color:#e3f5f4;border:1px solid #3c626f;border-radius:20px;padding:clamp(14px,3cqw,26px);margin:0 auto 14px}
+.nb-atlas-head h2{margin:4px 0;font-size:clamp(1.5rem,5cqw,2.6rem);letter-spacing:-.045em;line-height:1.06}
+.nb-atlas-head span,.nb-atlas-head label{color:#9de9dc;font-size:.77rem;letter-spacing:.08em;text-transform:uppercase}
+.nb-atlas-head p{font-size:.94rem;font-weight:690;margin:8px 0 0;line-height:1.35}
+.nb-search{position:relative;display:grid;gap:6px;min-width:0;align-content:center;isolation:isolate;z-index:2}
+.nb-search input{width:100%;min-height:44px;border:1px solid #7aa7af;background:#091925;color:#f5ffff;border-radius:10px;padding:8px 10px;font:inherit;font-size:1rem}
+.nb-search input::placeholder{color:#b1c6cd}
+.nb-search input:focus-visible{outline:2px solid #9de9dc;outline-offset:2px}
+.nb-results{position:absolute;top:100%;width:100%;max-height:240px;overflow:auto;background:#132a3b;border:1px solid #7497a1;border-radius:10px;padding:4px}
+.nb-results button{width:100%;justify-content:space-between;border:0;border-radius:6px;background:#132a3b;color:#e3f5f4}
+.nb-results button:hover,.nb-results button:focus-visible{background:#244659}
+.nb-results small{color:#9de9dc;font-size:.79rem}
+.nb-results p{margin:8px}
+.nl-body .nb-stage{background:radial-gradient(ellipse at 50% 39%,#273b4c 0%,#172636 52%,#0b1721 94%)}
+.nl-body .nb-stage[data-layer=muscles]{background:radial-gradient(ellipse at 50% 39%,#433447,#242637 51%,#0e1b29 92%)}
+.nl-body .nb-stage[data-layer=bones]{background:radial-gradient(ellipse at 50% 42%,#2d4b54,#16313c 51%,#0d1c27 92%)}
+.nb-figure:before{opacity:.62}
+.nl-body .nb-micro-toggle{width:100%;margin-top:13px;background:#153848;color:#dffcf5;border:1px solid #28606a;justify-content:flex-start;padding-inline:12px}
+.nb-micro{margin:10px 0 0;overflow:hidden;background:#102332;color:#e5f8f3;border-radius:12px}
+.nb-micro svg{width:100%;height:auto}
+.nb-micro figcaption{display:grid;gap:5px;padding:10px 12px}
+.nb-micro figcaption p{margin:0;font-size:.89rem}
+.nb-micro figcaption small{color:#b9e0dc;text-align:left}
+@container(min-width:650px){.nb-atlas-head{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center}}
