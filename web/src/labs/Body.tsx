@@ -1,7 +1,8 @@
-import {useEffect,useLayoutEffect,useRef,useState,type PointerEvent} from "react";
+import {useEffect,useId,useLayoutEffect,useRef,useState,type PointerEvent} from "react";
 import {makeBody} from "./bodyModel";
 import {atlas,layers,type Layer} from "./bodyParts";
 import {bodyRenderer,projectAt,type View} from "./bodyRenderer";
+import {BodyCell,plateFor} from "./BodyCell";
 import "./body.css";
 
 const width=756,height=840;
@@ -20,16 +21,20 @@ const paths={
   find:"M20 10A8 8 0 1 1 4 10a8 8 0 1 1 16 0Zm-2 6 5 6M9 10h6M12 7v6",
   reset:"M3 4v6h6M4 10a8.5 8.5 0 1 1 1 7",
 };
+const normalizeSearch=(value:string)=>value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 function Icon({name}:{name:keyof typeof paths}){
   return <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" strokeWidth={name==="pause"?4:2.25}
     strokeLinejoin="round" strokeLinecap="round" aria-hidden="true" fill={name==="play"?"currentColor":"none"}><path d={paths[name]}/></svg>;
 }
 
 export default function Body({es}:{es:boolean}){
+ const inputId=useId();
  const lang=es?1:0,t=(en:string,es:string)=>lang?es:en;
  const [layer,setLayer]=useState<Layer>("organs");
  const [part,setPart]=useState(0);
  const [view,setView]=useState<View>("full");
+ const [query,setQuery]=useState("");
+ const [micro,setMicro]=useState(false);
  const [labels,setLabels]=useState(true);
  const [yaw,setYaw]=useState(0);
  const [tilt,setTilt]=useState(0);
@@ -51,6 +56,11 @@ export default function Body({es}:{es:boolean}){
  const data=atlas[layer],selected=data[part];
  const correct=question!==null&&attempt===order[question];
  const quiz=question!==null;
+ const plate=plateFor(layer,selected.key);
+ const lookup=normalizeSearch(query);
+ const matches=lookup?layers.flatMap(l=>atlas[l].flatMap((p,i)=>
+   p.name.some(n=>normalizeSearch(n).includes(lookup))
+   ?[{layer:l,index:i,part:p}]:[])):[];
  const asking=quiz&&!correct;
  const reverse=Math.cos(yaw)<0;
  const pose={view,yaw,tilt,selected:selected.key,quiz:asking};
@@ -107,7 +117,7 @@ export default function Body({es}:{es:boolean}){
 
  function changeSystem(next:Layer){
    if(next===layer)return;
-   setLayer(next);setPart(0);setYaw(0);setTilt(0);setView("full");setQuestion(quiz?0:null);setAttempt(null);setFinished(false);
+   setQuery("");setMicro(false);setLayer(next);setPart(0);setYaw(0);setTilt(0);setView("full");setQuestion(quiz?0:null);setAttempt(null);setFinished(false);
  }
  function pick(index:number){
    if(index<0||correct)return;
@@ -115,7 +125,7 @@ export default function Body({es}:{es:boolean}){
      setAttempt(index);
      if(index!==order[question!])return;
    }
-   setPart(index);
+   setMicro(false);setPart(index);
    setTilt(0);setYaw(data[index].reverse?Math.PI:0);
  }
  function nextQuestion(){
@@ -126,7 +136,7 @@ export default function Body({es}:{es:boolean}){
    setView("full");setAttempt(null);setYaw(0);setTilt(0);
  }
  function startQuiz(){
-   setLabels(true);setView("full");setQuestion(quiz?null:0);setAttempt(null);setYaw(0);setTilt(0);setFinished(false);
+   setQuery("");setMicro(false);setLabels(true);setView("full");setQuestion(quiz?null:0);setAttempt(null);setYaw(0);setTilt(0);setFinished(false);
  }
  function pointerDown(e:PointerEvent<HTMLCanvasElement>){
    if(!e.isPrimary||e.button!==0)return;
@@ -163,6 +173,23 @@ export default function Body({es}:{es:boolean}){
    view==="solo"?t("Drag to turn. Use the arrows below to switch parts.","Arrastra para girar. Usa las flechas de abajo para cambiar de parte."):
    t("Drag to turn. Tap a part to explore.","Arrastra para girar. Toca una parte para explorar.");
  return <div className="nl-body">
+   <header className="nb-atlas-head">
+     <div><span>{t("Nico Labs · Anatomy","Nico Labs · Anatomía")}</span>
+       <h2>{t("Human Body Atlas","Atlas del cuerpo humano")}</h2>
+       <p>{t("Explore the whole body, isolate a part, then look inside a cell.","Explora el cuerpo, aísla una parte y mira dentro de una célula.")}</p>
+     </div>
+     {!quiz&&<div className="nb-search">
+       <label htmlFor={inputId}>{t("Search anatomy","Busca una parte")}</label>
+       <input id={inputId} type="search" placeholder={t("Try: heart or ribs","Prueba: corazón o costillas")} value={query}
+         onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==="Escape")setQuery("");}}/>
+       {lookup&&<div className="nb-results" aria-label={t("Search results","Resultados de búsqueda")}>
+         {matches.length?matches.map(({layer:l,index:i,part:p})=><button type="button" key={l+p.key} data-body-search-result={p.key} onClick={()=>{
+           setLayer(l);setPart(i);setYaw(p.reverse?Math.PI:0);setTilt(0);setView("focus");setMicro(false);setQuery("");setFinished(false);
+           canvas.current?.focus({preventScroll:true});
+         }}>{p.name[lang]}<small>{names[l][lang]}</small></button>):<p role="status">{t("No matching parts.","No se encontraron partes.")}</p>}
+       </div>}
+     </div>}
+   </header>
    <div className="nb-layout">
      <div className="nb-interact">
        <div className="nb-toggle" role="group" aria-label={t("Body systems","Sistemas del cuerpo")}>
@@ -247,6 +274,9 @@ export default function Body({es}:{es:boolean}){
             </button>
             <p>{selected.fact[lang]}</p>
            </div>
+           {!quiz&&plate&&<button type="button" className="nb-micro-toggle" data-body-cells aria-expanded={micro}
+             onClick={()=>setMicro(!micro)}><Icon name="find"/>{micro?t("Close cell view","Cerrar vista celular"):t("Explore the cell scale","Explora a escala celular")}</button>}
+           {!quiz&&micro&&plate&&<BodyCell plate={plate} es={es}/>}
          </article>
        </>}
        {finished&&<p ref={progress} tabIndex={-1} role="status" className="nb-win">{t("You found all seven! Try another system.","¡Encontraste las siete partes! Explora otro sistema.")}</p>}
