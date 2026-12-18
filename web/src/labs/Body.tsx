@@ -3,6 +3,7 @@ import {makeBody} from "./bodyModel";
 import {atlas,layers,type Layer} from "./bodyParts";
 import {bodyRenderer,projectAt,type View} from "./bodyRenderer";
 import {BodyCell,plateFor} from "./BodyCell";
+import {BodySystems} from "./BodySystems";
 import "./body.css";
 
 const width=672,height=976;
@@ -294,6 +295,13 @@ export default function Body({es}:{es:boolean}){
          <Icon name="find"/>{quiz?t("Back to exploring","Volver a explorar"):t("Find it · 7 clues","Encuéntralo · 7 pistas")}
        </button>
        <small>{t("Simplified 3D model. Some parts are left out so you can see inside.","Modelo 3D simplificado. Se omiten algunas partes para que veas el interior.")}</small>
+       {!quiz&&<BodySystems es={es} onOrgan={(key)=>{
+         const index=atlas.organs.findIndex(item=>item.key===key);
+         if(index<0)return;
+         setLayer("organs");setPart(index);setView("focus");setQuery("");setMicro(false);
+         setYaw(atlas.organs[index].reverse?Math.PI:0);setTilt(0);setFinished(false);
+         canvas.current?.focus({preventScroll:true});canvas.current?.scrollIntoView({block:"center"});
+       }}/>}
        <details className="nb-sources">
         <summary>{t("About the model","Sobre el modelo")}</summary>
         <p>{t("Dotted lines point to parts on the far side. Tap a label to turn the model.","Las líneas punteadas indican partes del otro lado. Toca su nombre para girar el modelo.")}</p>
