@@ -15,8 +15,8 @@ const plates = {
   "A bone cell called an osteocyte lives inside hard bone. Its tiny extensions reach through channels.",
   "Una célula llamada osteocito vive dentro del hueso duro. Sus prolongaciones pasan por canales diminutos."],
  muscle: ["Skeletal muscle fiber","Fibra de músculo esquelético",
-  "A muscle fiber is a long cell with repeating bands. Those bands shorten together when the muscle contracts.",
-  "Una fibra muscular es una célula larga con bandas repetidas. Las bandas se acortan al contraerse el músculo."],
+  "A muscle fiber is a long cell. When it contracts, tiny filaments slide past each other, making the fiber shorter.",
+  "Una fibra muscular es una célula larga. Cuando se contrae, unos filamentos diminutos se deslizan unos sobre otros y la fibra se acorta."],
 } as const;
 
 type Plate = keyof typeof plates;

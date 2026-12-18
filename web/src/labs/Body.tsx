@@ -5,7 +5,7 @@ import {bodyRenderer,projectAt,type View} from "./bodyRenderer";
 import {BodyCell,plateFor} from "./BodyCell";
 import "./body.css";
 
-const width=756,height=840;
+const width=672,height=976;
 const order=[2,4,1,5,0,6,3];
 const viewIds=["full","focus","solo"] as const;
 const names={organs:["Organs","Órganos"],bones:["Bones","Huesos"],muscles:["Muscles","Músculos"]};
@@ -20,6 +20,7 @@ const paths={
   right:"M20 7v6h-6M20 13c0-6-16-8-16-1 0 4 5 6 11 5",
   find:"M20 10A8 8 0 1 1 4 10a8 8 0 1 1 16 0Zm-2 6 5 6M9 10h6M12 7v6",
   reset:"M3 4v6h6M4 10a8.5 8.5 0 1 1 1 7",
+  layers:"m12 3 9 5-9 5-9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5",
 };
 const normalizeSearch=(value:string)=>value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 function Icon({name}:{name:keyof typeof paths}){
@@ -35,6 +36,7 @@ export default function Body({es}:{es:boolean}){
  const [view,setView]=useState<View>("full");
  const [query,setQuery]=useState("");
  const [micro,setMicro]=useState(false);
+ const [glass,setGlass]=useState(true);
  const [labels,setLabels]=useState(true);
  const [yaw,setYaw]=useState(0);
  const [tilt,setTilt]=useState(0);
@@ -63,7 +65,7 @@ export default function Body({es}:{es:boolean}){
    ?[{layer:l,index:i,part:p}]:[])):[];
  const asking=quiz&&!correct;
  const reverse=Math.cos(yaw)<0;
- const pose={view,yaw,tilt,selected:selected.key,quiz:asking};
+ const pose={view,yaw,tilt,selected:selected.key,quiz:asking,glass:quiz||glass};
 
  useEffect(()=>{
    // Keep the next clue and the controls in reach for keyboard users and
@@ -89,7 +91,7 @@ export default function Body({es}:{es:boolean}){
  },[layer,part,asking]);
  useLayoutEffect(()=>{
    graphics.current?.draw(pose,clock.current);
- },[view,yaw,tilt,part,layer,asking]);
+ },[view,yaw,tilt,part,layer,asking,glass,quiz]);
  useEffect(()=>{
    const target=canvas.current;
    const observer=typeof IntersectionObserver!=="undefined"?new IntersectionObserver(([e])=>setOnScreen(e.isIntersecting)):null;
@@ -113,7 +115,7 @@ export default function Body({es}:{es:boolean}){
    }
    handle=requestAnimationFrame(tick);
    return ()=>cancelAnimationFrame(handle);
- },[playing,hidden,onScreen,view,yaw,tilt,part,layer,asking]);
+ },[playing,hidden,onScreen,view,yaw,tilt,part,layer,asking,glass,quiz]);
 
  function changeSystem(next:Layer){
    if(next===layer)return;
@@ -166,8 +168,8 @@ export default function Body({es}:{es:boolean}){
    const row=data[i];
    const [x,y,z]=row.point;
    const [dx,dy]=projectAt(x,y-5.12,z,yaw,tilt);
-   const scale=Math.min(600/11.1,540/9.65);
-   return [270+scale*dx,300-scale*dy];
+   const scale=Math.min(height/10.9,width/7.9);
+   return [270+(540/width)*scale*dx,300-(600/height)*scale*dy];
  }
  const explain=correct?t("Read about this part below.","Lee sobre esta parte abajo."):quiz?t("Pick the answer on the model.","Elige la respuesta en el modelo."):
    view==="solo"?t("Drag to turn. Use the arrows below to switch parts.","Arrastra para girar. Usa las flechas de abajo para cambiar de parte."):
@@ -204,7 +206,15 @@ export default function Body({es}:{es:boolean}){
            {question===order.length-1?t("Finish","Terminar"):t("Next","Sigue")} <Icon name="next"/>
          </button>}
        </div>}
-       <div className="nb-stage" data-view={view} data-layer={layer}>
+       {!quiz&&<div className="nb-inspect-controls">
+         <button type="button" data-body-zoom-control aria-pressed={view!=="full"} onClick={()=>{
+           setView(view==="full"?"focus":"full");
+           setTilt(0);setYaw(selected.reverse?Math.PI:0);
+         }}><Icon name={view==="full"?"find":"reset"}/>{view==="full"?t("Close up","Acercar"):t("Whole body","Cuerpo completo")}</button>
+         {layer==="organs"&&view!=="solo"&&<button type="button" data-body-silhouette aria-pressed={glass} onClick={()=>setGlass(!glass)}>
+           <Icon name="layers"/>{t("Body outline","Contorno del cuerpo")}</button>}
+       </div>}
+       <div className="nb-stage" data-view={view} data-layer={layer} data-cutaway={layer==="organs"&&view!=="solo"&&!quiz&&!glass}>
          <div className="nb-figure">
            <span className="nb-orientation">{Math.abs(Math.cos(yaw))<.36?t("Side","Perfil"):reverse?t("Back","Atrás"):t("Front","Frente")}</span>
            <canvas ref={canvas} width={width} height={height} tabIndex={0} aria-label={names[layer][lang]+". "+explain}
@@ -215,7 +225,7 @@ export default function Body({es}:{es:boolean}){
              }} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp}
              onLostPointerCapture={()=>{drag.current=null;}}/>
            {view==="full"&&(labels||quiz)&&<>
-            <svg className="nb-lines" aria-hidden="true" viewBox="0 0 540 600">
+            <svg className="nb-lines" aria-hidden="true" viewBox="0 0 540 600" preserveAspectRatio="none">
              {data.map((p,i)=>{
                const [x,y]=anchor(i),left=(p.side<0)!==reverse;
                const highlight=!asking&&part===i;
