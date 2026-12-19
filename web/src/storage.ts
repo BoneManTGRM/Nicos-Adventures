@@ -1,3 +1,4 @@
+import { normalizeJournal } from "./labs/expeditions/progress";
 import { normalizeLabProgress } from "./labs/labProgress";
 import { normalizeDailyMissions } from "./labs/dailyMissions";
 import { normalizeGames } from "./creativeGames/save";
@@ -527,6 +528,7 @@ function normalizeProfile(candidate: unknown): LocalProfile | null {
   const activePetId = pets.some((pet) => pet.id === value.activePetId) ? String(value.activePetId) : null;
   const labProgress = normalizeLabProgress(value.labProgress);
   const dailyMissions = normalizeDailyMissions(value.dailyMissions);
+  const expeditions = normalizeJournal(value.expeditions);
   const legacyDisplayedArtworkId = artwork.at(-1)?.id ?? null;
   const displayedArtworkId = artwork.some((item) => item.id === value.displayedArtworkId)
     ? String(value.displayedArtworkId)
@@ -564,6 +566,7 @@ function normalizeProfile(candidate: unknown): LocalProfile | null {
     lumaLagoon: normalizeLumaPet(value.lumaLagoon),
     ...(labProgress ? { labProgress } : {}),
     ...(dailyMissions ? { dailyMissions } : {}),
+    ...(expeditions ? { expeditions } : {}),
     ...(value.learningLab ? { learningLab: normalizeProgress(value.learningLab) } : {}),
     ...(value.creativeGames ? { creativeGames: normalizeGames(value.creativeGames) } : {}),
     nico: normalizeNico(value.nico),
