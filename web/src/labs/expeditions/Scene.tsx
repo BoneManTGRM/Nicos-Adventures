@@ -1,3 +1,26 @@
+import workshops from "../../assets/atlas/nl-xp-workshops.webp";
+const sets: Record<string, number> = {
+  lever: 1,
+  gear: 1,
+  pulley: 0,
+  circuit: 2,
+  grid: 3,
+  tower: 4,
+  heart: 5,
+  farm: 6,
+  water: 0,
+  forest: 7,
+  market: 8,
+  evidence: 1,
+  robot: 2,
+  classifier: 2,
+  motor: 2,
+  wind: 3,
+  savings: 8,
+  chance: 1,
+  recipe: 8,
+  selection: 7,
+};
 import { useId, useState } from "react";
 import { measure, type Model } from "./models";
 const dots = (n: number) => Array.from({ length: n }, (_, i) => i);
@@ -6,10 +29,16 @@ const mint = "#5bf5cf",
   blue = "#5caaff";
 export function Scene({ s, a, b }: { s: Model; a: number; b: number }) {
   const uid = useId();
+  const panel = sets[s.id];
   const v = measure(s, a, b),
     w = a * 12,
     h = Math.min(60, 8 * Math.sqrt(v)),
     r = 9 + b * 8;
+  const count = Math.max(
+    0,
+    Math.min(40, s.id === "evidence" ? a + b : s.id === "market" ? a : v),
+  );
+  const scale = count <= 5 ? 2 : count <= 8 ? 1.33 : 1;
   function wheel(x: number, n: number, speed: number) {
     return (
       <g transform={`translate(${x} 100)`}>
@@ -18,7 +47,12 @@ export function Scene({ s, a, b }: { s: Model; a: number; b: number }) {
             animation: `xp-spin ${speed}s linear infinite ${x === 120 ? "normal" : "reverse"}`,
           }}
         >
-          <circle r={n * 1.32} fill="#163e60" stroke={mint} strokeWidth="6" />
+          <circle
+            r={n * 1.32}
+            fill={`url(#${uid}glass)`}
+            stroke={`url(#${uid}metal)`}
+            strokeWidth="6"
+          />
           {dots(n).map((i) => (
             <rect
               key={i}
@@ -46,59 +80,188 @@ export function Scene({ s, a, b }: { s: Model; a: number; b: number }) {
     );
   }
   return (
-    <svg viewBox="0 0 380 200" className="xp-scene" aria-hidden="true">
+    <svg
+      viewBox="0 0 380 200"
+      className={
+        "xp-scene " +
+        (s.id === "bridge"
+          ? "atlas-canyon"
+          : s.id === "orbit"
+            ? "atlas-space"
+            : "")
+      }
+      aria-hidden="true"
+    >
       <defs>
+        <linearGradient id={uid + "stone"}>
+          <stop stopColor="#eadbc3" />
+          <stop offset=".56" stopColor="#aa9986" />
+          <stop offset=".6" stopColor="#6e6056" />
+          <stop offset="1" stopColor="#493f43" />
+        </linearGradient>
+        <linearGradient id={uid + "metal"} x2="0" y2="1">
+          <stop stopColor="#ffffca" />
+          <stop offset=".48" stopColor="#e29935" />
+          <stop offset="1" stopColor="#ffda6f" />
+        </linearGradient>
+        <linearGradient id={uid + "glass"} x1="0" y1="0" x2="1" y2="1">
+          <stop stopColor="#35628a" />
+          <stop offset=".55" stopColor="#18335d" />
+          <stop offset="1" stopColor="#046684" />
+        </linearGradient>
+        <radialGradient id={uid + "sun"}>
+          <stop stopColor="#ffffd7" />
+          <stop offset=".65" stopColor="#ffe66e" />
+          <stop offset="1" stopColor="#fa7715" />
+        </radialGradient>
+        <pattern
+          id={uid + "glasshouse"}
+          width="9"
+          height="12"
+          patternUnits="userSpaceOnUse"
+        >
+          <path d="M1 1h6v8H1Z" fill="#83effa" opacity=".8" />
+        </pattern>
         <pattern id={uid} width="20" height="20" patternUnits="userSpaceOnUse">
           <path d="M0 20V0H20" stroke="#6bcaee" opacity=".2" fill="none" />
         </pattern>
       </defs>
-      <rect width="380" height="200" fill={`url(#${uid})`} />
-      {s.id === "bridge" ? (
-        <>
-          <path d="M0 164 Q80 151 180 168T380 160V200H0Z" fill="#148ac1" />
-          {[-1, 1].map((i) => (
-            <rect
-              key={i}
-              x={180 + i * w}
-              y="69"
-              width="20"
-              height="115"
-              fill="#7aa9bf"
-            />
-          ))}
-          <path
-            d={`M${190 - w} 68 Q190 ${68 + h * 2} ${190 + w} 68`}
-            fill="none"
-            stroke={mint}
-            strokeWidth={b * 0.48}
-          />
-          <path
-            d="M190 10v34m-10-10 10 10 10-10"
-            stroke={gold}
-            strokeWidth="5"
-            fill="none"
+      {s.id !== "bridge" && s.id !== "orbit" && (
+        <g>
+          <image
+            href={workshops}
+            width="1200"
+            height="600"
+            x={-10 - (panel % 3) * 400}
+            y={-Math.floor(panel / 3) * 200}
+            preserveAspectRatio="none"
           />
           <rect
-            x="169"
-            y={46 + h - b * 0.24}
-            width="42"
-            height="22"
-            rx="4"
-            fill={gold}
+            width="380"
+            height="200"
+            fill="#061535"
+            opacity={
+              [
+                "evidence",
+                "robot",
+                "classifier",
+                "chance",
+                "selection",
+              ].includes(s.id)
+                ? 0.54
+                : 0.25
+            }
           />
+          <rect width="380" height="200" fill={`url(#${uid})`} />
+        </g>
+      )}
+      {s.id === "bridge" ? (
+        <>
+          <rect width="380" height="200" fill="#072340" opacity=".2" />
+          {[-1, 1].map((side) => (
+            <g key={side} transform={`translate(${190 + side * w} 68)`}>
+              <ellipse cy="111" rx="22" ry="6" fill="#083646" opacity=".7" />
+              <path
+                d="M-8 0H8L13 108H-13Z"
+                fill={`url(#${uid}stone)`}
+                stroke="#392c2b"
+              />
+              {dots(7).map((i) => (
+                <path
+                  key={i}
+                  d={`M${-8 - i * 0.6} ${i * 14 + 9}h${16 + i * 1.2}`}
+                  stroke="#544640"
+                  opacity=".65"
+                />
+              ))}
+              <rect
+                x="-17"
+                y="102"
+                width="34"
+                height="9"
+                rx="2"
+                fill={`url(#${uid}stone)`}
+                stroke="#433636"
+              />
+              <rect
+                x="-14"
+                y="0"
+                width="28"
+                height="9"
+                rx="2"
+                fill={`url(#${uid}stone)`}
+                stroke="#433636"
+              />
+            </g>
+          ))}
+          <path
+            d={`M${190 - w} 68H${190 + w}`}
+            stroke="#fff"
+            strokeDasharray="4 3"
+            strokeWidth="1.7"
+          />
+          {["#271b24", "#c64324", "#ff9b42"].map((color, i) => (
+            <path
+              key={color}
+              d={`M${190 - w} ${68 - i * b * 0.085} q${w} ${h * 2} ${w * 2} 0`}
+              stroke={color}
+              strokeWidth={[b * 0.48 + 3, b * 0.48, 2][i]}
+              fill="none"
+            />
+          ))}
+          <g transform={`translate(190 ${68 + h - b * 0.24})`}>
+            <path
+              d="M-18 0V-23H18V0Z"
+              fill="#ffbc48"
+              stroke="#402015"
+              strokeWidth="2"
+            />
+            <path
+              d="M-15 -20L15 -3M-15 -3L15 -20M-15 -21H15V-3H-15Z"
+              fill="none"
+              stroke="#a35928"
+              strokeWidth="3"
+            />
+            <path
+              d="M0 -57v21m-8 -7 8 8 8 -8"
+              stroke="#142c40"
+              strokeWidth="8"
+              fill="none"
+            />
+            <path
+              d="M0 -57v21m-8 -7 8 8 8 -8"
+              stroke={gold}
+              strokeWidth="4"
+              fill="none"
+            />
+          </g>
         </>
       ) : s.id === "lever" ? (
         <>
-          <path d="M180 95l-35 62h70Z" fill={blue} />
+          <path
+            d="M180 95l-35 62h70Z"
+            fill={`url(#${uid}metal)`}
+            stroke="#7e401b"
+            strokeWidth="3"
+          />
+          <circle cx="180" cy="132" r="8" fill="#733318" />
           <path
             d={`M${180 - 13 * a} 90H${180 + 13 * b}`}
             stroke={mint}
             strokeWidth="10"
           />
           <rect x={164 + 13 * b} y="53" width="32" height="32" fill={gold} />
-          <text x={180 - 13 * a} y="74">
-            ↓
-          </text>
+          <path
+            d={`M${168 + 13 * b} 56l24 26m0 -26l-24 26`}
+            stroke="#a46324"
+            strokeWidth="4"
+          />
+          <path
+            d={`M${180 - 13 * a} 43v31m-9 -9 9 9 9 -9`}
+            fill="none"
+            stroke={gold}
+            strokeWidth="5"
+          />
         </>
       ) : s.id === "gear" ? (
         <>
@@ -115,6 +278,13 @@ export function Scene({ s, a, b }: { s: Model; a: number; b: number }) {
             fill="#27658e"
             stroke={mint}
             strokeWidth="3"
+          />
+          <rect
+            x={192 - b * 1.8}
+            y={174 - a * 2.5}
+            width={b * 3.6 - 4}
+            height={a * 2.5 - 4}
+            fill={`url(#${uid}glasshouse)`}
           />
           <circle cx="190" cy={172 - a * 1.25} r="7" fill={gold} />
           <path d="M70 177H310" stroke={blue} strokeWidth="9" />
@@ -145,7 +315,9 @@ export function Scene({ s, a, b }: { s: Model; a: number; b: number }) {
             y="120"
             width="210"
             height={a * 0.4 + 10}
-            fill={mint}
+            fill={`url(#${uid}metal)`}
+            stroke="#442913"
+            strokeWidth="2"
             rx="6"
           />
         </>
@@ -165,7 +337,21 @@ export function Scene({ s, a, b }: { s: Model; a: number; b: number }) {
             strokeDasharray="9 18"
             style={{ animation: `xp-current ${8 / v}s linear infinite` }}
           />
-          <rect x="57" y="70" width="38" height="60" fill={mint} rx="5" />
+          <rect
+            x="57"
+            y="70"
+            width="38"
+            height="60"
+            fill={`url(#${uid}glass)`}
+            stroke={mint}
+            strokeWidth="3"
+            rx="5"
+          />
+          <path
+            d="M69 83h14m-7 -7v14m-7 25h14"
+            stroke="white"
+            strokeWidth="3"
+          />
           <rect x="139" y="26" width="102" height="32" rx="8" fill="#ab5932" />
           <text x="190" y="48">
             {b} Ω
@@ -176,7 +362,7 @@ export function Scene({ s, a, b }: { s: Model; a: number; b: number }) {
         </>
       ) : s.id === "grid" ? (
         <>
-          <circle cx="310" cy="45" r={14 + b * 3} fill={gold} />
+          <circle cx="310" cy="45" r={14 + b * 3} fill={`url(#${uid}sun)`} />
           {dots(a).map((i) => (
             <g
               key={i}
@@ -185,7 +371,7 @@ export function Scene({ s, a, b }: { s: Model; a: number; b: number }) {
               <rect
                 width="56"
                 height="34"
-                fill="#255cad"
+                fill={`url(#${uid}glass)`}
                 stroke={mint}
                 strokeWidth="2"
               />
@@ -195,7 +381,7 @@ export function Scene({ s, a, b }: { s: Model; a: number; b: number }) {
         </>
       ) : s.id === "orbit" ? (
         <g transform="translate(190 100)">
-          <circle r={5 + a * 2} fill={gold} />
+          <circle r={5 + a * 2} fill={`url(#${uid}sun)`} />
           <circle r={r} stroke={mint} fill="none" />
           <g
             style={{
@@ -233,7 +419,12 @@ export function Scene({ s, a, b }: { s: Model; a: number; b: number }) {
         </>
       ) : s.id === "wind" ? (
         <>
-          <path d="M190 95V190" stroke={mint} strokeWidth="10" />
+          <path
+            d="M186 95L182 190H198L194 95Z"
+            fill="#e6f1fa"
+            stroke="#597487"
+            strokeWidth="2"
+          />
           <g transform="translate(190 95)">
             <g style={{ animation: `xp-spin ${10 / a}s linear infinite` }}>
               {[0, 120, 240].map((i) => (
@@ -285,7 +476,7 @@ export function Scene({ s, a, b }: { s: Model; a: number; b: number }) {
           {dots(a + 1).map((i) => (
             <rect
               key={i}
-              x={20 + i * 31}
+              x={178 + (i - a / 2) * 31}
               y={180 - 60 * (1 + b / 100) ** i}
               width="24"
               height={60 * (1 + b / 100) ** i}
@@ -298,7 +489,7 @@ export function Scene({ s, a, b }: { s: Model; a: number; b: number }) {
           {dots(a).map((i) => (
             <g
               key={i}
-              transform={`translate(${28 + (i % 6) * 55} ${18 + Math.floor(i / 6) * 89})`}
+              transform={`translate(${170 + ((i % 6) - (Math.min(6, a) - 1) / 2) * 55} ${(a <= 6 ? 62 : 18) + Math.floor(i / 6) * 89})`}
             >
               <rect y={75 - b / 4} width="40" height={b / 4} fill={gold} />
               <path
@@ -328,8 +519,11 @@ export function Scene({ s, a, b }: { s: Model; a: number; b: number }) {
             <circle
               key={i}
               r="14"
-              cx={36 + (i % 8) * 44}
-              cy={40 + Math.floor(i / 8) * 54}
+              cx={190 + ((i % 8) - (Math.min(a + b, 8) - 1) / 2) * 44}
+              cy={
+                100 +
+                (Math.floor(i / 8) - (Math.ceil((a + b) / 8) - 1) / 2) * 54
+              }
               fill={i < a ? gold : blue}
             />
           ))}
@@ -364,34 +558,69 @@ export function Scene({ s, a, b }: { s: Model; a: number; b: number }) {
         </>
       ) : (
         <>
-          {dots(
-            Math.max(
-              0,
-              Math.min(
-                40,
-                s.id === "evidence" ? a + b : s.id === "market" ? a : v,
-              ),
-            ),
-          ).map((i) => (
+          {dots(count).map((i) => (
             <g
               key={i}
-              transform={`translate(${38 + (i % 10) * 34} ${45 + Math.floor(i / 10) * 39})`}
+              transform={`translate(${190 + ((i % 10) - (Math.min(10, count - 10 * Math.floor(i / 10)) - 1) / 2) * 34 * scale} ${100 + (Math.floor(i / 10) - (Math.ceil(count / 10) - 1) / 2) * 39 * scale}) scale(${scale})`}
             >
               {s.id === "evidence" ? (
                 <circle r="11" fill={i < a ? mint : gold} />
+              ) : s.id === "market" ? (
+                <g>
+                  <circle
+                    r="13"
+                    fill={`url(#${uid}metal)`}
+                    stroke="#ffa937"
+                    strokeWidth="2"
+                  />
+                  <circle r="9" stroke="#a05b16" fill="none" />
+                  <path d="M0 -6L5 0L0 6L-5 0Z" fill="#b66c25" />
+                </g>
+              ) : s.id === "farm" ? (
+                <g>
+                  <path
+                    d="M0 7Q-19 -13 -13 -13Q0 -13 0 1Q2 -13 14 -10Q12 2 0 7"
+                    fill="#89ee66"
+                    stroke="#258246"
+                  />
+                  <path
+                    d="M-11 4H11L8 14H-8Z"
+                    fill="#ff9550"
+                    stroke="#843f2a"
+                  />
+                  <path d="M-12 4H12" stroke="#ffdc88" strokeWidth="4" />
+                </g>
+              ) : s.id === "forest" ? (
+                <g>
+                  <path
+                    d="M-13 -13L-3 -7H3L13 -13L12 4L0 13L-12 4Z"
+                    fill="#ff922e"
+                    stroke="#762a17"
+                  />
+                  <path d="M-12 2Q-4 1 0 8Q4 1 12 2L0 13Z" fill="#fff4d6" />
+                  <path
+                    d="M-6 -1v3M6 -1v3M-2 9H2"
+                    stroke="#302421"
+                    strokeWidth="3"
+                  />
+                </g>
               ) : (
-                <text fontSize="23">
-                  {
-                    (
-                      {
-                        farm: "🌱",
-                        forest: "🦊",
-                        robot: "👣",
-                        market: "🪙",
-                      } as Record<string, string>
-                    )[s.id]
-                  }
-                </text>
+                <g>
+                  <rect
+                    x="-11"
+                    y="-11"
+                    width="22"
+                    height="22"
+                    rx="7"
+                    fill={mint}
+                  />
+                  <path
+                    d="M-5 -5L2 0L-5 5M3 -5L9 0L3 5"
+                    strokeWidth="2.5"
+                    fill="none"
+                    stroke="#103049"
+                  />
+                </g>
               )}
             </g>
           ))}
@@ -447,18 +676,30 @@ export function Rover({ es }: { es: boolean }) {
           stroke={mint}
           strokeWidth="4"
         />
-        <text x="205" y="26">
-          ⭐
-        </text>
-        <text x="125" y="147">
-          🪨
-        </text>
-        <text
-          x={45 + path.at(-1)![0] * 40}
-          y={147 + (path.at(-1)![1] - 3) * 40}
+        <path
+          d="M205 5l4 9 11 1-8 7 2 11-9-5-9 5 2-11-8-7 11-1Z"
+          fill="#ffcf44"
+          stroke="#fff6ab"
+        />
+        <path
+          d="M110 146L113 135 122 127 134 131 140 146Z"
+          fill="#ab9687"
+          stroke="#473a38"
+        />
+        <path d="M113 135L122 127 134 131 123 135 118 146Z" fill="#f8c690" />
+        <g
+          transform={`translate(${45 + path.at(-1)![0] * 40} ${20 + path.at(-1)![1] * 40})`}
         >
-          🤖
-        </text>
+          <rect x="-14" y="-10" width="28" height="21" rx="8" fill="#fff5da" />
+          <rect x="-11" y="-7" width="22" height="13" rx="6" fill="#0e214b" />
+          <path
+            d="M-5 -3v4M5 -3v4"
+            stroke={mint}
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <circle cy="-12" r="3" fill={gold} />
+        </g>
       </svg>
       <p>
         {Array.from(code, (c) =>

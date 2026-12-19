@@ -1,3 +1,4 @@
+import { Landscape } from "./Diorama";
 import { useState } from "react";
 import { local } from "../../school/course";
 import {
@@ -9,152 +10,7 @@ import {
   evolve,
   replay,
   type Campaign,
-  type Town,
 } from "./city";
-const items = (n: number) => Array.from({ length: n }, (_, i) => i);
-export function Landscape({ town: w, event }: { town: Town; event: number }) {
-  const c = w.counts;
-  return (
-    <svg viewBox="0 0 600 308" className="city-view" aria-hidden="true">
-      <rect
-        width="600"
-        height="308"
-        fill={event === 3 ? "#7587ad" : event === 1 ? "#ffcf89" : "#91dafa"}
-      />
-      <circle cx="492" cy="55" r="32" fill="#ffeb9e" />
-      <path
-        d="M0 150 110 28 227 132 315 60 460 123 560 74 600 105V190H0"
-        fill="#5a7a94"
-      />
-      <path d="M76 66 110 28 157 70 121 57 104 68 100 54Z" fill="#eefcff" />
-      <path
-        d="M0 111 Q150 80 320 126 T600 102V308H0"
-        fill={event === 1 ? "#cab577" : "#8ac988"}
-      />
-      <path
-        d="M358 107 Q317 145 373 181 T349 308"
-        fill="none"
-        stroke="#5b94a9"
-        strokeWidth={w.loss ? 91 : 55}
-      />
-      <path
-        d="M358 107 Q317 145 373 181 T349 308"
-        fill="none"
-        stroke="#56c9e8"
-        strokeWidth={w.loss ? 86 : 48}
-      />
-      {c[7] > 0 && (
-        <path
-          d="M325 112 Q285 159 342 199 T307 308"
-          fill="none"
-          stroke="#8b665a"
-          strokeWidth="10"
-        />
-      )}
-      {c[1] > 0 && (
-        <path
-          d="M382 162H140V221"
-          fill="none"
-          stroke="#236caa"
-          strokeWidth="7"
-          strokeDasharray="12 2"
-        />
-      )}
-      <path
-        d="M-5 211L273 211Q300 213 315 240H610"
-        fill="none"
-        stroke="#f7dda2"
-        strokeWidth="18"
-      />
-      {items(Math.min(w.pop, 18)).map((i) => (
-        <g
-          key={i}
-          transform={`translate(${28 + (i % 6) * 47},${135 + Math.floor(i / 6) * 33})`}
-        >
-          <rect width="32" height="24" fill="#fff4d5" />
-          <path d="M-4 0L16 -15 36 0Z" fill={i % 2 ? "#aa4942" : "#27658f"} />
-          <rect x="6" y="7" width="8" height="17" fill="#62494c" />
-          <rect
-            x="20"
-            y="6"
-            width="8"
-            height="9"
-            fill={i < w.power ? "#ffc75d" : "#224a59"}
-          />
-        </g>
-      ))}
-      {items(Math.min(c[3], 5)).map((i) => (
-        <g transform={`translate(${205 + i * 32} 76)`} key={i}>
-          <path d="M0 0V48" stroke="#44617c" strokeWidth="5" />
-          <g style={{ animation: "xp-spin 4s linear infinite" }}>
-            {[0, 120, 240].map((k) => (
-              <path
-                key={k}
-                transform={`rotate(${k})`}
-                d="M0 0L-5 -13 0 -27 3 -9Z"
-                fill="white"
-              />
-            ))}
-          </g>
-        </g>
-      ))}
-      {items(Math.min(6, c[0])).map((i) => (
-        <g
-          key={i}
-          transform={`translate(${15 + (i % 3) * 95},${224 + 40 * Math.floor(i / 3)})`}
-        >
-          <rect width="88" height="33" rx="4" fill="#a8663b" />
-          {items(6).map((j) => (
-            <path
-              key={j}
-              d={`M${j * 13 + 6} 29l9 -25`}
-              stroke="#ffe078"
-              strokeWidth="6"
-            />
-          ))}
-        </g>
-      ))}
-      {items(w.trees).map((i) => (
-        <g
-          key={i}
-          transform={`translate(${413 + (i % 6) * 30} ${117 + Math.floor(i / 6) * 29})`}
-        >
-          <path d="M0 0v23" stroke="#66533e" strokeWidth="5" />
-          <path d="M0 -15l-14 31h28Z" fill={i % 2 ? "#166850" : "#25825a"} />
-        </g>
-      ))}
-      {c[4] > 0 && (
-        <g transform="translate(441 190)">
-          <rect width="58" height="38" fill="#fff3c7" />
-          <path d="M0 0L29 -18 58 0Z" fill="#234378" />
-          <circle cx="29" r="8" fill="#fff" />
-          <path d="M29 -6V0h4" stroke="#224359" fill="none" />
-          <rect x="21" y="17" width="16" height="21" fill="#d97540" />
-        </g>
-      )}
-      {c[5] > 0 && (
-        <g transform="translate(523 200)">
-          <rect width="53" height="28" fill="#fed87f" />
-          <path
-            d="M-4 0H57"
-            stroke="#ad4349"
-            strokeWidth="16"
-            strokeDasharray="8 5"
-          />
-        </g>
-      )}
-      {event === 3 &&
-        items(42).map((i) => (
-          <path
-            key={i}
-            d={`M${(i * 137) % 600} ${(i * 47) % 260}l-6 15`}
-            stroke="#d1f3ff"
-            strokeWidth="2"
-          />
-        ))}
-    </svg>
-  );
-}
 const metrics = [
   ["pop", "Families~Familias"],
   ["homes", "Homes~Casas"],
@@ -200,7 +56,7 @@ export function City({
             "You’re mayor for 12 years. Build one project per year. Keep families supplied while growing your town.~Gobierna 12 años. Construye una obra por año. Atiende a las familias mientras crece el pueblo.",
           )}
         </p>
-        <Landscape town={w} event={w.year ? event : 0} />
+        <Landscape region={c.region} town={w} event={w.year ? event : 0} />
         <div className="xp-stats" aria-live="polite">
           {metrics.map(([key, l]) => (
             <span key={key}>
