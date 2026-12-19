@@ -147,3 +147,30 @@ test("Five checkpoints in any order unlock a card that survives reload and a lan
   await expect(card).toBeVisible();
   await expect(award.locator("[data-bh-download]")).not.toHaveText(label);
 });
+
+test("Compare tracks, scrub a paused flight and score each prediction once", async ({page})=>{
+  await page.goto("/?play=nico-labs&lab=blackhole&lesson=2&lang=en");
+  const lab=page.locator(".nl-blackhole");
+  await lab.locator('[data-bh-tab="2"]').click();
+  const scene=lab.locator("[data-bh-scene]");
+  const run=lab.locator("[data-bh-run]");
+  const pin=lab.locator("[data-bh-pin]");
+  await pin.click();
+  await lab.locator('[data-bh-preset="90"]').click();
+  await expect(pin).toHaveAttribute("aria-pressed","true");
+  await run.click();
+  await run.click();
+  await lab.locator("[data-bh-seek]").press("Home");
+  await expect(scene).toHaveAttribute("data-bh-phase","paused");
+  await lab.locator("[data-bh-predict]").click();
+  await expect(run).toBeDisabled();
+  await lab.locator('[data-bh-guess="captured"]').click();
+  for(let i=0;i<2;i++){
+    await run.click();
+    await scene.evaluate(c=>c.scrollIntoView({block:"center"}));
+    await expect(scene).toHaveAttribute("data-bh-result","captured",{timeout:25000});
+    await expect(lab.locator("[data-bh-predict]")).toContainText("1/7");
+  }
+  await lab.locator("[data-bh-next-trial]").click();
+  await expect(run).toBeDisabled();
+});

@@ -94,3 +94,17 @@
   .bh-foil::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 28%,#fff4 47%,transparent 64%);transform:translateX(110%);animation:bh-sheen 1.55s ease-out}
   @keyframes bh-sheen{from{transform:translateX(-110%)}}
 }
+
+.nl-blackhole .bh-screen{border:2px solid #334477;box-shadow:0 7px 20px #101c4130}
+.bh-readout{background:linear-gradient(110deg,#101932,#19264b);border-top:1px solid #42517b}
+.bh-mode,.bh-toggle{display:flex;gap:5px;padding:4px;border-radius:16px;background:#e1ebf5}
+.nl-blackhole :is(.bh-mode,.bh-toggle) button{flex:1;font-size:clamp(.85rem,3.25cqw,1.04rem);box-shadow:none;border:0;overflow-wrap:anywhere;padding:6px}
+.nl-blackhole :is(.bh-mode,.bh-toggle) button:not([aria-pressed=true]){background:transparent}
+.nl-blackhole .bh-mode button[aria-pressed=true]{background:#162747;color:#92fbe5}
+.bh-instruments,.bh-guess,.bh-guess [role=status]{display:grid;gap:9px;min-width:0}
+.bh-instruments,.bh-guess{font-size:1rem}
+.bh-guess [role=status]{padding:12px;background:#d9f7ee;border-radius:14px}
+.bh-reference{color:#573386;border-left:4px solid #ad85ea;padding-left:9px}
+.nl-blackhole .bh-run button:disabled{opacity:.55;cursor:default}
+.bh-guess button:disabled{cursor:default}
+@container(min-width:735px){.bh-experiment{align-items:start}.bh-experiment .bh-screen{position:sticky;top:76px}}

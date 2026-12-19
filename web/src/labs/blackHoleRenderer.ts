@@ -68,20 +68,28 @@ function gasTexture(rand:()=>number) {
 // A fixed sky full of points at different apparent brightnesses, and two dusty
 // clouds. It stays stationary while the paths from the sky to the camera bend.
 function skyTexture(rand:()=>number) {
-  const side=1024, n=272;
+  const side=1024, n=512;
   const small=document.createElement("canvas");
   small.width=n;small.height=n;
   const c=small.getContext("2d")!;
-  const cloud=noiseGrid(n,n,4,4,6,rand);
+  const cloud=noiseGrid(n,n,4,4,7,rand);
+  const dust=noiseGrid(n,n,10,7,6,rand);
+  const wisps=noiseGrid(n,n,28,18,5,rand);
   const fog=c.createImageData(n,n);
   for(let i=0;i<n*n;i++){
     const x=(i%n)/n-.5,y=Math.floor(i/n)/n-.5;
-    const band=y+.48*x+.05*Math.sin(x*19)+.11*cloud[i];
-    const amount=Math.exp(-35*band*band)*(.58+Math.abs(x))*(.25+Math.max(0,cloud[i]+.22)**1.42);
-    const color=smooth(.5+x*1.8);
-    fog.data[i*4]=3+amount*(9+92*color);
-    fog.data[i*4+1]=7+amount*(23+37*(1-color));
-    fog.data[i*4+2]=23+amount*145;
+    // Warp a narrow, turbulent ridge through a broader cloud. Cold dust
+    // absorbs light along the spine and leaves bright filaments on its rim.
+    const band=y+.54*x+.048*Math.sin(x*16)+.105*cloud[i]+.024*dust[i];
+    const d=Math.abs(band), ridge=Math.exp(-17*d);
+    const edge=Math.exp(-95*Math.abs(d-.034-.017*wisps[i]));
+    const shade=1-.88*smooth(.38+1.7*dust[i]-.55*wisps[i]);
+    const amount=(.15+1.9*Math.abs(x))*(.55+smooth(.42+cloud[i]))*
+      (.45*Math.exp(-33*d*d)+ridge+.58*edge)*shade;
+    const rose=smooth(.47+x*1.65+.25*dust[i]);
+    fog.data[i*4]=3+amount*(18+142*rose)+22*edge;
+    fog.data[i*4+1]=6+amount*(79-46*rose)+16*edge;
+    fog.data[i*4+2]=18+amount*(149-26*rose)+30*edge;
     fog.data[i*4+3]=255;
   }
   c.putImageData(fog,0,0);
@@ -90,7 +98,7 @@ function skyTexture(rand:()=>number) {
   const s=stars.getContext("2d",{willReadFrequently:true})!;
   s.drawImage(small,0,0,side,side);
   s.globalCompositeOperation="lighter";
-  for(let i=0;i<5700;i++){
+  for(let i=0;i<8400;i++){
     const x=side*rand(),y=side*rand(),power=rand()**9;
     const tint=rand()<.12?"255,177,124":rand()<.5?"116,174,255":"230,240,255";
     if(power>.56){
@@ -100,9 +108,9 @@ function skyTexture(rand:()=>number) {
       halo.addColorStop(.36,'rgba('+tint+',.14)');
       halo.addColorStop(1,'rgba('+tint+',0)');
       s.fillStyle=halo;s.fillRect(x-r,y-r,r*2,r*2);
-      if(power>.97){s.fillStyle='rgba('+tint+',.23)';s.fillRect(x-.42,y-7,.84,14);s.fillRect(x-5,y-.42,10,.84);}
+      if(power>.992){s.fillStyle='rgba('+tint+',.23)';s.fillRect(x-.42,y-7,.84,14);s.fillRect(x-5,y-.42,10,.84);}
     }
-    const radius=.4+power*.94;
+    const radius=.4+power*.78;
     s.fillStyle='rgba('+tint+','+(.14+rand()*.38+power*.46)+')';
     s.beginPath();s.arc(x,y,radius,0,TAU);s.fill();
   }
@@ -319,3 +327,4 @@ export function createBlackHoleRenderer(canvas: HTMLCanvasElement) {
   }
   return {draw,dispose(){/* No GPU handles or private animation loops. */}};
 }
+

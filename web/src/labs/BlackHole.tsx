@@ -82,6 +82,15 @@ function Activity({mode,lesson,es,t}:{mode:Mode;lesson:number;es:boolean;t:Trans
   const [saveError,setSaveError]=useState(false);
   const canvas=useRef<HTMLCanvasElement>(null);
   const elapsed=useRef(0);
+  const [grid,setGrid]=useState(true);
+  const [pinned,setPinned]=useState<number|null>(null);
+  const [slow,setSlow]=useState(false);
+  const [guess,setGuess]=useState<ReturnType<typeof lightPath>["outcome"]|null>(null);
+  const [won,setWon]=useState<number[]>([]);
+  const [challenge,setChallenge]=useState(false);
+  const [cursor,setCursor]=useState(0);
+  const ghost=useMemo(()=>pinned===null?undefined:mode==="orbit"?starPath(pinned):lightPath(pinned),[pinned,mode]);
+  const trials=mode==="orbit"?[32,50,82,45,46,64,65]:[1.2,6.5,2.5,2.6,4.2,2.4,2.7];
   const telescope=(mode==="size"&&!ruler)||mode==="glow";
   const moving=telescope?(mode==="size"||disk)&&spinning:phase==="running";
   const duration=mode==="time"?10:mode==="orbit"?3.8:2.7;
@@ -95,13 +104,13 @@ function Activity({mode,lesson,es,t}:{mode:Mode;lesson:number;es:boolean;t:Trans
   const measured=mode==="size"?value+t(" Suns"," soles"):mode==="glow"?value+"°":
     mode==="orbit"?speed+t("% of light speed","% de la luz"):value.toFixed(1)+" R";
   function change(n:number){
-    setValue(n);
+    setGuess(null);setCursor(0);setValue(n);
     if(!telescope){elapsed.current=0;setPhase("ready")}
   }
   useLayoutEffect(()=>{
     const screen=canvas.current!;
     if(telescope&&!renderer.current)renderer.current=createBlackHoleRenderer(screen);
-    if(!telescope&&!sky.current)sky.current=starChart();
+    if(!telescope&&!sky.current)sky.current=starChart(!!path);
     let handle=0,prior=0;
     let visible=true;
     const ctx=screen.getContext("2d")!;
@@ -112,7 +121,7 @@ function Activity({mode,lesson,es,t}:{mode:Mode;lesson:number;es:boolean;t:Trans
         ctx.save();
         ctx.drawImage(sky.current!,0,0);
         if(mode==="size")drawRadius(ctx,value,es);
-        else if(path)drawTrail(ctx,path,mode==="light",Math.min(1,elapsed.current/duration));
+        else if(path)drawTrail(ctx,path,mode==="light",Math.min(1,elapsed.current/duration),!challenge||phase==="done",challenge?undefined:ghost,grid);
         else drawClocks(ctx,value,elapsed.current,es);
         ctx.restore();
       }
@@ -120,10 +129,12 @@ function Activity({mode,lesson,es,t}:{mode:Mode;lesson:number;es:boolean;t:Trans
     function tick(ms:number){
       if(!prior)prior=ms;
       if(ms-prior>=(telescope?40:22)){
-        elapsed.current+=Math.min(ms-prior,200)/1000;
+        elapsed.current+=Math.min(ms-prior,200)/1000*(slow ? .35 : 1);
         prior=ms;
         if(!telescope&&elapsed.current>=duration){
-          elapsed.current=duration;paint();setPhase("done");return;
+          elapsed.current=duration;paint();setCursor(100);
+          if(challenge&&guess===path?.outcome)setWon(prev=>prev.includes(value)?prev:[...prev,value]);
+          setPhase("done");return;
         }
         paint();
       }
@@ -141,7 +152,7 @@ function Activity({mode,lesson,es,t}:{mode:Mode;lesson:number;es:boolean;t:Trans
     document.addEventListener("visibilitychange",resume);
     resume();
     return ()=>{cancelAnimationFrame(handle);observer?.disconnect();document.removeEventListener("visibilitychange",resume);};
-  },[mode,value,phase,moving,telescope,disk,path,es,duration]);
+  },[mode,value,phase,moving,telescope,disk,path,es,duration,grid,ghost,slow,challenge,guess,cursor]);
   useEffect(()=>()=>{renderer.current?.dispose();renderer.current=null},[]);
 
   const runText=running?t("Pause","Pausa"):phase==="paused"?t("Resume","Continuar"):finished?t("Replay","Repetir"):
@@ -172,7 +183,8 @@ function Activity({mode,lesson,es,t}:{mode:Mode;lesson:number;es:boolean;t:Trans
         canvas.current.scrollIntoView({block:"center",behavior:"instant"});
       }
     }
-    if(finished)elapsed.current=0;
+    if(running)setCursor(Math.round(elapsed.current/duration*100));
+    if(finished){elapsed.current=0;setCursor(0);}
     setPhase(running?"paused":"running");
   }
   function save(){
@@ -198,7 +210,7 @@ function Activity({mode,lesson,es,t}:{mode:Mode;lesson:number;es:boolean;t:Trans
         data-bh-result={finished?path?.outcome:undefined}
         aria-label={lessonTitle({lab:"blackhole",lesson},es)+". "+measured+". "+finding}
         onClick={e=>{
-          if(mode!=="light")return;
+          if(mode!=="light"||challenge)return;
           const rect=e.currentTarget.getBoundingClientRect();
           change(Math.min(7,Math.round(Math.abs(e.clientY-rect.top-rect.height/2)*6000/(34*rect.height))/10));
         }}/>
@@ -213,23 +225,60 @@ function Activity({mode,lesson,es,t}:{mode:Mode;lesson:number;es:boolean;t:Trans
       {saveError&&<p role="alert">{t("Try a screenshot to keep this view.","Prueba una captura de pantalla para guardar esta vista.")}</p>}
     </div>
     <div className="bh-adjust">
+      {path&&<div className="bh-mode">
+        <button type="button" aria-pressed={!challenge} onClick={()=>{setChallenge(false);change(settings.initial)}}>{t("Explore","Explorar")}</button>
+        <button type="button" data-bh-predict aria-pressed={challenge} onClick={()=>{setChallenge(true);change(trials.find(n=>!won.includes(n))??trials[0])}}>
+          {t("Predict","Predecir")} · {won.length}/7</button>
+      </div>}
       <label><span>{settings.label}<output>{measured}</output></span>
-        <input type="range" data-bh-range={mode} min={settings.min} max={settings.max} step={settings.step}
-          value={value} aria-label={settings.label} aria-valuetext={measured} onChange={e=>change(+e.target.value)}/>
+        {!challenge&&<input type="range" data-bh-range={mode} min={settings.min} max={settings.max} step={settings.step}
+          value={value} aria-label={settings.label} aria-valuetext={measured} onChange={e=>change(+e.target.value)}/>}
       </label>
-      <div className="bh-presets">
+      {challenge&&path?<div className="bh-guess">
+        <p>{t("What will happen? Pick one, then test it.","¿Qué pasará? Elige y haz la prueba.")}</p>
+        <div className="bh-presets">
+          {(["captured","orbit","escaped"] as const).filter(k=>mode==="orbit"||k!=="orbit").map(k=>
+            <button type="button" key={k} data-bh-guess={k} disabled={phase!=="ready"} aria-pressed={guess===k} onClick={()=>setGuess(k)}>
+              {k==="captured"?t("Fall in","Caer"):k==="orbit"?t("Orbit","Orbitar"):t("Escape","Escapar")}</button>)}
+        </div>
+        {finished&&<div role="status">
+          <strong>{guess===path.outcome?t("You called it!","¡Acertaste!"):t("Look at the trail.","Mira el recorrido.")}</strong>{" "}
+          {mode==="light"?t("Below 2.598 R the ray falls in. Just above it, light can loop and get out.","Por debajo de 2.598 R el rayo cae. Un poco más arriba, puede dar una vuelta y salir."):
+          t("At 6 R, a sideways launch needs about 41% of light speed to escape. Slower objects can orbit or fall in.","A 6 R, un lanzamiento lateral necesita cerca del 41% de la velocidad de la luz para escapar. A menor velocidad puede orbitar o caer.")}
+          <button type="button" data-bh-next-trial onClick={()=>{
+            const i=trials.indexOf(value);
+            const next=[...trials.slice(i+1),...trials.slice(0,i+1)].find(n=>!won.includes(n));
+            if(next===undefined)setWon([]);
+            change(next??trials[0]);
+          }}>{won.length===7?t("All seven! Play again","¡Siete aciertos! Volver a jugar"):t("Next prediction","Otra predicción")}</button>
+        </div>}
+      </div>:<div className="bh-presets">
         {settings.options.map(([n,label])=><button key={n} type="button" data-bh-preset={n}
           aria-pressed={n===value} onClick={()=>change(n)}>{label}</button>)}
-      </div>
+      </div>}
       {mode==="size"?<button className="bh-primary" type="button" data-bh-ruler aria-pressed={ruler} onClick={()=>{elapsed.current=0;setRuler(!ruler)}}>
         <Icon name={ruler?"glow":"size"}/>{ruler?t("Telescope view","Vista del telescopio"):t("Measure the horizon","Medir el horizonte")}</button>:
        mode==="glow"?<button className="bh-primary" type="button" data-bh-disk aria-pressed={disk} onClick={()=>setDisk(!disk)}>
         <Icon name="glow"/>{disk?t("Hide the gas","Ocultar el gas"):t("Show the gas","Mostrar el gas")}</button>:
         <div className="bh-run">
-          <button className="bh-primary" type="button" data-bh-run onClick={run}><Icon name={running?"pause":"play"}/>{runText}</button>
+          <button className="bh-primary" type="button" data-bh-run disabled={challenge&&!guess} onClick={run}><Icon name={running?"pause":"play"}/>{runText}</button>
           <button type="button" data-bh-reset aria-label={t("Rewind","Reiniciar")} onClick={()=>change(value)}><Icon name="reset"/></button>
         </div>}
-      <p className="bh-help">{help}</p>
+      {path&&<div className="bh-instruments">
+        <div className="bh-toggle">
+          <button type="button" aria-pressed={grid} onClick={()=>setGrid(!grid)}>{t("Grid","Cuadrícula")}</button>
+          <button type="button" aria-pressed={slow} onClick={()=>setSlow(!slow)}>{t("Slow motion","Cámara lenta")}</button>
+          {!challenge&&<button type="button" data-bh-pin aria-pressed={pinned!==null} onClick={()=>setPinned(pinned===null?value:null)}>
+            {pinned===null?t("Pin path","Fijar ruta"):t("Unpin","Quitar")}</button>}
+        </div>
+        {!challenge&&pinned!==null&&<p className="bh-reference">{t("Purple trail","Ruta morada")} · {mode==="orbit"?Math.round(starPath(pinned).fractionC*100)+"% c":pinned.toFixed(1)+" R"} · {t("Change the slider to compare.","Mueve el control para comparar.")}</p>}
+        {!challenge&&!running&&(finished||phase==="paused")&&<label>{t("Scrub through the flight","Recorre el vuelo")}
+          <input type="range" data-bh-seek min={0} max={100} value={cursor} onChange={e=>{
+            const n=Number(e.target.value);elapsed.current=duration*n/100;setCursor(n);setPhase(n===100?"done":"paused");
+          }}/></label>}
+        {finished&&<p>{t("Closest approach shown","Distancia mínima mostrada")} · <b>{path.closest.toFixed(2)} R</b></p>}
+      </div>}
+      <p className="bh-help">{challenge?t("Earn one point per correct prediction. Rewind to retry.","Gana un punto por cada predicción correcta. Reinicia para volver a intentar."):help}</p>
     </div>
   </div>;
 }
@@ -320,9 +369,12 @@ export default function BlackHole({es,lesson=1,onLesson}:{es:boolean;lesson?:num
         "La estrella representa un objeto diminuto. Una estrella real tan cerca podría romperse. Ajustamos la velocidad para que puedas seguir cada recorrido. El control de luz indica por dónde pasaría el rayo sin gravedad.")}</p>
       <p>{t("The clocks hover at fixed distances. The far clock is so far away that we ignore the black hole’s pull there.",
         "Los relojes se mantienen a distancias fijas. El lejano está tan lejos que ignoramos allí la atracción del agujero negro.")}</p>
+      <p>{t("Orbit and Light are maps. The bright gas and stretching star are illustrations. The thin central circle marks the horizon. Path playback shows shape, not real travel time. Each grid ring adds 2 R.",
+        "Órbita y Luz son mapas. El gas brillante y la estrella estirada son ilustraciones. El círculo central fino marca el horizonte. El recorrido muestra la forma, no el tiempo real. Cada anillo añade 2 R.")}</p>
       <a href="https://science.nasa.gov/universe/black-holes/anatomy/" target="_blank" rel="noopener noreferrer">
         {t("More from NASA","Más información de la NASA")} ↗
       </a>
     </details>
   </div>;
 }
+
