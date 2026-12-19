@@ -102,3 +102,15 @@ it("supports a viable island and a contrasting outcome", () => {
   expect(win.water).toBeGreaterThan(0);
   expect(Array(8).fill(4).reduce(season, initial).homes).toBe(4);
 });
+import { step, launch } from "./Space";
+it("maintains circular orbits, combines collisions and removes falling bodies", () => {
+  let orbit = [launch(60, 100, 2, 0)],
+    fall = [launch(60, 0, 2, 0)];
+  for (let i = 0; i < 2000; i++) {
+    orbit = step(orbit, 2);
+    fall = step(fall, 2);
+  }
+  expect(Math.abs(Math.hypot(orbit[0].x, orbit[0].y) - 60)).toBeLessThan(0.5);
+  expect(fall).toHaveLength(0);
+  expect(step([...orbit, ...orbit], 2)[0].mass).toBe(2);
+});

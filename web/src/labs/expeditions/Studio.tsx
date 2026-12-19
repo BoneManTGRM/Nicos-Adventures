@@ -1,3 +1,4 @@
+import { Space } from "./Space";
 import { useState, useRef, useLayoutEffect } from "react";
 import { useAppStore } from "../../app/AppStoreContext";
 import { local, lessonTitle } from "../../school/course";
@@ -33,6 +34,7 @@ const labels = [
   "Museum~Museo",
   "Family & teachers~Familia y docentes",
   "Living world~Mundo vivo",
+  "Space~Espacio",
 ];
 export default function Studio(props: Props) {
   const { profile } = useAppStore();
@@ -167,6 +169,8 @@ function Journey({ es, close, visit }: Props) {
             </button>
           </section>
         </>
+      ) : tab === 6 ? (
+        <Space es={es} visit={visit} />
       ) : tab === 5 ? (
         <World es={es} built={won.length} visit={visit} />
       ) : tab === 0 ? (
