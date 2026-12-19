@@ -172,3 +172,19 @@ test("Draw Bot can remix a design in neon and undo a change", async ({page}) => 
   await page.locator("[data-action=redo]").click();
   await expect(page.locator(".db-sheet")).toHaveAttribute("data-night", "true");
 });
+
+test("Nico's field guide preserves the chosen baseline after a dial change", async ({page},info) => {
+  const es = info.project.metadata.language === "es-MX";
+  await page.goto("/?play=nico-labs&studio=1.bridge&lang="+(es?"es-MX":"en"));
+  await page.locator(".fg-launch").click();
+  await page.locator(".fg-choices button").first().click();
+  await expect(page.locator(".fg output")).toHaveText("1 ×");
+  await page.locator(".fg-plot input").press("ArrowLeft");
+  await expect(page.locator(".fg output")).toHaveText("1.49 ×");
+  await page.locator(".fg .xp-primary").click();
+  const sliders = page.locator(".xp-split input[type=range]");
+  await expect(sliders.nth(1)).toHaveValue("35");
+  await sliders.nth(1).press("ArrowLeft");
+  await expect(page.locator(".xp-split .xp-readout")).toContainText("8 ×");
+  await expect(page.locator(".xp-compare")).toHaveCount(0);
+});
