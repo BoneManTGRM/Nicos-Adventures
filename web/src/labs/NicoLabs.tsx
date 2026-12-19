@@ -1,3 +1,4 @@
+import {Recording} from "./Recording";
 import { NarrationControls } from "../nico/Narration";
 import { useReader } from "./WordTools";
 import { lazy, Suspense, useLayoutEffect, useRef, useState } from "react";
@@ -200,6 +201,7 @@ export default function NicoLabs({ es }: { es: boolean }) {
         </button>
       </div>
       <LessonPicker lab={active.id} lesson={lesson} es={es} onChange={selectLesson}/>
+      <Recording id={active.id+"-"+lesson} es={es} intro/>
       <LabVoice key={active.id+lesson} es={es}/>
       <LearningCheck key={active.id+lesson} lab={active.id} lesson={lesson} es={es}/>
       {teaching && <Suspense fallback={<p role="status">{es ? "Preparando…" : "Getting ready…"}</p>}>

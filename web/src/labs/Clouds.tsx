@@ -1,3 +1,4 @@
+import {Recording,trackFor} from "./Recording";
 import {memo, useEffect, useRef, useState} from "react";
 import {stepsFor} from "../school/course";
 import {AirColumn} from "./AirColumn";
@@ -17,10 +18,11 @@ const tabs = [
 ] as const;
 type Tab = typeof tabs[number][0];
 
-function ReadAloud({es,lines}:Language & {lines:string[]}) {
+function ReadAloud({es,lines,id}:Language & {lines:string[];id?:string}) {
   const reader = useReader(es);
   const text = lines.join(" ");
   useEffect(()=>reader.stop,[text,reader.stop]);
+  if(id&&trackFor(id,es))return <Recording id={id} es={es}/>;
   return reader.canSpeak ? <Listen es={es} reader={reader} lines={lines}/> : null;
 }
 
@@ -65,7 +67,7 @@ function Guide({es,lesson}:{es:boolean;lesson:number}) {
       <div className="sky-notes">
         <p><strong>{cloud.clue[lang]}</strong></p>
         <p>{cloud.story[lang]}</p>
-        <ReadAloud es={es} lines={[cloud.name[lang]+".",cloud.clue[lang],cloud.story[lang]]}/>
+        <ReadAloud es={es} id={cloud.id} lines={[cloud.name[lang]+".",cloud.clue[lang],cloud.story[lang]]}/>
       </div>
     </div>
     <div className="sky-collection">
@@ -121,7 +123,7 @@ function MakeCloud({es}:Language) {
         <h3>{item.name[lang]}</h3>
         <p>{item.text[lang]}</p>
       </div>
-      <ReadAloud es={es} lines={[item.name[lang],item.text[lang]]}/>
+      <ReadAloud es={es} id={'stage'+stages.indexOf(item)} lines={[item.name[lang],item.text[lang]]}/>
       <p className="sky-tip">{es?"Prueba los dos tipos de aire en el paso 3. ¿En cuál se ven gotitas azules en la lupa?":
         "Try both kinds of air at step 3. Which one makes blue drops appear in the magnifying glass?"}</p>
     </div>
@@ -151,7 +153,7 @@ function Atmosphere({es,lesson}:Language & {lesson:number}){
           <h3>{layer.headline[lang]}</h3>
           <p>{layer.fact[lang]}</p>
         </div>
-        <ReadAloud es={es} lines={[intro,layer.name[lang]+".",layer.fact[lang]]}/>
+        <ReadAloud es={es} id={'layer'+selected} lines={[intro,layer.name[lang]+".",layer.fact[lang]]}/>
         <div className="sky-air">
           <h4>{es?"¿Qué hay en el aire seco?":"What’s in dry air?"}</h4>
           <div aria-hidden="true" className="sky-gases">{Array.from({length:100},(_,i)=><i key={i} data-gas={(i*37)%100<78?0:(i*37)%100<99?1:2}/>)}</div>
@@ -216,7 +218,7 @@ function Guess({es}:Language) {
       <div className="sky-notes" aria-live="polite">
         <strong>{correct?("✓ "+target.name[lang]):target.height[lang]}</strong>
         {hard&&!hinted&&answer===null?<button type="button" onClick={()=>reveal(true)}>{es?"Ver pista":"Show hint"}</button>:<>
-          <p>{hint}</p><ReadAloud es={es} lines={[hint]}/>
+          <p>{hint}</p><ReadAloud es={es} id={correct?target.id:undefined} lines={[hint]}/>
         </>}
       </div>
     </div>
