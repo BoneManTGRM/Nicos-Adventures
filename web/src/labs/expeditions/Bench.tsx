@@ -2,6 +2,7 @@ import { useState } from "react";
 import { local } from "../../school/course";
 import { answer, achieved, type Entry } from "./progress";
 import { measure, type Model } from "./models";
+import { nudge } from "./Tutor";
 import { Scene, Rover } from "./Scene";
 
 export function challenge(s: Model, n: number) {
@@ -134,6 +135,10 @@ export function Bench({
           </div>
           {control(s.a, a, A)}
           {control(s.b, b, B)}
+          <details>
+            <summary>{t("Nico, give me a hint~Nico, dame una pista")}</summary>
+            <p>{nudge(s, a, b, es)}</p>
+          </details>
           <small>
             {t(
               "Illustrative model · diagrams are not to scale. Compare rounded values.~Modelo educativo · dibujos sin escala. Compara valores redondeados.",

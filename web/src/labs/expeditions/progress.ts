@@ -1,3 +1,4 @@
+import { restoreCity, type Campaign } from "./city";
 import type { DailyMissions } from "../dailyMissions";
 
 export type Trial = {
@@ -24,6 +25,7 @@ export type Journal = {
   records: Record<string, Entry>;
   assignment: string;
   missions: string[];
+  city?: Campaign;
 };
 export const blank = (): Journal => ({
   records: {},
@@ -100,6 +102,7 @@ export function normalizeJournal(raw: unknown): Journal | undefined {
   }
   return {
     ...out,
+    city: restoreCity(v.city),
     assignment: key(v.assignment) ? v.assignment : "",
     missions: [...new Set(v.missions.filter(key))].slice(0, 40),
   };

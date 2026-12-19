@@ -435,3 +435,14 @@
 .xp-card svg * {
   animation: none !important;
 }
+.xp .city-view{width:100%;display:block;border-radius:18px;margin:14px 0;max-height:420px;background:#99d6ef}
+.xp .city-works{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:4px}
+.xp .city .xp-stats{grid-template-columns:repeat(3,1fr)}
+.xp .city .xp-stats span{font-size:clamp(12px,2.8vw,16px);padding:7px}
+.xp .city .xp-stats small{display:inline;color:#1e6358}
+.xp .city summary{min-height:44px}
+.xp .city-tutor .xp-hint{padding:18px;margin:15px 0}
+.xp .sync input,.xp .city-tutor input{font-size:16px;cursor:text}
+.xp .sync code{white-space:normal;user-select:all;overflow-wrap:anywhere;font:700 16px monospace;display:block}
+.xp .sync button{margin:5px}
+@media print{.xp .sync{display:none!important}}

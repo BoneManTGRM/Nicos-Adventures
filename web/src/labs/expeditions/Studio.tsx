@@ -1,3 +1,7 @@
+import { Tutor } from "./Tutor";
+import { City } from "./City";
+import { fresh } from "./city";
+import { Sync } from "./Sync";
 import { Space } from "./Space";
 import { useState, useRef, useLayoutEffect } from "react";
 import { useAppStore } from "../../app/AppStoreContext";
@@ -35,6 +39,9 @@ const labels = [
   "Family & teachers~Familia y docentes",
   "Living world~Mundo vivo",
   "Space~Espacio",
+  "Civilization~Civilización",
+  "Ask Nico~Pregúntale a Nico",
+  "Sync~Sincronizar",
 ];
 export default function Studio(props: Props) {
   const { profile } = useAppStore();
@@ -46,9 +53,22 @@ function Journey({ es, close, visit }: Props) {
     records = book.records,
     day = useDay(),
     reader = useReader(es);
-  const [tab, setTab] = useState(0),
+  const [tab, setTab] = useState(() => {
+      const id = new URLSearchParams(location.search).get("studio");
+      return id === "volcano"
+        ? 1
+        : id === "city"
+          ? 7
+          : id === "tutor"
+            ? 8
+            : id === "sync"
+              ? 9
+              : 0;
+    }),
     [selected, select] = useState(""),
-    [route, choose] = useState(-1),
+    [route, choose] = useState(() =>
+      new URLSearchParams(location.search).get("studio") === "volcano" ? 0 : -1,
+    ),
     [input, write] = useState(""),
     [hint, H] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -169,6 +189,24 @@ function Journey({ es, close, visit }: Props) {
             </button>
           </section>
         </>
+      ) : tab === 7 ? (
+        <City
+          es={es}
+          c={book.city ?? fresh()}
+          save={(city) => save({ city })}
+          open={select}
+        />
+      ) : tab === 8 ? (
+        <Tutor
+          key={String(es)}
+          es={es}
+          book={book}
+          next={next}
+          open={select}
+          visit={visit}
+        />
+      ) : tab === 9 ? (
+        <Sync es={es} />
       ) : tab === 6 ? (
         <Space es={es} visit={visit} />
       ) : tab === 5 ? (
