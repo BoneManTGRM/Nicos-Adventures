@@ -481,3 +481,38 @@
     margin: 0;
   }
 }
+
+/* Field guide */
+.xp .fg-launch,.xp .fg-route,.xp .fg-intro {
+  display:flex; align-items:center; gap:12px; text-align:left;
+  width:100%; margin:12px 0; padding:12px; border-radius:18px;
+  background:linear-gradient(120deg,#0a3050,#085e66); color:white;
+}
+.xp .fg-launch {padding:5px 10px; font-size:14px; margin:8px 0}
+.fg-portrait {
+  flex:none; width:clamp(66px,9vw,106px); aspect-ratio:1;
+  border-radius:50%; border:2px solid #ffe084;
+  background:url("../../assets/atlas/nl-xp-ports.webp") 0 100% / 300% auto;
+}
+.fg-launch .fg-portrait {width:38px}
+.xp .fg-intro h3,.xp .fg-route h3 {margin:5px 0; color:white}
+.xp .fg-route {background:linear-gradient(120deg,#112e52,#35306d);padding:0;overflow:hidden;gap:16px}
+.xp .fg-route .atlas-quest {width:32%;align-self:stretch;border-radius:0;min-height:135px}
+.xp .fg-route .atlas-quest>div {inset:auto;top:50%;left:50%;width:max(105%,190px);aspect-ratio:4/3;transform:translate(-50%,-50%)}
+.xp .fg-route>div:last-child {padding:12px 12px 12px 0}
+.fg-steps {display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.fg-steps span {background:#e4effb;color:#1c3c58;border-radius:10px;padding:6px 8px;font:700 13px/1.3 system-ui}
+.fg-steps span[data-won=true] {background:#9af2d4;color:#074c47}
+.fg-columns {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}
+.fg-choices {display:flex;flex-wrap:wrap}
+.fg-choices button {flex:1;padding:8px}
+.xp .fg-plot {background:linear-gradient(160deg,#153a65,#061d36);color:white;border-radius:18px;padding:12px;margin:12px 0}
+.fg-plot svg {display:block;width:100%}
+.xp .fg-plot input[type=range] {accent-color:#ffdc75;margin:3px 0}
+.xp .fg-plot label {color:white}
+@media(max-width:570px){
+  .xp .fg-route {flex-direction:column;gap:0;align-items:stretch}
+  .xp .fg-route .atlas-quest {width:100%;aspect-ratio:2.4}
+  .xp .fg-route .atlas-quest>div {width:105%}
+  .xp .fg-route>div:last-child {padding:14px}
+}

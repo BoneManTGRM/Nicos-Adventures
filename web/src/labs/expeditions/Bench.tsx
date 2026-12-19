@@ -1,3 +1,4 @@
+import { FieldGuide } from "./FieldGuide";
 import { targets } from "./discovery";
 import { Plate } from "./Art";
 import { useState } from "react";
@@ -43,6 +44,7 @@ export function Bench({
     [feedback, F] = useState(""),
     [test, T] = useState(false);
   const [stage, setStage] = useState(0);
+  const [guide, showGuide] = useState(false);
   const levels = targets(s);
   const task = levels[stage - 1];
   const [reference, setReference] = useState<{
@@ -112,6 +114,7 @@ export function Bench({
         onChange={(ev) => {
           change(+ev.target.value);
           reset();
+          if (!ran) setReference(reference);
         }}
       />
     </label>
@@ -170,6 +173,14 @@ export function Bench({
         t(s.why),
     );
   };
+  if (guide) return <FieldGuide s={s} es={es} back={() => showGuide(false)} apply={(base, point) => {
+    mode(0);
+    A(point.a);
+    B(point.b);
+    setReference({a:base.a,b:base.b,result:base.y});
+    showGuide(false);
+    document.querySelector(".xp-head")?.scrollIntoView({block:"start"});
+  }}/>;
   return (
     <>
       <div className="xp-split">
@@ -194,6 +205,10 @@ export function Bench({
               </button>
             ))}
           </div>
+          <button className="fg-launch" onClick={() => showGuide(true)}>
+            <span className="fg-portrait" aria-hidden="true"/>
+            {t("Investigate with Nico~Investiga con Nico")} →
+          </button>
           <p>
             {task ? (
               <>

@@ -152,6 +152,17 @@ function Journey({ es, close, visit }: Props) {
     return item ? Number(item[0].split(":")[1]) : 1;
   };
   const weekly = ordered.slice(0, 5);
+  const stages = routes.map((r,i) => [
+    book.missions.includes("route"+String.fromCharCode(97+i)),
+    achieved(records[r[2]]), achieved(records[r[3]])
+  ]);
+  const journey = stages.findIndex(parts => parts.includes(false));
+  const finished = stages.filter(parts => parts.every(Boolean)).length;
+  const featured = journey < 0 ? 0 : journey;
+  const strip = (i:number) => <div className="fg-steps">
+    {[t("Story~Historia"), t(find(routes[i][2]).title), t(find(routes[i][3]).title)].map((name,k)=>
+      <span key={k} data-won={stages[i][k]}>{stages[i][k] ? "✓" : k+1} · {name}</span>)}
+  </div>;
   return (
     <div className={"xp xp-gallery" + (active ? " xp-working" : "")}>
       <div className="xp-head">
@@ -296,6 +307,14 @@ function Journey({ es, close, visit }: Props) {
               </button>
             ))}
           </div>
+          <button className="fg-route" onClick={()=>go(1,featured)}>
+            <Plate mission={featured}/>
+            <div>
+              <small>{t("Story trail~Ruta de historias")} · {finished}/{routes.length}</small>
+              <h3>{t(routes[featured][1])} →</h3>
+              {strip(featured)}
+            </div>
+          </button>
           <div className="xp-filters">
             <h3>{t("Project library~Proyectos")}</h3>
             <select
@@ -332,6 +351,7 @@ function Journey({ es, close, visit }: Props) {
               <Plate mission={route} />
             )}
             <h2>{t(mission[1])}</h2>
+            {strip(route)}
             <p>{t(mission[4])}</p>
             <Listen es={es} reader={reader} lines={[t(mission[4])]} />
             {solved ? (
