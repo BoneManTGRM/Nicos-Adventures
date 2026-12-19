@@ -44,15 +44,15 @@ export function useNarration(language: Language, enabled = true) {
   const [current,setCurrent] = useState<ReadingPart | null>(null), [error,setError] = useState('');
   const session = useRef(0), active = useRef<SpeechSynthesisUtterance | null>(null), queue = useRef<ReadingPart[]>([]), index = useRef(0), mounted = useRef(true);
   const available = typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+  const voice = voices.find(v => v.voiceURI === pref[language]) ?? (language === 'es-MX' ? voices.find(v => v.lang.toLowerCase().replace('_','-') === 'es-mx') : voices[0]);
+  const timeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const release = useRef<(() => void) | undefined>(undefined);
+  const stop = useCallback(() => { session.current++; queue.current=[]; clearTimeout(timeout.current); release.current?.(); release.current=undefined; if(active.current) { active.current.onend=null; active.current.onerror=null; if(available) window.speechSynthesis.cancel(); } active.current=null; if(mounted.current){setStatus('idle');setCurrent(null);} },[available]);
   useEffect(()=>{
     const sync=(event:Event)=>{stop();setPref((event as CustomEvent<Preference>).detail)};
     window.addEventListener(KEY,sync);
     return ()=>window.removeEventListener(KEY,sync);
   },[stop]);
-  const voice = voices.find(v => v.voiceURI === pref[language]) ?? (language === 'es-MX' ? voices.find(v => v.lang.toLowerCase().replace('_','-') === 'es-mx') : voices[0]);
-  const timeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const release = useRef<(() => void) | undefined>(undefined);
-  const stop = useCallback(() => { session.current++; queue.current=[]; clearTimeout(timeout.current); release.current?.(); release.current=undefined; if(active.current) { active.current.onend=null; active.current.onerror=null; if(available) window.speechSynthesis.cancel(); } active.current=null; if(mounted.current){setStatus('idle');setCurrent(null);} },[available]);
   useEffect(() => {
     mounted.current=true;
     setStatus('idle'); setCurrent(null); setError('');
