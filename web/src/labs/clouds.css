@@ -100,3 +100,27 @@
   .sky-grid button,.sky-column button span {transition:background-color .18s,box-shadow .18s}
 }
 @keyframes sky-reveal {from{opacity:.6}to{opacity:1}}
+
+.sky-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+.sky-actions,.weather-modes{display:flex;gap:6px;padding:8px}
+.sky-actions button{flex:1;font-size:.94rem;padding:5px}
+.sky-pair{position:relative;overflow:hidden}
+.sky-pair>div{position:absolute;inset:0 auto 0 0;overflow:hidden;border-right:3px solid white;box-shadow:3px 0 12px #03193966}
+.sky-pair>div>.sky-scene{height:100%;width:auto;max-width:none;aspect-ratio:640/396}
+.sky-split,.weather-controls,.weather-safety,.weather-mission{padding:14px;display:grid;gap:9px;min-width:0;overflow-wrap:anywhere}
+.sky-split select{max-width:100%;padding:7px;border-radius:9px;color:var(--ink);font:inherit;background:white}
+.nl-clouds input[type=range]{width:100%;min-width:0;height:36px;accent-color:#117977;display:block;margin:0}
+.weather-modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0;margin-bottom:12px}
+.weather-modes button{font-size:.94rem;overflow-wrap:anywhere}
+.weather-lab canvas{display:block;width:100%;height:auto;scroll-margin-top:85px}
+.weather-read{background:#102847;color:#a5f6e9;padding:10px 14px;text-align:center;font-variant-numeric:tabular-nums}
+.weather-controls output{float:right;color:#08685f}
+.weather-controls small{font-size:.9rem;color:#42607a}
+.weather-safety{background:white;border-radius:18px;align-content:start}
+.weather-safety h3{font-size:1.28rem;margin-top:4px}
+.weather-safety a{color:#16518a}
+.weather-mission{background:#163563;color:white;border-radius:14px}
+.weather-mission b{color:#ffdf85}
+.weather-safety button[aria-pressed=true]:enabled{background:#ffe8da;border-color:#ad562c}
+.weather-safety button:disabled{opacity:1}
+@container(max-width:760px){.sky-nav,.weather-modes{grid-template-columns:repeat(2,minmax(0,1fr))}.sky-nav button:nth-child(4){grid-column:1/-1;grid-row:3;background:#214471;color:white}.sky-nav button:nth-child(4)[aria-pressed=true]{background:#12655e}.weather-controls,.weather-safety{padding:11px}}
