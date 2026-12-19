@@ -1,0 +1,25 @@
+import {expect,test} from "@playwright/test";
+test("music studio records, changes pitch and compares air and water",async({page},info)=>{
+  await page.setViewportSize({width:360,height:740});
+  await page.goto("/?play=nico-labs&lab=sound&lang="+info.project.metadata.language);
+  const lab=page.locator(".nl-sound");
+  const tab=(i:number)=>lab.locator('[data-music-tab="'+i+'"]').click();
+  await tab(1);
+  await lab.locator(".mu-keys button").first().click();
+  await lab.locator(".mu-keys button").last().click();
+  await expect(lab.locator(".mu-roll span")).toHaveCount(2);
+  await tab(2);
+  await lab.locator(".mu-keys button").nth(5).click();
+  await expect(lab.locator(".mu-panel label").first()).toContainText("440.0");
+  await tab(3);
+  await lab.locator(".mu-panel .mu-row button").nth(2).click();
+  await expect(lab.locator(".mu-panel")).toContainText("133.3 ms");
+  await lab.locator(".mu-panel .mu-row button").nth(3).click();
+  await expect(lab.locator(".mu-panel")).toContainText("583.1 ms");
+  await tab(4);
+  await lab.locator(".mu-panel > button").first().click();
+  await expect(lab.locator(".mu-panel .mu-row button").first()).toBeEnabled();
+  await tab(1);
+  await expect(lab.locator(".mu-roll span")).toHaveCount(2);
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});
