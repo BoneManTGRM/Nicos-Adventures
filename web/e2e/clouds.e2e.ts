@@ -16,8 +16,13 @@ test("Science opens the bilingual sky guide, experiments and printable lessons",
     await cards.nth(i).click();
     await expect(lab.locator(".sky-browse h3")).toContainText(cloud.name[l]);
     await expect(lab.locator(".sky-notes")).toContainText(cloud.clue[l]);
+    const player=lab.locator(".sky-notes audio");
+    await expect(player).toHaveAttribute("src","/narration/v2/"+cloud.id+"-"+l+".mp3");
+    await expect(player).toHaveAttribute("preload","none");
+    await expect(player).toHaveJSProperty("paused",true);
   }
   await page.locator(".world-lang").click();
+  await expect(lab.locator(".sky-notes audio")).toHaveAttribute("src","/narration/v2/"+clouds[9].id+"-"+(1-l)+".mp3");
   await expect(cards.last()).toHaveAttribute("aria-pressed","true");
   await expect(lab.locator(".sky-browse h3")).toContainText(clouds[9].name[1-l]);
   await page.locator(".world-lang").click();

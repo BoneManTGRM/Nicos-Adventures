@@ -1,3 +1,4 @@
+import {Recording,trackFor} from "./Recording";
 import { Listen, useReader } from "./WordTools";
 import {useEffect,useRef,useState} from "react";
 import storm from "../assets/sky/storm.webp";
@@ -105,13 +106,13 @@ export function StormLab({es,startFog=false}:{es:boolean;startFog?:boolean}){
           <button type="button" aria-pressed={slow} onClick={()=>setSlow(!slow)}>{tr("Slow","Lento")}</button>
           <button type="button" onClick={()=>change(mode)}>{tr("Reset","Reiniciar")}</button>
         </div>
-        <div className="weather-controls">{mode===7&&<FogAudio key={String(es)} es={es}/>}{item.controls.map((labels,i)=><label key={i}>{labels[l]} <output>{values[i]} {item.units[i]}</output>
+        <div className="weather-controls">{mode===7?<FogAudio key={String(es)} es={es}/>:<Recording id={"storm"+mode} es={es}/>}{item.controls.map((labels,i)=><label key={i}>{labels[l]} <output>{values[i]} {item.units[i]}</output>
           <input type="range" min={item.ranges[i][0]} max={item.ranges[i][1]} value={values[i]} onChange={e=>setValues(values.map((v,j)=>i===j?+e.target.value:v))}/>
         </label>)}
         <button type="button" onClick={()=>pin(snapshot?null:[a,b])}>{snapshot?tr("Clear comparison","Borrar comparación"):tr("Save reading to compare","Guardar para comparar")}</button>
         {snapshot&&<p>{tr("Before","Antes")} · {read(snapshot[0],snapshot[1])} → {read(a,b)}</p>}
         <p>{item.science[l]}</p>
-        {reader.canSpeak&&<Listen es={es} reader={reader} lines={[item.name[l]+".",item.science[l],item.risk[l],item.act[l]]}/>}
+        {reader.canSpeak&&<Listen es={es} reader={reader} lines={mode===7||trackFor("storm"+mode,es)?[item.risk[l],item.act[l]]:[item.name[l]+".",item.science[l],item.risk[l],item.act[l]]}/>}
         <small>{tr("Animated illustration. The scenery stays fixed. No live weather or forecasts.","Ilustración animada con fondo fijo. Sin datos en vivo ni pronósticos.")}</small>
         </div>
       </div>
