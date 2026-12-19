@@ -11,6 +11,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { mergeAnimalLibrary } from "../FeatureArt";
 import type { StarBridgeEvent } from "../game/goldenAdventure";
 import { hasDinosaurValleyAccess } from "../game/starBridgeRepair";
+import { optionLabel } from "../i18n/options";
 import { RobotStage } from "../RobotStage";
 import type { LocalProfile, SectionId } from "../types";
 import { tr, ui } from "../i18n/core";
@@ -189,7 +190,8 @@ export function WorldMap({
       <NicoVideoCard language={language} />
       <article className="fw-hero-card" aria-label={language === "es-MX" ? "Equipo de aventura" : "Adventure team"}>
         <RobotStage
-          robot={profile.robot}
+          robot={{...profile.robot,personality:optionLabel(profile.robot.personality,language)}}
+          ariaLabel={tr(ui.robotPreview, language)}
           statusLabel={tr(ui.ready, language)}
           levelLabel={tr(ui.levelShort, language)}
         />

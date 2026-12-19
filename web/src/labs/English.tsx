@@ -159,7 +159,7 @@ export default function English({es}:{es:boolean}){
           {showLine&&<p>{listen&&!answered?<span lang="en">{sentence}</span>:phrase}</p>}
           {(!listen||answered)&&text&&<p lang="es-MX">{translation}</p>}
           <button type="button" data-el-text aria-pressed={text} onClick={()=>setText(!text)}>
-            {listen&&!answered?(text?t("Hide sentence","Ocultar frase"):t("Read instead","Leer la frase")):(text?t("Hide Spanish","Ocultar español"):"+ Español")}
+            {listen&&!answered?(text?t("Hide sentence","Ocultar frase"):t("Read instead","Leer la frase")):(text?t("Hide Spanish","Ocultar español"):t("+ Spanish","+ Español"))}
           </button>
         </div>
       </section>

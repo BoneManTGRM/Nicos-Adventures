@@ -1,7 +1,7 @@
 import "./art-jumps.css";
 import { useMemo, useRef, useState } from "react";
 import type { ArtworkRecord, LocalProfile } from "../types";
-import { posterSubjects } from "./posterSubjects";
+import { localizedPoster, posterSubjects } from "./posterSubjects";
 import type { Announce, UpdateProfile } from "./common";
 import { EmptyState, makeId } from "./common";
 import { completeCreativeMilestones } from "./creativeProgression";
@@ -25,11 +25,12 @@ export function ArtStudio({ profile, update, announce, initialArtworkId, openHom
   const posterCanvas = useRef<HTMLCanvasElement>(null);
   const initialArtwork = profile.artwork.find(item => item.id === initialArtworkId);
   const [offerHome,setOfferHome] = useState(false);
-  const [draft, setArtworkDraft] = useState<ArtworkRecord>(() => initialArtwork ? {...initialArtwork} : newArtwork(profile));
+  const [source, setArtworkDraft] = useState<ArtworkRecord>(() => initialArtwork ? {...initialArtwork} : newArtwork(profile));
   const setDraft: typeof setArtworkDraft = value => {setOfferHome(false);setArtworkDraft(value);};
   const [editingId, setEditingId] = useState<string | null>(initialArtwork?.id ?? null);
 
   const subjects = useMemo(() => posterSubjects(profile), [profile]);
+  const draft=useMemo(()=>localizedPoster(source,profile,subjects),[source,profile,subjects]);
   const selected = subjects.find(item => item.key === draft.subjectKey) ??
     subjects.find(item => item.name === draft.subject || item.aliases?.includes(draft.subject));
   const [query,setQuery] = useState("");
@@ -183,7 +184,7 @@ export function ArtStudio({ profile, update, announce, initialArtworkId, openHom
         </header>
         {!profile.artwork.length ? <EmptyState emoji="🎨">{language === "es-MX" ? "Tu primera obra aparecerá aquí." : "Your first artwork will appear here."}</EmptyState> : (
           <div className="creative-library-grid">
-            {[...profile.artwork].reverse().map((artwork) => (
+            {profile.artwork.map(item=>localizedPoster(item,profile,subjects)).reverse().map((artwork) => (
               <article className={editingId === artwork.id ? "selected" : ""} key={artwork.id}>
                 <span aria-hidden="true">🖼️</span>
                 <div><h3>{artwork.title}</h3><p>{artwork.subject}</p></div>

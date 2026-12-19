@@ -15,6 +15,7 @@ import fishNames from "./posterFish.json";
 import castNames from "./posterCast.json";
 import { safariTitle } from "./TimberlineEntry";
 
+const english:Record<string,string>={"Rayo de Jade":"Jade Lightning","Coyote de Cobre":"Copper Coyote","Garza Nocturna":"Night Heron","Rey del Cráter":"Crater King","Ajolote Rosa":"Pink Axolotl","El Mil Usos":"Jack of All Trades","Reina Relámpago":"Lightning Queen","Mamut de Obsidiana":"Obsidian Mammoth"};
 export type PosterSubject = RenderableMovieCharacter & { group: string; aliases?: string[] };
 export function posterSubjects(profile: LocalProfile): PosterSubject[] {
   const lang = profile.language, es = lang === "es-MX";
@@ -29,14 +30,14 @@ export function posterSubjects(profile: LocalProfile): PosterSubject[] {
   for (const robot of [profile.robot,...profile.robots.filter(r=>r.id!==profile.robot.id)]) add(team,"robot",robot.id,robot.name,{robot});
   for (const monster of profile.monsters) add(team,"monster",monster.id,monster.name,{monster});
   for (const pet of profile.pets) add(team,"pet",pet.id,pet.name,{pet});
-  add("Arcade","monster",RIFT_SAMPLE.id,RIFT_SAMPLE.name,{monster:RIFT_SAMPLE});
-  add("Arcade","friend","starwhale",es ? "Ballena estelar" : "Starwhale",{portrait:{source:starwhale}});
-  add("Arcade","friend","flame-dragon",es ? "Dragón de fuego" : "Flame Dragon",{portrait:{source:"/games/moonpaw/assets/flame-dragon.webp"}});
-  add("Arcade","friend","world-eater",es ? "Devoramundos" : "World Eater",{portrait:{source:"/games/moonpaw/assets/world-eater.webp",rect:[0,0,800,530]}});
+  add(es?"Sala de juegos":"Arcade","monster",RIFT_SAMPLE.id,RIFT_SAMPLE.name,{monster:RIFT_SAMPLE});
+  add(es?"Sala de juegos":"Arcade","friend","starwhale",es ? "Ballena estelar" : "Starwhale",{portrait:{source:starwhale}});
+  add(es?"Sala de juegos":"Arcade","friend","flame-dragon",es ? "Dragón de fuego" : "Flame Dragon",{portrait:{source:"/games/moonpaw/assets/flame-dragon.webp"}});
+  add(es?"Sala de juegos":"Arcade","friend","world-eater",es ? "Devoramundos" : "World Eater",{portrait:{source:"/games/moonpaw/assets/world-eater.webp",rect:[0,0,800,530]}});
   castNames.forEach(([group,name,spanish],i)=>{
-    const heading=group==="Safari" ? safariTitle[lang] : es && group==="Dinosaurs" ? "Dinosaurios" : group;
+    const heading=group==="Safari" ? safariTitle[lang] : es && group==="Dinosaurs" ? "Dinosaurios" : es && group==="Arcade"?"Sala de juegos":group;
     // Keep saved poster keys stable across languages and the game rename.
-    add(heading,"friend","arcade:"+name,es && spanish ? spanish : name,{
+    add(heading,"friend","arcade:"+name,es ? spanish || name : english[name] || name,{
       aliases:spanish ? [name,spanish] : undefined,
       portrait:{source:castAtlas,rect:[i%8*256,Math.floor(i/8)*320,256,320]},
     });
@@ -54,4 +55,10 @@ export function posterSubjects(profile: LocalProfile): PosterSubject[] {
   for (const [id,en,spanish] of fishNames) add("Starfall Anglers","friend","fish:"+id,es ? spanish : en,
     {portrait:{source:"/games/starfall-anglers/assets/"+id+".png"}});
   return list;
+}
+
+export function localizedPoster(art:LocalProfile['artwork'][number],profile:LocalProfile,subjects:PosterSubject[]){
+ const pairs=[["My Adventure Poster","Mi póster de aventura"],["Untitled Artwork","Obra sin título"],["Explore. Build. Imagine.","Explora. Construye. Imagina."],["A new adventure begins here!","¡Una nueva aventura comienza aquí!"]];
+ const copy=(text:string)=>pairs.find(pair=>pair.includes(text))?.[Number(profile.language==="es-MX")]??text;
+ return {...art,title:copy(art.title),caption:copy(art.caption??""),subject:subjects.find(s=>s.key===art.subjectKey)?.name??art.subject};
 }

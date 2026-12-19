@@ -47,19 +47,20 @@ export class AppErrorBoundary extends Component<Props, State> {
 
   render() {
     if (!this.state.error) return this.props.children;
+    const es=typeof document!=="undefined"&&document.documentElement.lang.startsWith("es");
 
     return (
       <main className="app-recovery" role="alert" aria-labelledby="app-recovery-title">
         <div className="app-recovery__card">
           <span className="app-recovery__icon" aria-hidden="true">🛠️</span>
-          <h1 id="app-recovery-title">Nico is repairing this page</h1>
-          <p>Your saved adventures should still be in this browser. Try reopening the world. A grown-up can also download a small diagnostic file that contains no profile or creation content.</p>
+          <h1 id="app-recovery-title">{es?"Nico está reparando esta página":"Nico is repairing this page"}</h1>
+          <p>{es?"Tus aventuras guardadas deberían seguir en este navegador. Vuelve a abrir el mundo. Una persona adulta también puede descargar un archivo de diagnóstico sin contenido de perfiles ni creaciones.":"Your saved adventures should still be in this browser. Try reopening the world. A grown-up can also download a small diagnostic file that contains no profile or creation content."}</p>
           <div className="app-recovery__actions">
-            <button type="button" onClick={this.reset}>Try again</button>
-            <button type="button" onClick={() => window.location.reload()}>Reload the app</button>
-            <button type="button" onClick={this.downloadDiagnostics}>Download diagnostics</button>
+            <button type="button" onClick={this.reset}>{es?"Intentar de nuevo":"Try again"}</button>
+            <button type="button" onClick={() => window.location.reload()}>{es?"Volver a cargar la aplicación":"Reload the app"}</button>
+            <button type="button" onClick={this.downloadDiagnostics}>{es?"Descargar diagnóstico":"Download diagnostics"}</button>
           </div>
-          <small>Error reference: {this.state.errorId}</small>
+          <small>{es?"Referencia del error":"Error reference"}: {this.state.errorId}</small>
         </div>
       </main>
     );

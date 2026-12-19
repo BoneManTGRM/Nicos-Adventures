@@ -1,3 +1,5 @@
+import {localizedPoster,posterSubjects} from "./posterSubjects";
+import { storyTitle } from "./storyLocale";
 import "./home-creations.css";
 import { nextAdventure } from "./journey";
 import { lazy, Suspense, useMemo, useState } from "react";
@@ -38,7 +40,8 @@ export function RobotHome({ profile, update, announce, open, beginStarBridge, co
   const next = nextAdventure(profile.adventures.starBridge.step,language);
   const [theater, setTheater] = useState(false);
   const activePet = profile.pets.find(pet => pet.id === profile.activePetId) ?? profile.pets[0];
-  const displayedArtwork = profile.artwork.find(artwork => artwork.id === profile.displayedArtworkId) ?? profile.artwork.at(-1) ?? null;
+  const gallery=useMemo(()=>{if(!profile.artwork.length)return [];const subjects=posterSubjects(profile);return profile.artwork.map(a=>localizedPoster(a,profile,subjects))},[profile]);
+  const displayedArtwork = gallery.find(artwork => artwork.id === profile.displayedArtworkId) ?? gallery.at(-1) ?? null;
   const roomGoals = useMemo<RoomGoal[]>(() => [
     ...(profile.robots.length >= 2 || hasCompleted(profile, roomGoalId("robot-team")) ? [{ id: "robot-team" as const, emoji: "🤖", title: { en: "Build a two-robot team", "es-MX": "Forma un equipo de dos robots" }, ready: profile.robots.length >= 2, reward: 1 }] : []),
     { id: "pet-companion", emoji: "🐾", title: { en: "Choose an active pet companion", "es-MX": "Elige una mascota compañera" }, ready: Boolean(activePet), reward: 1 },
@@ -98,7 +101,7 @@ export function RobotHome({ profile, update, announce, open, beginStarBridge, co
     <section className="home-creation-shelf" aria-labelledby="home-creations-title">
       <h2 id="home-creations-title">{language==='es-MX'?'Hecho por ti':'Made by you'}</h2>
       <div>{displayedArtwork&&openArtwork&&<button type="button" data-testid="home-edit-art" onClick={()=>openArtwork(displayedArtwork.id)}><span aria-hidden="true">🖼️</span><strong>{displayedArtwork.title}</strong><small>{language==='es-MX'?'Ver y editar mi obra':'View and edit my artwork'}</small></button>}
-      {profile.stories.slice(-3).reverse().map(story=>openStory&&<button type="button" data-testid="home-read-story" key={story.id} onClick={()=>openStory(story.id)}><span aria-hidden="true">📖</span><strong>{story.title}</strong><small>{language==='es-MX'?'Abrir mi cuento':'Open my story'}</small></button>)}
+      {profile.stories.slice(-3).reverse().map(story=>openStory&&<button type="button" data-testid="home-read-story" key={story.id} onClick={()=>openStory(story.id)}><span aria-hidden="true">📖</span><strong>{storyTitle(story.title,language)}</strong><small>{language==='es-MX'?'Abrir mi cuento':'Open my story'}</small></button>)}
       {!profile.stories.length&&open&&<button type="button" onClick={()=>open('story-castle')}><span aria-hidden="true">📚</span><strong>{language==='es-MX'?'Inventar mi primer cuento':'Make my first story'}</strong></button>}
       </div>
     </section>
@@ -108,7 +111,7 @@ export function RobotHome({ profile, update, announce, open, beginStarBridge, co
       <div className="robot-home-control-grid">
         <article><h3>{language === "es-MX" ? "Robot activo" : "Active robot"}</h3><div className="robot-home-choice-list">{profile.robots.map(robot => <button type="button" className={profile.activeRobotId === robot.id ? "active" : ""} aria-pressed={profile.activeRobotId === robot.id} key={robot.id} onClick={() => chooseRobot(robot)}>🤖 {robot.name}</button>)}</div></article>
         <article><h3>{language === "es-MX" ? "Mascota compañera" : "Companion pet"}</h3>{!profile.pets.length ? <div><EmptyState emoji="🐾">{language === "es-MX" ? "Construye una mascota en el taller." : "Build a pet in the workshop."}</EmptyState>{open&&<button type="button" data-testid="home-create-pet" onClick={()=>open('pet-workshop')}>{language==='es-MX'?'Ir al taller de mascotas':'Go to the pet workshop'} →</button>}</div> : <div className="robot-home-choice-list">{profile.pets.map(pet => <button type="button" className={`pet-collection-button ${activePet?.id === pet.id ? "active" : ""}`} aria-pressed={activePet?.id === pet.id} key={pet.id} onClick={() => choosePet(pet)}><PetArt pet={pet} language={language} decorative /><span>{pet.name}</span></button>)}</div>}</article>
-        <article><h3>{language === "es-MX" ? "Arte en exhibición" : "Artwork on display"}</h3>{!profile.artwork.length ? <div><EmptyState emoji="🎨">{language === "es-MX" ? "Crea una obra en el Estudio de arte." : "Create artwork in Art Studio."}</EmptyState>{open&&<button type="button" data-testid="home-create-art" onClick={()=>open('art-studio')}>{language==='es-MX'?'Crear arte para mi habitación':'Make art for my room'} →</button>}</div> : <div className="robot-home-choice-list">{profile.artwork.map(artwork => <button type="button" className={displayedArtwork?.id === artwork.id ? "active" : ""} aria-pressed={displayedArtwork?.id === artwork.id} key={artwork.id} onClick={() => displayArtwork(artwork)}>🖼️ {artwork.title}</button>)}</div>}</article>
+        <article><h3>{language === "es-MX" ? "Arte en exhibición" : "Artwork on display"}</h3>{!profile.artwork.length ? <div><EmptyState emoji="🎨">{language === "es-MX" ? "Crea una obra en el Estudio de arte." : "Create artwork in Art Studio."}</EmptyState>{open&&<button type="button" data-testid="home-create-art" onClick={()=>open('art-studio')}>{language==='es-MX'?'Crear arte para mi habitación':'Make art for my room'} →</button>}</div> : <div className="robot-home-choice-list">{gallery.map(artwork => <button type="button" className={displayedArtwork?.id === artwork.id ? "active" : ""} aria-pressed={displayedArtwork?.id === artwork.id} key={artwork.id} onClick={() => displayArtwork(artwork)}>🖼️ {artwork.title}</button>)}</div>}</article>
       </div>
     </section>
     <section className="room-goal-panel" aria-labelledby="room-goals-heading"><header><div><small>{language === "es-MX" ? "Recompensas únicas" : "One-time rewards"}</small><h2 id="room-goals-heading">{language === "es-MX" ? "Metas de la Casa Robot" : "Robot Home goals"}</h2></div></header><div className="room-goal-grid">{roomGoals.map(goal => {

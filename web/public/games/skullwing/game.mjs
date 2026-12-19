@@ -329,6 +329,11 @@ function localize(){
   buttons.get('down').setAttribute('aria-label',t('Climb down','Trepar hacia abajo'));
   buttons.get('left')?.setAttribute('aria-label',t('Move left','Mover a la izquierda'));
   buttons.get('right')?.setAttribute('aria-label',t('Move right','Mover a la derecha'));
+  document.querySelector('.brand-mark + span').textContent=t('Nico’s World','El Mundo de Nico');
+  for(const control of document.querySelectorAll('.move-pad [data-action]')){
+    const label=buttons.get(control.dataset.action.replace(/^p2/,''))?.getAttribute('aria-label');
+    if(label)control.setAttribute('aria-label',label);
+  }
   el('world').setAttribute('aria-label',t('City destruction playfield','Ciudad para demoler'));
   el('modes').setAttribute('aria-label',t('Difficulty','Dificultad'));
   updateFighter();updateGrabButton();updateDifficulty();audibleLabel();makeCards();

@@ -153,8 +153,8 @@ export function Settings({
             update({ ...profile, language: next });
             announce(next === "es-MX" ? "Idioma cambiado." : "Language changed.");
           }}>
-            <option value="en">English</option>
-            <option value="es-MX">Español de México</option>
+            <option value="en">{language==="en"?"English":"Inglés"}</option>
+            <option value="es-MX">{language==="en"?"Spanish (Mexico)":"Español de México"}</option>
           </select>
         </label>
       </section>

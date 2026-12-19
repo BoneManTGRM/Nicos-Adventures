@@ -7,7 +7,7 @@ const Waters = (() => {
   {id:"reef",salt:true,name:["Coral Key","Cayo Coral"],weather:["Trade winds","Brisa marina"],icon:"sun",unlock:8},
   {id:"ruins",name:["Rainroot Ruins","Ruinas de Raíz"],weather:["River mist","Neblina"],icon:"wave",unlock:11},
   {id:"aurora",salt:true,name:["Aurora Fjord","Fiordo Aurora"],weather:["Polar night","Noche polar"],icon:"moon",unlock:15},
-  {id:"faro",salt:true,name:["Bahía del Faro","Bahía del Faro"],weather:["Pacific sunrise","Amanecer del Pacífico"],icon:"sun",unlock:0},
+  {id:"faro",salt:true,name:["Lighthouse Bay","Bahía del Faro"],weather:["Pacific sunrise","Amanecer del Pacífico"],icon:"sun",unlock:0},
   {id:"bank",salt:true,name:["Marlin Bank","Banco del Marlín"],weather:["Offshore swell","Oleaje de altamar"],icon:"wave",unlock:0},
   {id:"cabo",salt:true,name:["Cabo Arch","Arco de Cabo"],weather:["Last light","Última luz"],icon:"sun",unlock:0,grounds:[
    {name:["Arch shallows","Bajío del Arco"],ring:{x:.33,y:.80},fish:["sergeant","hawk","goat","moorishidol","cortezwrasse","porcupinefish","kingangel"]},
