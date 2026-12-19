@@ -5,10 +5,45 @@ import flood from "../assets/sky/flood.webp";
 import {storms} from "./stormGuide";
 import {stormFrame} from "./stormMotion";
 
-export function StormLab({es}:{es:boolean}){
+import {acquireNarration} from "../nico/speechCoordinator";
+
+function FogAudio({es}:{es:boolean}){
+  const player=useRef<HTMLAudioElement>(null);
+  const release=useRef<(()=>void)|null>(null);
+  const [failed,setFailed]=useState(false);
+  const title=es?"¿Dónde están los árboles?":"Where did the trees go?";
+  useEffect(()=>{
+    const audio=player.current!;
+    const pause=()=>audio.pause();
+    function onVisibility(){if(document.hidden)pause()}
+    document.addEventListener("visibilitychange",onVisibility);
+    return ()=>{document.removeEventListener("visibilitychange",onVisibility);pause();release.current?.()};
+  },[]);
+  return <div style={{minWidth:0,display:"grid",gap:6}}>
+    <strong>{title}</strong>
+    <audio ref={player} controls preload="none" aria-label={title} lang={es?"es-MX":"en-US"}
+      style={{display:"block",width:"100%",minWidth:0}}
+      src={es?"/narration/fog-es-mx-v1.mp3":"/narration/fog-en-us-v1.mp3"}
+      onPlay={e=>{
+        const audio=e.currentTarget;
+        if(audio.paused)return;
+        setFailed(false);
+        release.current?.();
+        release.current=acquireNarration(()=>audio.pause());
+      }}
+      onPause={()=>{release.current?.();release.current=null}}
+      onError={()=>setFailed(true)}/>
+    {failed&&<small role="status">{es?"No se pudo cargar el audio. Puedes leer el texto.":"Audio unavailable. You can read the transcript."}</small>}
+    <details><summary style={{cursor:"pointer"}}>{es?"Leer la narración":"Read transcript"}</summary>
+      <p>{es?"¿Ves los árboles que están allá al fondo? Mueve el puntito a la derecha. ¿Todavía los ves? Ahí siguen. Las gotitas de agua que hay en el aire dispersan la luz. Por eso nos cuesta trabajo ver cuando hay neblina. Ahora regresa el puntito a la izquierda. ¿Ya viste? Ahí están los árboles.":"See those trees way back there? Move the little dot to the right. Can you still see the trees? They’re still there. Tiny drops of water in the air scatter the light. That’s why it’s hard to see through fog. Now move the dot back to the left. There they are."}</p>
+    </details>
+  </div>
+}
+
+export function StormLab({es,startFog=false}:{es:boolean;startFog?:boolean}){
   const l=+es,tr=(en:string,mx:string)=>es?mx:en;
-  const [mode,select]=useState(0),item=storms[mode];
-  const [values,setValues]=useState<number[]>([210,55]);
+  const [mode,select]=useState(startFog?7:0),item=storms[mode];
+  const [values,setValues]=useState<number[]>(()=>item.ranges.map(r=>r[2]));
   const [a,b]=values;
   const [play,toggle]=useState(()=>!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [slow,setSlow]=useState(false),[answer,pick]=useState<boolean|null>(null);
@@ -70,7 +105,7 @@ export function StormLab({es}:{es:boolean}){
           <button type="button" aria-pressed={slow} onClick={()=>setSlow(!slow)}>{tr("Slow","Lento")}</button>
           <button type="button" onClick={()=>change(mode)}>{tr("Reset","Reiniciar")}</button>
         </div>
-        <div className="weather-controls">{item.controls.map((labels,i)=><label key={i}>{labels[l]} <output>{values[i]} {item.units[i]}</output>
+        <div className="weather-controls">{mode===7&&<FogAudio key={String(es)} es={es}/>}{item.controls.map((labels,i)=><label key={i}>{labels[l]} <output>{values[i]} {item.units[i]}</output>
           <input type="range" min={item.ranges[i][0]} max={item.ranges[i][1]} value={values[i]} onChange={e=>setValues(values.map((v,j)=>i===j?+e.target.value:v))}/>
         </label>)}
         <button type="button" onClick={()=>pin(snapshot?null:[a,b])}>{snapshot?tr("Clear comparison","Borrar comparación"):tr("Save reading to compare","Guardar para comparar")}</button>
