@@ -1,3 +1,4 @@
+import { Portrait } from "./Art";
 import { IslandView } from "./Diorama";
 import { useState } from "react";
 import { local } from "../../school/course";
@@ -87,7 +88,7 @@ export function World({
   return (
     <>
       <section>
-        <h2>{t("Living island~Isla viva")}</h2>
+        <h2 className="nico-heading"><Portrait index={6}/>{t("Living island~Isla viva")}</h2>
         <p>
           {t(
             "Eight seasons. House six families, supply every home with power, keep water in the tank and support ten animals. Try different paths together.~Ocho estaciones. Aloja seis familias, dales energía, conserva agua en el tanque y mantén diez animales. Prueben distintos caminos en equipo.",
@@ -168,7 +169,7 @@ export function World({
         </details>
       </section>
       <section>
-        <h2>{t("Time machine~Máquina del tiempo")}</h2>
+        <h2 className="nico-heading"><Portrait index={14}/>{t("Time machine~Máquina del tiempo")}</h2>
         <label>
           {stop.date[l]} · {stop.title[l]}
           <input

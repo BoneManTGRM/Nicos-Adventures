@@ -22,14 +22,14 @@
   box-shadow: 0 5px 12px #012e491f;
 }
 .xp-gallery .atlas-explorer {
-  background-image: url("../../assets/atlas/nl-xp-explorer.webp");
+  background-image: url("../../assets/atlas/nl-zipline.webp");
 }
 .xp-gallery .atlas-library {
-  background-image: url("../../assets/atlas/nl-xp-library.webp");
+  background-image: url("../../assets/atlas/nl-storybook.webp");
 }
 .xp-gallery .atlas-volcano {
-  background-image: url("../../assets/atlas/nl-xp-volcano.webp");
-  background-position: 90% center;
+  background-image: url("../../assets/atlas/nl-rescue.webp");
+  background-position: 70% center;
 }
 .xp-gallery .atlas-plate > div {
   position: absolute;
@@ -41,14 +41,14 @@
   aspect-ratio: 1;
 }
 .atlas-project > div {
-  background-image: url("../../assets/atlas/nl-xp-projects.webp");
-  background-size: 600% 400%;
+  background-image: url("../../assets/atlas/nl-builders.webp");
+  background-size: 400% 400%;
 }
 .atlas-quest {
-  aspect-ratio: 4/3;
+  aspect-ratio: 1.5;
 }
 .atlas-quest > div {
-  background-image: url("../../assets/atlas/nl-xp-missions.webp");
+  background-image: url("../../assets/atlas/nl-stories.webp");
   background-size: 400% 400%;
 }
 .xp-gallery section > .atlas-quest {
@@ -221,43 +221,24 @@
   .xp-gallery .xp-cards strong {
     font-size: 16px;
   }
-  .xp-gallery .xp-feature {
-    display: flex;
-    align-items: flex-start;
-    gap: 0;
-  }
   .xp-gallery .xp-feature .atlas-project {
-    position: absolute;
-    right: 0;
-    top: 0;
-    height: 100%;
-    width: 100%;
-    max-width: none;
-    z-index: -1;
-    border: 0;
-    border-radius: 0;
-    mask-image: linear-gradient(90deg, transparent 30%, #0003 50%, black);
+    position:absolute;
+    width:33%;
+    right:12px;
+    top:16px;
+    border-radius:22%;
+    border:2px solid #ffda87;
   }
-  .xp-gallery .xp-feature .atlas-project > div {
-    inset: auto -2% auto auto;
-    height: 105%;
-    min-width: 50%;
-    aspect-ratio: 1;
-    top: -2%;
-  }
-  .xp-gallery .xp-feature > div:first-child {
-    width: 72%;
-    text-shadow: 0 1px 3px #031b35;
-  }
+  .xp-gallery .xp-feature > div:first-child { width:100% }
+  .xp-gallery .xp-feature :is(h2,small,p) { max-width:59% }
+  .xp-gallery .xp-feature h2 {font-size:clamp(21px,6vw,28px)}
+  .xp-gallery .xp-feature button {max-width:100%}
   .xp-gallery .xp-feature p {
     font-size: 14px;
   }
-  .xp-gallery .atlas-panorama {
-    aspect-ratio: 2.45;
-    background-position: 87% center;
-  }
+
   .xp-gallery .atlas-volcano {
-    background-position: 99% center;
+    background-position: 73% center;
   }
   .xp-gallery nav {
     gap: 1px;
@@ -294,7 +275,7 @@
   .xp-gallery:has(> .atlas-explorer) .xp-head h2 {
     position: absolute;
     left: 5%;
-    top: calc(100% + 10px + 10.75cqw);
+    top: calc(100% + 10px + 16.5cqw);
     transform: translateY(-50%);
     margin: 0;
     font-size: clamp(26px, 3vw, 44px);
@@ -332,7 +313,7 @@
   width: 100%;
   display: block;
 
-  background: url("../../assets/atlas/nl-xp-ports.webp") center/300% auto;
+  background: url("../../assets/atlas/nl-adventurers.webp") center/400% 400%;
   aspect-ratio: 1;
   transition: transform 0.25s;
 }
@@ -492,13 +473,13 @@
 .fg-portrait {
   flex:none; width:clamp(66px,9vw,106px); aspect-ratio:1;
   border-radius:50%; border:2px solid #ffe084;
-  background:url("../../assets/atlas/nl-xp-ports.webp") 0 100% / 300% auto;
+  background:url("../../assets/atlas/nl-adventurers.webp") 0 100% / 400% 400%;
 }
 .fg-launch .fg-portrait {width:38px}
 .xp .fg-intro h3,.xp .fg-route h3 {margin:5px 0; color:white}
 .xp .fg-route {background:linear-gradient(120deg,#112e52,#35306d);padding:0;overflow:hidden;gap:16px}
 .xp .fg-route .atlas-quest {width:32%;align-self:stretch;border-radius:0;min-height:135px}
-.xp .fg-route .atlas-quest>div {inset:auto;top:50%;left:50%;width:max(105%,190px);aspect-ratio:4/3;transform:translate(-50%,-50%)}
+.xp .fg-route .atlas-quest>div {inset:auto;top:50%;left:50%;width:max(105%,190px);aspect-ratio:1.5;transform:translate(-50%,-50%)}
 .xp .fg-route>div:last-child {padding:12px 12px 12px 0}
 .fg-steps {display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .fg-steps span {background:#e4effb;color:#1c3c58;border-radius:10px;padding:6px 8px;font:700 13px/1.3 system-ui}
@@ -515,4 +496,26 @@
   .xp .fg-route .atlas-quest {width:100%;aspect-ratio:2.4}
   .xp .fg-route .atlas-quest>div {width:105%}
   .xp .fg-route>div:last-child {padding:14px}
+}
+.atlas-extra > div { background-image:url("../../assets/atlas/nl-adventurers.webp") }
+.xp .nico-medallion {
+  display:inline-block; vertical-align:middle; flex:none; width:clamp(58px,9vw,94px); aspect-ratio:1;
+  border-radius:24%; background:url("../../assets/atlas/nl-adventurers.webp") center/400% 400%;
+  box-shadow:0 4px 10px #03254033;
+}
+.xp .nico-heading {display:flex; align-items:center; gap:14px}
+.xp-gallery .atlas-explorer,.xp-gallery .atlas-library {aspect-ratio:3.03; background-position:center}
+
+
+.xp-gallery .xp-ports span {transform:scale(1.035); transform-origin:50% 50%}
+@media(max-width:849px){
+  .xp-gallery .atlas-explorer,.xp-gallery .atlas-library {aspect-ratio:2.15; background-position:72% center}
+}
+@media(prefers-reduced-motion:no-preference) {
+ .xp-gallery .xp-ports button:hover span {transform:scale(1.09)}
+}
+.xp-gallery .atlas-cosmos {background-image:url("../../assets/atlas/nl-cosmos.webp");aspect-ratio:3.03; background-position:75% center}
+.xp-gallery .atlas-volcano {aspect-ratio:3.05}
+@media(max-width:849px){
+ .xp-gallery .atlas-cosmos,.xp-gallery .atlas-volcano {aspect-ratio:2.3}
 }
