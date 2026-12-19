@@ -1,3 +1,4 @@
+import {voices,drums,percussion,wave,envelope} from "./soundBank";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import "./sound.css";
 import {MusicStudio} from "./MusicStudio";
@@ -20,26 +21,11 @@ const rate = 22050;
 
 // The four melody pads span one octave. Change their timbre without changing the tune.
 function makePad(row: number, voice: number) {
-  const samples = new Float32Array(rate / 2);
-  let lastNoise = 0;
-  for (let i = 0; i < samples.length; i++) {
-    const t = i / rate;
-    const phase = 2 * Math.PI * pads[row].hz * t;
-    const edge = Math.min(1, i / 48, (samples.length - i) / 120);
-    if (row === 0) {
-      const kick = 2 * Math.PI * (73 * t + 3 * (1 - Math.exp(-45 * t)));
-      samples[i] = edge * .25 * Math.exp(-13 * t) * (Math.sin(kick) + .36 * Math.sin(2 * kick));
-    } else if (row === 1) {
-      const noise = Math.random() * 2 - 1;
-      const burst = t < .036 ? Math.exp(-110 * (t % .012)) : Math.exp(-28 * (t - .036));
-      samples[i] = edge * .11 * (noise - lastNoise) * burst;
-      lastNoise = noise;
-    } else {
-      const wave = voice === 0 ? Math.sin(phase) + .26 * Math.sin(2 * phase) + .13 * Math.sin(3 * phase)
-        : voice === 1 ? Math.sin(phase + Math.sin(phase * 2.01) * 3 * Math.exp(-12 * t))
-        : Math.tanh(4 * Math.sin(phase)) * (.75 + .25 * Math.cos(2 * Math.PI * 30 * t));
-      samples[i] = edge * .11 * Math.exp(-9 * t) * wave;
-    }
+  if(row<2)return percussion(voice);
+  const samples=new Float32Array(rate/2);
+  for(let i=0;i<samples.length;i++){
+    const t=i/rate;
+    samples[i]=.15*wave(2*Math.PI*pads[row].hz*t,voice)*envelope(t,voice)*Math.min(1,(samples.length-i)/160);
   }
   return samples;
 }
@@ -53,6 +39,9 @@ function mixBar(score: string[], bank: Float32Array[], bpm: number) {
     const sound = bank[row];
     for (let i = 0; i < sound.length; i++) mix[(start + i) % mix.length] += sound[i];
   }));
+  let peak=.94;
+  for(const sample of mix)peak=Math.max(peak,Math.abs(sample));
+  if(peak>.94)for(let i=0;i<mix.length;i++)mix[i]*=.94/peak;
   return mix;
 }
 
@@ -115,7 +104,7 @@ function Instrument({ row }: { row: number }) {
 export default function Sound({ es }: { es: boolean }) {
   const [mode,select]=useState(0);
   const solo=useRef<AudioBufferSourceNode|null>(null);
-  const [saved,keep]=useState<{pattern:string[];voice:number;bpm:number}|null>(null);
+  const [saved,keep]=useState<{pattern:string[];sounds:number[];bpm:number}|null>(null);
   function playSolo(samples:Float32Array){
     const c=speaker();
     if(!c)return;
@@ -126,7 +115,11 @@ export default function Sound({ es }: { es: boolean }) {
     source.start();
   }
   const [score, setScore] = useState(scores[0]);
-  const [voice, setVoice] = useState(0);
+  const [sounds,setSounds]=useState([0,1,3,3,3,3]);
+  const [target,aim]=useState(6);
+  const choices=target<2?drums:voices;
+  const selected=target===6?(sounds.slice(2).every(v=>v===sounds[2])?sounds[2]:-1):sounds[target];
+  const label=(row:number)=>row<2?drums[sounds[row]][es?1:0]:pads[row].name[0];
   const [bpm, setBpm] = useState(108);
   const [playing, setPlaying] = useState(false);
   const [step, setStep] = useState(-1);
@@ -134,7 +127,7 @@ export default function Sound({ es }: { es: boolean }) {
   const ctx = useRef<AudioContext | null>(null);
   const phase = useRef(0);
   const demo = useRef(0);
-  const bank = useMemo(() => pads.map((_, i) => makePad(i, voice)), [voice]);
+  const bank = useMemo(() => pads.map((_, i) => makePad(i, sounds[i])), [sounds]);
   const bar = useMemo(() => mixBar(score, bank, bpm), [score, bank, bpm]);
   const empty = !score.some(line => line.includes("1"));
 
@@ -241,10 +234,10 @@ export default function Sound({ es }: { es: boolean }) {
         {steps.map(i => <span key={i} data-now={step === i}>{i + 1}</span>)}
       </div>
       {pads.map((pad, row) => {
-        const name = pad.name[es ? 1 : 0];
+        const name = label(row);
         return <div className="nl-sound-line" key={row} style={{ "--pad": pad.color } as CSSProperties}>
           <button className="nl-sound-pad" onClick={() => hit(row)} aria-label={name}>
-            <Instrument row={row} /><span>{name}</span>
+            <Instrument row={row<2?sounds[row]:row} /><span>{name}</span>
           </button>
           {steps.map(i => <button key={i} className="nl-sound-step" data-now={step === i}
             aria-pressed={score[row][i] === "1"} aria-label={name + (es ? ", paso " : ", step ") + (i + 1)}
@@ -256,24 +249,30 @@ export default function Sound({ es }: { es: boolean }) {
           <input type="range" min="60" max="160" value={bpm} onChange={e => setBpm(Number(e.target.value))} />
           <span>{bpm} BPM</span>
         </label>
-        <div role="group" aria-label={es ? "Sonido de las notas" : "Note sound"}>
-          {["Piano", es ? "Espacio" : "Space", "Robot"].map((v, i) =>
-            <button key={i} aria-pressed={voice === i} onClick={() => {
-              setVoice(i);
-              if (!playing) {
-                const c = speaker();
-                if (c) sourceFor(c, makePad(4, i)).start();
-              }
-            }}>{v}</button>)}
+      </div>
+      <div className="mu-bank">
+        <strong>{es?"Elige una fila y prueba sonidos":"Pick a row and try sounds"}</strong>
+        <div className="mu-target" role="group" aria-label={es?"Fila":"Row"}>
+          {[6,0,1,2,3,4,5].map(r=><button type="button" key={r} aria-pressed={r===target}
+            onClick={()=>{aim(r);playSolo(bank[r===6?4:r])}}>
+            {r===6?(es?"Todas las notas":"All notes"):r<2?(es?"Ritmo ":"Beat ")+(r+1):label(r)}
+            <small>{r===6?(es?"4 filas":"4 rows"):r<2?label(r):voices[sounds[r]][es?1:0]}</small>
+          </button>)}
+        </div>
+        <div className="mu-options" role="group" aria-label={target<2?(es?"Percusión":"Percussion"):(es?"Sonido de las notas":"Note sound")}>
+          {choices.map((v,i)=><button type="button" key={i} aria-pressed={selected===i} onClick={()=>{
+            setSounds(sounds.map((old,r)=>r===target||(target===6&&r>=2)?i:old));
+            playSolo(makePad(target===6?4:target,i));
+          }}>{v[es?1:0]}</button>)}
         </div>
       </div>
     </div>
     <div className="mu-row mu-beat">
-      <button type="button" onClick={()=>keep({pattern:score,voice,bpm})}>{es?"Guardar toma":"Keep take"}</button>
-      <button type="button" disabled={!saved} onClick={()=>{if(saved){setScore(saved.pattern);setBpm(saved.bpm);setVoice(saved.voice)}}}>{es?"Recuperar toma":"Restore take"}</button>
+      <button type="button" onClick={()=>keep({pattern:score,sounds,bpm})}>{es?"Guardar toma":"Keep take"}</button>
+      <button type="button" disabled={!saved} onClick={()=>{if(saved){setScore(saved.pattern);setBpm(saved.bpm);setSounds(saved.sounds)}}}>{es?"Recuperar toma":"Restore take"}</button>
       <button type="button" onClick={()=>setScore(score.map(line=>line.slice(-1)+line.slice(0,7)))}>{es?"Mover un paso":"Shift one step"}</button>
     </div>
-    <p className="mu-tip">{es?"Cuenta 1 y 2 y 3 y 4 y. Cada par de cuadros es un pulso. Pon el bombo en 1 y 5, y las palmas en 3 y 7. Guarda una toma antes de cambiarla. Se conserva mientras este taller siga abierto.":"Count 1 and 2 and 3 and 4 and. Two squares make one beat. Try drum on 1 and 5, claps on 3 and 7. Keep a take before experimenting. It lasts while this workshop stays open."}</p>
+    <p className="mu-tip">{es?"Cuenta 1 y 2 y 3 y 4 y. Cada par de cuadros es un pulso. Prueba la fila 1 en los pasos 1 y 5, y la fila 2 en 3 y 7. Guarda una toma antes de cambiarla. Se conserva mientras este taller siga abierto.":"Count 1 and 2 and 3 and 4 and. Two squares make one beat. Try row one on steps 1 and 5, row two on 3 and 7. Keep a take before experimenting. It lasts while this workshop stays open."}</p>
     <div className="nl-sound-foot">
       <p>{es ? "Toca los dos Do. El más agudo vibra el doble de rápido." : "Tap both Do pads. The higher one vibrates twice as fast."}</p>
       <button disabled={empty} onClick={() => download(bar)}>{es ? "Descargar música" : "Download song"} ↓</button>
