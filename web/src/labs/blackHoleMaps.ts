@@ -1,3 +1,4 @@
+import {createBlackHoleRenderer} from "./blackHoleRenderer";
 import {clockRatio, horizonKm, type BlackHolePath} from "./blackHolePhysics";
 
 type Pen = CanvasRenderingContext2D;
@@ -17,29 +18,45 @@ function label(ctx:Pen,text:string,x:number,y:number,size:number,color:string,wi
 }
 
 // Draw the night sky only once per view, so the moving clocks and trails stay light.
-export function starChart(){
+export function starChart(trajectory=false){
   const sheet=document.createElement("canvas");
   sheet.width=900;sheet.height=600;
+  // This is a map illustration. Match the silhouette to the map marker,
+  // not the angular size of the shadow in the telescope.
+  const renderer=createBlackHoleRenderer(sheet);
+  renderer.draw({time:3.7,radius:trajectory?34:12,tilt:76,disk:trajectory});
+  renderer.dispose();
   const ctx=sheet.getContext("2d")!;
-  ctx.fillStyle="#070d24";ctx.fillRect(0,0,900,600);
-  let seed=743;
-  function random(){seed=seed*16807%2147483647;return seed/2147483647;}
-  ctx.globalCompositeOperation="lighter";
-  for(let i=0;i<360;i++){
-    const x=random()*1050-75;
-    const y=660-.82*x+100*Math.sin(x*.007)+(random()+random()+random()-1.5)*155;
-    light(ctx,x,y,25+random()*132,i%3?"#6040cb0a":"#097fee10");
-  }
-  for(let i=0;i<680;i++){
-    const x=random()*900,y=random()*600,r=.45+random()**6*2.4;
-    if(r>2.3)light(ctx,x,y,6*r,"#688ffd90");
-    circle(ctx,x,y,r);
-    ctx.fillStyle=i%5?"#b8d1ff96":"#ffeba8dd";ctx.fill();
-    if(r>2.7){
-      ctx.fillStyle="#ccfbffcc";ctx.fillRect(x-1,y-9,2,18);ctx.fillRect(x-7,y-1,14,2);
-    }
-  }
+  const vignette=ctx.createRadialGradient(450,300,55,450,300,545);
+  vignette.addColorStop(0,"#03072115");vignette.addColorStop(1,"#02041779");
+  ctx.fillStyle=vignette;ctx.fillRect(0,0,900,600);
   return sheet;
+}
+
+// Cache the granulated photosphere and corona, so playback only blits a sprite.
+let sun:HTMLCanvasElement|undefined;
+function photosphere(){
+  if(sun)return sun;
+  const tile=document.createElement("canvas");tile.width=tile.height=160;
+  const c=tile.getContext("2d")!;
+  c.translate(80,80);
+  let seed=37;
+  const rand=()=> (seed=seed*16807%2147483647)/2147483647;
+  light(c,0,0,79,"#ff6a1190");
+  light(c,0,0,42,"#ffad28ed");
+  for(let i=0;i<220;i++){
+    c.rotate(turn/220);
+    c.beginPath();c.moveTo(18,0);c.quadraticCurveTo(22+rand()**4*29,rand()*9,19,4);
+    c.strokeStyle=i%4?"#ff862457":"#ffed977d";c.lineWidth=rand()*2;c.stroke();
+  }
+  const g=c.createRadialGradient(-5,-6,2,0,0,22);
+  g.addColorStop(0,"#fffef5");g.addColorStop(.64,"#ffef97");g.addColorStop(.9,"#ffb13b");g.addColorStop(1,"#ff6823");
+  circle(c,0,0,22);c.fillStyle=g;c.fill();c.clip();
+  for(let i=0;i<950;i++){
+    c.fillStyle=i%3?"#ffffed59":"#f3662529";
+    circle(c,rand()*44-22,rand()*44-22,rand()*1.4);c.fill();
+  }
+  sun=tile;return tile;
 }
 function horizon(ctx:Pen,r:number,marked=false){
   const g=ctx.createRadialGradient(450,300,r-1,450,300,r+54);
@@ -70,14 +87,21 @@ export function drawRadius(ctx:Pen,mass:number,es:boolean){
   }
   label(ctx,es?"Cada barra mide 10 km":"Each bar is 10 km",450,577,28,"white",620);
 }
-export function drawTrail(ctx:Pen,path:BlackHolePath,ray:boolean,fraction:number){
+export function drawTrail(ctx:Pen,path:BlackHolePath,ray:boolean,fraction:number,preview=true,ghost?:BlackHolePath,grid=true){
   const scale=34, color=ray?mint:gold;
+  if(grid){
   for(let i=2;i<=14;i+=2){
     circle(ctx,450,300,i*scale);ctx.strokeStyle="#acccff3f";ctx.lineWidth=1.5;ctx.stroke();
   }
   ctx.strokeStyle="#b2c9ff2d";ctx.beginPath();ctx.moveTo(0,300);ctx.lineTo(900,300);
   ctx.moveTo(450,0);ctx.lineTo(450,600);ctx.stroke();
-  horizon(ctx,scale);
+  }
+  circle(ctx,450,300,scale);ctx.strokeStyle="#ffe5bdbb";ctx.lineWidth=1.5;ctx.stroke();
+  if(ghost){
+    ctx.beginPath();
+    ghost.points.forEach(({x,y},i)=>i?ctx.lineTo(450+x*scale,300-y*scale):ctx.moveTo(450+x*scale,300-y*scale));
+    ctx.setLineDash([3,9]);ctx.lineWidth=4;ctx.strokeStyle="#caa7ff";ctx.stroke();ctx.setLineDash([]);
+  }
   const p=path.points,index=Math.round(fraction*(p.length-1));
   function trail(from:number,end:number){
     ctx.beginPath();
@@ -88,7 +112,7 @@ export function drawTrail(ctx:Pen,path:BlackHolePath,ray:boolean,fraction:number
     ctx.stroke();
   }
   ctx.lineCap="round";ctx.lineJoin="round";
-  if(index<p.length-1){
+  if(preview&&index<p.length-1){
     ctx.lineWidth=4;ctx.strokeStyle=color+"c0";ctx.setLineDash([8,14]);trail(index,p.length-1);
     ctx.setLineDash([]);
   }
@@ -97,23 +121,23 @@ export function drawTrail(ctx:Pen,path:BlackHolePath,ray:boolean,fraction:number
     ctx.shadowBlur=0;ctx.strokeStyle="white";ctx.lineWidth=2;trail(Math.max(0,index-48),index);
   }
   // Show which way the traveller heads, even on a paused or still preview.
+  if(preview||fraction>.33){
   const j=Math.floor((p.length-1)*.32),b=p[j+1],a=p[j-1];
   ctx.save();ctx.translate(450+p[j].x*scale,300-p[j].y*scale);
   ctx.rotate(Math.atan2(a.y-b.y,b.x-a.x));
   ctx.beginPath();ctx.moveTo(-10,-11);ctx.lineTo(4,0);ctx.lineTo(-10,11);
   ctx.strokeStyle=color;ctx.lineWidth=5;ctx.stroke();ctx.restore();
+  }
   const x=450+p[index].x*scale,y=300-p[index].y*scale;
   if(index===p.length-1&&path.outcome==="captured")return;
   light(ctx,x,y,ray?51:73,ray?"#59f9ffaf":"#ffc23bb3");
   if(!ray){
-    ctx.save();ctx.translate(x,y);ctx.rotate(-.18);
-    ctx.beginPath();
-    for(let i=0;i<10;i++){
-      const angle=turn*i/10-Math.PI/2,r=i%2?15:30;
-      ctx.lineTo(r*Math.cos(angle),r*Math.sin(angle));
-    }
-    ctx.closePath();ctx.lineWidth=5;ctx.strokeStyle="#ffb92c";ctx.stroke();
-    ctx.fillStyle="#fff398";ctx.fill();ctx.restore();
+    ctx.save();ctx.translate(x,y);
+    ctx.rotate(Math.atan2(300-y,450-x));
+    const stretch=1+.55*Math.max(0,1-Math.hypot(x-450,y-300)/122);
+    ctx.scale(stretch,1/stretch);
+    ctx.drawImage(photosphere(),-80,-80);
+    ctx.restore();
   } else {
     circle(ctx,x,y,13);ctx.fillStyle=mint;ctx.fill();
     circle(ctx,x,y,8);ctx.fillStyle="white";ctx.fill();
@@ -144,3 +168,4 @@ export function drawClocks(ctx:Pen,distance:number,seconds:number,es:boolean){
     label(ctx,value.toFixed(1)+" s",x,516,64,"white");
   }
 }
+
