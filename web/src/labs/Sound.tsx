@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import "./sound.css";
+import {MusicStudio} from "./MusicStudio";
 
 const pads = [
   { name: ["Drum", "Bombo"], color: "#ff9664", hz: 0 },
@@ -112,6 +113,18 @@ function Instrument({ row }: { row: number }) {
 }
 
 export default function Sound({ es }: { es: boolean }) {
+  const [mode,select]=useState(0);
+  const solo=useRef<AudioBufferSourceNode|null>(null);
+  const [saved,keep]=useState<{pattern:string[];voice:number;bpm:number}|null>(null);
+  function playSolo(samples:Float32Array){
+    const c=speaker();
+    if(!c)return;
+    solo.current?.stop();
+    const source=sourceFor(c,samples);
+    solo.current=source;
+    source.onended=()=>{source.disconnect();if(solo.current===source)solo.current=null};
+    source.start();
+  }
   const [score, setScore] = useState(scores[0]);
   const [voice, setVoice] = useState(0);
   const [bpm, setBpm] = useState(108);
@@ -139,6 +152,7 @@ export default function Sound({ es }: { es: boolean }) {
   useEffect(() => {
     function release() {
       const c = ctx.current;
+      solo.current=null;
       ctx.current = null;
       if (c && c.state !== "closed") void c.close();
     }
@@ -189,6 +203,17 @@ export default function Sound({ es }: { es: boolean }) {
   }
 
   return <div className="nl-sound">
+    <div className="mu-tabs" role="group" aria-label={es?"Estudio musical":"Music studio"}>
+      {(es?["Ritmo","Melodía","Vibraciones","Ecos y usos","Oído"]:["Beats","Melody","Vibrations","Echoes & uses","Ear training"]).map((name,i)=>
+        <button type="button" key={i} data-music-tab={i} aria-pressed={mode===i} onClick={()=>{
+          setPlaying(false);solo.current?.stop();solo.current=null;select(i);
+        }}>{name}</button>)}
+    </div>
+    {unavailable&&<p role="status">{es?"El audio no se pudo iniciar. Prueba otra vez.":"Audio could not start. Try again."}</p>}
+    <div hidden={mode===0}>
+      <MusicStudio es={es} mode={mode} sound={playSolo} save={download}/>
+    </div>
+    <div hidden={mode!==0}>
     <p>{es ? "Toca los sonidos de la izquierda. Enciende los cuadros para crear un ritmo." : "Tap the sounds on the left. Light up squares to build a beat."}</p>
     <div className="nl-sound-box">
       <div className="nl-sound-deck">
@@ -243,10 +268,17 @@ export default function Sound({ es }: { es: boolean }) {
         </div>
       </div>
     </div>
-    {unavailable && <p role="status">{es ? "No se pudo activar el audio. Puedes descargar tu música." : "Audio couldn’t start. You can still download your music."}</p>}
+    <div className="mu-row mu-beat">
+      <button type="button" onClick={()=>keep({pattern:score,voice,bpm})}>{es?"Guardar toma":"Keep take"}</button>
+      <button type="button" disabled={!saved} onClick={()=>{if(saved){setScore(saved.pattern);setBpm(saved.bpm);setVoice(saved.voice)}}}>{es?"Recuperar toma":"Restore take"}</button>
+      <button type="button" onClick={()=>setScore(score.map(line=>line.slice(-1)+line.slice(0,7)))}>{es?"Mover un paso":"Shift one step"}</button>
+    </div>
+    <p className="mu-tip">{es?"Cuenta 1 y 2 y 3 y 4 y. Cada par de cuadros es un pulso. Pon el bombo en 1 y 5, y las palmas en 3 y 7. Guarda una toma antes de cambiarla. Se conserva mientras este taller siga abierto.":"Count 1 and 2 and 3 and 4 and. Two squares make one beat. Try drum on 1 and 5, claps on 3 and 7. Keep a take before experimenting. It lasts while this workshop stays open."}</p>
     <div className="nl-sound-foot">
       <p>{es ? "Toca los dos Do. El más agudo vibra el doble de rápido." : "Tap both Do pads. The higher one vibrates twice as fast."}</p>
       <button disabled={empty} onClick={() => download(bar)}>{es ? "Descargar música" : "Download song"} ↓</button>
     </div>
+    </div>
   </div>;
 }
+

@@ -136,3 +136,27 @@
   .nl-sound .nl-sound-deck, .nl-sound .nl-sound-controls { font-size: .82rem; }
   .nl-sound .nl-sound-line { gap: 2px; }
 }
+
+.nl-sound [hidden]{display:none!important}
+.mu-tabs,.mu-row,.mu-keys,.mu-roll{display:flex;gap:7px;flex-wrap:wrap}
+.nl-sound .mu-tabs{padding:6px;background:#dceaf6;border-radius:16px;margin-bottom:14px}
+.nl-sound .mu-tabs button{flex:1 1 95px;background:transparent;box-shadow:none;padding:9px 5px}
+.nl-sound .mu-tabs button[aria-pressed=true]{background:#174978;color:white;box-shadow:0 3px #0a253f}
+.mu-row button{flex:1 1 82px;overflow-wrap:anywhere}
+.mu-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:clamp(12px,3cqw,24px);border-radius:22px;background:linear-gradient(140deg,#1e365c,#0c1735 68%,#24244c);color:#fcfcff}
+.mu-panel h3{margin:0;font-size:clamp(1.22rem,4cqw,1.65rem);color:#91ffe6}
+.mu-panel label{font-weight:850;color:#ffde85}
+.mu-panel input{display:block;height:40px;width:100%;margin:0;accent-color:#74ebd0}
+.mu-panel button[aria-pressed=true],.mu-panel>button{background:#7cf3cc}
+.mu-keys{flex-wrap:nowrap;gap:3px}
+.nl-sound .mu-keys button{display:flex;flex-direction:column;align-items:center;justify-content:end;flex:1 1 0;min-width:0;height:clamp(95px,19cqw,158px);padding:6px 0 13px;border-radius:6px 6px 11px 11px;font-size:clamp(.72rem,2.8cqw,1.2rem);gap:6px;box-shadow:inset 0 -7px #253e602e,0 4px #020d23}
+.mu-keys button small{color:#364574}
+.mu-roll{align-items:end;background:#080e28;padding:10px;border-radius:12px;min-height:88px}
+.mu-roll span{display:grid;align-items:end;justify-content:center;min-width:25px;flex:1;color:#132642;background:linear-gradient(#99ffdc,#74bfff);border-radius:6px;font-size:.84rem;font-weight:900;padding-bottom:3px}
+.mu-scope{background:radial-gradient(ellipse at 25% 30%,#17355b,#050e22);border-radius:15px;overflow:hidden}
+.mu-scope canvas{display:block;width:100%}
+.mu-scope button{display:block;margin:0 auto 10px}
+.mu-photo{aspect-ratio:3/2;background-size:201% 201%;border-radius:15px;max-width:620px;width:100%;justify-self:center}
+.mu-beat{margin:14px 0}
+.nl-sound .mu-tip{background:#dff5ee;color:#123f4f;padding:14px;border-radius:14px;margin-bottom:14px}
+@container(max-width:470px){.mu-tabs{gap:3px}.nl-sound .mu-tabs button{flex-basis:29%;font-size:.9rem}.mu-row button{font-size:.93rem}.mu-panel{gap:12px}}
