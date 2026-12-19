@@ -2,7 +2,7 @@ import {UnicornPlayground} from './UnicornPlayground';
 import { useMemo, useState, type CSSProperties } from "react";
 import beccaArt from "../assets/art/becca-premium-v2.webp";
 import luaArt from "../assets/art/lua-premium-v2.webp";
-import magicWorkshopArt from "../assets/art/becca-lua-magic-workshop.webp";
+import magicWorkshopArt from "../assets/atlas/becca-corner.webp";
 import unicornFloat from "../assets/art/unicorn-float-v2.webp";
 import unicornPrance from "../assets/art/unicorn-prance-v2.webp";
 import unicornRest from "../assets/art/unicorn-rest-v2.webp";
@@ -11,6 +11,7 @@ import type { Language } from "../types";
 import { PremiumCutout } from "./PremiumCutout";
 import "./becca-corner.css";
 import "./becca-corner-refresh.css";
+import {SkyTrail,jewelPoses} from "./SkyTrail";
 
 type UnicornMood = "brave" | "sweet" | "curious";
 type UnicornMotion = "prance" | "turn" | "float" | "rest";
@@ -54,9 +55,15 @@ const questCopy: Record<MagicQuest, { icon: string; en: string; "es-MX": string;
   starlight: { icon: "🌙", en: "Follow the moonlight trail", "es-MX": "Seguir el sendero lunar", result: { en: "Tiny stars reveal a secret prancing path!", "es-MX": "¡Pequeñas estrellas revelan un sendero secreto para trotar!" } },
 };
 
-export function BeccaCorner({ language }: { language: Language }) {
+export function BeccaCorner({ language, profileId="guest" }: { language: Language;profileId?:string }) {
+  const es=language==="es-MX";
+  const jump=(selector:string)=>{
+    const el=document.querySelector<HTMLElement>(selector);
+    if(el){el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView({block:"start"})}
+  };
   const [host, setHost] = useState<MagicHost>("becca");
   const [mood, setMood] = useState<UnicornMood>("sweet");
+  const [royal,setRoyal]=useState(false);
   const [motion, setMotion] = useState<UnicornMotion>("prance");
   const [color, setColor] = useState("rainbow");
   const [generation, setGeneration] = useState(0);
@@ -84,29 +91,26 @@ export function BeccaCorner({ language }: { language: Language }) {
     setGeneration(nextGeneration);
     setCreated({ host, mood, color, generation: nextGeneration });
     setMotion("prance");
+    requestAnimationFrame(()=>jump(".unicorn-lab__stage"));
     setQuest(null);
   };
 
   return (
     <div className="becca-corner" style={style}>
       <section className="becca-hero">
-        <img className="becca-hero__scene" src={magicWorkshopArt} alt={language === "es-MX" ? "Becca y Lua crean una unicornio en su taller mágico" : "Becca and Lua create a unicorn in their magical workshop"} />
+        <img className="becca-hero__scene" src={magicWorkshopArt} alt={es?"Becca y Lua saludan a su unicornio en el valle del arcoíris":"Becca and Lua greet their unicorn in Rainbow Valley"} />
         <div className="becca-hero__copy">
-          <small>{language === "es-MX" ? "BECCA + LUA · IMAGINACIÓN · AMISTAD · MAGIA" : "BECCA + LUA · IMAGINATION · FRIENDSHIP · MAGIC"}</small>
-          <h2>{language === "es-MX" ? "El taller mágico de Becca" : "Becca’s Magical Workshop"}</h2>
-          <p>{language === "es-MX"
-            ? "Becca y Lua tienen un taller mágico de unicornios. Elige a una de ellas, crea una nueva amiga y resuelve una pequeña misión juntas."
-            : "Becca and Lua have a magical unicorn workshop. Choose one of them, create a new friend, and solve a little quest together."}</p>
-          <div className="becca-traits" aria-label={language === "es-MX" ? "Cualidades de Becca" : "Becca's qualities"}>
-            <span>💜 {language === "es-MX" ? "Dulce" : "Sweet"}</span>
-            <span>💡 {language === "es-MX" ? "Creativa" : "Creative"}</span>
-            <span>🛡️ {language === "es-MX" ? "Valiente" : "Brave"}</span>
-            <span>✨ Lua · {language === "es-MX" ? "Mágica" : "Magical"}</span>
+          <h2>{es?"El Rincón de Becca":"Becca’s Corner"}</h2>
+          <div className="bc-links">
+            <button onClick={()=>jump("#sky-trail")}>{es?"Volar":"Fly"} ✦</button>
+            <button onClick={()=>jump(".unicorn-playground")}>{es?"Cuidar y jugar":"Care & play"}</button>
+            <button onClick={()=>jump(".unicorn-lab")}>{es?"Crear":"Create"}</button>
+            <button onClick={()=>jump(".becca-magic-quest")}>{es?"Misiones":"Quests"}</button>
           </div>
         </div>
       </section>
-
-      <UnicornPlayground key={created.generation} language={language} name={unicornName} poses={unicornPoses}/>
+      <SkyTrail es={es} name={unicornName} profile={profileId}/>
+      <UnicornPlayground key={created.generation} language={language} name={unicornName} poses={jewelPoses}/>
 
       <section className="becca-team-showcase" aria-labelledby="becca-team-title">
         <header>
@@ -132,7 +136,7 @@ export function BeccaCorner({ language }: { language: Language }) {
           <div className="unicorn-portal" aria-hidden="true"><span /><span /><span /></div>
           <img key={host} src={host === "becca" ? beccaArt : luaArt} alt={host === "becca" ? "Becca beside the Unicorn Generator" : "Lua beside the Unicorn Generator"} className="unicorn-lab__guide" />
           <img
-            src={unicornPoses[motion]}
+            src={royal?jewelPoses[motion]:unicornPoses[motion]}
             className={`becca-unicorn becca-unicorn--${motion}`}
             alt={language === "es-MX" ? `Unicornio ${unicornName}: ${motionCopy[motion][language]}` : `${unicornName} the unicorn: ${motionCopy[motion][language]}`}
             key={`${created.generation}-${motion}`}
@@ -198,12 +202,18 @@ export function BeccaCorner({ language }: { language: Language }) {
             </div>
           </fieldset>
 
+          <fieldset><legend>{es?"Estilo":"Style"}</legend><div className="becca-choice-row">
+           {[false,true].map(value=><button key={String(value)} type="button" className={royal===value?"active":""} aria-pressed={royal===value} onClick={()=>setRoyal(value)}><img className="bc-sample" alt="" src={value?jewelPoses.prance:unicornPoses.prance}/>{value?(es?"Princesa":"Princess"):(es?"Clásico":"Classic")}</button>)}
+          </div></fieldset>
           <button type="button" className="becca-create-button" onClick={createUnicorn}>
             ✨ {host === "becca"
               ? (language === "es-MX" ? "Crear con Becca" : "Create with Becca")
               : (language === "es-MX" ? "Crear con Lua" : "Create with Lua")}
           </button>
 
+          <div className="bc-links">
+            <button onClick={()=>jump("#sky-trail")}>{es?"Volar con":"Fly with"} {unicornName} →</button>
+          </div>
           <div className="becca-motion-grid" aria-label={language === "es-MX" ? "Movimientos del unicornio" : "Unicorn movements"}>
             {(Object.keys(motionCopy) as UnicornMotion[]).map((value) => (
               <button type="button" className={motion === value ? "active" : ""} aria-pressed={motion === value} onClick={() => setMotion(value)} key={value}>

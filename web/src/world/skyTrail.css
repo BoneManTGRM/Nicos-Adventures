@@ -1,0 +1,491 @@
+.fw-app .fw-page-header[data-section-id="becca-corner"] {
+  position: absolute !important;
+  clip-path: inset(50%);
+  height: 1px;
+  min-height: 0 !important;
+  overflow: hidden;
+}
+.becca-corner {
+  gap: 18px;
+  max-width: 1120px;
+  margin: auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+.becca-corner .becca-hero {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  background: #241441;
+}
+.becca-corner .becca-hero::before,
+.becca-corner .becca-hero::after {
+  display: none;
+}
+.becca-corner .becca-hero__scene {
+  position: static;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2;
+  object-fit: cover;
+}
+.becca-corner .becca-hero__copy {
+  min-height: 0;
+  max-width: none;
+  display: block;
+  padding: 16px 4%;
+  text-align: center;
+  background: linear-gradient(120deg, #392161, #2d1c57);
+}
+.becca-corner .becca-hero h2 {
+  font: 900 clamp(24px, 4vw, 42px)/1.08 var(--display);
+  max-width: none;
+  margin: 0 0 12px;
+}
+.bc-links,
+.bc-modes,
+.bc-worlds,
+.bc-bottom,
+.bc-prompt,
+.bc-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.bc-flight,
+.bc-flight * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.bc-flight {
+  padding: clamp(10px, 2vw, 22px);
+  border-radius: 26px;
+  background: linear-gradient(145deg, #342255, #1f1548 55%, #332254);
+  border: 1px solid #9774d1;
+  box-shadow: 0 15px 40px #05021555;
+  color: white;
+  outline-offset: 3px;
+}
+.bc-flight,
+.becca-corner .unicorn-lab,
+.becca-corner .unicorn-playground,
+.becca-team-showcase {
+  scroll-margin-top: 78px;
+}
+.bc-flight button,
+.bc-links button {
+  border-radius: 14px;
+  border: 1px solid #a48bdc;
+  min-height: 44px;
+  cursor: pointer;
+  color: white;
+  background: #513680;
+  font: 800 15px/1.2 system-ui;
+  padding: 10px 14px;
+  touch-action: manipulation;
+}
+.bc-flight button:focus-visible,
+.bc-links button:focus-visible {
+  outline: 3px solid #ffec83;
+  outline-offset: 1px;
+}
+.bc-flight button[aria-pressed="true"],
+.bc-links button:first-child,
+.bc-flight button.bc-main {
+  background: linear-gradient(#fff19f, #ffbf5c);
+  color: #331449;
+  border-color: #fff4bd;
+  box-shadow: 0 3px #c48048;
+}
+.bc-flight .bc-main {
+  font-size: 17px;
+}
+.bc-top {
+  justify-content: space-between;
+  margin: 0 0 12px;
+  flex-wrap: nowrap;
+}
+.bc-top h2 {
+  font: 900 clamp(22px, 3vw, 34px)/1.08 var(--display);
+  margin: 4px 0;
+  color: white;
+}
+.bc-top small,
+.bc-bottom small {
+  color: #f4d6ff;
+  font: 800 12px/1.2 system-ui;
+}
+.bc-top button {
+  flex: none;
+}
+.bc-worlds,
+.bc-modes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: stretch;
+  margin-bottom: 12px;
+}
+.bc-worlds button {
+  padding: 0 0 8px;
+  overflow: hidden;
+  font: 800 clamp(13px, 1.6vw, 19px)/1.15 var(--display);
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 6px;
+}
+.bc-worlds img {
+  width: 100%;
+  aspect-ratio: 2;
+  object-fit: cover;
+}
+.bc-worlds small {
+  margin-top: auto;
+}
+.bc-modes {
+  grid-template-columns: repeat(3, 1fr);
+}
+.bc-modes button {
+  padding: 6px 3px;
+}
+.bc-modes small:not(:empty) {
+  display: block;
+}
+.bc-land {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 20px;
+  aspect-ratio: 2.5;
+  background-size: cover;
+  background-position: 50% 52%;
+  box-shadow: inset 0 0 28px #10082e44;
+}
+.bc-rider {
+  position: absolute;
+  z-index: 2;
+  height: 90%;
+  width: 60%;
+  left: 20%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  transition: top 0.24s cubic-bezier(0.22, 0.72, 0.28, 1);
+}
+.bc-rider img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: hue-rotate(var(--becca-unicorn-hue, 0deg))
+    drop-shadow(0 6px 6px #36104066);
+}
+.bc-land:not(.bc-map, .bc-finish) .bc-rider {
+  left: 3%;
+  width: 32%;
+  height: 35%;
+}
+.bc-land:not(.bc-map, .bc-finish) .bc-rider::before {
+  content: "";
+  position: absolute;
+  top: 48%;
+  right: 78%;
+  width: 65%;
+  height: 14%;
+  background: linear-gradient(#ff7a90, #fff896, #8cfff4, #bba4ff);
+  box-shadow: 0 0 14px white;
+  border-radius: 50%;
+}
+.bc-land button.bc-lane {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  height: 33.333%;
+  border: none;
+  border-radius: 0;
+  border-bottom: 2px dashed #ffffffb5;
+  position: relative;
+  padding: 0;
+  background: #15063f33;
+}
+.bc-land button.bc-lane[data-selected="true"] {
+  background: #ffe99c25;
+  box-shadow: inset 0 0 0 3px #fff4a2;
+}
+.bc-land button.bc-lane:focus-visible {
+  outline-offset: -5px;
+}
+.bc-lane > span {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  top: 10%;
+  right: 8%;
+  height: 80%;
+  aspect-ratio: 1;
+}
+.bc-lane b {
+  display: grid;
+  place-items: center;
+  font: 900 clamp(24px, 4vw, 40px) var(--display);
+  color: white;
+  border: 3px solid #fff597;
+  border-radius: 50%;
+  background: radial-gradient(at top, #ac50dc, #301074);
+  width: 100%;
+  height: 100%;
+  box-shadow: 0 3px 12px #35145b;
+}
+.bc-moving {
+  animation: bc-cross linear forwards;
+}
+@keyframes bc-cross {
+  to {
+    right: 76%;
+  }
+}
+.bc-gem {
+  display: inline-block;
+  vertical-align: middle;
+  width: 100%;
+  aspect-ratio: 1;
+  background: url("../assets/atlas/bc-gems.webp") center/200% 200%;
+  filter: drop-shadow(0 2px 4px #352052aa);
+}
+.bc-prompt {
+  margin: 6px 0 12px;
+  font: 800 20px var(--display);
+  color: #ffeba9;
+}
+.bc-prompt .bc-gem {
+  width: clamp(25px, 6vw, 46px);
+}
+.bc-bottom {
+  margin: 12px 0 4px;
+  text-align: center;
+}
+.bc-bottom p,
+.bc-bottom h3,
+.bc-bottom div {
+  width: 100%;
+  margin: 2px 0 6px;
+  line-height: 1.35;
+}
+.bc-bottom label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+.bc-bottom input {
+  width: 20px;
+  height: 20px;
+  accent-color: #ffcf6f;
+}
+.bc-bottom small {
+  width: 100%;
+  margin-top: 6px;
+}
+.bc-sparks,
+.bc-burst,
+.bc-resume {
+  position: absolute;
+  pointer-events: none;
+}
+.bc-sparks {
+  inset: 0;
+  z-index: 1;
+}
+.bc-sparks i {
+  position: absolute;
+  font: 900 20px system-ui;
+  color: #fff6ac;
+  text-shadow: 0 0 10px white;
+}
+.bc-burst,
+.bc-resume {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  white-space: nowrap;
+}
+.bc-burst {
+  font: 900 40px var(--display);
+  color: #ffed83;
+  text-shadow:
+    0 2px 8px #390a55,
+    0 0 3px #37102b;
+}
+.bc-finish .bc-burst {
+  top: 85%;
+}
+.bc-resume {
+  pointer-events: auto;
+}
+.becca-corner .unicorn-play-scene {
+  background:
+    linear-gradient(#21043722, #310d4733),
+    url("../assets/atlas/bc-meadow.webp") center/cover;
+}
+.becca-corner .unicorn-play-scene--hug {
+  background-image: url("../assets/atlas/bc-aurora.webp");
+}
+.becca-corner .unicorn-play-scene--brush,
+.becca-corner .unicorn-play-scene--star {
+  background-image: url("../assets/atlas/bc-sky.webp");
+}
+.becca-corner .unicorn-play-scene img {
+  height: clamp(235px, 34vw, 395px);
+}
+.becca-corner .unicorn-lab__stage {
+  background:
+    linear-gradient(#2b12533d, #2c115455),
+    url("../assets/atlas/bc-aurora.webp") center/cover;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bc-sparks i {
+    animation: bc-glimmer 2.3s ease-in-out infinite alternate;
+  }
+  @keyframes bc-glimmer {
+    from {
+      opacity: 0.12;
+      transform: translateY(12px) scale(0.45);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(-14px) scale(1.1);
+    }
+  }
+}
+@media (max-width: 720px) {
+  .bc-land {
+    aspect-ratio: 1.15;
+  }
+  .bc-map,
+  .bc-finish {
+    aspect-ratio: 1.45;
+  }
+  .bc-worlds,
+  .bc-modes {
+    gap: 5px;
+  }
+  .bc-worlds img {
+    aspect-ratio: 1.2;
+  }
+  .bc-worlds button {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+  .bc-modes button,
+  .bc-links button {
+    font-size: 13px;
+    padding: 6px 4px;
+  }
+  .bc-links button {
+    flex: 1;
+  }
+  .bc-top small {
+    font-size: 10px;
+  }
+  .bc-flight .bc-lane > span {
+    height: auto;
+    width: 17%;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .bc-flight .bc-lane b {
+    aspect-ratio: 1;
+  }
+  .becca-corner .becca-hero__copy {
+    padding: 12px;
+  }
+  .becca-corner .becca-hero__scene {
+    aspect-ratio: 1.62;
+  }
+}
+.bc-sample {
+  width: 70px;
+  height: 70px;
+  display: block;
+  margin: auto;
+  object-fit: contain;
+}
+.bc-album {
+  border-top: 1px solid #c6a9ef55;
+  margin-top: 15px;
+  padding-top: 12px;
+  text-align: center;
+}
+.bc-album h3,
+.bc-album p {
+  margin: 5px auto 10px;
+  line-height: 1.25;
+}
+.bc-album p {
+  font-size: 14px;
+  color: #f4ddff;
+}
+.bc-album > div {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.bc-album button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font: 800 clamp(12px, 2vw, 16px) var(--display);
+  overflow-wrap: anywhere;
+  padding: 5px;
+  background: linear-gradient(#281b54, #513583);
+}
+.bc-album .bc-gem {
+  width: 75%;
+  margin: auto;
+}
+.bc-picture {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  background: url("../assets/atlas/bc-album.webp") center/200% 200%;
+  border-radius: 12px;
+  box-shadow: 0 0 0 2px #ffdf88;
+}
+.bc-album figure {
+  max-width: 440px;
+  margin: 20px auto;
+}
+.bc-album figcaption,
+.bc-prize strong {
+  display: block;
+  font: 800 20px var(--display);
+  margin-top: 12px;
+  color: #ffecab;
+}
+.bc-prize {
+  max-width: 240px;
+  margin: 15px auto;
+}
+.bc-hit .bc-lane > span {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bc-hit .bc-burst {
+    animation: bc-pop 0.55s ease-out both;
+  }
+  @keyframes bc-pop {
+    from {
+      transform: translate(-50%, 0) scale(0.6);
+      opacity: 0.25;
+    }
+    50% {
+      opacity: 1;
+    }
+    to {
+      transform: translate(-50%, -90%) scale(1.1);
+    }
+  }
+}

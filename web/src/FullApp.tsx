@@ -51,6 +51,7 @@ const gameLinks = ["arcade", "friends-map", "number-dash", "monster-garage", "ra
 function linkedSection(): SectionId | null {
  const play = new URLSearchParams(window.location.search).get("play");
  if (play === "nico-labs") return "nico-labs";
+ if (play === "becca-corner") return "becca-corner";
  if (play === "animal-forest") return "animal-forest";
  if (play === "word-rescue" && learningLabEnabled) return "learning-lab";
  return gameLinks.includes(play ?? "") ? "game-arcade" : null;
@@ -182,7 +183,7 @@ export default function FullApp() {
    case "world-map": return <WorldMap key={profile.sectionVisits["world-map"]} profile={profile} open={open} beginStarBridge={beginStarBridge} advanceStarBridge={advanceStarBridge} onCreate={()=>setMenu('create')} initialBridgeOpen={bridgeRequested} />;
    case "robo-lab": return <RoboLab {...props} open={open} />;
    case "animal-forest": return <Suspense fallback={<div className="fw-empty" role="status">{profile.language === "es-MX" ? "Preparando la expedición animal…" : "Preparing the wildlife expedition…"}</div>}><AnimalForest key={profile.id} {...props} /></Suspense>;
-   case "becca-corner": return <Suspense fallback={<div className="fw-empty" role="status">{profile.language === "es-MX" ? "Abriendo el taller mágico…" : "Opening the magic workshop…"}</div>}><BeccaCorner language={profile.language} /></Suspense>;
+   case "becca-corner": return <Suspense fallback={<div className="fw-empty" role="status">{profile.language === "es-MX" ? "Abriendo el taller mágico…" : "Opening the magic workshop…"}</div>}><BeccaCorner key={profile.id} profileId={profile.id} language={profile.language} /></Suspense>;
    case "cousins-adventure": return <Suspense fallback={<div className="fw-empty" role="status">{profile.language === "es-MX" ? "Abriendo el mapa de aventuras…" : "Opening the adventure map…"}</div>}><CousinsAdventure language={profile.language} /></Suspense>;
    case "monster-lab": return <MonsterLab {...props} />;
    case "monster-habitats": return <MonsterHabitats {...props} openLab={() => open("monster-lab")} />;
