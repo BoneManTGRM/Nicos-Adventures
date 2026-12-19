@@ -4,6 +4,7 @@ import {AirColumn} from "./AirColumn";
 import {CloudSky} from "./CloudSky";
 import {clouds, layers} from "./skyGuide";
 import {Listen, useReader} from "./WordTools";
+import {StormLab} from "./StormLab";
 import "./clouds.css";
 
 type Language = {es:boolean};
@@ -11,6 +12,7 @@ const tabs = [
   ["clouds","Clouds","Nubes"],
   ["lift","Make a cloud","Crea una nube"],
   ["air","Atmosphere","Atmósfera"],
+  ["storm","Storm Lab","Tormentas"],
   ["guess","Guess the cloud","Adivina la nube"],
 ] as const;
 type Tab = typeof tabs[number][0];
@@ -29,6 +31,10 @@ function Guide({es,lesson}:{es:boolean;lesson:number}) {
   const [index,select]=useState(lesson===3?1:lesson===4?7:lesson===5?8:0);
   const sky=useRef<HTMLDivElement>(null);
   const cloud=clouds[index];
+  const [zoom,setZoom]=useState(false),[compare,setCompare]=useState(false),[split,setSplit]=useState(50);
+  const [other,setOther]=useState(11);
+  const reference=other===11?"sunset":other===10?"clear":clouds[other].id;
+  const extras=es?["Despejado","Atardecer"]:["Clear sky","Sunset"];
   function pick(i:number) {
     select(i);
     const node=sky.current;
@@ -36,7 +42,21 @@ function Guide({es,lesson}:{es:boolean;lesson:number}) {
   }
   return <div className="sky-layout">
     <div className="sky-window" ref={sky}>
-      <CloudSky kind={cloud.id}/>
+      <div className="sky-pair">
+        <CloudSky kind={cloud.id} zoom={zoom}/>
+        {compare&&<div style={{width:split+"%"}}><CloudSky kind={reference} zoom={zoom}/></div>}
+      </div>
+      <div className="sky-actions">
+        <button type="button" aria-pressed={zoom} onClick={()=>setZoom(!zoom)}>{es?"Acercar":"Zoom in"}</button>
+        <button type="button" data-sky-compare aria-pressed={compare} onClick={()=>setCompare(!compare)}>{es?"Comparar":"Compare"}</button>
+      </div>
+      {compare&&<div className="sky-split">
+        <label>{es?"Izquierda":"Left"} <select value={other} onChange={e=>setOther(+e.target.value)}>
+          {[...clouds.map(c=>c.name[lang]),...extras].map((name,i)=><option key={i} value={i}>{name}</option>)}
+        </select></label>
+        <input type="range" min="5" max="95" value={split} aria-label={es?"Dividir la vista":"Split view"} onChange={e=>setSplit(+e.target.value)}/>
+        {es?"Derecha":"Right"} · {cloud.name[lang]}
+      </div>}
       <div className="sky-browse">
         <button type="button" aria-label={es?"Nube anterior":"Previous cloud"} onClick={()=>select((index+clouds.length-1)%clouds.length)}>‹</button>
         <h3 aria-live="polite">{cloud.name[lang]}<small>{cloud.height[lang]} · {index+1} / {clouds.length}</small></h3>
@@ -155,22 +175,37 @@ function shuffled<T>(values:readonly T[]) {
   }
   return items;
 }
-function skyRound(){
+function skyRound(count=3){
   return shuffled(clouds).map(target=>({
-    target, choices:shuffled([target,...shuffled(clouds.filter(c=>c!==target)).slice(0,2)])
+    target, choices:shuffled([target,...shuffled(clouds.filter(c=>c!==target)).slice(0,count-1)])
   }));
 }
 
 function Guess({es}:Language) {
   const lang=+es;
   const view=useRef<HTMLDivElement>(null);
-  const [deck,setDeck]=useState(skyRound),[round,setRound]=useState(0),[answer,pick]=useState<number|null>(null);
+  const [deck,setDeck]=useState(()=>skyRound()),[round,setRound]=useState(0),[answer,pick]=useState<number|null>(null);
   const {target,choices}=deck[round];
+  const hard=choices.length===5;
+  const [points,score]=useState(0),[streak,combo]=useState(0),[hinted,reveal]=useState(false);
+  function restart(expert:boolean){
+    setDeck(skyRound(expert?5:3));setRound(0);pick(null);score(0);combo(0);reveal(false);
+  }
+  function chooseCloud(i:number){
+    if(correct)return;
+    if(choices[i]===target){
+      const clean=answer===null&&!hinted;
+      score(p=>p+(clean?(hard?150:100)+Math.min(5,streak)*20:40));
+      combo(clean?streak+1:0);
+    }else combo(0);
+    pick(i);
+  }
   const correct=answer!==null && choices[answer]===target, last=round===deck.length-1;
   const question=es?"¿Qué nube ves?":"Which cloud do you see?";
   const hint=answer===null?target.clue[lang]:correct?target.story[lang]:(es?"Prueba otra vez. ":"Try again. ")+target.clue[lang];
   function next(){
-    if(last)setDeck(skyRound());
+    if(last)restart(hard);
+    reveal(false);
     setRound(last?0:round+1);
     pick(null);
     if(view.current && view.current.getBoundingClientRect().top<60) view.current.scrollIntoView({block:"start"});
@@ -180,16 +215,20 @@ function Guess({es}:Language) {
       <CloudSky kind={target.id}/>
       <div className="sky-notes" aria-live="polite">
         <strong>{correct?("✓ "+target.name[lang]):target.height[lang]}</strong>
-        <p>{hint}</p>
-        <ReadAloud es={es} lines={[hint]}/>
+        {hard&&!hinted&&answer===null?<button type="button" onClick={()=>reveal(true)}>{es?"Ver pista":"Show hint"}</button>:<>
+          <p>{hint}</p><ReadAloud es={es} lines={[hint]}/>
+        </>}
       </div>
     </div>
     <div className="sky-story">
+      <div className="sky-actions">{[false,true].map(v=><button key={+v} type="button" aria-pressed={v===hard} onClick={()=>{if(v!==hard)restart(v)}}>
+        {v?(es?"Experto · 5":"Expert · 5"):(es?"Guía · 3":"Guided · 3")}</button>)}</div>
+      <div aria-live="polite">{points} {es?"puntos":"points"} · {es?"Racha":"Streak"} × {streak}</div>
       <small>{es?"Nube":"Cloud"} {round+1} / {deck.length}</small>
       <h3>{correct?(last?(es?"¡Encontraste las diez!":"You found all ten!"):(es?"¡Muy bien!":"You got it!")):question}</h3>
       <div className="sky-choices" role="group" aria-label={question}>
         {choices.map((choice,i)=><button type="button" key={choice.id} aria-pressed={answer===i}
-          data-miss={answer===i&&!correct} disabled={correct} onClick={()=>pick(i)}>
+          data-miss={answer===i&&!correct} disabled={correct} onClick={()=>chooseCloud(i)}>
           {answer===i?(correct?"✓ ":"× "):""}{choice.name[lang]}
         </button>)}
         {correct&&<button type="button" className="sky-primary" onClick={next}>{last?(es?"Jugar de nuevo":"Play again"):(es?"Siguiente nube →":"Next cloud →")}</button>}
@@ -207,6 +246,8 @@ export default function Clouds({es,lesson=1}:Language & {lesson?:number}) {
     {tab==="clouds"&&<Guide es={es} lesson={lesson}/>}
     {tab==="lift"&&<MakeCloud es={es}/>}
     {tab==="air"&&<Atmosphere es={es} lesson={lesson}/>}
+    {tab==="storm"&&<StormLab es={es}/>}
     {tab==="guess"&&<Guess es={es}/>}
   </section>;
 }
+

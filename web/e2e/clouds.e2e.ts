@@ -81,3 +81,23 @@ test("cloud guessing allows retries and shows each cloud exactly once",async({pa
   expect(seen.size).toBe(10);
   await expect(game.locator(".sky-story small")).toContainText("1 / 10");
 });
+
+test("Storm lab changes scenes, teaches safety and rewards experiments",async({page},info)=>{
+  await page.setViewportSize({width:320,height:680});
+  await page.goto("/?play=nico-labs&lab=clouds&lang="+info.project.metadata.language);
+  await page.locator(".sky-nav button").nth(3).click();
+  const lab=page.locator(".weather-lab");
+  for(let i=0;i<8;i++){
+    await lab.locator('[data-storm="'+i+'"]').click();
+    await expect(lab.locator("canvas")).toBeVisible();
+    await expect(lab.locator("input")).toHaveCount(2);
+    await expect(lab.locator(".weather-safety h3")).toHaveCount(2);
+    await expect(lab.locator(".weather-safety")).toContainText("911");
+    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  }
+  await lab.locator('[data-storm="4"]').click();
+  await lab.locator("input").last().press("End");
+  await expect(lab.locator(".weather-read")).toContainText("0 mm");
+  await lab.locator(".weather-safety button").first().click();
+  await expect(lab.locator(".weather-safety strong")).toContainText("1/8");
+});
