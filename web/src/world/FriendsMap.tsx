@@ -110,9 +110,9 @@ export function FriendsMap({ profile, update, announce, close }: { profile: Loca
       const rect = surface.current.getBoundingClientRect();
       const ratio = Math.min(1, 1024 / Math.max(1, rect.width), 640 / Math.max(1, rect.height));
       bufferedWidth = Math.max(1, Math.round(rect.width * ratio)); bufferedHeight = Math.max(1, Math.round(rect.height * ratio));
-      // Pause changes the controls and may trigger ResizeObserver. Keep the last
-      // canvas image until resume (or an explicit user-requested repaint).
-      if (s.status !== 'paused') wake();
+      // Observer notifications from the pause controls need no new frame.
+      // A real rotation does: redraw once at the new size without advancing play.
+      if (s.status !== 'paused' || element.width !== bufferedWidth || element.height !== bufferedHeight) wake();
     };
     const observer = new ResizeObserver(resize); observer.observe(surface.current!); resize();
     control.current = { wake, cancel, save };
@@ -211,3 +211,4 @@ export function FriendsMap({ profile, update, announce, close }: { profile: Loca
     {view.puzzleOpen && inside.room && <RoomPuzzle state={inside} es={es} change={roomChanged} close={closePuzzle} />}
   </section>;
 }
+
