@@ -1,3 +1,4 @@
+import { targets } from "./discovery";
 import { Plate } from "./Art";
 import { useState } from "react";
 import { local } from "../../school/course";
@@ -41,7 +42,45 @@ export function Bench({
     [ran, R] = useState(false),
     [feedback, F] = useState(""),
     [test, T] = useState(false);
-  const baseline = last?.result ?? measure(s, s.a[3], s.b[3]);
+  const [stage, setStage] = useState(0);
+  const levels = targets(s);
+  const task = levels[stage - 1];
+  const [reference, setReference] = useState<{
+    a: number;
+    b: number;
+    result: number;
+  }>();
+  const base = reference ??
+    last ?? { a: s.a[3], b: s.b[3], result: measure(s, s.a[3], s.b[3]) };
+  const baseline = base.result;
+  const changed = Number(a !== base.a) + Number(b !== base.b);
+  const amplitude = Math.max(
+    Math.abs(baseline),
+    Math.abs(measure(s, a, b)),
+    0.01,
+  );
+  const medals = e.medals ?? 0;
+  function mode(n: number) {
+    reset();
+    setStage(n);
+    setReference(undefined);
+    const level = levels[n - 1];
+    A(
+      level
+        ? level.fixed === "a"
+          ? level.value
+          : s.a[3]
+        : (last?.a ?? s.a[3]),
+    );
+    B(
+      level
+        ? level.fixed === "b"
+          ? level.value
+          : s.b[3]
+        : (last?.b ?? s.b[3]),
+    );
+  }
+
   const result = measure(s, a, b),
     unit = t(s.unit),
     goal = s.pass(a, b, result);
@@ -50,6 +89,7 @@ export function Bench({
     : ["Lower", "Same", "Higher"];
   const q = challenge(s, e.attempts);
   const reset = () => {
+    setReference(undefined);
     P(undefined);
     R(false);
     F("");
@@ -64,6 +104,7 @@ export function Bench({
       <strong>{v}</strong>
       <input
         type="range"
+        disabled={!!task && d === s[task.fixed]}
         min={d[1]}
         max={d[2]}
         step={d[4] || 1}
@@ -85,9 +126,15 @@ export function Bench({
         trials[0].goal && !trials.slice(1).some((t) => t.goal) ? 1 : 0,
         1,
       );
-    save({ ...e, trials });
+    setReference(base);
+    const match = task && result === task.target;
+    save({
+      ...e,
+      trials,
+      medals: match ? medals | (1 << (stage - 1)) : medals,
+    });
     R(true);
-    T(true);
+    T(!task);
     F(
       (Math.sign(result - baseline) === predict
         ? t("Prediction matched!~¡Acertaste!")
@@ -99,7 +146,13 @@ export function Bench({
         " " +
         unit +
         " · " +
-        direction(Math.sign(result - baseline)),
+        direction(Math.sign(result - baseline)) +
+        (task
+          ? match
+            ? t(" · ★ Precision medal!~ · ¡Medalla de precisión!")
+            : t(" · Distance to target ~ · Distancia a la meta ") +
+              Number(Math.abs(result - task.target).toFixed(2))
+          : ""),
     );
   };
   const check = (ok: boolean) => {
@@ -125,13 +178,41 @@ export function Bench({
             <Plate project={s.id} />
             <h2>{t(s.title)}</h2>
           </div>
-          <p>{t(s.brief)}</p>
+          <div className="xp-modes">
+            {[
+              t("Design~Diseño"),
+              t("Puzzle 1~Reto 1"),
+              t("Puzzle 2~Reto 2"),
+            ].map((x, i) => (
+              <button
+                key={x}
+                aria-pressed={stage === i}
+                onClick={() => mode(i)}
+              >
+                {i > 0 && (medals & (1 << (i - 1))) !== 0 ? "★ " : ""}
+                {x}
+              </button>
+            ))}
+          </div>
+          <p>
+            {task ? (
+              <>
+                {t("Hit exactly ~Consigue exactamente ")}
+                <strong>
+                  {task.target} {unit}
+                </strong>{" "}
+                · {t(s[task.fixed][0])} = {task.value} ({t("locked~fijo")})
+              </>
+            ) : (
+              t(s.brief)
+            )}
+          </p>
           <Scene {...{ s, a, b }} />
           <div className="xp-readout">
             {ran ? result : baseline} {unit}{" "}
             <small>
               {ran
-                ? goal
+                ? (task ? result === task.target : goal)
                   ? t("✓ Target met~✓ Meta lograda")
                   : t("Adjust & retry~Ajusta y repite")
                 : t("Reference~Referencia")}
@@ -141,7 +222,19 @@ export function Bench({
           {control(s.b, b, B)}
           <details>
             <summary>{t("Nico, give me a hint~Nico, dame una pista")}</summary>
-            <p>{nudge(s, a, b, es)}</p>
+            <p>
+              {task ? (
+                <>
+                  {t(s.why)} {t("Move ~Cambia ")}
+                  {t(s[task.free][0])}{" "}
+                  {t(
+                    "one step and compare the gap.~un paso y compara la diferencia.",
+                  )}
+                </>
+              ) : (
+                nudge(s, a, b, es)
+              )}
+            </p>
           </details>
           <small>
             {t(
@@ -156,6 +249,10 @@ export function Bench({
               "Change one control. How will the result compare with the reference?~Cambia un control. ¿Cómo será el resultado frente a la referencia?",
             )}
           </p>
+          <small>
+            {t("Reference~Referencia")} · {t(s.a[0])} {base.a} · {t(s.b[0])}{" "}
+            {base.b} → {baseline} {unit}
+          </small>
           <div className="xp-row">
             {choices.map((x, i) => (
               <button
@@ -180,6 +277,54 @@ export function Bench({
           <div role="status">
             {feedback && <p className="xp-hint">{feedback}</p>}
           </div>
+          {ran && (
+            <div className="xp-compare">
+              {[base, { a, b, result }].map((r, i) => (
+                <div key={i}>
+                  <Scene s={s} a={r.a} b={r.b} />
+                  <small>
+                    {i ? t("Now~Ahora") : t("Before~Antes")} · {t(s.a[0])} {r.a}{" "}
+                    · {t(s.b[0])} {r.b}
+                  </small>
+                  <div className="xp-bar">
+                    <span
+                      style={{
+                        width: (Math.abs(r.result) / amplitude) * 100 + "%",
+                        background:
+                          r.result < 0 ? "#bb402d" : i ? "#00806d" : "#3662ae",
+                      }}
+                    />
+                  </div>
+                  <strong>
+                    {r.result} {unit}
+                  </strong>
+                </div>
+              ))}
+              <p>
+                {changed === 2
+                  ? t(
+                      "Two things changed. Keep one still to find out which made the difference.~Cambiaste dos cosas. Deja una fija para descubrir cuál hizo la diferencia.",
+                    )
+                  : changed === 0
+                    ? t(
+                        "Same setup, same result. Try moving one slider.~Mismo diseño, mismo resultado. Mueve un control.",
+                      )
+                    : t(
+                        "Fair test! You changed only ~¡Prueba justa! Solo cambiaste ",
+                      ) +
+                      t(a === base.a ? s.b[0] : s.a[0]) +
+                      "."}
+              </p>
+              {task && result === task.target && (
+                <button onClick={() => mode(stage === 1 ? 2 : 0)}>
+                  {stage === 1
+                    ? t("Next puzzle~Siguiente reto")
+                    : t("Back to design~Volver al diseño")}{" "}
+                  →
+                </button>
+              )}
+            </div>
+          )}
           {s.id === "classifier" && ran && (
             <p>
               {[5, 8, 10, 14]
@@ -197,7 +342,7 @@ export function Bench({
               for i in range({a}):{"\n"} forward({b})
             </pre>
           )}
-          {(last || e.level > 0) && !test && (
+          {!task && (last || e.level > 0) && !test && (
             <button
               onClick={() => {
                 T(true);
@@ -262,13 +407,15 @@ export function Bench({
               {t("Explore the foundation →~Explora la base →")}
             </button>
           </details>
-          <p>
-            {success
-              ? t("✓ Design + check complete~✓ Diseño y prueba completos")
-              : t(
-                  "Meet the target and answer a check to collect this invention.~Cumple la meta y contesta bien para coleccionar tu invento.",
-                )}
-          </p>
+          {!task && (
+            <p>
+              {success
+                ? t("✓ Design + check complete~✓ Diseño y prueba completos")
+                : t(
+                    "Meet the target and answer a check to collect this invention.~Cumple la meta y contesta bien para coleccionar tu invento.",
+                  )}
+            </p>
+          )}
         </section>
       </div>
       {s.id === "robot" && (
@@ -301,6 +448,7 @@ export function Bench({
                     <th>{t(s.b[0])}</th>
                     <th>{t("Prediction~Predicción")}</th>
                     <th>{unit}</th>
+                    <th>{t("Compare~Comparar")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -311,6 +459,21 @@ export function Bench({
                       <td>{direction(r.prediction)}</td>
                       <td>
                         {r.result} {r.goal ? "✓" : ""}
+                      </td>
+                      <td>
+                        <button
+                          onClick={() => {
+                            mode(0);
+                            A(r.a);
+                            B(r.b);
+                            setReference(r);
+                            document
+                              .querySelector(".xp-modes")
+                              ?.scrollIntoView({ block: "center" });
+                          }}
+                        >
+                          {t("Use as reference~Usar de referencia")}
+                        </button>
                       </td>
                     </tr>
                   ))}

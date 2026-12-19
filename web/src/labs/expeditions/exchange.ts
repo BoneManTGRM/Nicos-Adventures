@@ -99,7 +99,12 @@ export function combine(p: Learning, incoming: Packet): Learning {
     const recent = trials.slice(-12),
       win = trials.find((t) => t.goal);
     if (win && !recent.some((t) => t.goal)) recent[0] = win;
-    records[id] = { ...best, note: old.note, trials: recent };
+    records[id] = {
+      ...best,
+      medals: (old.medals ?? 0) | (e.medals ?? 0),
+      note: old.note,
+      trials: recent,
+    };
   }
   const a = local.city,
     b = other.city;

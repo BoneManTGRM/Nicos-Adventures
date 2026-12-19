@@ -1,3 +1,4 @@
+import { decode, destination } from "./discovery";
 import { Tutor } from "./Tutor";
 import { City } from "./City";
 import { fresh } from "./city";
@@ -53,22 +54,10 @@ function Journey({ es, close, visit }: Props) {
     records = book.records,
     day = useDay(),
     reader = useReader(es);
-  const [tab, setTab] = useState(() => {
-      const id = new URLSearchParams(location.search).get("studio");
-      return id === "volcano"
-        ? 1
-        : id === "city"
-          ? 7
-          : id === "tutor"
-            ? 8
-            : id === "sync"
-              ? 9
-              : 0;
-    }),
-    [selected, select] = useState(""),
-    [route, choose] = useState(() =>
-      new URLSearchParams(location.search).get("studio") === "volcano" ? 0 : -1,
-    ),
+  const read = () => decode(new URLSearchParams(location.search).get("studio"));
+  const [{ tab, selected, route }, navigate] = useState(read),
+    [expanded, expand] = useState(false),
+    [filter, filterBy] = useState(-1),
     [input, write] = useState(""),
     [hint, H] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -105,19 +94,51 @@ function Journey({ es, close, visit }: Props) {
                 ? t("Assigned~Asignado")
                 : t("Explore~Explorar");
   };
+  useLayoutEffect(() => {
+    const follow = () => {
+      navigate(read());
+      expand(false);
+      write("");
+      H(false);
+    };
+    window.addEventListener("popstate", follow);
+    return () => window.removeEventListener("popstate", follow);
+  }, []);
+  function move(i: number, n: number, id: string, replace = false) {
+    const url = new URL(location.href);
+    url.searchParams.set("studio", destination(i, n, id));
+    if (url.href !== location.href) {
+      if (replace) history.replaceState(history.state, "", url);
+      else history.pushState(history.state, "", url);
+    }
+    navigate({ tab: i, route: n, selected: id });
+    expand(false);
+  }
+  function select(id: string) {
+    move(tab, route, id, !id);
+  }
   function go(i: number, n = -1) {
-    setTab(i);
-    choose(n);
-    select("");
+    move(i, n, "");
     write("");
     H(false);
   }
+  const other =
+    mission &&
+    [mission[2], mission[3]].find(
+      (id) => id !== selected && !achieved(records[id]),
+    );
   const card = (s: Model) => (
     <button className="xp-card" key={s.id} onClick={() => select(s.id)}>
       <Plate project={s.id} />
       <span>
         <strong>{t(s.title)}</strong>
-        <small>{status(s.id)} →</small>
+        <small>
+          {status(s.id)}{" "}
+          {"★".repeat(
+            [1, 2].filter((bit) => bit & (entry(s.id).medals ?? 0)).length,
+          )}{" "}
+          →
+        </small>
       </span>
     </button>
   );
@@ -132,7 +153,7 @@ function Journey({ es, close, visit }: Props) {
   };
   const weekly = ordered.slice(0, 5);
   return (
-    <div className="xp xp-gallery">
+    <div className={"xp xp-gallery" + (active ? " xp-working" : "")}>
       <div className="xp-head">
         <button
           onClick={active ? () => select("") : mission ? () => go(1) : close}
@@ -154,12 +175,22 @@ function Journey({ es, close, visit }: Props) {
         </span>
       </div>
       {!active && tab === 0 && <Panorama kind="explorer" />}
-      <nav>
+      <nav
+        className={expanded ? "xp-open" : ""}
+        aria-label={t("Destinations~Destinos")}
+      >
         {labels.map((l, i) => (
           <button key={i} aria-pressed={i === tab} onClick={() => go(i)}>
             {t(l)}
           </button>
         ))}
+        <button
+          className="xp-more"
+          aria-expanded={expanded}
+          onClick={() => expand(!expanded)}
+        >
+          {expanded ? t("Less −~Menos −") : t("More +~Más +")}
+        </button>
       </nav>
       {saveState.status === "error" && (
         <p role="alert">
@@ -180,6 +211,30 @@ function Journey({ es, close, visit }: Props) {
             related={() => visit(active.lab, foundation(active))}
           />
           <section>
+            {achieved(records[selected]) && (
+              <button
+                className="xp-forward"
+                onClick={() =>
+                  other
+                    ? select(other)
+                    : mission
+                      ? select("")
+                      : go(
+                          1,
+                          routes.findIndex(
+                            (r) => r[2] === selected || r[3] === selected,
+                          ),
+                        )
+                }
+              >
+                {other
+                  ? t(find(other).title)
+                  : mission
+                    ? t(mission[1])
+                    : t("Try a story mission~Prueba una misión")}{" "}
+                →
+              </button>
+            )}
             <Listen
               es={es}
               reader={reader}
@@ -227,14 +282,46 @@ function Journey({ es, close, visit }: Props) {
             </div>
             <Plate project={next.id} />
           </div>
-          {groups.map((g, i) => (
-            <div key={i}>
-              <h3>{t(g)}</h3>
-              <div className="xp-cards">
-                {models.filter((s) => s.group === i).map(card)}
-              </div>
-            </div>
-          ))}
+          <div className="xp-ports">
+            {[5, 6, 7, 8, 2, 3].map((id, i) => (
+              <button key={id} onClick={() => go(id)}>
+                <span
+                  aria-hidden="true"
+                  style={{
+                    backgroundPosition:
+                      (i % 3) * 50 + "% " + (i > 2 ? 100 : 0) + "%",
+                  }}
+                />
+                {t(labels[id])}
+              </button>
+            ))}
+          </div>
+          <div className="xp-filters">
+            <h3>{t("Project library~Proyectos")}</h3>
+            <select
+              aria-label={t("Subject~Materia")}
+              value={filter}
+              onChange={(ev) => filterBy(+ev.target.value)}
+            >
+              <option value={-1}>{t("All subjects~Todas")}</option>
+              {groups.map((g, i) => (
+                <option key={i} value={i}>
+                  {t(g)}
+                </option>
+              ))}
+            </select>
+          </div>
+          {groups.map(
+            (g, i) =>
+              (filter === -1 || filter === i) && (
+                <div key={i}>
+                  <h3>{t(g)}</h3>
+                  <div className="xp-cards">
+                    {models.filter((s) => s.group === i).map(card)}
+                  </div>
+                </div>
+              ),
+          )}
         </>
       ) : tab === 1 ? (
         mission ? (

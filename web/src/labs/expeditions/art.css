@@ -308,3 +308,176 @@
     container-type: inline-size;
   }
 }
+.xp .xp-ports {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+  margin-top: 18px;
+}
+.xp.xp-gallery .xp-ports button {
+  margin: 0;
+  overflow: hidden;
+  border: 0;
+  background: #103453;
+  color: white;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 7px;
+  padding: 0 0 10px;
+  font: 750 16px/1.2 var(--display);
+  box-shadow: 0 4px 9px #02385926;
+}
+.xp-ports span {
+  width: 100%;
+  display: block;
+
+  background: url("../../assets/atlas/nl-xp-ports.webp") center/300% auto;
+  aspect-ratio: 1;
+  transition: transform 0.25s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .xp-ports button:hover span {
+    transform: scale(1.06);
+  }
+  .xp-compare {
+    animation: xp-arrive 0.32s ease-out;
+  }
+}
+@keyframes xp-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.xp .xp-filters,
+.xp .xp-modes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.xp .xp-modes button {
+  flex: 1;
+  padding: 6px 2px;
+  font-size: 14px;
+  margin: 0;
+}
+.xp .xp-compare {
+  background: #eef6fb;
+  padding: 13px;
+  border-radius: 14px;
+  margin: 10px auto;
+}
+.xp .xp-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.xp-compare > div {
+  display: flex;
+  flex-direction: column;
+}
+.xp-compare .xp-scene {
+  margin-bottom: 6px;
+  border-radius: 9px;
+}
+.xp-compare small {
+  flex: 1;
+}
+.xp-compare > p,
+.xp-compare > button {
+  grid-column: 1/-1;
+}
+.xp-compare .xp-bar {
+  width: 100%;
+}
+
+.xp-bar {
+  background: #d7e2eb;
+  height: 11px;
+  margin: 5px auto;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.xp-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+.xp nav button.xp-more {
+  display: none;
+}
+.xp.xp-working .xp-head h2 {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+@media (max-width: 849px) {
+  .xp .xp-ports {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+  }
+  .xp.xp-gallery .xp-ports button {
+    font-size: 14px;
+  }
+  .xp.xp-gallery nav button.xp-more {
+    display: block;
+  }
+  .xp.xp-gallery
+    nav:not(.xp-open)
+    button:nth-child(n + 3):nth-child(-n + 10):not([aria-pressed="true"]) {
+    display: none;
+  }
+  .xp.xp-gallery nav button {
+    flex: 1 0 auto;
+    min-height: 44px;
+  }
+  .xp.xp-gallery nav {
+    margin: 6px 0 10px;
+  }
+  .xp.xp-working nav:not(.xp-open) button:not(.xp-more) {
+    display: none;
+  }
+  .xp.xp-working nav:not(.xp-open) {
+    position: absolute;
+    right: 0;
+    top: 0;
+    margin: 0;
+  }
+  .xp.xp-working {
+    position: relative;
+  }
+  .xp.xp-working nav:not(.xp-open) .xp-more {
+    margin: 13px 11px 0 0;
+  }
+  .xp.xp-working .xp-head {
+    padding-right: 76px;
+  }
+  .xp.xp-working .xp-head span {
+    display: none;
+  }
+  .xp.xp-working .xp-split section {
+    padding: 12px;
+  }
+  .xp.xp-working label,
+  .xp.xp-working input[type="range"] {
+    margin: 5px 0;
+  }
+  .xp.xp-working .xp-split section:first-child > small {
+    font-size: 12px;
+  }
+  .xp .xp-filters select {
+    max-width: 49%;
+    padding: 6px;
+    font-size: 14px;
+  }
+  .xp .xp-filters h3 {
+    font-size: 18px;
+    margin: 0;
+  }
+}
