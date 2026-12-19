@@ -1,3 +1,4 @@
+import { Portrait } from "./Art";
 import { Landscape } from "./Diorama";
 import { useState } from "react";
 import { local } from "../../school/course";
@@ -48,7 +49,7 @@ export function City({
   return (
     <div className="city">
       <section>
-        <h2>
+        <h2 className="nico-heading"><Portrait index={8}/>
           {t(regions[c.region])} · {w.year}/12
         </h2>
         <p>

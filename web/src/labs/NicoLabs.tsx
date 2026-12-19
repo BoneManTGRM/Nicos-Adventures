@@ -192,7 +192,7 @@ export default function NicoLabs({ es }: { es: boolean }) {
       {visible.map(item => (
         <button type="button" key={item.id} id={`lab-${item.id}`} className="nl-door"
           onClick={() => show(item)}>
-          <img src={item.art} alt="" width="508" height="310" />
+          <img src={item.art} alt="" width="372" height="242" decoding="async" />
           <span className="nl-door-label">
             <strong>{item.title[lang]}</strong>
             <span>{item.hint[lang]}</span>
@@ -211,7 +211,7 @@ export default function NicoLabs({ es }: { es: boolean }) {
         <button type="button" className="nl-back" onClick={() => show(null)}>
           <WorldIcon name="next" /> Nico Labs
         </button>
-        <h2 id="nl-title" ref={heading} tabIndex={-1}>{active.title[lang]}</h2>
+        <h2 id="nl-title" ref={heading} tabIndex={-1}><img className="nl-action" src={active.art} alt="" />{active.title[lang]}</h2>
         <button type="button" className="nl-class-open" aria-expanded={teaching} onClick={() => setTeaching(!teaching)}>
           <svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>
           {es ? "Clase" : "Class"}
@@ -234,7 +234,7 @@ export default function NicoLabs({ es }: { es: boolean }) {
         </Suspense>
       </div>
       <aside className="nl-pair">
-        <WorldIcon name="create" />
+        <img className="nl-buddy" src={active.art} alt="" />
         <div><strong>{es ? "Para hacer juntos" : "Try it together"}</strong>
         <p>{active.together[lang]}</p></div>
       </aside>

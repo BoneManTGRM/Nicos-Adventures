@@ -13,7 +13,7 @@ import { workshops, type LabId } from "../workshops";
 import { models, groups, type Model } from "./models";
 import { routes } from "./missions";
 import { World } from "./World";
-import { Plate, Panorama } from "./Art";
+import { Plate, Panorama, cell, Portrait } from "./Art";
 import { Bench } from "./Bench";
 import {
   achieved,
@@ -298,10 +298,7 @@ function Journey({ es, close, visit }: Props) {
               <button key={id} onClick={() => go(id)}>
                 <span
                   aria-hidden="true"
-                  style={{
-                    backgroundPosition:
-                      (i % 3) * 50 + "% " + (i > 2 ? 100 : 0) + "%",
-                  }}
+                  style={cell(i+6)}
                 />
                 {t(labels[id])}
               </button>
@@ -345,11 +342,7 @@ function Journey({ es, close, visit }: Props) {
       ) : tab === 1 ? (
         mission ? (
           <section className="xp-brief">
-            {route === 0 ? (
-              <Panorama kind="volcano" />
-            ) : (
-              <Plate mission={route} />
-            )}
+            {route === 0 ? <Panorama kind="volcano" /> : <Plate mission={route} />}
             <h2>{t(mission[1])}</h2>
             {strip(route)}
             <p>{t(mission[4])}</p>
@@ -385,7 +378,7 @@ function Journey({ es, close, visit }: Props) {
             {solved &&
             [mission[2], mission[3]].every((id) => achieved(records[id])) ? (
               <div className="xp-hint">
-                🏅{" "}
+                <Portrait index={11}/>{" "}
                 {t(
                   "Mission complete! Explain your solution to someone.~¡Misión cumplida! Explica tu solución a alguien.",
                 )}{" "}
@@ -428,7 +421,7 @@ function Journey({ es, close, visit }: Props) {
         )
       ) : tab === 2 ? (
         <section>
-          <h2>{t("From ideas to inventions~De ideas a inventos")}</h2>
+          <h2 className="nico-heading"><Portrait index={10}/>{t("From ideas to inventions~De ideas a inventos")}</h2>
           <p>
             {t(
               "Start with a lesson or jump into a design. A related missed check can move a project up your list.~Abre una lección o prueba un diseño. Una dificultad relacionada puede adelantar un proyecto.",

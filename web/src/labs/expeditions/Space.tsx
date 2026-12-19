@@ -1,3 +1,4 @@
+import { Panorama } from "./Art";
 import { useState, useEffect } from "react";
 import { local } from "../../school/course";
 import type { LabId } from "../workshops";
@@ -88,7 +89,7 @@ export function Space({
   const candidate = launch(radius, speed, star, (angle * Math.PI) / 3);
   return (
     <section>
-      <h2>{t("Build a solar system~Crea un sistema solar")}</h2>
+      <Panorama kind="cosmos" /><h2>{t("Build a solar system~Crea un sistema solar")}</h2>
       <p>
         {t(
           "Launch a world at 100% of circular speed. Try 60% or 150%. Predict a crash, an orbit or an escape. Change the star after launch.~Lanza un mundo al 100% de la velocidad circular. Prueba 60% o 150%. Predice un choque, una órbita o un escape. Cambia la estrella después del lanzamiento.",
