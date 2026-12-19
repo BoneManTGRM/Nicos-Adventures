@@ -1,3 +1,4 @@
+import {SevenRainbows} from "./SevenRainbows";
 import {UnicornPlayground} from './UnicornPlayground';
 import { useMemo, useState, type CSSProperties } from "react";
 import beccaArt from "../assets/art/becca-premium-v2.webp";
@@ -105,10 +106,11 @@ export function BeccaCorner({ language, profileId="guest" }: { language: Languag
             <button onClick={()=>jump("#sky-trail")}>{es?"Volar":"Fly"} ✦</button>
             <button onClick={()=>jump(".unicorn-playground")}>{es?"Cuidar y jugar":"Care & play"}</button>
             <button onClick={()=>jump(".unicorn-lab")}>{es?"Crear":"Create"}</button>
-            <button onClick={()=>jump(".becca-magic-quest")}>{es?"Misiones":"Quests"}</button>
+            <button onClick={()=>jump("#rainbows")}>{es?"Misiones":"Quests"}</button>
           </div>
         </div>
       </section>
+      <SevenRainbows es={es} profile={profileId} name={unicornName}/>
       <SkyTrail es={es} name={unicornName} profile={profileId}/>
       <UnicornPlayground key={created.generation} language={language} name={unicornName} poses={jewelPoses}/>
 
@@ -134,7 +136,7 @@ export function BeccaCorner({ language, profileId="guest" }: { language: Languag
         <div className="unicorn-lab__stage" data-color={color} data-mood={mood} data-host={host} data-unicorn-pose={motion} aria-live="polite">
           <div className="unicorn-lab__creation-burst" key={`burst-${created.generation}`} aria-hidden="true"><i /><i /><i /><i /><i /></div>
           <div className="unicorn-portal" aria-hidden="true"><span /><span /><span /></div>
-          <img key={host} src={host === "becca" ? beccaArt : luaArt} alt={host === "becca" ? "Becca beside the Unicorn Generator" : "Lua beside the Unicorn Generator"} className="unicorn-lab__guide" />
+          <img key={host} src={host === "becca" ? beccaArt : luaArt} alt={(host === "becca" ? "Becca" : "Lua") + (es ? " junto al generador de unicornios" : " beside the Unicorn Generator")} className="unicorn-lab__guide" />
           <img
             src={royal?jewelPoses[motion]:unicornPoses[motion]}
             className={`becca-unicorn becca-unicorn--${motion}`}

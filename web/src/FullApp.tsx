@@ -2,7 +2,7 @@ import { cancelNarration } from "./nico/speechCoordinator";
 import { learningLabEnabled } from "./learning/enabled";
 const NicoLabs = lazy(() => import("./labs/NicoLabs"));
 const LearningLab = lazy(() => import("./learning/LearningLab"));
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { SectionId } from "./types";
 import { focusNavigationHeading } from "./app/navigationFocus";
 import type { StarBridgeEvent } from "./game/goldenAdventure";
@@ -17,7 +17,7 @@ const ArtStudio = lazy(() => import("./world/ArtStudio").then(module => ({ defau
 import { Badges } from "./world/Badges";
 import { AppHeader, BottomNavigation, PageTitle } from "./world/common";
 import { DinosaurValley } from "./world/DinosaurValley";
-import { Museum } from "./world/Museum";
+const Museum = lazy(() => import("./world/Museum").then(module => ({ default: module.Museum })));
 const MonsterLab = lazy(() => import("./world/MonsterWorld").then(module => ({ default: module.MonsterLab })));
 const MonsterHabitats = lazy(() => import("./world/MonsterWorld").then(module => ({ default: module.MonsterHabitats })));
 const PetWorkshop = lazy(() => import("./world/PetWorkshop").then(module => ({ default: module.PetWorkshop })));
@@ -51,13 +51,21 @@ const gameLinks = ["arcade", "friends-map", "number-dash", "monster-garage", "ra
 function linkedSection(): SectionId | null {
  const play = new URLSearchParams(window.location.search).get("play");
  if (play === "nico-labs") return "nico-labs";
+ if (play === "story-castle") return "story-castle";
  if (play === "becca-corner") return "becca-corner";
  if (play === "animal-forest") return "animal-forest";
  if (play === "word-rescue" && learningLabEnabled) return "learning-lab";
  return gameLinks.includes(play ?? "") ? "game-arcade" : null;
 }
 export default function FullApp() {
- const { store, profile, setStore, updateProfile, commitProfile } = useAppStore();
+ const { store, profile:active, setStore, updateProfile, commitProfile } = useAppStore();
+ const profile=useMemo(()=>{
+  const owner=active.playerName.slice(0,14)||"Explorer";
+  const names=[owner+"'s BoltBot","BoltBot de "+owner];
+  const name=names[Number(active.language==="es-MX")];
+  const local=(robot:typeof active.robot)=>names.includes(robot.name)&&robot.name!==name?{...robot,name}:robot;
+  return {...active,robot:local(active.robot),robots:active.robots.map(local)};
+ },[active]);
  useEffect(() => { cancelNarration(); return cancelNarration; }, [profile.id, profile.language, profile.selectedSection]);
  const [menu, setMenu] = useState<JourneyMenuKind>(null);
  const [bridgeRequested,setBridgeRequested] = useState(false);

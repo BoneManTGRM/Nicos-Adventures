@@ -502,14 +502,14 @@
     text('partnerShort', partner.short);
     setImage('playerArt', selected.img);
     text('playerShort', team ? selected.short : selected.name);
-    text('teamName', team ? volcanPairs[style].name : selected.finisher);
+    text('teamName', team ? moveName(volcanPairs[style].name) : moveName(selected.finisher));
     text('teamPower', team ? t('powers')[style] : selected[lang]);
     text('chooseMask', tr('Your mask', 'Tu máscara'));
     text('levelLabel', t('difficulty'));
     setImage('posterArt', selected.img);
     get('posterArt').alt = selected.name;
     text('signature', selected.name);
-    text('signatureSub', selected.finisher);
+    text('signatureSub', moveName(selected.finisher));
     text('explain', tr('Tap a poster to fight', 'Toca un cartel para luchar'));
     get('level').value = level;
     Array.from(get('level').options).forEach((o, i) => (o.textContent = t('levels')[i]));
@@ -675,7 +675,13 @@
       root.append(card);
     });
   }
+  const moveName = value => tr(({'Plancha del Volcán':'Volcano Dive','Salto del Ajolote':'Axolotl Leap','Llave de Taller':'Workshop Lock','Luna de Cobre':'Copper Moon','Rayo Imperial':'Imperial Lightning','Ala Nocturna':'Night Wing','Avalancha Negra':'Black Avalanche','Erupción Real':'Royal Eruption','Eclipse Doble':'Double Eclipse','La Campana de Hierro':'Iron Bell','Órbita Rosa':'Pink Orbit'})[value]||value,value);
   function labels() {
+    const brand=document.querySelector('.brand');
+    brand.setAttribute('aria-label',tr('Nico’s World','El Mundo de Nico'));
+    brand.querySelector('span').firstChild.nodeValue=tr('NICO’S WORLD ','EL MUNDO DE NICO ');
+    brand.querySelector('b').textContent=tr('ARCADE','JUEGOS');
+    document.querySelector('.eyebrow').textContent=tr('★  MEXICAN WRESTLING  ★','★  LUCHA LIBRE MEXICANA  ★');
     buttons.left.setAttribute('aria-label', tr('Move left', 'Moverse a la izquierda'));
     buttons.right.setAttribute('aria-label', tr('Move right', 'Moverse a la derecha'));
     document.documentElement.lang = lang === 'es' ? 'es-MX' : 'en';
@@ -809,7 +815,7 @@
         if (arg.kind === 'save') audio.scene('fight', bout.round);
         audio.event(arg.kind === 'duo' ? 'combo' : arg.kind === 'save' ? 'roar' : 'spring');
         banner(
-          arg.kind === 'duo' ? bout.pair.name : t(arg.kind === 'save' ? 'rescue' : 'relay'),
+          arg.kind === 'duo' ? moveName(bout.pair.name) : t(arg.kind === 'save' ? 'rescue' : 'relay'),
           arg.kind === 'duo' ? 1.16 : 0.75,
         );
         break;
@@ -853,7 +859,7 @@
         banner(t('reversal'), 0.68);
         break;
       case 'air':
-        if (arg === bout.hero) banner(tr('', '¡') + maskOf(arg.id).finisher + '!', 0.8);
+        if (arg === bout.hero) banner(tr('', '¡') + moveName(maskOf(arg.id).finisher) + '!', 0.8);
         break;
       case 'spring':
         banner(tr('', '¡') + t('spring') + '!', 0.6);
@@ -1414,8 +1420,8 @@
       chain > 0
         ? '×' + chain + '  ' + t('hits')
         : team && bout.energy >= 100
-          ? bout.pair.name
-          : maskOf(h.id).finisher;
+          ? moveName(bout.pair.name)
+          : moveName(maskOf(h.id).finisher);
     get('php').style.width = h.hp + '%';
     get('ehp').classList.toggle('within', r.hp <= 39);
     get('ehp').style.width = r.hp + '%';

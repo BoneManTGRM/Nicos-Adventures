@@ -43,7 +43,7 @@ function School(){
  const plan={lab:w.id,lesson,es,level:Number(params.get("level")??1),count:Number(params.get("count")??3),seed:Number(params.get("seed")??42)};
  useEffect(()=>{
    document.documentElement.lang=lang;
-   document.title=(lab?w.title[+es]+" · ":"")+t("Nico’s Classroom","Aula de Nico")+" · Nico’s World";
+   document.title=(lab?w.title[+es]+" · ":"")+t("Nico’s Classroom","Aula de Nico")+t(" · Nico’s World"," · El Mundo de Nico");
    const url=new URL(location.href);url.searchParams.set("lang",lang);history.replaceState(null,"",url);
  },[es,lang,lab,w]);
  const home="/school/?lang="+lang;

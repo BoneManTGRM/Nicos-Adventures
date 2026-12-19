@@ -32,7 +32,7 @@ export function RobotStage({
         robot={robot}
         action={pose}
         className={`mecha mecha--${pose}`}
-        alt={`${robot.name} robot`}
+        alt={ariaLabel ?? `${robot.name} robot`}
       />}
       <div className="robot-readout">
         <span className="robot-readout__status">{statusLabel}</span>

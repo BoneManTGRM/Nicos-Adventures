@@ -333,6 +333,8 @@
   $("changeSpot").title=tr("spots");
   $("changeSpot").setAttribute("aria-label",title+" · "+$("weather").textContent+" · "+tr("spots"));
   renderRank();updateExpand();
+  document.querySelector('[data-msg="backArcade"]').parentElement.firstChild.nodeValue=pick(["Nico’s World","El Mundo de Nico"]);
+  $("seaDepths").setAttribute("aria-label",tr("depthLabel"));
   document.title=pick(["Starfall Anglers · Nico’s World","Starfall Anglers · El Mundo de Nico"]);
   $("lang").lang=save.lang?"en":"es-MX";$("lang").textContent=save.lang?"EN":"ES";$("lang").setAttribute("aria-label",save.lang?"Switch to English":"Cambiar a español");
   $("statTotal").nextElementSibling.textContent=save.lang&&total()===1?"captura":tr("caught");document.querySelector("nav.tabs").setAttribute("aria-label",save.lang?"Juego":"Game");

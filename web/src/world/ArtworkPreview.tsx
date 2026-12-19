@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { RefObject } from "react";
 import type { LocalProfile } from "../types";
-import { posterSubjects } from "./posterSubjects";
+import { localizedPoster, posterSubjects } from "./posterSubjects";
 import { loadDirectorArt, disposeDirectorArt, type DirectorArt } from "../showtime/directorArt";
 import "./illustrated-art.css";
 import type { ArtworkRecord } from "../types";
@@ -23,13 +23,14 @@ export const FRAMES = [
 
 
 
-export function ArtworkPreview({ artwork, profile, canvasRef }: { artwork: ArtworkRecord; profile: LocalProfile; canvasRef?: RefObject<HTMLCanvasElement | null> }) {
+export function ArtworkPreview({ artwork:source, profile, canvasRef }: { artwork: ArtworkRecord; profile: LocalProfile; canvasRef?: RefObject<HTMLCanvasElement | null> }) {
   const ownCanvas = useRef<HTMLCanvasElement>(null);
   const canvas = canvasRef ?? ownCanvas;
   const [loadedArt, setLoadedArt] = useState<{ requestKey: string; art: DirectorArt } | null>(null);
   const [error, setError] = useState(false);
   const [retry, setRetry] = useState(0);
   const subjects = useMemo(() => posterSubjects(profile), [profile]);
+  const artwork=useMemo(()=>localizedPoster(source,profile,subjects),[source,profile,subjects]);
   const subject = subjects.find(item => item.key === artwork.subjectKey) ??
     subjects.find(item => item.name === artwork.subject || item.aliases?.includes(artwork.subject));
   const scene = ({"Starry Space":"space","Jungle Discovery":"jungle","Ocean Lab":"ocean","Dinosaur Valley":"dinosaur-valley","Robot Home":"robot-home","Sunset Stage":"star-stage"} as Record<string,string>)[artwork.background] ?? "space";
@@ -71,7 +72,7 @@ export function ArtworkPreview({ artwork, profile, canvasRef }: { artwork: Artwo
   }, [art, artwork, subject, scene, canvas]);
   const artReady = Boolean(art && art.scenes.has(scene) && (!subject || art.cast.has(subject.key)));
   return <article className="creative-poster-preview illustrated-poster" data-artwork-id={artwork.id} data-art-ready={artReady} aria-label={`${artwork.title}. ${artwork.subject}. ${artwork.caption}`}>
-    <canvas ref={canvas} width={900} height={1050} role="img" aria-label={`${artwork.subject}: ${artwork.background}`} />
+    <canvas ref={canvas} width={900} height={1050} role="img" aria-label={`${artwork.subject}: ${BACKGROUNDS.find(b=>b.id===artwork.background)?.[profile.language==="en"?"en":"es"]??artwork.background}`} />
     <span className="illustrated-poster__text">{artwork.title}. {artwork.subject}. {artwork.caption}</span>
     {!artReady && <p className="illustrated-poster__status" role="status">{error ? (profile.language === "es-MX" ? "No se pudo cargar el arte." : "Artwork could not load.") : (profile.language === "es-MX" ? "Preparando tu lienzo…" : "Preparing your canvas…")}{error && <button type="button" onClick={()=>setRetry(n=>n+1)}>{profile.language === "es-MX" ? "Reintentar" : "Retry"}</button>}</p>}
   </article>;

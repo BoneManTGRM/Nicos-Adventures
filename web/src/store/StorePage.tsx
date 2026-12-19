@@ -7,7 +7,7 @@ import "./store.css";
 
 function initialLanguage(): StoreLanguage {
   const requested = new URLSearchParams(location.search).get("lang");
-  return requested === "es-MX" || (!requested && navigator.language.toLowerCase().startsWith("es")) ? "es-MX" : "en";
+  return requested === "es-MX" || requested === "es" || (!requested && navigator.language.toLowerCase().startsWith("es")) ? "es-MX" : "en";
 }
 function ProductPhoto({ photo, language, onFailure }: { photo: Photo; language: StoreLanguage; onFailure: () => void }) {
   const [failed, setFailed] = useState(false);
@@ -88,14 +88,15 @@ function ProductCard({ product, language, snapshot, fresh, online, refresh }: {
 }
 export default function StorePage() {
   const [language, setLanguage] = useState<StoreLanguage>(initialLanguage);
+  const brand=language==="en"?"Nico’s World":"El Mundo de Nico";
   const { snapshot, online, fresh, refresh } = useCatalog();
   const copy = storeCopy(language), catalog = snapshot.catalog;
   useEffect(() => {
-    document.title = `${copy.title} | Nico’s World`;
+    document.title = `${copy.title} | ${brand}`;
     document.documentElement.lang = language;
     document.body.classList.add("toy-store-view");
     return () => { document.body.classList.remove("toy-store-view"); };
-  }, [language, copy.title]);
+  }, [language, copy.title, brand]);
   function switchLanguage() {
     const next = language === "en" ? "es-MX" : "en";
     // Locale only: no player identity, state or private URL parameters are propagated.
@@ -104,8 +105,8 @@ export default function StorePage() {
   return <div className="toy-store">
     <a className="toy-skip" href="#toy-main">{language === "en" ? "Skip to shop" : "Ir a la tienda"}</a>
     <header className="toy-header">
-      <a className="toy-brand" href="/" aria-label="Nico’s World">NICO’S <strong>WORLD</strong><span aria-hidden="true">✦</span></a>
-      <a className="toy-back" href="/">{copy.back}</a>
+      <a className="toy-brand" href={`/?lang=${language}`} aria-label={brand}>{language==="en"?"NICO’S ":"EL MUNDO DE "}<strong>{language==="en"?"WORLD":"NICO"}</strong><span aria-hidden="true">✦</span></a>
+      <a className="toy-back" href={`/?lang=${language}`}>{copy.back}</a>
       <button type="button" onClick={switchLanguage} aria-label={language === "en" ? "Cambiar a español" : "Switch to English"}>{language === "en" ? "Español" : "English"}</button>
     </header>
     <main id="toy-main" tabIndex={-1}>
@@ -118,6 +119,6 @@ export default function StorePage() {
       <section className="toy-privacy" aria-labelledby="toy-privacy-title"><h2 id="toy-privacy-title">{copy.privacyTitle}</h2><p>{copy.privacy}</p></section>
       <section className="toy-policies" aria-labelledby="toy-policies-title"><h2 id="toy-policies-title">{copy.policies}</h2>{catalog?.seller ? <><p><strong>{catalog.seller.displayName}</strong></p>{([ [copy.territory, catalog.seller.territory], [copy.delivery, catalog.seller.delivery], [copy.returns, catalog.seller.returns], [copy.privacyPolicy, catalog.seller.privacy], [copy.information, catalog.seller.information] ] as const).map(([label, value]) => <details key={label}><summary>{label}</summary><p>{value[language]}</p></details>)}</> : <p>{copy.pendingPolicies}</p>}</section>
     </main>
-    <footer className="toy-footer">Nico’s World <span aria-hidden="true">·</span> {copy.tag}</footer>
+    <footer className="toy-footer">{brand} <span aria-hidden="true">·</span> {copy.tag}</footer>
   </div>;
 }

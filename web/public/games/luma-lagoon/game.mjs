@@ -282,6 +282,8 @@ function render() {
   for (const [id, key] of Object.entries(translated)) setText(id, t(key));
   document.documentElement.lang = lang;
   document.title = t('title') + ' · ' + t('world');
+  $('petTouch').setAttribute('aria-label',tr('Pet ','Acaricia a ')+(p?.name||'Luma'));
+  $('bug').setAttribute('aria-label',t('bug'));
   $('harborNav').setAttribute('aria-label', t('title'));
   setText('world', '‹  ' + t('world'));
   setText('lang', t('locale'));
