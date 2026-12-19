@@ -160,3 +160,12 @@
 .mu-beat{margin:14px 0}
 .nl-sound .mu-tip{background:#dff5ee;color:#123f4f;padding:14px;border-radius:14px;margin-bottom:14px}
 @container(max-width:470px){.mu-tabs{gap:3px}.nl-sound .mu-tabs button{flex-basis:29%;font-size:.9rem}.mu-row button{font-size:.93rem}.mu-panel{gap:12px}}
+.mu-bank{display:grid;gap:12px;margin-top:12px;color:#afffee}
+.mu-target,.mu-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,92px),1fr));gap:7px}
+.nl-sound .mu-target button,.nl-sound .mu-options button{min-width:0;min-height:44px;overflow-wrap:anywhere;font-size:.95rem;padding:7px 3px}
+.nl-sound .mu-target button{background:#334f79;color:white;border:1px solid #6784ad}
+.mu-target small{display:block;font-weight:700;font-size:.8rem}
+.nl-sound .mu-target button[aria-pressed=true]{background:#7af3d1;color:#112340}
+.nl-sound .mu-options button[aria-pressed=true]{background:#ffcf48;color:#18213c;box-shadow:inset 0 0 0 3px #ffed9d,0 3px #08132f}
+@container(max-width:470px){.mu-options,.mu-target{grid-template-columns:repeat(3,minmax(0,1fr))}.mu-target button:first-child{grid-column:1/-1}.nl-sound .mu-options button{font-size:.85rem}}
+.nl-sound .nl-sound-pad span{min-width:0;overflow-wrap:anywhere}

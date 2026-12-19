@@ -1,3 +1,4 @@
+import {voices} from "./soundBank";
 import {useEffect,useRef,useState} from "react";
 import {echoSeconds,keys,names,pitches,renderNotes,wave} from "./musicAudio";
 import artwork from "../assets/atlas/sound-studio.webp";
@@ -46,8 +47,8 @@ export function MusicStudio({es,mode,sound,save}:Props){
   function play(chords:number[][],step=.55){sound(renderNotes(chords,step,voice,volume/100))}
   function tap(i:number){tune(pitches[i]);play([[pitches[i]]]);if(mode===1)write(s=>[...s.slice(-15),i])}
   const keyboard=<div className="mu-keys">{keys.map((k,i)=><button type="button" key={k} aria-pressed={hz===pitches[i]} onClick={()=>tap(i)}>{names[i]}<small>{k}</small></button>)}</div>;
-  const tones=<div className="mu-row">{[t("Pure","Puro"),t("Strings","Cuerdas"),t("Reed","Lengüeta")].map((s,i)=>
-    <button type="button" key={i} aria-pressed={voice===i} onClick={()=>{color(i);sound(renderNotes([[hz]],.75,i,volume/100))}}>{s}</button>)}</div>;
+  const tones=<div className="mu-options" role="group" aria-label={t("Note sound","Sonido de las notas")}>{voices.map((s,i)=>
+    <button type="button" key={i} aria-pressed={voice===i} onClick={()=>{color(i);sound(renderNotes([[hz]],.75,i,volume/100))}}>{s[es?1:0]}</button>)}</div>;
   const melody=()=>renderNotes(song.map(i=>[pitches[i]]),30/tempo,voice,volume/100);
   if(mode===1)return <div className="mu-panel">
     <h3>{t("Build a melody","Crea una melodía")} · {hz.toFixed(1)} Hz</h3>
