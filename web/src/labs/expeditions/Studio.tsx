@@ -12,7 +12,7 @@ import { workshops, type LabId } from "../workshops";
 import { models, groups, type Model } from "./models";
 import { routes } from "./missions";
 import { World } from "./World";
-import { Scene } from "./Scene";
+import { Plate, Panorama } from "./Art";
 import { Bench } from "./Bench";
 import {
   achieved,
@@ -114,7 +114,7 @@ function Journey({ es, close, visit }: Props) {
   }
   const card = (s: Model) => (
     <button className="xp-card" key={s.id} onClick={() => select(s.id)}>
-      <Scene s={s} a={s.a[3]} b={s.b[3]} />
+      <Plate project={s.id} />
       <span>
         <strong>{t(s.title)}</strong>
         <small>{status(s.id)} →</small>
@@ -132,7 +132,7 @@ function Journey({ es, close, visit }: Props) {
   };
   const weekly = ordered.slice(0, 5);
   return (
-    <div className="xp">
+    <div className="xp xp-gallery">
       <div className="xp-head">
         <button
           onClick={active ? () => select("") : mission ? () => go(1) : close}
@@ -153,6 +153,7 @@ function Journey({ es, close, visit }: Props) {
           ◆ {won.length}/{models.length} · ★ {stars.length}
         </span>
       </div>
+      {!active && tab === 0 && <Panorama kind="explorer" />}
       <nav>
         {labels.map((l, i) => (
           <button key={i} aria-pressed={i === tab} onClick={() => go(i)}>
@@ -224,7 +225,7 @@ function Journey({ es, close, visit }: Props) {
                 {t("Open workbench →~Abrir taller →")}
               </button>
             </div>
-            <Scene s={next} a={next.a[3]} b={next.b[3]} />
+            <Plate project={next.id} />
           </div>
           {groups.map((g, i) => (
             <div key={i}>
@@ -237,10 +238,13 @@ function Journey({ es, close, visit }: Props) {
         </>
       ) : tab === 1 ? (
         mission ? (
-          <section>
-            <h2>
-              {mission[0]} {t(mission[1])}
-            </h2>
+          <section className="xp-brief">
+            {route === 0 ? (
+              <Panorama kind="volcano" />
+            ) : (
+              <Plate mission={route} />
+            )}
+            <h2>{t(mission[1])}</h2>
             <p>{t(mission[4])}</p>
             <Listen es={es} reader={reader} lines={[t(mission[4])]} />
             {solved ? (
@@ -292,9 +296,9 @@ function Journey({ es, close, visit }: Props) {
           </section>
         ) : (
           <div className="xp-cards">
-            {routes.map(([icon, name, l, r], i) => (
+            {routes.map(([, name, l, r], i) => (
               <button className="xp-route" key={name} onClick={() => go(1, i)}>
-                <span>{icon}</span>
+                <Plate mission={i} />
                 <strong>{t(name)}</strong>
                 <small>
                   {t(find(l).title)} + {t(find(r).title)}
@@ -375,6 +379,7 @@ function Journey({ es, close, visit }: Props) {
         </section>
       ) : tab === 3 ? (
         <section>
+          <Plate mission={15} />
           <h2>{t("My invention museum~Mi museo de inventos")}</h2>
           <p>
             {t(

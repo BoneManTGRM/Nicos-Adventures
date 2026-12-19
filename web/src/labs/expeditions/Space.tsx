@@ -98,10 +98,28 @@ export function Space({
         <div>
           <svg
             viewBox="-150 -150 300 300"
-            className="xp-scene"
+            className="xp-scene atlas-space"
             aria-hidden="true"
             style={{ maxHeight: 420 }}
           >
+            <defs>
+              <radialGradient id="corona">
+                <stop stopColor="#fff4b0" />
+                <stop offset=".36" stopColor="#ffc648" stopOpacity=".94" />
+                <stop offset=".65" stopColor="#ff8520" stopOpacity=".34" />
+                <stop offset="1" stopColor="#ff5e05" stopOpacity="0" />
+              </radialGradient>
+              <radialGradient id="starcore" cx=".4" cy=".35" r=".7">
+                <stop stopColor="#ffffee" />
+                <stop offset=".68" stopColor="#ffe682" />
+                <stop offset="1" stopColor="#ff780f" />
+              </radialGradient>
+              <radialGradient id="night" cx=".28" cy=".23" r=".8">
+                <stop stopColor="white" stopOpacity=".55" />
+                <stop offset=".42" stopColor="white" stopOpacity="0" />
+                <stop offset="1" stopColor="#000b2a" stopOpacity=".85" />
+              </radialGradient>
+            </defs>
             {Array.from({ length: 90 }, (_, i) => (
               <circle
                 key={i}
@@ -116,13 +134,13 @@ export function Space({
               <circle
                 key={r}
                 r={r}
-                stroke="#397692"
+                stroke="#6c94bc"
                 fill="none"
                 strokeWidth=".5"
               />
             ))}
-            <circle r={12 + star * 2} fill="#ffaa44" opacity=".17" />
-            <circle r="10" fill="#ffdc72" />
+            <circle r={21 + star * 2} fill="url(#corona)" />
+            <circle r="10" fill="url(#starcore)" />
             <circle
               r={radius}
               stroke="#fff"
@@ -140,7 +158,14 @@ export function Space({
             {bodies.map((p, i) => (
               <g key={i}>
                 <circle cx={p.x} cy={p.y} r={p.r} fill={p.fill} />
-                <circle cx={p.x - 1} cy={p.y - 1} r="1.5" fill="white" />
+                <circle
+                  cx={p.x}
+                  cy={p.y}
+                  r={p.r}
+                  fill="url(#night)"
+                  stroke={p.fill}
+                  strokeWidth=".35"
+                />
                 <path
                   d={`M${p.x} ${p.y}l${-p.dx * 1.7} ${-p.dy * 1.7}`}
                   stroke={p.fill}

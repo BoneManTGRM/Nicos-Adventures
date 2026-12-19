@@ -1,3 +1,4 @@
+import { Plate } from "./Art";
 import { useState } from "react";
 import { local } from "../../school/course";
 import { answer, achieved, type Entry } from "./progress";
@@ -120,7 +121,10 @@ export function Bench({
     <>
       <div className="xp-split">
         <section>
-          <h2>{t(s.title)}</h2>
+          <div className="atlas-bench">
+            <Plate project={s.id} />
+            <h2>{t(s.title)}</h2>
+          </div>
           <p>{t(s.brief)}</p>
           <Scene {...{ s, a, b }} />
           <div className="xp-readout">

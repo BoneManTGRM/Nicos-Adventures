@@ -1,3 +1,4 @@
+import { IslandView } from "./Diorama";
 import { useState } from "react";
 import { local } from "../../school/course";
 import { historyTrail } from "../historyTrail";
@@ -92,50 +93,8 @@ export function World({
             "Eight seasons. House six families, supply every home with power, keep water in the tank and support ten animals. Try different paths together.~Ocho estaciones. Aloja seis familias, dales energía, conserva agua en el tanque y mantén diez animales. Prueben distintos caminos en equipo.",
           )}
         </p>
-        <svg viewBox="0 0 480 220" className="xp-scene" aria-hidden="true">
-          {Array.from({ length: built }, (_, i) => (
-            <circle
-              key={i}
-              cx={15 + i * 21}
-              cy={10 + (i % 3) * 9}
-              r="3"
-              fill="#ffda73"
-            />
-          ))}
-          <ellipse cx="240" cy="141" rx="221" ry="77" fill="#278ab7" />
-          <ellipse cx="240" cy="125" rx="213" ry="72" fill="#e6c677" />
-          <ellipse cx="240" cy="119" rx="201" ry="65" fill="#57b489" />
-          <ellipse
-            cx="228"
-            cy="139"
-            rx={w.water * 1.35}
-            ry={w.water * 0.62}
-            fill="#62d8ff"
-          />
-          {Array.from({ length: w.trees }, (_, i) => (
-            <text key={i} x={85 + (i % 6) * 21} y={99 + Math.floor(i / 6) * 24}>
-              🌲
-            </text>
-          ))}
-          {Array.from({ length: w.homes }, (_, i) => (
-            <text
-              key={i}
-              x={277 + (i % 5) * 28}
-              y={94 + Math.floor(i / 5) * 27}
-            >
-              🏠
-            </text>
-          ))}
-          {Array.from({ length: w.animals }, (_, i) => (
-            <text
-              key={i}
-              x={126 + (i % 10) * 24}
-              y={162 + Math.floor(i / 10) * 15}
-            >
-              🐇
-            </text>
-          ))}
-        </svg>
+        <IslandView w={w} built={built} />
+
         <p>
           ★{" "}
           {t(

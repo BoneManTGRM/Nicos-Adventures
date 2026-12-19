@@ -1,3 +1,4 @@
+import { Panorama } from "./Art";
 import { arithmetic } from "./arithmetic";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -259,6 +260,7 @@ export function Tutor({
   }
   return (
     <section className="city-tutor">
+      <Panorama kind="library" />
       <h2>{t("Ask Nico~Pregúntale a Nico")}</h2>
       <p>
         {t(
