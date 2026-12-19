@@ -1,3 +1,4 @@
+import {progressRequest,progressStore} from "./progress";
 import {DurableObject} from "cloudflare:workers";
 import {lessonsPerWorkshop} from "../web/src/labs/dailyMissions";
 import {validPlan,score,type Plan,type Seat,type Picked} from "../web/src/school/model";
@@ -27,13 +28,21 @@ function allowed(request:Request,create:boolean){
 export default {
  async fetch(request:Request,env:Env){
   const url=new URL(request.url);
-  if(url.pathname!=="/api/school")return env.ASSETS.fetch(request);
+  const sync=url.pathname==="/api/progress";
+  if(!sync&&url.pathname!=="/api/school")return env.ASSETS.fetch(request);
   if(request.method!=="POST")return fail("method",405);
   if(request.headers.get("Origin")!==url.origin||request.headers.get("Content-Type")?.split(";")[0]!=="application/json")return fail("origin",403);
   const length=Number(request.headers.get("Content-Length")??"NaN");
-  if(!Number.isInteger(length)||length>1000||length<2)return fail("size",413);
+  if(!Number.isInteger(length)||length>(sync?100000:1000)||length<2)return fail("size",413);
   try{
    const data=await request.json() as Record<string,unknown>;
+   if(sync){
+     if(!allowed(request,true))return fail("busy",429);
+     const body=progressRequest(data);
+     if(!body)return fail("invalid");
+     const stub=env.CLASSROOMS.get(env.CLASSROOMS.idFromName("progress:"+body.id));
+     return await stub.fetch("https://room.local/progress",{method:"POST",body:JSON.stringify(body)});
+   }
    // A same-origin browser can check connectivity without allocating a room.
    if(data?.action==="probe"&&Object.keys(data).length===1){
      if(!allowed(request,false))return fail("busy",429);
@@ -54,6 +63,14 @@ export default {
 export class Classroom extends DurableObject<Env>{
  async alarm(){await this.ctx.storage.deleteAll();}
  async fetch(req:Request){
+  if(new URL(req.url).pathname==="/progress"){
+   const sync=progressRequest(await req.json());
+   if(!sync)return fail("invalid");
+   return this.ctx.blockConcurrencyWhile(async()=>{
+     const result=await progressStore(this.ctx.storage,sync,Date.now());
+     return output(result.data,result.status);
+   });
+  }
   const data=await req.json() as {action:string;code:string;token:string;plan:Plan;open:boolean;answers:Picked[]};
   return this.ctx.blockConcurrencyWhile(async()=>{
    const store=this.ctx.storage;
