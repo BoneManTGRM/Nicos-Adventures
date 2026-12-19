@@ -238,7 +238,8 @@ function Guess({es}:Language) {
 }
 
 export default function Clouds({es,lesson=1}:Language & {lesson?:number}) {
-  const [tab,setTab]=useState<Tab>(lesson===2?"lift":lesson>=6?"air":"clouds");
+  const [startFog]=useState(()=>lesson===1&&new URLSearchParams(window.location.search).get("storm")==="fog");
+  const [tab,setTab]=useState<Tab>(startFog?"storm":lesson===2?"lift":lesson>=6?"air":"clouds");
   return <section className="nl-clouds" aria-label={es?"Nubes y atmósfera":"Clouds and atmosphere"}>
     <div className="sky-nav" role="group" aria-label={es?"Explora el cielo":"Explore the sky"}>
       {tabs.map(([key,en,mx])=><button key={key} type="button" aria-pressed={tab===key} onClick={()=>setTab(key)}>{es?mx:en}</button>)}
@@ -246,7 +247,7 @@ export default function Clouds({es,lesson=1}:Language & {lesson?:number}) {
     {tab==="clouds"&&<Guide es={es} lesson={lesson}/>}
     {tab==="lift"&&<MakeCloud es={es}/>}
     {tab==="air"&&<Atmosphere es={es} lesson={lesson}/>}
-    {tab==="storm"&&<StormLab es={es}/>}
+    {tab==="storm"&&<StormLab es={es} startFog={startFog}/>}
     {tab==="guess"&&<Guess es={es}/>}
   </section>;
 }
