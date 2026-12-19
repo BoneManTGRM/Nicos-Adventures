@@ -101,6 +101,6 @@
 @media(max-width:760px){.nl-subjects{display:flex;flex-wrap:wrap;gap:5px}.nl-subjects button{flex:1 1 22%;padding:5px 2px;font-size:.88rem}.nl-school-nav{padding:7px 9px}.nl-school-nav a{font-size:1.14rem}.nl-school-nav a+a{font-size:.87rem}.nl-school-nav img{width:29px}}
 .nl-door-label .nl-count{color:#8ff2de;margin-top:5px;font:800 .99rem var(--display)}
 .nl-workshop>.ncl-picker{margin:0 0 16px}
-.nl-directory button.nl-expedition {display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:20px 5%;border:2px solid #83ecde;border-radius:22px;background:linear-gradient(100deg,#092a49 28%,#115476dd 65%,#18536444),url(../assets/atlas/nl-outpost.webp) right center /auto 230% no-repeat,#123f60;color:white;font:800 clamp(19px,3vw,27px)/1.2 var(--display);margin:10px auto;cursor:pointer}
+.nl-directory button.nl-expedition {display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:20px 5%;border:2px solid #83ecde;border-radius:22px;background:linear-gradient(100deg,#092a49 28%,#115476dd 65%,#18536444),url(../assets/atlas/nl-xp-explorer.webp) 87% center /cover no-repeat,#123f60;color:white;font:800 clamp(19px,3vw,27px)/1.2 var(--display);margin:10px auto;cursor:pointer}
 .nl-expedition small{display:block;font:700 14px/1.4 system-ui;color:#a1f9ed;margin-top:5px}
 .nl-expedition b{background:#ffe185;color:#0b3450;padding:8px 13px;border-radius:50%}

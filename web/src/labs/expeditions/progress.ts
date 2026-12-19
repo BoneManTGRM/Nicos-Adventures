@@ -10,6 +10,7 @@ export type Trial = {
   day: number;
 };
 export type Entry = {
+  medals?: number;
   attempts: number;
   level: number;
   due: number;
@@ -33,6 +34,7 @@ export const blank = (): Journal => ({
   missions: [],
 });
 export const start = (): Entry => ({
+  medals: 0,
   attempts: 0,
   level: 0,
   due: 0,
@@ -86,6 +88,7 @@ export function normalizeJournal(raw: unknown): Journal | undefined {
       });
     }
     out.records[k] = {
+      medals: Number.isInteger(x.medals) ? (x.medals ?? 0) & 3 : 0,
       level: x.level,
       due: x.due,
       last: x.last,

@@ -172,7 +172,7 @@ export default function NicoLabs({ es }: { es: boolean }) {
       <a href={"/school/?lang="+(es?"es-MX":"en")+"#lessons"}>{es?"Ver lecciones":"Browse lessons"} →</a>
     </div>
     <button type="button" className="nl-expedition" onClick={()=>toggleStudio(true)}>
-      <span>{es?"Expediciones e ingeniería":"Expeditions & engineering"}<small>{es?"Diseña, prueba y mejora · 22 proyectos":"Design, test and improve · 22 projects"}</small></span><b aria-hidden="true">→</b>
+      <span>{es?"Expediciones e ingeniería":"Expeditions & engineering"}<small>{es?"22 proyectos · 13 misiones":"22 projects · 13 missions"}</small></span><b aria-hidden="true">→</b>
     </button>
     <div className="nl-subjects" role="group" aria-label={es ? "Materias" : "Subjects"}>
       {(Object.keys(topics) as Topic[]).map(id =>
