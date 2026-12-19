@@ -105,16 +105,20 @@ export function FriendsMap({ profile, update, announce, close }: { profile: Loca
       Object.assign(element.dataset, { room: inside.room ?? 'island', roomFound: String(inside.found.length), roomPath: String(inside.path.length), frames: String(frames), x: position.x.toFixed(2), y: position.y.toFixed(2), traveled: s.traveled.toFixed(2), path: String(s.path.length), averageFrameMs: (totalWork / frames).toFixed(3), worstFrameMs: worstWork.toFixed(3), renderer: 'canvas2d', frameCap: '30', companions: '4' });
       if (s.status === 'playing' && (inside.room ? roomBusy(inside, input.current) : busy(s, input.current))) wake();
     };
+    let viewportWidth=window.innerWidth, viewportHeight=window.innerHeight;
     const resize = () => {
       if (!surface.current) return;
       const rect = surface.current.getBoundingClientRect();
       const ratio = Math.min(1, 1024 / Math.max(1, rect.width), 640 / Math.max(1, rect.height));
       bufferedWidth = Math.max(1, Math.round(rect.width * ratio)); bufferedHeight = Math.max(1, Math.round(rect.height * ratio));
-      // Observer notifications from the pause controls need no new frame.
-      // A real rotation does: redraw once at the new size without advancing play.
-      if (s.status !== 'paused' || element.width !== bufferedWidth || element.height !== bufferedHeight) wake();
+      // Pause changes the controls and the surface size even when the device
+      // did not move. Repaint a paused scene only on an actual viewport resize.
+      const rotated = viewportWidth!==window.innerWidth || viewportHeight!==window.innerHeight;
+      viewportWidth=window.innerWidth; viewportHeight=window.innerHeight;
+      if (s.status !== 'paused' || rotated) wake();
     };
     const observer = new ResizeObserver(resize); observer.observe(surface.current!); resize();
+    window.addEventListener('resize',resize);
     control.current = { wake, cancel, save };
     const hidden = () => { if (document.hidden) pause(); else if (s.status !== 'paused') wake(); };
     const down = (event: KeyboardEvent) => {
@@ -137,7 +141,7 @@ export function FriendsMap({ profile, update, announce, close }: { profile: Loca
       assets = result; mapAssets.current = result; clearTimeout(bootTimer); setFailed(false); setReady(true); resize();
     }).catch(() => { if (alive) { clearTimeout(bootTimer); setFailed(true); } });
     return () => {
-      alive = false; mapAssets.current = null; cancel(); clearTimeout(bootTimer); observer.disconnect(); clear();
+      alive = false; mapAssets.current = null; cancel(); clearTimeout(bootTimer); observer.disconnect(); window.removeEventListener('resize',resize); clear();
       window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', blur); document.removeEventListener('visibilitychange', hidden);
       if (assets) Object.values(assets.sprites).forEach(img => { img.width = img.height = 1; });
       element.width = element.height = 1; control.current = { wake: () => {}, cancel: () => {}, save: () => {} };
@@ -211,4 +215,3 @@ export function FriendsMap({ profile, update, announce, close }: { profile: Loca
     {view.puzzleOpen && inside.room && <RoomPuzzle state={inside} es={es} change={roomChanged} close={closePuzzle} />}
   </section>;
 }
-
