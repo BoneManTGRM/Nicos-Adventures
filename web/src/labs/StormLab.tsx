@@ -1,3 +1,4 @@
+import { Listen, useReader } from "./WordTools";
 import {useEffect,useRef,useState} from "react";
 import storm from "../assets/sky/storm.webp";
 import flood from "../assets/sky/flood.webp";
@@ -12,10 +13,11 @@ export function StormLab({es}:{es:boolean}){
   const [play,toggle]=useState(()=>!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [slow,setSlow]=useState(false),[answer,pick]=useState<boolean|null>(null);
   const [earned,award]=useState<number[]>([]),[missions,complete]=useState<number[]>([]);
+  const reader=useReader(es);
   const canvas=useRef<HTMLCanvasElement>(null),time=useRef(0);
   const [snapshot,pin]=useState<number[]|null>(null);
   function change(i:number){
-    select(i);setValues(storms[i].ranges.map(r=>r[2]));time.current=0;pick(null);pin(null);
+    reader.stop();select(i);setValues(storms[i].ranges.map(r=>r[2]));time.current=0;pick(null);pin(null);
   }
   useEffect(()=>{
     const screen=canvas.current!,ctx=screen.getContext("2d")!;
@@ -74,6 +76,7 @@ export function StormLab({es}:{es:boolean}){
         <button type="button" onClick={()=>pin(snapshot?null:[a,b])}>{snapshot?tr("Clear comparison","Borrar comparación"):tr("Save reading to compare","Guardar para comparar")}</button>
         {snapshot&&<p>{tr("Before","Antes")} · {read(snapshot[0],snapshot[1])} → {read(a,b)}</p>}
         <p>{item.science[l]}</p>
+        {reader.canSpeak&&<Listen es={es} reader={reader} lines={[item.name[l]+".",item.science[l],item.risk[l],item.act[l]]}/>}
         <small>{tr("Animated illustration. The scenery stays fixed. No live weather or forecasts.","Ilustración animada con fondo fijo. Sin datos en vivo ni pronósticos.")}</small>
         </div>
       </div>
