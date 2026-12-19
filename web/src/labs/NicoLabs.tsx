@@ -13,6 +13,7 @@ export type {LabId} from "./workshops";
 import "./labs.css";
 import {LessonPicker,updateLesson} from "../school/LessonPicker";
 import {lessonCount} from "../school/course";
+const Expeditions=lazy(()=>import("./expeditions/Studio"));
 const Classroom = lazy(() => import("./Classroom"));
 
 const topics = {
@@ -57,6 +58,7 @@ function LabVoice({es}:{es:boolean}){
 }
 
 export default function NicoLabs({ es }: { es: boolean }) {
+  const [studio,setStudio]=useState(()=>typeof window!=="undefined" && new URLSearchParams(location.search).has("studio"));
   const lang = es ? 1 : 0;
   const [coach,setCoach]=useState(linkedCoach);
   const [active, setActive] = useState<Workshop | null>(linkedWorkshop);
@@ -119,6 +121,7 @@ export default function NicoLabs({ es }: { es: boolean }) {
       if (new URLSearchParams(location.search).get("play")!=="nico-labs") return;
       if (active) lastCard.current="lab-"+active.id;
       const next=linkedWorkshop(), n=linkedLesson(next);
+      setStudio(new URLSearchParams(location.search).has("studio"));
       setTopic(linkedTopic());
       setCoach(linkedCoach());
       setLesson(n);
@@ -151,12 +154,26 @@ export default function NicoLabs({ es }: { es: boolean }) {
     </Suspense>
   </section>;
 
+  function toggleStudio(open:boolean){
+    const url=new URL(location.href);
+    if(open)url.searchParams.set("studio","1");
+    else url.searchParams.delete("studio");
+    history.replaceState(history.state,"",url);
+    setStudio(open);
+    window.scrollTo(0,0);
+  }
+  if(studio&&!active)return <Suspense fallback={<p role="status">{es?"Preparando…":"Getting ready…"}</p>}>
+    <Expeditions es={es} close={()=>toggleStudio(false)} visit={(id,n)=>{const w=workshops.find(x=>x.id===id);if(w){toggleStudio(false);show(w,n)}}}/>
+  </Suspense>;
   if (!active) return (
     <section className="nl-directory">
     <div className="nl-school-nav">
       <a href={"/school/?lang="+(es?"es-MX":"en")}><img src="/orbit.svg" width="37" height="37" alt=""/>{es?"Aula de Nico":"Nico’s Classroom"}</a>
       <a href={"/school/?lang="+(es?"es-MX":"en")+"#lessons"}>{es?"Ver lecciones":"Browse lessons"} →</a>
     </div>
+    <button type="button" className="nl-expedition" onClick={()=>toggleStudio(true)}>
+      <span>{es?"Expediciones e ingeniería":"Expeditions & engineering"}<small>{es?"Diseña, prueba y mejora · 22 proyectos":"Design, test and improve · 22 projects"}</small></span><b aria-hidden="true">→</b>
+    </button>
     <div className="nl-subjects" role="group" aria-label={es ? "Materias" : "Subjects"}>
       {(Object.keys(topics) as Topic[]).map(id =>
         <button type="button" key={id} data-topic={id} aria-pressed={topic === id}

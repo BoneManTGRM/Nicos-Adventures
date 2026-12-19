@@ -250,6 +250,7 @@ export type LocalProfile = {
   lumaLagoon?: LumaPet;
   labProgress?: import("./labs/labProgress").LabProgress;
   dailyMissions?: import("./labs/dailyMissions").DailyMissions;
+  expeditions?: import("./labs/expeditions/progress").Journal;
   learningLab?: import("./learning/engine").Progress;
   creativeGames?: import("./creativeGames/save").CreativeGamesSave;
   nico: NicoPreferences;
