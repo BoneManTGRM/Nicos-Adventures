@@ -205,7 +205,7 @@ export function Bench({
               </button>
             ))}
           </div>
-          <button className="fg-launch" onClick={() => showGuide(true)}>
+          <button className="fg-launch" onClick={() => {showGuide(true); document.querySelector(".xp-head")?.scrollIntoView({block:"start"});}}>
             <span className="fg-portrait" aria-hidden="true"/>
             {t("Investigate with Nico~Investiga con Nico")} →
           </button>

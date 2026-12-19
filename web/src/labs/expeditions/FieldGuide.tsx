@@ -48,7 +48,7 @@ export function FieldGuide({s, es, back, apply}: Props) {
           <h3>{prompt}</h3>
           <p>{t("Make a prediction to uncover the graph.~Haz una predicción para descubrir la gráfica.")}</p>
           <div className="fg-choices">{choices.map((label,i) =>
-            <button key={i} onClick={() => setGuess(i-1)}>{label}</button>)}</div>
+            <button key={i} onClick={() => {setGuess(i-1); requestAnimationFrame(() => document.querySelector(".fg-plot")?.scrollIntoView({block:"center"}));}}>{label}</button>)}</div>
         </> : <>
           <div role="status" className="xp-hint">
             <strong>{guess === direction ? t("You called it!~¡Acertaste!") : t("Look closely~Fíjate bien")} · {base.y} → {target.y} {unit}</strong>

@@ -30,7 +30,7 @@ export const studies: Record<string, Study> = {
 
 export function sweep(s: Model) {
   const [axis, fixed, from, to, question, explanation] = studies[s.id];
-  const other = axis === "a" ? "b" : "a";
+  const other: Axis = axis === "a" ? "b" : "a";
   const [, min, max, , step = 1] = s[axis];
   const points = Array.from({length: 1 + (max - min) / step}, (_, i) => {
     const x = min + step * i;
