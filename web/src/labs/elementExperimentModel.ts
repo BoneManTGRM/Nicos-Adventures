@@ -34,7 +34,7 @@ export const molecules:Molecule[] = [
 // The H–O–H angle in an isolated water molecule is about 104.5°.
 export function modelSites(m:Molecule):[number,number][] {
   if(m.sites.length===2)return [[116,102],[244,102]];
-  if(m.formula==="NH₃")return [[180,95],[86,155],[274,155],[180,26]];
+  if(m.formula==="NH₃")return [[180,104],[86,155],[274,155],[180,32]];
   if(m.formula==="CH₄")return [[180,102],[85,40],[275,40],[85,165],[275,165]];
   if(m.formula==="CO₂")return [[180,102],[73,102],[287,102]];
   const a=52.25*Math.PI/180, x=107*Math.sin(a), y=65+107*Math.cos(a);

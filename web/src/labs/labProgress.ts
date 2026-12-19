@@ -61,7 +61,7 @@ export function normalizeDeck(value: unknown): Deck {
 export function normalizeStickers(value: unknown): Collection {
   const data = fields(value);
   // Stable challenge IDs are bounded and deduplicated on import.
-  const quiz = numbers(data.quiz, 15000).slice(0, 1500);
+  const quiz = numbers(data.quiz, 16000).slice(0, 2000);
   return {
     ...(quiz.length ? { quiz } : {}),
     pictures: numbers(data.pictures, collectionSizes.pictures),

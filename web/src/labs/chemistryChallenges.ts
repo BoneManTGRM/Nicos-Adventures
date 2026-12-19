@@ -11,6 +11,10 @@ export const topics={
  molecules:p("Molecule math","Matemáticas moleculares"),
  states:p("Matter & temperature","Materia y temperatura"),
  density:p("Float or sink","Flota o se hunde"),
+ ions:p("Ions & isotopes","Iones e isótopos"),
+ orbitals:p("Electron orbitals & trends","Orbitales y tendencias"),
+ moles:p("Moles & solutions","Moles y disoluciones"),
+ reactions:p("Reactions & equations","Reacciones y ecuaciones"),
 } as const;
 export type Topic=keyof typeof topics;
 export type Level=1|2|3;
@@ -84,6 +88,57 @@ for(const [i,m] of metals.entries()){
 for(let i=1;i<=24;i++){
  const density=1+(i%8),volume=1+Math.floor(i/2),mass=volume*density;
  add({id:14000+i,topic:"density",level:i<=5?1:i<=16?2:3,prompt:p("Mass "+mass+" g; volume "+volume+" cm³. What is the density (g/cm³)?","Masa "+mass+" g; volumen "+volume+" cm³. ¿Cuál es la densidad (g/cm³)?"),answer:p(String(density)),wrong:nums(density,10),why:p(mass+" ÷ "+volume+" = "+density+" g/cm³.",mass+" ÷ "+volume+" = "+density+" g/cm³."),hint:p("Divide mass by volume.","Divide la masa entre el volumen.")});
+}
+// Advanced questions follow introductory general chemistry concepts:
+// https://openstax.org/books/chemistry-2e/pages/2-3-atomic-structure-and-symbolism
+// https://openstax.org/books/chemistry-2e/pages/6-4-electronic-structure-of-atoms-electron-configurations
+// Values in calculation questions are provided explicitly; no home lab procedures.
+const isotopes:readonly [number,number][]=[[1,1],[1,2],[1,3],[2,3],[2,4],[5,10],[5,11],[6,12],[6,13],[6,14],[7,14],[7,15],[8,16],[8,17],[8,18],[9,19],[10,20],[10,21],[10,22],[11,23],[12,24],[12,25],[12,26],[13,27],[14,28],[14,29],[14,30],[15,31],[16,32],[16,33],[16,34],[17,35],[17,37],[18,36],[18,38],[18,40],[19,39],[19,41],[20,40],[20,44],[26,54],[26,56],[26,57],[26,58],[29,63],[29,65],[35,79],[35,81]];
+const numberChoices=(n:number)=>[n>0?n-1:n+3,n+1,n+2].map(v=>p(String(v)));
+for(const [i,[z,a]] of isotopes.entries()){
+ const s=elements[z-1].symbol,n=a-z;
+ add({id:15001+i,topic:"ions",level:i<10?1:2,element:z,prompt:p(s+"-"+a+" has "+z+" protons and mass number "+a+". How many neutrons? ",s+"-"+a+" tiene "+z+" protones y número másico "+a+". ¿Cuántos neutrones?"),answer:p(String(n)),wrong:numberChoices(n),why:p("Neutrons = mass number − protons: "+a+" − "+z+" = "+n+".","Neutrones = número másico − protones: "+a+" − "+z+" = "+n+"."),hint:p("Subtract the proton count from the mass number.","Resta los protones del número másico.")});
+}
+const ions:readonly [number,number,string][]=[[3,1,"Li⁺"],[9,-1,"F⁻"],[8,-2,"O²⁻"],[11,1,"Na⁺"],[12,2,"Mg²⁺"],[13,3,"Al³⁺"],[17,-1,"Cl⁻"],[19,1,"K⁺"],[20,2,"Ca²⁺"],[26,2,"Fe²⁺"],[26,3,"Fe³⁺"],[29,1,"Cu⁺"],[29,2,"Cu²⁺"],[30,2,"Zn²⁺"],[35,-1,"Br⁻"],[47,1,"Ag⁺"],[53,-1,"I⁻"],[56,2,"Ba²⁺"]];
+for(const [i,[z,charge,s]] of ions.entries()){
+ const n=z-charge;
+ add({id:15101+i,topic:"ions",level:i<5?1:2,element:z,prompt:p(s+" has "+z+" protons. How many electrons? ",s+" tiene "+z+" protones. ¿Cuántos electrones?"),answer:p(String(n)),wrong:numberChoices(n),why:p("Electrons = protons − signed charge: "+z+" − ("+charge+") = "+n+".","Electrones = protones − carga con signo: "+z+" − ("+charge+") = "+n+"."),hint:p("Positive ions lost electrons; negative ions gained electrons.","Los iones positivos perdieron electrones; los negativos ganaron electrones.")});
+}
+for(let i=1;i<=20;i++){
+ const light=20+i,heavy=light+2,abundance=i*4,avg=(light*abundance+heavy*(100-abundance))/100;
+ const fmt=(n:number)=>p(n.toFixed(2)+" u");
+ add({id:15200+i,topic:"ions",level:3,prompt:p("A fictional element has isotope masses "+light+" u ("+abundance+"%) and "+heavy+" u ("+(100-abundance)+"%). Find its average atomic mass.","Un elemento ficticio tiene masas isotópicas "+light+" u ("+abundance+"%) y "+heavy+" u ("+(100-abundance)+"%). Calcula su masa atómica promedio."),answer:fmt(avg),wrong:[fmt(avg+.30),fmt(avg-.30),fmt(avg+.60)],why:p("Multiply each mass by its fractional abundance, then add: "+avg.toFixed(2)+" u.","Multiplica cada masa por su abundancia fraccionaria y suma: "+avg.toFixed(2)+" u."),hint:p("Convert percentages to decimals; calculate a weighted mean.","Convierte los porcentajes en decimales; calcula un promedio ponderado.")});
+}
+const configs=["1s¹","1s²","[He] 2s¹","[He] 2s²","[He] 2s² 2p¹","[He] 2s² 2p²","[He] 2s² 2p³","[He] 2s² 2p⁴","[He] 2s² 2p⁵","[He] 2s² 2p⁶","[Ne] 3s¹","[Ne] 3s²","[Ne] 3s² 3p¹","[Ne] 3s² 3p²","[Ne] 3s² 3p³","[Ne] 3s² 3p⁴","[Ne] 3s² 3p⁵","[Ne] 3s² 3p⁶","[Ar] 4s¹","[Ar] 4s²"];
+for(const [i,config] of configs.entries()){
+ const e=elements[i];
+ add({id:15301+i,topic:"orbitals",level:3,element:e.number,prompt:p("Choose the ground-state electron configuration of neutral "+e.symbol+".","Elige la configuración electrónica del estado fundamental de "+e.symbol+" neutro."),answer:p(config),wrong:shuffled(configs.filter(c=>c!==config),i+17).slice(0,3).map(c=>p(c)),why:p(config+" accounts for all "+e.number+" electrons; s subshells hold up to 2 and p up to 6.",config+" representa sus "+e.number+" electrones; las subcapas s admiten hasta 2 y las p hasta 6."),hint:p("Count the electrons, including the bracketed noble-gas core.","Cuenta los electrones, incluyendo los del gas noble entre corchetes.")});
+}
+const concept=(id:number,topic:Topic,level:Level,en:string,es:string,a:Pair,w:Pair[],why:Pair,hint:Pair)=>add({id,topic,level,prompt:p(en,es),answer:a,wrong:w,why,hint});
+concept(15401,"orbitals",1,"Where are electrons found?","¿Dónde se encuentran los electrones?",p("Around the nucleus","Alrededor del núcleo"),[p("Inside protons","Dentro de los protones"),p("Inside neutrons","Dentro de los neutrones"),p("Only in the center","Solo en el centro")],p("Electrons occupy regions around the nucleus, not fixed tracks.","Los electrones ocupan regiones alrededor del núcleo, no órbitas fijas."),p("Think of the atom model.","Piensa en el modelo del átomo."));
+for(const [i,[sub,cap]] of ([["s",2],["p",6],["d",10],["f",14]] as const).entries()){
+ add({id:15410+i,topic:"orbitals",level:2,prompt:p("Maximum electrons in a "+sub+" subshell?","¿Máximo de electrones en una subcapa "+sub+"?"),answer:p(String(cap)),wrong:[2,6,10,14].filter(x=>x!==cap).map(x=>p(String(x))),why:p("Each orbital holds at most two electrons; a "+sub+" subshell holds up to "+cap+".","Cada orbital admite hasta dos electrones; una subcapa "+sub+" admite hasta "+cap+"."),hint:p("Multiply the number of orbitals by two.","Multiplica el número de orbitales por dos.")});
+}
+const trends:readonly [string,string,string,string,string,string][]=[
+ ["Atomic radius across a period, in general?","¿Radio atómico a lo largo de un período, en general?","Decreases","Disminuye","Increasing effective nuclear attraction draws electrons closer.","La mayor atracción nuclear efectiva acerca los electrones."],
+ ["Atomic radius down a group, in general?","¿Radio atómico al bajar por un grupo, en general?","Increases","Aumenta","Additional occupied shells increase size.","Las capas ocupadas adicionales aumentan el tamaño."],
+ ["First ionization energy across a period, in general?","¿Primera energía de ionización a lo largo de un período, en general?","Increases","Aumenta","Electrons generally become more tightly bound; exceptions occur.","Los electrones suelen estar más ligados; existen excepciones."],
+ ["First ionization energy down a group, in general?","¿Primera energía de ionización al bajar por un grupo, en general?","Decreases","Disminuye","Outer electrons are farther from the nucleus and shielded more.","Los electrones externos están más lejos y más apantallados."],
+];
+for(const [i,[en,es,a,b,why,whyEs]] of trends.entries())concept(15420+i,"orbitals",3,en,es,p(a,b),[p(a==="Increases"?"Decreases":"Increases",b==="Aumenta"?"Disminuye":"Aumenta"),p("Always stays equal","Siempre es igual"),p("Changes with sample mass","Cambia con la masa de la muestra")],p(why,whyEs),p("Consider attraction, distance and shielding.","Considera atracción, distancia y apantallamiento."));
+const compounds:readonly [string,number][]=[["H₂O",18],["CO₂",44],["O₂",32],["N₂",28],["CH₄",16],["NH₃",17],["NaCl",58.5],["CaCO₃",100],["C₆H₁₂O₆",180],["He",4]];
+for(const [i,[s,m]] of compounds.entries())for(let n=1;n<=8;n++){
+ const grams=m*n;
+ add({id:15500+i*10+n,topic:"moles",level:n===1?1:n<=4?2:3,prompt:p(s+" has approximate molar mass "+m+" g/mol. How much mass is "+n+" mol?","La masa molar aproximada de "+s+" es "+m+" g/mol. ¿Qué masa tienen "+n+" mol?"),answer:p(grams+" g"),wrong:[grams>m?grams-m:grams+3*m,grams+m,grams+2*m].map(x=>p(x+" g")),why:p("Mass = moles × molar mass = "+n+" × "+m+" = "+grams+" g.","Masa = moles × masa molar = "+n+" × "+m+" = "+grams+" g."),hint:p("Multiply mol by g/mol.","Multiplica mol por g/mol.")});
+}
+for(let i=1;i<=24;i++){
+ const volume=i/4, concentration=1+i%5,n=volume*concentration;
+ add({id:15620+i,topic:"moles",level:3,prompt:p("A virtual solution contains "+n+" mol of solute in "+volume+" L. What is its molarity?","Una disolución virtual contiene "+n+" mol de soluto en "+volume+" L. ¿Cuál es su molaridad?"),answer:p(concentration+" mol/L"),wrong:[concentration>1?concentration-1:concentration+3,concentration+1,concentration+2].map(v=>p(v+" mol/L")),why:p("Molarity = amount ÷ solution volume = "+n+" ÷ "+volume+" = "+concentration+" mol/L.","Molaridad = cantidad ÷ volumen de disolución = "+n+" ÷ "+volume+" = "+concentration+" mol/L."),hint:p("Divide moles by liters of solution.","Divide los moles entre los litros de disolución.")});
+}
+const eqs:readonly [string,string,number,string,number][]=[["2H₂ + O₂ → 2H₂O","O₂",1,"H₂O",2],["N₂ + 3H₂ → 2NH₃","N₂",1,"NH₃",2],["2CO + O₂ → 2CO₂","O₂",1,"CO₂",2],["CaCO₃ → CaO + CO₂","CaCO₃",1,"CO₂",1],["CH₄ + 2O₂ → CO₂ + 2H₂O","CH₄",1,"H₂O",2],["2Na + Cl₂ → 2NaCl","Cl₂",1,"NaCl",2]];
+for(const [i,[eq,reactant,a,product,b]] of eqs.entries())for(let n=1;n<=8;n++){
+ const input=n*a,result=n*b;
+ add({id:15700+i*10+n,topic:"reactions",level:n===1?1:n<=3?2:3,prompt:p(eq+". With "+input+" mol "+reactant+" consumed and other reactants sufficient, how many mol "+product+" form?",eq+". Si reaccionan "+input+" mol de "+reactant+" y sobran los demás reactivos, ¿cuántos mol de "+product+" se forman?"),answer:p(result+" mol"),wrong:[result>1?result-1:result+3,result+1,result+2].map(v=>p(v+" mol")),why:p("Use the balanced equation's mole ratio: "+input+" × "+b+"/"+a+" = "+result+" mol.","Usa la proporción molar de la ecuación balanceada: "+input+" × "+b+"/"+a+" = "+result+" mol."),hint:p("Read the coefficients before the formulas, not the subscripts.","Lee los coeficientes antes de las fórmulas, no los subíndices.")});
 }
 export const questions=bank;
 export function round(topic:Topic|"mixed",level:Level|"all",count:number,mastered:readonly number[],seed:number){

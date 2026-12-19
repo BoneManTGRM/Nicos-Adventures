@@ -276,7 +276,7 @@ test("Chemistry challenge supports bilingual missions, hints, scores and review"
  await lab.locator("[data-periodic-view=challenges]").click();
  const quiz=lab.locator(".cq");
  await expect(quiz).toBeVisible();
- await expect(quiz.locator(".cq-topics button")).toHaveCount(8);
+ await expect(quiz.locator(".cq-topics button")).toHaveCount(12);
  await quiz.locator(".cq-settings fieldset").nth(1).getByRole("button",{name:"5",exact:true}).click();
  await quiz.locator(".cq-launch").click();
  for(let i=0;i<5;i++){

@@ -3,7 +3,7 @@ import {questions,topics,round,points} from "./chemistryChallenges";
 import {normalizeLabProgress} from "./labProgress";
 describe("Chemistry academy",()=>{
  it("has unique question IDs, complete bilingual prompts and four unique choices",()=>{
-  expect(questions.length).toBeGreaterThan(1000);
+  expect(questions.length).toBeGreaterThan(1400);
   expect(new Set(questions.map(q=>q.id)).size).toBe(questions.length);
   for(const q of questions){
    expect(q.correct).toBeGreaterThanOrEqual(0);expect(q.correct).toBeLessThan(4);
@@ -28,7 +28,7 @@ describe("Chemistry academy",()=>{
   expect(points(100,false,3,true)).toBe(50);expect(points(10,true,3,true)).toBe(5);expect(points(2,false,3,false)).toBe(0);
  });
  it("preserves challenge mastery with old stickers, bounds and deduplicates saves",()=>{
-  expect(normalizeLabProgress({stickers:{pictures:[1],quiz:[1001,1001,0,-5,15001,"1002"]}})).toEqual({stickers:{pictures:[1],atoms:[],symbols:[],quiz:[1001]}});
+  expect(normalizeLabProgress({stickers:{pictures:[1],quiz:[1001,1001,0,-5,16001,"1002"]}})).toEqual({stickers:{pictures:[1],atoms:[],symbols:[],quiz:[1001]}});
   expect(normalizeLabProgress({stickers:{quiz:[2001]}})?.stickers?.quiz).toEqual([2001]);
  });
 });

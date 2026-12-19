@@ -4,6 +4,7 @@ import ElementExperiments from "./ElementExperiments";
 import "./periodic.css";
 import Discovery from "./Discovery";
 import ChemistryChallenge from "./ChemistryChallenge";
+import {questions as chemistryQuestions} from "./chemistryChallenges";
 
 const color=(item:ElementInfo)=>({"--el-color":families[item.family][2]}) as CSSProperties;
 const arrows=["ArrowRight","ArrowLeft","ArrowDown","ArrowUp"];
@@ -150,6 +151,7 @@ export default function Periodic({es}:{es:boolean}) {
       <button data-periodic-view="experiments" type="button" aria-pressed={lab} onClick={()=>setView("experiments")}><Icon kind="flask"/>{es?"Experimentos":"Experiments"}</button>
       <button data-periodic-view="challenges" type="button" aria-pressed={view==="challenges"} onClick={()=>setView("challenges")}><Icon kind="cards"/>{es?"Retos":"Challenges"}</button>
     </div>
+    {view==="discover"&&<button className="cq-entry" type="button" onClick={()=>setView("challenges")}><span>⚛ {es?"Academia de química":"Chemistry academy"}<small>{chemistryQuestions.length.toLocaleString(es?"es-MX":"en-US")} {es?"preguntas · desde inicial hasta universitario":"questions · beginner to college"}</small></span><span aria-hidden="true">→</span></button>}
     <div hidden={view!=="discover"}><Discovery es={es} reveal={num=>select(num,true)}/></div>
     {view==="discover"&&<h3 className="dq-separator">{es?"Busca un elemento":"Find an element"}</h3>}
     {view==="challenges"?<ChemistryChallenge es={es} reveal={num=>select(num,true)}/>:lab?<ElementExperiments es={es} number={current?.number??n} select={num=>select(num,true)}/>:<div className="pt-body" ref={area}>
