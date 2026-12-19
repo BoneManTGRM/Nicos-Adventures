@@ -1,3 +1,5 @@
+import { NarrationControls } from "../nico/Narration";
+import { useReader } from "./WordTools";
 import { lazy, Suspense, useLayoutEffect, useRef, useState } from "react";
 import { WorldIcon } from "../world/WorldIcon";
 import {DailyMission,LearningCheck} from "./DailyMission";
@@ -46,6 +48,11 @@ function linkedWorkshop() {
   const query = new URLSearchParams(window.location.search);
   if (query.get("play") !== "nico-labs") return null;
   return workshops.find(item => item.id === query.get("lab")) ?? null;
+}
+
+function LabVoice({es}:{es:boolean}){
+  const reader=useReader(es);
+  return <NarrationControls narrator={reader} language={es?"es-MX":"en"}/>;
 }
 
 export default function NicoLabs({ es }: { es: boolean }) {
@@ -193,6 +200,7 @@ export default function NicoLabs({ es }: { es: boolean }) {
         </button>
       </div>
       <LessonPicker lab={active.id} lesson={lesson} es={es} onChange={selectLesson}/>
+      <LabVoice key={active.id+lesson} es={es}/>
       <LearningCheck key={active.id+lesson} lab={active.id} lesson={lesson} es={es}/>
       {teaching && <Suspense fallback={<p role="status">{es ? "Preparando…" : "Getting ready…"}</p>}>
         <Classroom key={lesson} lesson={lesson} id={active.id} title={active.title[lang]} es={es} />
