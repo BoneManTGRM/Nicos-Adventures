@@ -2,7 +2,7 @@
 export type Recipe = Record<"ears"|"wings"|"feet"|"mood"|"color",number>;
 export type Card = {id:number; name:string; foil:number; recipe?:Recipe};
 export type Deck = {gems?:number[]; stars:number[]; cards:Card[]};
-export type Collection = {pictures:number[]; atoms:number[]; symbols:number[]};
+export type Collection = {pictures:number[]; atoms:number[]; symbols:number[];quiz?:number[]};
 
 export type LabProgress = {
   creatures?: Deck;
@@ -60,7 +60,10 @@ export function normalizeDeck(value: unknown): Deck {
 
 export function normalizeStickers(value: unknown): Collection {
   const data = fields(value);
+  // Stable challenge IDs are bounded and deduplicated on import.
+  const quiz = numbers(data.quiz, 15000).slice(0, 1500);
   return {
+    ...(quiz.length ? { quiz } : {}),
     pictures: numbers(data.pictures, collectionSizes.pictures),
     atoms: numbers(data.atoms, collectionSizes.atoms),
     symbols: numbers(data.symbols, collectionSizes.symbols),
@@ -74,7 +77,7 @@ export function normalizeLabProgress(raw: unknown): LabProgress | undefined {
   const deck = normalizeDeck(data.creatures);
   if (deck.cards.length || deck.stars.length || deck.gems?.length) progress.creatures = deck;
   const stickers = normalizeStickers(data.stickers);
-  if (stickers.pictures.length || stickers.atoms.length || stickers.symbols.length) progress.stickers = stickers;
+  if (stickers.pictures.length || stickers.atoms.length || stickers.symbols.length || stickers.quiz?.length) progress.stickers = stickers;
   const discoveries = numbers(data.discoveries, collectionSizes.discoveries);
   if (discoveries.length) progress.discoveries = discoveries;
   return Object.keys(progress).length ? progress : undefined;

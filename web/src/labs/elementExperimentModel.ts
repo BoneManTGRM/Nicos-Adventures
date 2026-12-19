@@ -27,10 +27,15 @@ export const molecules:Molecule[] = [
   {formula:"N₂", title:["Nitrogen","Nitrógeno"], sites:["N","N"], bonds:3,
    fact:["Most of the air around us is made of these pairs of nitrogen atoms. Three sticks show a strong triple bond.",
     "La mayor parte del aire está formada por estas parejas de átomos de nitrógeno. Tres palitos muestran un fuerte enlace triple."]},
+  {formula:"H₂", title:["Hydrogen","Hidrógeno"], sites:["H","H"], bonds:1, fact:["Two hydrogen atoms share a single bond.","Dos átomos de hidrógeno comparten un enlace sencillo."]},
+  {formula:"NH₃", title:["Ammonia","Amoníaco"], sites:["N","H","H","H"], bonds:1, fact:["Three hydrogen atoms bond to nitrogen. The real molecule is a three-dimensional pyramid; this is a simplified view.","Tres átomos de hidrógeno se unen al nitrógeno. La molécula real tiene forma piramidal tridimensional; esta vista es simplificada."]},
+  {formula:"CH₄", title:["Methane","Metano"], sites:["C","H","H","H","H"], bonds:1, fact:["Four hydrogen atoms bond to carbon. In three dimensions the atoms form a tetrahedral arrangement; this drawing is a simplified projection.","Cuatro átomos de hidrógeno se unen al carbono. En tres dimensiones forman una estructura tetraédrica; este dibujo es una proyección simplificada."]},
 ];
 // The H–O–H angle in an isolated water molecule is about 104.5°.
 export function modelSites(m:Molecule):[number,number][] {
   if(m.sites.length===2)return [[116,102],[244,102]];
+  if(m.formula==="NH₃")return [[180,95],[86,155],[274,155],[180,26]];
+  if(m.formula==="CH₄")return [[180,102],[85,40],[275,40],[85,165],[275,165]];
   if(m.formula==="CO₂")return [[180,102],[73,102],[287,102]];
   const a=52.25*Math.PI/180, x=107*Math.sin(a), y=65+107*Math.cos(a);
   return [[180,65],[180-x,y],[180+x,y]];
@@ -40,6 +45,10 @@ export const substances = [
   {symbol:"Ne", n:[10], name:["Neon","Neón"], melt:-2486, boil:-2460, color:"#ffa67a", step:1},
   {symbol:"Ar", n:[18], name:["Argon","Argón"], melt:-1893, boil:-1858, color:"#a295ff", step:1},
   {symbol:"Xe", n:[54], name:["Xenon","Xenón"], melt:-1118, boil:-1081, color:"#69ecbb", step:1},
+  {symbol:"O₂", n:[8], name:["Oxygen","Oxígeno"], melt:-2188, boil:-1830, color:"#ff7597", step:1},
+  {symbol:"N₂", n:[7], name:["Nitrogen","Nitrógeno"], melt:-2100, boil:-1958, color:"#79abff", step:1},
+  {symbol:"H₂", n:[1], name:["Hydrogen","Hidrógeno"], melt:-2592, boil:-2529, color:"#d6f2ff", step:1},
+  {symbol:"Kr", n:[36], name:["Krypton","Criptón"], melt:-1574, boil:-1534, color:"#d3a0ff", step:1},
 ];
 export type Substance = typeof substances[number];
 export function limits(s:Substance) {
@@ -55,6 +64,9 @@ export const metals = [
   {symbol:"Cu", n:29, name:["Copper","Cobre"], density:8.96, color:"#f38b51"},
   {symbol:"Ag", n:47, name:["Silver","Plata"], density:10.5, color:"#cad8f3"},
   {symbol:"Au", n:79, name:["Gold","Oro"], density:19.3, color:"#ffbf3d"},
+  {symbol:"Mg", n:12, name:["Magnesium","Magnesio"], density:1.74, color:"#d0dbea"},
+  {symbol:"Ti", n:22, name:["Titanium","Titanio"], density:4.51, color:"#b4aedc"},
+  {symbol:"Zn", n:30, name:["Zinc","Zinc"], density:7.13, color:"#a0c4d5"},
 ];
 // Both boxes use 1 cm³ of metal. Ignore the mass of the trapped air.
 // Water is modeled at 1 g/cm³. No metal here has integer density, so

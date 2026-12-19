@@ -269,3 +269,27 @@ test("Creature Lab powers change a model, earn rewards and travel with a saved c
   await expect(lab.locator("[data-collected]")).toHaveCount(2);
   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });
+
+test("Chemistry challenge supports bilingual missions, hints, scores and review",async ({page},info)=>{
+ const es=info.project.metadata.language==="es-MX";
+ const lab=await openLab(page,"periodic",es);
+ await lab.locator("[data-periodic-view=challenges]").click();
+ const quiz=lab.locator(".cq");
+ await expect(quiz).toBeVisible();
+ await expect(quiz.locator(".cq-topics button")).toHaveCount(8);
+ await quiz.locator(".cq-settings fieldset").nth(1).getByRole("button",{name:"5",exact:true}).click();
+ await quiz.locator(".cq-launch").click();
+ for(let i=0;i<5;i++){
+  if(i===0)await quiz.locator(".cq-hint").click();
+  await expect(quiz.locator("[data-chem-answer]")).toHaveCount(4);
+  await quiz.locator("[data-chem-answer]").first().click();
+  await expect(quiz.locator("[data-result=correct]")).toHaveCount(1);
+  await expect(quiz.locator(".cq-feedback")).toBeVisible();
+  await quiz.locator(".cq-actions .cq-launch").click();
+ }
+ await expect(quiz.locator(".cq-complete")).toBeVisible();
+ await expect(quiz.getByRole("button",{name:/Review tricky questions|Repasar preguntas difíciles/})).toBeVisible();
+ await quiz.getByRole("button",{name:/Review tricky questions|Repasar preguntas difíciles/}).click();
+ await expect(quiz.locator(".cq-arena")).toBeVisible();
+ await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});
