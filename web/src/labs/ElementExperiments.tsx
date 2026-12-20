@@ -15,7 +15,7 @@ const lang=(es:boolean)=>(en:string,mx:string)=>es?mx:en;
 
 export default function ElementExperiments(props:Props){
   const {es,number:n}=props,t=lang(es);
-  const [tab,setTab]=useState(metals.some(m=>m.n===n)?2:substances.some(s=>s.n.length===1&&s.n[0]===n)?1:0);
+  const [tab,setTab]=useState(metals.some(m=>m.n===n)?2:substances.some(s=>s.n.length===1&&s.n[0]===n)&&![1,7,8].includes(n)?1:0);
   const Experiment=[Builder,States,FloatLab][tab];
   return <section className="nl-elements-lab" aria-label={t("Virtual experiments","Experimentos virtuales")}>
     <div className="ex-tabs" role="group" aria-label={t("Choose a model","Elige un modelo")}>
@@ -104,8 +104,8 @@ function Builder(props:Props){
         </button>)}
       </div>
       <div role="status" className={"ex-fact"+(wrong?" ex-hint":"")}>
-        {done?m.fact[+es]:wrong? t("Look just before the little ₂. Try that letter.","Fíjate en la letra justo antes del ₂. Prueba esa letra."):
-          t("Tap to add one atom. The small ₂ means two atoms of the letter just before it.","Toca para agregar un átomo. El ₂ indica dos átomos de la letra que está justo antes.")}
+        {done?m.fact[+es]:wrong? t("Read the formula. Which atom do you still need?","Lee la fórmula. ¿Qué átomo falta todavía?"):
+          t("Tap to add one atom. A small number tells you how many atoms of the preceding element are needed.","Toca para agregar un átomo. El número pequeño indica cuántos átomos del elemento anterior se necesitan.")}
       </div>
       <div className="ex-choice">
         <button type="button" disabled={placed===1&&!wrong} onClick={()=>{setWrong(null);setPlaced(Math.max(1,placed-1));}}>{t("Undo","Deshacer")}</button>
@@ -189,7 +189,7 @@ function States(props:Props){
 
 type Particle={x:number;y:number;solid:boolean;gas:boolean;vx:number;vy:number};
 function ParticleView({subject,state,speed,paused,es}:{subject:Substance;state:Phase;speed:number;paused:boolean;es:boolean}){
-  const id=useId(), water=subject.symbol==="H₂O";
+  const id=useId(), water=subject.symbol==="H₂O", pair=["O₂","N₂","H₂"].includes(subject.symbol);
   const group=useRef<SVGGElement>(null);
   const saved=useRef<{state:Phase;subject:Substance;points:Particle[];elapsed:number}|null>(null);
   const [visible,setVisible]=useState(true);
@@ -268,7 +268,7 @@ function ParticleView({subject,state,speed,paused,es}:{subject:Substance;state:P
       </radialGradient>
       <g id={id+"particle"}>
         {water&&<><circle cx="-7.9" cy="6.1" r="5" fill="white"/><circle cx="7.9" cy="6.1" r="5" fill="white"/></>}
-        <circle cy={water?-1:0} r={water?8:10.5} fill={"url(#"+id+"dot)"} stroke={water?"#ffb9c7":subject.color} strokeWidth=".8"/>
+        {pair?<><circle cx="-5" r="6" fill={"url(#"+id+"dot)"} stroke={subject.color}/><circle cx="5" r="6" fill={"url(#"+id+"dot)"} stroke={subject.color}/></>:<circle cy={water?-1:0} r={water?8:10.5} fill={"url(#"+id+"dot)"} stroke={water?"#ffb9c7":subject.color} strokeWidth=".8"/>}
       </g>
     </defs>
     <rect x="11" y="9" width="338" height="179" rx="18" stroke="#7dddfd" fill="#081933" fillOpacity=".49" strokeOpacity=".48"/>

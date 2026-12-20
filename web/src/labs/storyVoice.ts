@@ -43,15 +43,17 @@ export function useStoryVoice(index:number,es:boolean,enabled:boolean){
 
   function change(next:typeof prefs){
     if(next.alternate!==prefs.alternate)stop();
-    else if(audio.current)audio.current.playbackRate=next.rate;
+    else if(audio.current && !audio.current.paused)audio.current.playbackRate=next.rate;
     setPrefs(next);
     try {localStorage.setItem(preference,JSON.stringify(next));}catch{/* Session only. */}
   }
   function onMetadata(){
     const el=audio.current;
     if(!el)return;
-    if(seek.current!==null){el.currentTime=seek.current;seek.current=null;}
-    el.playbackRate=prefs.rate;
+    if(seek.current!==null){
+      if(el.currentTime!==seek.current)el.currentTime=seek.current;
+      seek.current=null;
+    }
   }
   function failure(){
     stop();setFailed(file);
@@ -64,7 +66,7 @@ export function useStoryVoice(index:number,es:boolean,enabled:boolean){
       stop();
       const position=times[sentence??0];
       endAt.current=sentence===undefined?Infinity:(times[sentence+1]??Infinity);
-      if(el.readyState>=1)el.currentTime=position;
+      if(el.readyState>=1){if(el.currentTime!==position)el.currentTime=position;}
       else seek.current=position;
       setLine(sentence??0);
     }
@@ -72,7 +74,7 @@ export function useStoryVoice(index:number,es:boolean,enabled:boolean){
     release.current=acquireNarration(stop);
     const id=++session.current;
     el.preservesPitch=true;
-    el.playbackRate=prefs.rate;
+    // Start the decoder before requesting a rate change on WebKit.
     setStatus("playing");
     const tick=()=>{
       if(session.current!==id)return;
@@ -83,7 +85,11 @@ export function useStoryVoice(index:number,es:boolean,enabled:boolean){
       frame.current=window.requestAnimationFrame(tick);
     };
     // Keep play() in the tap event even when iOS has deferred the metadata request.
-    el.play().then(tick).catch(()=>{if(id===session.current)failure();});
+    el.play().then(()=>{
+      if(id!==session.current)return;
+      if(el.playbackRate!==prefs.rate)el.playbackRate=prefs.rate;
+      tick();
+    }).catch(()=>{if(id===session.current)failure();});
   }
   function toggle(){
     if(status!=="playing"){play();return;}
@@ -94,3 +100,4 @@ export function useStoryVoice(index:number,es:boolean,enabled:boolean){
   return {audio,file,source,onMetadata,failure,available:Boolean(source&&times&&failed!==file&&enabled),
     line,status,stop,toggle,play,change,prefs};
 }
+

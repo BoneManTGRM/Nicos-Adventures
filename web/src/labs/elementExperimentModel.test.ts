@@ -5,6 +5,7 @@ describe("Periodic table experiments", () => {
   it("matches each molecule to its composition and bond order", () => {
     expect(molecules.map(m => [m.formula, m.sites.join(""), m.bonds])).toEqual([
       ["H₂O", "OHH", 1], ["CO₂", "COO", 2], ["O₂", "OO", 2], ["N₂", "NN", 3],
+      ["H₂", "HH", 1], ["NH₃", "NHHH", 1], ["CH₄", "CHHHH", 1],
     ]);
     for (const m of molecules) {
       expect(modelSites(m)).toHaveLength(m.sites.length);

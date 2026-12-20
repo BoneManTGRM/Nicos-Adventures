@@ -58,6 +58,9 @@ test("play shadows before the bridge, then start the real adventure without skip
   await expect.poll(async()=>(await state()).adventures.starBridge.step).toBe("map_revealed");
 });
 
+test.describe("mock classroom transport",()=>{
+// Requests handled by a service worker can bypass page.route on WebKit.
+test.use({serviceWorkers:"block"});
 test("joining a teacher room is optional and still has both exits",async({page},info)=>{
  const es=info.project.metadata.language==="es-MX";
  const calls:string[]=[];
@@ -77,6 +80,7 @@ test("joining a teacher room is optional and still has both exits",async({page},
  await expect(page.locator("[data-code]")).toHaveCount(0);
  await expect(page.locator("[data-practice=body]")).toBeVisible();
  expect(calls).toEqual(["join ABCD2345"]);
+});
 });
 
 test("workshop history, 3D layers, labels, close-ups and all seven clues",async({page},info)=>{
@@ -181,3 +185,4 @@ test("Body systems trace five bilingual pathways and open the matching 3D organ"
  await page.locator("[data-body-quiz]").click();
  await expect(section).toHaveCount(0);
 });
+

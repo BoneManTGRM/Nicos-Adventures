@@ -48,8 +48,10 @@ export function FriendsMap({ profile, update, announce, close }: { profile: Loca
     const k = keys.current, touches = [...pointers.current.values()];
     input.current.x = Number(k.has('KeyD') || k.has('ArrowRight')) - Number(k.has('KeyA') || k.has('ArrowLeft')) + touches.reduce((v, p) => v + p.x, 0);
     input.current.y = Number(k.has('KeyS') || k.has('ArrowDown')) - Number(k.has('KeyW') || k.has('ArrowUp')) + touches.reduce((v, p) => v + p.y, 0);
-    control.current.wake();
-  }, []);
+    // Pointer capture can be lost after the pause button changes the controls.
+    // Do not schedule another frame from stale input while the map is paused.
+    if (s.status === 'playing') control.current.wake();
+  }, [s]);
   useEffect(() => {
     const oldOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden'; document.body.classList.add('friends-map-open');
@@ -103,16 +105,22 @@ export function FriendsMap({ profile, update, announce, close }: { profile: Loca
       Object.assign(element.dataset, { room: inside.room ?? 'island', roomFound: String(inside.found.length), roomPath: String(inside.path.length), frames: String(frames), x: position.x.toFixed(2), y: position.y.toFixed(2), traveled: s.traveled.toFixed(2), path: String(s.path.length), averageFrameMs: (totalWork / frames).toFixed(3), worstFrameMs: worstWork.toFixed(3), renderer: 'canvas2d', frameCap: '30', companions: '4' });
       if (s.status === 'playing' && (inside.room ? roomBusy(inside, input.current) : busy(s, input.current))) wake();
     };
+    let viewportWidth=window.innerWidth, viewportHeight=window.innerHeight;
     const resize = () => {
       if (!surface.current) return;
       const rect = surface.current.getBoundingClientRect();
       const ratio = Math.min(1, 1024 / Math.max(1, rect.width), 640 / Math.max(1, rect.height));
       bufferedWidth = Math.max(1, Math.round(rect.width * ratio)); bufferedHeight = Math.max(1, Math.round(rect.height * ratio));
-      wake();
+      // Pause changes the controls and the surface size even when the device
+      // did not move. Repaint a paused scene only on an actual viewport resize.
+      const rotated = viewportWidth!==window.innerWidth || viewportHeight!==window.innerHeight;
+      viewportWidth=window.innerWidth; viewportHeight=window.innerHeight;
+      if (s.status !== 'paused' || rotated) wake();
     };
     const observer = new ResizeObserver(resize); observer.observe(surface.current!); resize();
+    window.addEventListener('resize',resize);
     control.current = { wake, cancel, save };
-    const hidden = () => { if (document.hidden) pause(); else wake(); };
+    const hidden = () => { if (document.hidden) pause(); else if (s.status !== 'paused') wake(); };
     const down = (event: KeyboardEvent) => {
       if (adventureOpen.current || inside.puzzleOpen || event.defaultPrevented || !region.current?.contains(document.activeElement) || dialog.current?.contains(document.activeElement)) return;
       if (event.code === 'Escape') { event.preventDefault(); pause(); return; }
@@ -133,7 +141,7 @@ export function FriendsMap({ profile, update, announce, close }: { profile: Loca
       assets = result; mapAssets.current = result; clearTimeout(bootTimer); setFailed(false); setReady(true); resize();
     }).catch(() => { if (alive) { clearTimeout(bootTimer); setFailed(true); } });
     return () => {
-      alive = false; mapAssets.current = null; cancel(); clearTimeout(bootTimer); observer.disconnect(); clear();
+      alive = false; mapAssets.current = null; cancel(); clearTimeout(bootTimer); observer.disconnect(); window.removeEventListener('resize',resize); clear();
       window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', blur); document.removeEventListener('visibilitychange', hidden);
       if (assets) Object.values(assets.sprites).forEach(img => { img.width = img.height = 1; });
       element.width = element.height = 1; control.current = { wake: () => {}, cancel: () => {}, save: () => {} };
