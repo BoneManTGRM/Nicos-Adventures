@@ -10,12 +10,16 @@ if (!existsSync(path.join(dist, "index.html")) || !existsSync(assets)) {
 }
 
 const atlasPaintings = new Set(readdirSync(path.join(root, "src/assets/atlas")).map(name => path.basename(name, ".webp")));
+const storyArt = readdirSync(path.join(root, "src/assets/art"))
+  .filter(name => /^story-.*\.webp$/.test(name))
+  .map(name => path.basename(name, ".webp"));
 const bundleUrls = readdirSync(assets, { withFileTypes: true })
   .filter((entry) => entry.isFile() && (
     /\.(?:js|css|woff)$/.test(entry.name)
     || (entry.name.startsWith("nl-voice-") && entry.name.endsWith(".mp3"))
     || (entry.name.endsWith(".webp") && atlasPaintings.has(entry.name.replace(/-[a-zA-Z0-9_-]{8}\.webp$/, "")))
-    || /^(?:roost-|grove-|cover-|story-star-2-|garage-|kingdom-|unicorn-(?:turn|float|prance|rest)-v2).*\.webp$/.test(entry.name)
+    || /^(?:roost-|grove-|cover-|garage-|kingdom-|unicorn-(?:turn|float|prance|rest)-v2).*\.webp$/.test(entry.name)
+    || /^story-.+-[0-9]+-.*\.webp$/.test(entry.name)
     || /^nico-(?:explorer-atlas|professions(?:-[a-z]+)?-atlas|librarian)-.*\.webp$/.test(entry.name)
     || /^(?:dash-(?:babies|valley|goodies|slide)|premium-dinosaur-(?:overlook|species)-atlas|premium-fossil-expedition-atlas|cells|leaf|wing|cloth)-.*\.webp$/.test(entry.name)
     || /^wild-\d{2}-.*\.webp$/.test(entry.name)
@@ -27,6 +31,13 @@ const bundleUrls = readdirSync(assets, { withFileTypes: true })
     || /^(?:alien|aquatic|blob|candy|cloud|cosmic|dinosaur|dragon|ice-beast|jungle-beast|lizard-alien|mecha|royal|spirit|stone-golem|volcano)-.*\.webp$/.test(entry.name)
   ))
   .map((entry) => `/assets/${entry.name}`);
+
+// A missing page otherwise leaves a blank scene on the first offline read.
+for (const scene of storyArt) {
+  if (!bundleUrls.some(url => url.startsWith(`/assets/${scene}-`) && url.endsWith(".webp"))) {
+    throw new Error(`Missing offline Story Castle illustration: ${scene}`);
+  }
+}
 const canonicalAssets = [
   ...readdirSync(path.join(dist,"games/word-rescue")).filter(name=>name.endsWith(".webp")).map(name=>"/games/word-rescue/"+name),
   "/assets/nico/video/court-v2/nico-basketball-poster.jpg",
