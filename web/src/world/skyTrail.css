@@ -288,8 +288,7 @@
   margin-top: 6px;
 }
 .bc-sparks,
-.bc-burst,
-.bc-resume {
+.bc-burst {
   position: absolute;
   pointer-events: none;
 }
@@ -303,15 +302,12 @@
   color: #fff6ac;
   text-shadow: 0 0 10px white;
 }
-.bc-burst,
-.bc-resume {
+.bc-burst {
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
   z-index: 4;
   white-space: nowrap;
-}
-.bc-burst {
   font: 900 40px var(--display);
   color: #ffed83;
   text-shadow:
@@ -321,8 +317,14 @@
 .bc-finish .bc-burst {
   top: 85%;
 }
-.bc-resume {
-  pointer-events: auto;
+.bc-flight button.bc-resume {
+  position: absolute;
+  inset: 0;
+  width: max-content;
+  height: max-content;
+  margin: auto;
+  z-index: 4;
+  white-space: nowrap;
 }
 .becca-corner .unicorn-play-scene {
   background:
