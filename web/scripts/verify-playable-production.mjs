@@ -77,6 +77,35 @@ try {
   await arena.focus(); await page.keyboard.press('Escape');
   await expect(arena).toHaveAttribute('data-tag-status', 'paused');
   evidence.checks.push('3d-arena-start-movement-fire-and-pause');
+  // A visible Listen button alone cannot catch a missing browser speech engine.
+  // Start in a clean profile. Do not answer questions or modify learner scores.
+  const lab = await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,locale:'en-US'});
+  lab.on('pageerror', error => errors.push(error.message));
+  lab.on('response', res => {
+    if (/English-|elSpeak/.test(res.url())) console.log('Lab asset',res.status(),res.headers()['content-type'],res.url());
+  });
+  const sound = async (name, rate, label) => {
+    const button = lab.getByRole('button',{name,exact:true}).first();
+    await expect(button).toBeEnabled({timeout:30000});
+    await button.tap();
+    const audio = lab.locator('audio[data-english-prompt]').first();
+    await expect.poll(() => audio.evaluate((el,speed) =>
+      !el.paused && !el.muted && el.volume>0 && !el.error && el.duration>0 &&
+      Math.abs(el.playbackRate-speed)<0.01 && el.currentTime>0.1,rate),
+      {timeout:7000,intervals:[50,100,150]}).toBe(true);
+    evidence.checks.push('english-audio-'+label);
+  };
+  await lab.goto(origin+'/?play=nico-labs&lab=english&lang=en',{waitUntil:'domcontentloaded'});
+  await sound('▶ Listen',1,'course');
+  await sound('Slowly',0.76,'slow');
+  await lab.getByRole('button',{name:'■ Stop',exact:true}).tap();
+  await expect.poll(()=>lab.locator('audio[data-english-prompt]').first().evaluate(el=>el.paused)).toBe(true);
+  await lab.getByRole('button',{name:'★ Play',exact:true}).tap();
+  await sound('▶ Listen',1,'game');
+  await lab.goto(origin+'/?play=nico-labs&lab=english&lang=es-MX',{waitUntil:'domcontentloaded'});
+  await lab.getByRole('button',{name:/^Prueba inicial ·/}).tap({timeout:30000});
+  await sound('▶ Escucha',1,'assessment-es');
+  await lab.close();
   expect(errors).toEqual([]);
   evidence.checks.push('no-uncaught-browser-errors');
   evidence.status = 'passed';
