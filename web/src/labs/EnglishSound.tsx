@@ -12,7 +12,7 @@ function getPack(n:number){
  const url=packs["./elSpeak"+String(n).padStart(2,"0")+".bin"];
  const abort=new AbortController();
  const timer=window.setTimeout(()=>abort.abort(),12000);
- const request=fetch(url,{signal:abort.signal}).then(async res=>{
+ const request=fetch(url,{signal:abort.signal,cache:"no-cache"}).then(async res=>{
   if(!res.ok)throw Error("Audio pack unavailable");
   const blob=await res.blob();
   if(blob.size!==Object.values(cues).reduce((size,[group,start,length])=>group===n?Math.max(size,start+length):size,0))throw Error("Incomplete audio pack");
@@ -30,6 +30,7 @@ function Clip({text,t}:Props){
  const stop=useRef<null|(()=>void)>(null);
  const [state,set]=useState<"loading"|"ready"|"error">("loading");
  const [playing,playState]=useState(false);
+ const [progress,position]=useState(0);
  const [retry,reload]=useState(0);
  const [altError,warn]=useState(false);
  useEffect(()=>{
@@ -76,7 +77,7 @@ function Clip({text,t}:Props){
    finish();
    if(device)warn(true);else set("error");
   }
-  stop.current=finish;playState(true);
+  stop.current=finish;position(0);playState(true);
   timer=window.setTimeout(error,8000);
   try{
    if(device){
@@ -100,7 +101,7 @@ function Clip({text,t}:Props){
   }catch{error()}
  }
  return <div>
- <audio ref={audio} lang="en" preload="metadata" data-english-prompt="true"/>
+ <audio ref={audio} onTimeUpdate={e=>{const el=e.currentTarget;if(!el.paused&&el.duration)position(el.currentTime/el.duration)}} lang="en" preload="metadata" data-english-prompt="true"/>
  <div className="ep-row">
  {playing?<button type="button" onClick={()=>stop.current?.()}>{t("■ Stop","■ Detener")}</button>:state==="error"?
  <button type="button" onClick={()=>{set("loading");warn(false);reload(retry+1)}}>{t("Reload audio","Recargar audio")}</button>:
@@ -108,6 +109,7 @@ function Clip({text,t}:Props){
  {state==="ready"&&<button type="button" onClick={()=>begin(.76)}>{t("Slowly","Despacio")}</button>}
  <button type="button" onClick={()=>begin(.9,true)}>{t("Device voice","Voz del dispositivo")}</button>
  </div>
+ {playing&&progress>0&&<progress max={1} value={progress} aria-label={t("Audio progress","Avance del audio")} style={{width:"100%",height:8}}/>}
  {state==="error"&&<small role="status">{t("Audio could not start. Try the device voice or reload the audio.","No se pudo iniciar el audio. Prueba la voz del dispositivo o recarga el audio.")}</small>}
  {altError&&<small role="status">{t("Device voice unavailable. Try the Listen button.","Voz no disponible. Prueba el botón Escucha.")}</small>}
  </div>;
