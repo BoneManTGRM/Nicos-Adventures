@@ -1,3 +1,4 @@
+import gallery from "./gallery.webp";
 import workshops from "../../assets/atlas/nl-xp-workshops.webp";
 const sets: Record<string, number> = {
   lever: 1,
@@ -64,7 +65,7 @@ export function Scene({ s, a, b, trial }: { s: Model; a: number; b: number; tria
               y={-n * 1.32 - 6}
               width="4"
               height="7"
-              fill={mint}
+              fill={`url(#${uid}steel)`}
               transform={`rotate(${(360 * i) / n})`}
             />
           ))}
@@ -72,12 +73,12 @@ export function Scene({ s, a, b, trial }: { s: Model; a: number; b: number; tria
             <path
               key={i}
               d={`M0 0 V${n * 1.32}`}
-              stroke={mint}
+              stroke={`url(#${uid}steel)`}
               strokeWidth="4"
               transform={`rotate(${60 * i})`}
             />
           ))}
-          <circle r="7" fill={gold} />
+          <circle r="9" fill={`url(#${uid}metal)`} stroke="#512412"/><circle r="4" fill="#162637" stroke="#fff4cc"/>
           <circle cy={-n} r="4" fill={gold} />
         </g>
       </g>
@@ -97,6 +98,21 @@ export function Scene({ s, a, b, trial }: { s: Model; a: number; b: number; tria
       aria-hidden="true"
     >
       <defs>
+        <linearGradient id={uid+"steel"} x2="1" y2=".25">
+          <stop stopColor="#41576b"/><stop offset=".22" stopColor="#f9ffff"/>
+          <stop offset=".46" stopColor="#92a4af"/><stop offset=".63" stopColor="#475665"/>
+          <stop offset=".82" stopColor="#d4e2ec"/><stop offset="1" stopColor="#617084"/>
+        </linearGradient>
+        <linearGradient id={uid+"copper"} x2=".85" y2=".45">
+          <stop stopColor="#a33e1b"/><stop offset=".32" stopColor="#ffa454"/>
+          <stop offset=".47" stopColor="#ffe9ad"/><stop offset=".6" stopColor="#ed763d"/>
+          <stop offset="1" stopColor="#9c3b22"/>
+        </linearGradient>
+        <radialGradient id={uid+"halo"}>
+          <stop stopColor="#fffdeb"/><stop offset=".26" stopColor="#ffdc66" stopOpacity=".84"/>
+          <stop offset="1" stopColor="#ff901e" stopOpacity="0"/>
+        </radialGradient>
+        <clipPath id={uid+"earth"}><circle r="9"/></clipPath>
         <linearGradient id={uid + "stone"}>
           <stop stopColor="#eadbc3" />
           <stop offset=".56" stopColor="#aa9986" />
@@ -253,10 +269,10 @@ export function Scene({ s, a, b, trial }: { s: Model; a: number; b: number; tria
           <g transform={`rotate(${progress * (v<=8 ? -16 : -3)} 180 90)`}>
           <path
             d={`M${180 - 13 * a} 90H${180 + 13 * b}`}
-            stroke={mint}
+            stroke={`url(#${uid}steel)`}
             strokeWidth="10"
           />
-          <rect x={164 + 13 * b} y="53" width="32" height="32" fill={gold} />
+          <rect x={164 + 13 * b} y="53" width="32" height="32" fill={`url(#${uid}metal)`} />
           <path
             d={`M${168 + 13 * b} 56l24 26m0 -26l-24 26`}
             stroke="#a46324"
@@ -283,8 +299,8 @@ export function Scene({ s, a, b, trial }: { s: Model; a: number; b: number; tria
             y={172 - a * 2.5}
             width={b * 3.6}
             height={a * 2.5}
-            fill="#27658e"
-            stroke={mint}
+            fill={`url(#${uid}glass)`}
+            stroke="#bddbe9"
             strokeWidth="3"
           />
           <rect
@@ -294,16 +310,19 @@ export function Scene({ s, a, b, trial }: { s: Model; a: number; b: number; tria
             height={a * 2.5 - 4}
             fill={`url(#${uid}glasshouse)`}
           />
-          <circle cx="190" cy={172 - a * 1.25} r="7" fill={gold} />
+          <rect x={190+b*.4} y={172-a*2.5} width={b*1.4} height={a*2.5} fill="#071e49" opacity=".46"/>
+          <path d={`M190 ${172-a*2.5}v-13`} stroke="#eaf5ff" strokeWidth="1.8"/>
+          <circle cx="190" cy={159-a*2.5} r="2.4" fill="#ff6351"/>
+          <circle cx="190" cy={172 - a * 1.25} r="5" fill={gold} stroke="#74471a"/>
           </g>
-          <path d="M70 177H310" stroke={blue} strokeWidth="9" />
+          <path d="M70 177H310" stroke={`url(#${uid}steel)`} strokeWidth="9" />
           <text x="190" y="196">
             ↔
           </text>
         </>
       ) : s.id === "pulley" ? (
         <>
-          <path d="M50 24H330" stroke={blue} strokeWidth="9" />
+          <path d="M50 24H330" stroke={`url(#${uid}steel)`} strokeWidth="9" />
           {dots(b).map((i) => (
             <g
               key={i}
@@ -313,10 +332,11 @@ export function Scene({ s, a, b, trial }: { s: Model; a: number; b: number; tria
               <circle
                 cy={109-lift}
                 r="12"
-                fill="#285478"
-                stroke={mint}
+                fill={`url(#${uid}steel)`}
+                stroke={`url(#${uid}metal)`}
                 strokeWidth="4"
               />
+              <circle cy={109-lift} r="4" fill="#1e3853"/>
             </g>
           ))}
           <rect
@@ -329,6 +349,7 @@ export function Scene({ s, a, b, trial }: { s: Model; a: number; b: number; tria
             strokeWidth="2"
             rx="6"
           />
+          {dots(13).map(i=><rect key={i} x={93+i*15.4} y={125-lift} width="7" height={a*.4} rx="2" fill="#642713" opacity=".46"/>)}
         </>
       ) : s.id === "circuit" ? (
         <>
@@ -361,8 +382,13 @@ export function Scene({ s, a, b, trial }: { s: Model; a: number; b: number; tria
             stroke="white"
             strokeWidth="3"
           />
-          <rect x="139" y="26" width="102" height="32" rx="8" fill="#ab5932" />
-          {trial !== undefined && <circle cx="190" cy="106" r={10+Math.min(38,v)*progress} fill="#ffef71" opacity={0.2+progress*0.8}/>}
+          <rect x="139" y="26" width="102" height="32" rx="8" fill={`url(#${uid}copper)`} />
+          {trial !== undefined && <g>
+            <circle cx="190" cy="102" r="25" stroke="#deefff" strokeWidth="2" fill="#629ac4" fillOpacity=".45"/>
+            <path d="M183 129L178 95L184 101L190 95L196 101L202 95L197 129" stroke="#fff6b8" strokeWidth="2" fill="none"/>
+            <rect x="177" y="126" width="26" height="15" rx="4" fill={`url(#${uid}steel)`}/>
+            <circle cx="190" cy="102" r={12+Math.min(40,v)*progress} fill={`url(#${uid}halo)`} opacity={.15+.85*progress}/>
+          </g>}
           <text x="190" y="48">
             {trial === undefined ? b+" Ω" : ""}
           </text>
@@ -379,6 +405,7 @@ export function Scene({ s, a, b, trial }: { s: Model; a: number; b: number; tria
               key={i}
               transform={`translate(${45 + (i % 4) * 65} ${60 + Math.floor(i / 4) * 44}) skewX(-12)`}
             >
+              <path d="M6 34V39H54V34" stroke="#424a56" strokeWidth="3" fill="none"/>
               <rect
                 width="56"
                 height="34"
@@ -386,20 +413,20 @@ export function Scene({ s, a, b, trial }: { s: Model; a: number; b: number; tria
                 stroke={mint}
                 strokeWidth="2"
               />
-              <path d="M0 17H56M14 0V34M28 0V34M42 0V34" stroke="#8dceeb" />
+              <path d="M0 8H56M0 17H56M0 26H56M7 0V34M14 0V34M21 0V34M28 0V34M35 0V34M42 0V34M49 0V34" stroke="#b1dbed" strokeWidth=".7" />
             </g>
           ))}
         </>
       ) : s.id === "orbit" ? (
         <g transform="translate(190 100)">
-          <circle r={5 + a * 2} fill={`url(#${uid}sun)`} />
+          <circle r={14+a*5} fill={`url(#${uid}halo)`}/><circle r={5 + a * 2} fill={`url(#${uid}sun)`} />
           <circle r={r} stroke={mint} fill="none" />
           <g
             style={{
               animation: `xp-spin ${Math.max(1, v * 1.5)}s linear infinite`,
             }}
           >
-            <circle cx={r} r="6" fill={blue} />
+            <g transform={`translate(${r} 0)`} clipPath={`url(#${uid}earth)`}><image href={gallery} width="100" height="40" x="-50" y="-9.5"/></g>
           </g>
         </g>
       ) : s.id === "heart" ? (
@@ -432,7 +459,7 @@ export function Scene({ s, a, b, trial }: { s: Model; a: number; b: number; tria
         <>
           <path
             d="M186 95L182 190H198L194 95Z"
-            fill="#e6f1fa"
+            fill={`url(#${uid}steel)`}
             stroke="#597487"
             strokeWidth="2"
           />
@@ -447,13 +474,13 @@ export function Scene({ s, a, b, trial }: { s: Model; a: number; b: number; tria
               {[0, 120, 240].map((i) => (
                 <path
                   key={i}
-                  d={`M0 0 Q-25 -28 0 ${-24 * Math.sqrt(b)} Q8 -27 0 0`}
+                  d={`M0 0L-5 -15Q-3 -21 1 ${-24 * Math.sqrt(b)}Q5 -20 3 -12Z`}
                   transform={`rotate(${i})`}
-                  fill={gold}
+                  fill={`url(#${uid}steel)`} stroke="#effbff" strokeWidth="1"
                 />
               ))}
             </g>
-            <circle r="9" fill={mint} />
+            <circle r="7" fill={`url(#${uid}steel)`} stroke="#34576c"/>
           </g>
         </>
       ) : s.id === "motor" ? (
@@ -484,8 +511,8 @@ export function Scene({ s, a, b, trial }: { s: Model; a: number; b: number; tria
               height="148"
               rx="14"
               fill="none"
-              stroke={gold}
-              strokeWidth="2"
+              stroke={`url(#${uid}copper)`}
+              strokeWidth="2.6"
             />
           ))}
           </g>

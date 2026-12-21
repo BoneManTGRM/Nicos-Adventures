@@ -1,5 +1,5 @@
 import { useAppStore } from "../../app/AppStoreContext";
-import { Rescue, rescue } from "./Rescue";
+import { Badge, Rescue, rescue } from "./Rescue";
 import { useEffect, useState, useRef } from "react";
 import { local } from "../../school/course";
 import { Listen, useReader } from "../WordTools";
@@ -110,10 +110,10 @@ export function PlayLab({es,open}:{es:boolean;open:(id:string)=>void}) {
       </select>
     </div>
     <div ref={rail} className="rk-picker" role="group" aria-label={t("Experiment~Experimento")}>
-      {choices.map(([icon,name],n)=>{
+      {choices.map(([,name],n)=>{
         const solved=n<rescue.length?[0,1,2].every(r=>wins.includes(n+"-"+r)):wins.includes(games[n-rescue.length][0]);
         return <button key={n} aria-pressed={n===index} onClick={()=>choose(n)}>
-          <span aria-hidden="true">{icon}</span>{solved?"★ ":""}{name}
+          <Badge index={n}/>{solved?"★ ":""}{name}
         </button>
       })}
     </div>

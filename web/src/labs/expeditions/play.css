@@ -63,3 +63,7 @@
   .kit .rk-strip {font-size:13px;padding:5px 9px}
   .kit .rk-top {margin:0 0 7px}
 }
+.xp .kit .rk-picker button {padding:3px 3px 6px;line-height:1.3}
+.rk-thumb {width:100%;height:clamp(42px,4.5vw,58px);display:block;border-radius:11px;margin-bottom:4px;background:#14344c}
+.rk-glint {animation:rk-light 2.35s ease-in-out infinite alternate;opacity:.25}
+@keyframes rk-light{0%,40%{opacity:.08}80%{opacity:.96}100%{opacity:.3}}
