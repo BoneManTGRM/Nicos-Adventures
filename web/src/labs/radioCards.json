@@ -1,0 +1,354 @@
+[
+ [
+  "The turtle/likes the/blue sea.",
+  "Who likes the sea?",
+  "the turtle/a dog/a bird",
+  "I am green. I can swim.",
+  "swim/sing/fly",
+  "What colour is the sea?"
+ ],
+ [
+  "The bird/has two/wings.",
+  "How many wings?",
+  "two/one/four",
+  "I am a bird. I like yellow fruit.",
+  "bananas/carrot sticks/grapes",
+  "What colours can you see?"
+ ],
+ [
+  "My penguin/is on/the snow.",
+  "Where is my penguin?",
+  "on the snow/in a box/in a tree",
+  "I am cold. Give me a scarf.",
+  "a scarf/a ball/a cake",
+  "What do you wear in the snow?"
+ ],
+ [
+  "The robot/wants a/red rocket.",
+  "What does the robot want?",
+  "a rocket/a bus/a boat",
+  "Look up! A star is in the sky.",
+  "a star/a fish/a hat",
+  "What can the robot see?"
+ ],
+ [
+  "Put the shell/in the bucket/before we go.",
+  "Where should the shell go?",
+  "in the bucket/in a bag/in the water",
+  "My home is in the sea. I have a hard shell and four flippers.",
+  "a turtle/a parrot/a frog",
+  "Tell a friend where to put a toy."
+ ],
+ [
+  "The bird/flew over/the bridge.",
+  "What did the bird fly over?",
+  "a bridge/a boat/a train",
+  "The fruit was green on Monday. Now it is yellow and ready to eat.",
+  "eat it now/wait a year/paint it",
+  "Where was the bird yesterday?"
+ ],
+ [
+  "We need/a light/because it is dark.",
+  "Why do we need a light?",
+  "it is dark/it is hot/it is noon",
+  "We cannot see the path. Something on the sled can help.",
+  "a lantern/a cup/a blanket",
+  "What helps you see at night?"
+ ],
+ [
+  "The little robot/is shorter/than Milo.",
+  "Who is taller?",
+  "Milo/the robot/neither",
+  "Our ship has three seats. Milo and the robot each take one.",
+  "one seat left/two seats left/no seats left",
+  "Compare two things in your room."
+ ],
+ [
+  "I thought it was/a rock until/it began to swim.",
+  "What surprised me?",
+  "the rock moved/the boat sank/the water froze",
+  "Please leave the shells here. Some tiny animals live inside them.",
+  "protect homes/clean shells/sell shells",
+  "Tell us about a surprise."
+ ],
+ [
+  "We crossed/the bridge after/the rain stopped.",
+  "When did we cross?",
+  "after the rain/during the rain/before the rain",
+  "The steps are wet. Take the longer path past the trees instead.",
+  "avoid the steps/run upstairs/wait on the steps",
+  "Give directions to the treehouse."
+ ],
+ [
+  "I packed my gloves/but forgot/my boots.",
+  "What is missing?",
+  "boots/gloves/both",
+  "These tracks end by the water. A wet penguin pops up nearby.",
+  "it went swimming/it flew away/it climbed a tree",
+  "Explain what might happen next."
+ ],
+ [
+  "If we find/the battery/we can go home.",
+  "What do we need first?",
+  "a battery/a ticket/a map",
+  "The green button opens the door. The blue one turns on the lights.",
+  "green to enter/blue to enter/either to enter",
+  "Describe how to start your spaceship."
+ ],
+ [
+  "Meet me by/the boats at half past three/not three.",
+  "When shall we meet?",
+  "3.30/3.00/2.30",
+  "Beach café closed today. Drinks available beside the boats.",
+  "buy drinks by the boats/café open now/no drinks anywhere",
+  "Arrange a different meeting place."
+ ],
+ [
+  "I can carry/the fruit if you/take the map.",
+  "What should you carry?",
+  "the map/the fruit/everything",
+  "Bridge closed to bikes. Please get off and walk across.",
+  "push your bike/ride slowly/leave your bike forever",
+  "Offer to help a visitor."
+ ],
+ [
+  "The sled is free/but you must/bring it back by six.",
+  "What is required?",
+  "return by six/pay six pounds/buy a sled",
+  "Last ride starts at five. Each trip takes thirty minutes.",
+  "finish at five thirty/finish at six/start at five thirty",
+  "Ask about opening hours."
+ ],
+ [
+  "The tour runs daily/except on/Mondays.",
+  "When is there no tour?",
+  "Monday/Sunday/Friday",
+  "Moon tickets cost less online. Full price at the gate.",
+  "book online to save/pay less at gate/free entry",
+  "Invite a friend on the tour."
+ ],
+ [
+  "I nearly cancelled/the trip but the forecast/improved overnight.",
+  "Why did the trip go ahead?",
+  "better weather/cheaper tickets/a shorter journey",
+  "Fewer visitors came, yet the clean-up collected twice as much plastic.",
+  "more collected per person/less collected overall/more visitors arrived",
+  "Suggest a way to reduce beach litter."
+ ],
+ [
+  "I would rather/walk an extra mile/than miss the view.",
+  "What matters most?",
+  "the scenery/speed/cost",
+  "The path looks short on the map, but the climb adds an hour.",
+  "allow extra time/expect a flat path/ignore the climb",
+  "Compare two routes and recommend one."
+ ],
+ [
+  "We would have missed/the penguins without/our guide.",
+  "Who helped us spot them?",
+  "our guide/another group/nobody",
+  "Visitors may watch from the shelter only. The birds are nesting.",
+  "keep your distance/walk to the nest/feed the birds",
+  "Explain a rule to a new visitor."
+ ],
+ [
+  "The launch was delayed/not cancelled/as we first thought.",
+  "What changed?",
+  "the time/the destination/the crew",
+  "Keep your pass. You may leave and return provided you show it.",
+  "a pass lets you back in/one entry only/return without proof",
+  "Describe a time your plans changed."
+ ],
+ [
+  "What struck me/was how quickly/the beach recovered.",
+  "What impressed the speaker?",
+  "speed of recovery/extent of damage/number of visitors",
+  "The ban coincided with cleaner water, though rainfall also fell sharply.",
+  "another factor may matter/the ban proved decisive/rainfall was unchanged",
+  "Distinguish coincidence from cause."
+ ],
+ [
+  "Had we relied/on the old map/we would be lost.",
+  "Did we follow the old map?",
+  "no/yes/only at night",
+  "The shortcut saves ten minutes at best and becomes impassable after rain.",
+  "limited benefit with risk/guaranteed saving/safe in all weather",
+  "Defend a route against an objection."
+ ],
+ [
+  "The shelter was/basic to say the least/but it kept us warm.",
+  "How did the speaker feel?",
+  "it served its purpose/it was luxurious/it was useless",
+  "The lantern was advertised as waterproof. The guarantee excludes water damage.",
+  "the claims conflict/the terms agree/the lamp is free",
+  "Make a polite complaint."
+ ],
+ [
+  "The real breakthrough/was cutting fuel use/without sacrificing speed.",
+  "What stayed the same?",
+  "speed/fuel use/cost",
+  "A second trial matched the first, although both used the same faulty sensor.",
+  "shared measurement risk/independent confirmation/unrelated tests",
+  "Explain how to improve the trial."
+ ],
+ [
+  "The scheme is hardly/flawless yet dismissing it outright/seems premature.",
+  "What is the speaker advocating?",
+  "withholding final judgement/abandoning the plan/accepting it uncritically",
+  "The survey reached only volunteers already committed to conservation.",
+  "selection bias/random sampling/evidence of opposition",
+  "Qualify a claim about conservation."
+ ],
+ [
+  "For all its charm/the lodge left/much to be desired.",
+  "What is implied?",
+  "significant shortcomings/unqualified enthusiasm/indifference to style",
+  "The brochure describes isolation as a luxury. The nearest clinic is six hours away.",
+  "a benefit has a drawback/medical care is nearby/isolation is impossible",
+  "Reframe the description for a cautious traveller."
+ ],
+ [
+  "Only when the ice/thinned did the scale of/the loss become apparent.",
+  "What did the change reveal?",
+  "the extent of loss/the exact cause/a recovery date",
+  "A decade of local readings cannot by itself establish a global trend.",
+  "limits of generalisation/no local evidence/a worldwide conclusion",
+  "State a limitation without dismissing the data."
+ ],
+ [
+  "Far from settling/the issue the findings/raised fresh doubts.",
+  "What did the findings do?",
+  "prompted further scrutiny/resolved the dispute/confirmed consensus",
+  "The authors concede the sample is small, then present their conclusion as universal.",
+  "overstated certainty/unusually modest claims/adequate replication",
+  "Rewrite the conclusion cautiously."
+ ],
+ [
+  "The beach was/pristine if one overlooked/the oil slick.",
+  "What is the tone?",
+  "dryly ironic/wholly admiring/strictly neutral",
+  "Every visitor leaves only footprints, the sign proclaimed above a mound of wrappers.",
+  "reality undercuts the slogan/visitors obey the slogan/the sign bans walking",
+  "Turn the irony into a diplomatic report."
+ ],
+ [
+  "The bridge was/a triumph of optimism/over engineering.",
+  "What is being questioned?",
+  "structural reliability/visual appeal/the cost of timber",
+  "Praise for the design was conspicuous chiefly by its absence from the report.",
+  "approval was notably missing/enthusiasm dominated/criticism was explicit",
+  "Express the criticism through understatement."
+ ],
+ [
+  "Calling the delay/inconvenient would be/a masterclass in understatement.",
+  "How bad was the delay?",
+  "severe/trivial/imaginary",
+  "The rescue succeeded despite the protocol, a distinction the official account quietly elides.",
+  "the account obscures a failure/the rules ensured success/no rescue took place",
+  "Contrast the official and implied accounts."
+ ],
+ [
+  "The mission succeeded/by the narrowest conceivable/definition of success.",
+  "What does this imply?",
+  "a qualified achievement/an emphatic triumph/a total failure",
+  "The review celebrates the launch while relegating the loss of contact to a footnote.",
+  "selective emphasis/impartial balance/explicit fabrication",
+  "Defend and then challenge the review."
+ ],
+ [
+  "Bring your towel/but leave your lunch/at home.",
+  "What should you bring?",
+  "a towel/lunch/both",
+  "Class trip today. Meet by the school gate instead of the bus stop.",
+  "go to the gate/go to the bus stop/stay home",
+  "Write a reminder for a classmate."
+ ],
+ [
+  "Our group chose/the bird project/instead of trees.",
+  "What is the new topic?",
+  "birds/trees/rivers",
+  "Bring a photo of a rainforest animal. Do not put your name on the front.",
+  "leave the front unnamed/write your name in front/bring a plant",
+  "Describe your favourite animal."
+ ],
+ [
+  "You can borrow/my scarf until/Friday morning.",
+  "When must it come back?",
+  "Friday morning/Friday evening/Saturday morning",
+  "Sled club moved indoors today. Meet in the gym at the usual time.",
+  "same time in the gym/new time outside/club cancelled",
+  "Ask a classmate to lend you something."
+ ],
+ [
+  "I have finished/the rocket but still need/to paint it.",
+  "What is left to do?",
+  "painting/building the body/buying a rocket",
+  "Space club is full. Leave your name for the next free place.",
+  "join the waiting list/attend now/bring a friend today",
+  "Invite a friend to a science club."
+ ],
+ [
+  "I expected a lecture/but we actually got/to release the turtle.",
+  "What surprised the speaker?",
+  "taking part/listening to a talk/missing the visit",
+  "Our class will sell postcards to pay for a second visit to the rescue centre.",
+  "raise money for a return trip/buy more postcards/pay for the first visit",
+  "Describe a trip that surprised you."
+ ],
+ [
+  "We chose the trail/that everyone could manage/even if it took longer.",
+  "What guided the decision?",
+  "including everyone/finishing first/avoiding all exercise",
+  "We planned to record the birds. Heavy rain drowned out their calls, so we sketched them.",
+  "weather changed the task/the birds disappeared/no work was done",
+  "Suggest a fair group activity."
+ ],
+ [
+  "I was nervous/until my partner/showed me the first move.",
+  "What helped the speaker?",
+  "a demonstration/a prize/a shorter course",
+  "Our first shelter fell apart. We used wider blocks and the next one stood until sunset.",
+  "a design change helped/the weather ruined both/they gave up",
+  "Describe how you improved a project."
+ ],
+ [
+  "My model looked good/but hers flew twice/as far.",
+  "Whose flew further?",
+  "hers/mine/neither",
+  "Judges will score distance and how clearly you explain your design. Looks carry no marks.",
+  "explain how it works/decorate it first/distance alone matters",
+  "Explain a design choice to a judge."
+ ],
+ [
+  "It was the questions/after our talk that made/us rethink the campaign.",
+  "What prompted the change?",
+  "audience feedback/a teacher deadline/a smaller budget",
+  "Our video got more views, yet fewer pupils signed up for the clean-up.",
+  "attention did not ensure action/participation increased/the video went unseen",
+  "Propose a better measure of success."
+ ],
+ [
+  "I was all for/the trip until I saw/what it would cost families.",
+  "What caused hesitation?",
+  "affordability/the destination/the schedule",
+  "The school offers a grant, but applications close before most families receive the letter.",
+  "timing limits access/all costs are covered/the grant is automatic",
+  "Argue for a more inclusive plan."
+ ],
+ [
+  "The team deserved/credit for admitting what/had gone wrong.",
+  "What was praised?",
+  "honesty/perfect results/quick completion",
+  "The team tested only on dry snow. Its claim to perform well on ice is still unproven.",
+  "a different surface needs testing/ice testing succeeded/the claim was disproved",
+  "Suggest a fair follow-up experiment."
+ ],
+ [
+  "Our prototype failed/yet the judges singled out/our logbook for praise.",
+  "What earned recognition?",
+  "documentation/the final flight/the appearance",
+  "Two teams shared a prize. One flew furthest and the other gave the clearest account of its failures.",
+  "different strengths were valued/both flew equally far/only distance counted",
+  "Defend rewarding an unsuccessful attempt."
+ ]
+]

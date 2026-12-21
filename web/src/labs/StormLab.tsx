@@ -1,3 +1,5 @@
+import fogEn from "./nl-voice-milo-10.mp3";
+import fogEs from "./nl-voice-milo-11.mp3";
 import {Recording,trackFor} from "./Recording";
 import { Listen, useReader } from "./WordTools";
 import {useEffect,useRef,useState} from "react";
@@ -24,7 +26,7 @@ function FogAudio({es}:{es:boolean}){
     <strong>{title}</strong>
     <audio ref={player} controls preload="none" aria-label={title} lang={es?"es-MX":"en-US"}
       style={{display:"block",width:"100%",minWidth:0}}
-      src={es?"/narration/fog-es-mx-v1.mp3":"/narration/fog-en-us-v1.mp3"}
+      src={es?fogEs:fogEn}
       onPlay={e=>{
         const audio=e.currentTarget;
         if(audio.paused)return;

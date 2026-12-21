@@ -9,10 +9,10 @@ export function useReader(es:boolean) {
 
 export function Listen({es,reader,lines}:{es:boolean;reader:Narrator;lines:string[]}){
   const active=reader.status==="speaking"||reader.status==="paused";
-  if(!reader.canSpeak || reader.status==="error") return <span className="nw-quiet">
+  if(!reader.canSpeak) return <span className="nw-quiet">
     {es?"Lean en voz alta por turnos.":"Take turns reading aloud."}
   </span>;
-  return <button className="nw-play" type="button" onClick={()=>active ? reader.stop() :
+  return <><button className="nw-play" type="button" onClick={()=>active ? reader.stop() :
     reader.speak(lines.map((text,page)=>({text,page})))}>
     <svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24">
       {active ? <rect fill="currentColor" x="3" y="3" width="18" height="18" rx="3"/>:<>
@@ -21,5 +21,5 @@ export function Listen({es,reader,lines}:{es:boolean;reader:Narrator;lines:strin
       </>}
     </svg>
     {active ? (es?"Detener":"Stop") : (es?"Escuchar":"Listen")}
-  </button>;
+  </button>{(reader.loading||reader.error)&&<small role="status">{reader.loading||reader.error}</small>}</>;
 }

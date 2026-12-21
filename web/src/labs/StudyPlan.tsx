@@ -1,3 +1,4 @@
+import MiloClub,{MiloBanner} from "./MiloClub";
 import Placement from "./Placement";
 import {useState,type ComponentType} from "react";
 import {levels,levelOrder,stories} from "./englishTrail";
@@ -34,6 +35,7 @@ export default function StudyPlan({tab,change,active,t,storage,marks,jump,Voice}
  const [mode,open]=useState(-1),[retry,redo]=useState(-1),[feedback,tell]=useState("");
  const [version,bump]=useState(0);
  const placement=<Placement active={tab===6} {...{storage,t,Voice}} choose={i=>{pick(i);show(-1);change(5)}}/>;
+ if(tab===7)return <MiloClub t={t} level={level} pick={pick} storage={storage} leave={()=>change(5)}/>;
  if(!active)return <>{placement}{null}</>;
  const names=[t("Listening","Comprensión auditiva"),t("Reading","Lectura"),t("Language","Uso del inglés"),t("Writing","Escritura"),t("Speaking","Expresión oral")];
  const [en,mx,model,frame]=guides[level];
@@ -58,6 +60,7 @@ export default function StudyPlan({tab,change,active,t,storage,marks,jump,Voice}
   return <button key={c} onClick={()=>show(c)}>{label(c)} · {s.results.length}/{len} {completed(c)?t("• Report","• Informe"):"→"}</button>;
  };
  if(mode<0)return <>{placement}<article className="sp ep-card">
+ <MiloBanner t={t} open={()=>change(7)}/>
  <button onClick={()=>change(6)}>{t("Not sure? Find my level →","¿Tienes dudas? Encuentra tu nivel →")}</button>
  <select aria-label={t("Course level","Nivel del curso")} value={level} onChange={e=>pick(+e.target.value)}>{levelOrder.map(i=><option key={i} value={i}>{levels[i]}</option>)}</select>
  <h3>{t("My goal","Mi meta")}</h3><p>{t(en,mx)}</p>

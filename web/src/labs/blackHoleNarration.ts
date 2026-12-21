@@ -1,13 +1,13 @@
-import en1 from "../assets/blackhole/audio/nl-voice-bh-1-en.mp3";
-import es1 from "../assets/blackhole/audio/nl-voice-bh-1-es.mp3";
-import en2 from "../assets/blackhole/audio/nl-voice-bh-2-en.mp3";
-import es2 from "../assets/blackhole/audio/nl-voice-bh-2-es.mp3";
-import en3 from "../assets/blackhole/audio/nl-voice-bh-3-en.mp3";
-import es3 from "../assets/blackhole/audio/nl-voice-bh-3-es.mp3";
-import en4 from "../assets/blackhole/audio/nl-voice-bh-4-en.mp3";
-import es4 from "../assets/blackhole/audio/nl-voice-bh-4-es.mp3";
-import en5 from "../assets/blackhole/audio/nl-voice-bh-5-en.mp3";
-import es5 from "../assets/blackhole/audio/nl-voice-bh-5-es.mp3";
+import en1 from "./nl-voice-milo-0.mp3";
+import es1 from "./nl-voice-milo-1.mp3";
+import en2 from "./nl-voice-milo-2.mp3";
+import es2 from "./nl-voice-milo-3.mp3";
+import en3 from "./nl-voice-milo-4.mp3";
+import es3 from "./nl-voice-milo-5.mp3";
+import en4 from "./nl-voice-milo-6.mp3";
+import es4 from "./nl-voice-milo-7.mp3";
+import en5 from "./nl-voice-milo-8.mp3";
+import es5 from "./nl-voice-milo-9.mp3";
 
 // Match the published lesson sequence. Each transcript is also the fallback for silent practice.
 export const narration = [
@@ -47,3 +47,4 @@ export const narration = [
     audio: [en5, es5],
   },
 ] as const;
+
