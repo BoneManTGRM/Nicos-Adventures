@@ -3873,5 +3873,1245 @@
   16,
   117620,
   21164
+ ],
+ "What colour is the sea?": [
+  17,
+  0,
+  13292
+ ],
+ "What colours can you see?": [
+  17,
+  13292,
+  13484
+ ],
+ "What do you wear in the snow?": [
+  17,
+  26776,
+  13676
+ ],
+ "What can the robot see?": [
+  17,
+  40452,
+  13868
+ ],
+ "Tell a friend where to put a toy.": [
+  17,
+  54320,
+  17900
+ ],
+ "Where was the bird yesterday?": [
+  17,
+  72220,
+  15596
+ ],
+ "What helps you see at night?": [
+  17,
+  87816,
+  13676
+ ],
+ "Compare two things in your room.": [
+  17,
+  101492,
+  15212
+ ],
+ "Tell us about a surprise.": [
+  17,
+  116704,
+  14636
+ ],
+ "Give directions to the treehouse.": [
+  17,
+  131340,
+  16940
+ ],
+ "Explain what might happen next.": [
+  17,
+  148280,
+  17132
+ ],
+ "Describe how to start your spaceship.": [
+  17,
+  165412,
+  19436
+ ],
+ "Arrange a different meeting place.": [
+  17,
+  184848,
+  17324
+ ],
+ "Offer to help a visitor.": [
+  17,
+  202172,
+  14444
+ ],
+ "Ask about opening hours.": [
+  17,
+  216616,
+  15404
+ ],
+ "Invite a friend on the tour.": [
+  17,
+  232020,
+  14828
+ ],
+ "Suggest a way to reduce beach litter.": [
+  17,
+  246848,
+  19244
+ ],
+ "Compare two routes and recommend one.": [
+  17,
+  266092,
+  19436
+ ],
+ "Explain a rule to a new visitor.": [
+  17,
+  285528,
+  17516
+ ],
+ "Describe a time your plans changed.": [
+  17,
+  303044,
+  18668
+ ],
+ "Distinguish coincidence from cause.": [
+  17,
+  321712,
+  19052
+ ],
+ "Defend a route against an objection.": [
+  17,
+  340764,
+  20204
+ ],
+ "Make a polite complaint.": [
+  17,
+  360968,
+  14444
+ ],
+ "Explain how to improve the trial.": [
+  17,
+  375412,
+  18860
+ ],
+ "Qualify a claim about conservation.": [
+  17,
+  394272,
+  20012
+ ],
+ "Reframe the description for a cautious traveller.": [
+  17,
+  414284,
+  24620
+ ],
+ "State a limitation without dismissing the data.": [
+  17,
+  438904,
+  27308
+ ],
+ "Rewrite the conclusion cautiously.": [
+  17,
+  466212,
+  17900
+ ],
+ "Turn the irony into a diplomatic report.": [
+  17,
+  484112,
+  25196
+ ],
+ "Express the criticism through understatement.": [
+  17,
+  509308,
+  24620
+ ],
+ "Contrast the official and implied accounts.": [
+  17,
+  533928,
+  23852
+ ],
+ "Defend and then challenge the review.": [
+  17,
+  557780,
+  20204
+ ],
+ "Give a classmate a reminder.": [
+  17,
+  577984,
+  15020
+ ],
+ "Describe your favourite animal.": [
+  17,
+  593004,
+  16940
+ ],
+ "Ask a classmate to lend you something.": [
+  17,
+  609944,
+  17708
+ ],
+ "Invite a friend to a science club.": [
+  17,
+  627652,
+  17708
+ ],
+ "Describe a trip that surprised you.": [
+  17,
+  645360,
+  18476
+ ],
+ "Suggest a fair group activity.": [
+  17,
+  663836,
+  17516
+ ],
+ "Describe how you improved a project.": [
+  17,
+  681352,
+  22124
+ ],
+ "Explain a design choice to a judge.": [
+  17,
+  703476,
+  19052
+ ],
+ "Propose a better measure of success.": [
+  17,
+  722528,
+  18668
+ ],
+ "Argue for a more inclusive plan.": [
+  17,
+  741196,
+  18476
+ ],
+ "Suggest a fair follow-up experiment.": [
+  17,
+  759672,
+  20396
+ ],
+ "Defend rewarding an unsuccessful attempt.": [
+  17,
+  780068,
+  22316
+ ],
+ "The sea is blue.": [
+  17,
+  802384,
+  11180
+ ],
+ "I can see yellow and green.": [
+  17,
+  813564,
+  15404
+ ],
+ "I wear a warm coat.": [
+  17,
+  828968,
+  13100
+ ],
+ "The robot can see a rocket.": [
+  17,
+  842068,
+  15980
+ ],
+ "Put the teddy on the chair, please.": [
+  17,
+  858048,
+  18476
+ ],
+ "Yesterday the bird was in a tree.": [
+  17,
+  876524,
+  17516
+ ],
+ "My little lamp helps me see.": [
+  17,
+  894040,
+  15596
+ ],
+ "My bed is bigger than my desk.": [
+  17,
+  909636,
+  17132
+ ],
+ "I thought it was a stone, but it was a baby turtle!": [
+  17,
+  926768,
+  25004
+ ],
+ "Cross the bridge and go up the steps.": [
+  17,
+  951772,
+  18476
+ ],
+ "The penguin might jump into the water to catch a fish.": [
+  17,
+  970248,
+  27116
+ ],
+ "First put the battery in. Then press the green button.": [
+  18,
+  0,
+  28268
+ ],
+ "Can we meet outside the café instead?": [
+  18,
+  28268,
+  19628
+ ],
+ "Would you like me to carry your bag?": [
+  18,
+  47896,
+  16748
+ ],
+ "What time does the sled shop open on Saturday?": [
+  18,
+  64644,
+  24044
+ ],
+ "Would you like to join me on the moon tour on Friday?": [
+  18,
+  88688,
+  25772
+ ],
+ "We could lend visitors reusable cups so fewer plastic ones end up in the sea.": [
+  18,
+  114460,
+  42860
+ ],
+ "The bridge is faster, but the forest path is easier, so I would take the path.": [
+  18,
+  157320,
+  39212
+ ],
+ "Please stay in the shelter because the penguins need space to look after their eggs.": [
+  18,
+  196532,
+  40748
+ ],
+ "We planned to watch the launch, but it was postponed, so we visited the museum instead.": [
+  18,
+  237280,
+  45356
+ ],
+ "Cleaner water followed the ban, but less rain could also have reduced pollution.": [
+  18,
+  282636,
+  40364
+ ],
+ "The extra distance seems inconvenient, yet the path stays open even after heavy rain.": [
+  18,
+  323000,
+  50732
+ ],
+ "I was disappointed that the lantern leaked. Would you be able to replace it?": [
+  18,
+  373732,
+  37100
+ ],
+ "I would repeat the experiment with a different sensor to rule out a shared fault.": [
+  18,
+  410832,
+  41132
+ ],
+ "The survey suggests support among volunteers, though it may overstate support in the wider community.": [
+  18,
+  451964,
+  53036
+ ],
+ "The lodge offers exceptional privacy, although access to medical care requires careful planning.": [
+  18,
+  505000,
+  53996
+ ],
+ "These readings reveal local changes, but a broader sample would be needed to draw global conclusions.": [
+  18,
+  558996,
+  53996
+ ],
+ "The results suggest a possible trend that a larger study could investigate.": [
+  18,
+  612992,
+  39596
+ ],
+ "Despite encouraging signs of awareness, discarded packaging indicates that further work is needed.": [
+  18,
+  652588,
+  50540
+ ],
+ "The bridge might have benefited from a little more attention to the laws of gravity.": [
+  18,
+  703128,
+  39596
+ ],
+ "The report credits the rescue plan, whereas the crew appear to have succeeded by departing from it.": [
+  18,
+  742724,
+  46316
+ ],
+ "A successful launch met the stated objective, yet losing contact undermined the purpose of the mission.": [
+  18,
+  789040,
+  56108
+ ],
+ "Remember to bring your towel and meet at the gate.": [
+  18,
+  845148,
+  23468
+ ],
+ "My favourite animal is a parrot because it has bright feathers.": [
+  18,
+  868616,
+  32492
+ ],
+ "Could I borrow your scarf until Friday morning?": [
+  18,
+  901108,
+  24812
+ ],
+ "Would you like to come to science club with me after school?": [
+  18,
+  925920,
+  26156
+ ],
+ "I thought we would just listen, but we actually helped a turtle return to the sea.": [
+  18,
+  952076,
+  37676
+ ],
+ "We could choose a shorter walk and take turns leading the group.": [
+  19,
+  0,
+  29804
+ ],
+ "Our first shelter fell down, so we built the next one with wider blocks.": [
+  19,
+  29804,
+  37292
+ ],
+ "I chose light card for the wings because I wanted the plane to glide further.": [
+  19,
+  67096,
+  39020
+ ],
+ "I would count how many volunteers actually came, rather than how many watched the video.": [
+  19,
+  106116,
+  43436
+ ],
+ "We should extend the deadline so every family has time to apply for the grant.": [
+  19,
+  149552,
+  39596
+ ],
+ "I would test the same sled on ice and snow with the same load and starting height.": [
+  19,
+  189148,
+  40940
+ ],
+ "Even though the flight failed, the team's logbook could help everyone avoid the same mistakes.": [
+  19,
+  230088,
+  44972
+ ],
+ "Find the turtle!": [
+  20,
+  0,
+  10796
+ ],
+ "I have a green shell.": [
+  20,
+  10796,
+  11948
+ ],
+ "First, touch the turtle. Then, touch the bucket.": [
+  20,
+  22744,
+  25580
+ ],
+ "First, touch the turtle. Then, touch the starfish.": [
+  20,
+  48324,
+  27116
+ ],
+ "First, touch the turtle. Then, touch the boat.": [
+  20,
+  75440,
+  24620
+ ],
+ "Find the bucket!": [
+  20,
+  100060,
+  11564
+ ],
+ "I am red. Fill me with sand.": [
+  20,
+  111624,
+  17900
+ ],
+ "First, touch the bucket. Then, touch the starfish.": [
+  20,
+  129524,
+  27692
+ ],
+ "First, touch the bucket. Then, touch the boat.": [
+  20,
+  157216,
+  25196
+ ],
+ "First, touch the bucket. Then, touch the turtle.": [
+  20,
+  182412,
+  25388
+ ],
+ "Find the starfish!": [
+  20,
+  207800,
+  12332
+ ],
+ "I have five arms.": [
+  20,
+  220132,
+  12716
+ ],
+ "First, touch the starfish. Then, touch the boat.": [
+  20,
+  232848,
+  27116
+ ],
+ "First, touch the starfish. Then, touch the turtle.": [
+  20,
+  259964,
+  27308
+ ],
+ "First, touch the starfish. Then, touch the bucket.": [
+  20,
+  287272,
+  27500
+ ],
+ "Find the boat!": [
+  20,
+  314772,
+  10604
+ ],
+ "I have a white sail.": [
+  20,
+  325376,
+  12524
+ ],
+ "First, touch the boat. Then, touch the turtle.": [
+  20,
+  337900,
+  24812
+ ],
+ "First, touch the boat. Then, touch the bucket.": [
+  20,
+  362712,
+  25196
+ ],
+ "First, touch the boat. Then, touch the starfish.": [
+  20,
+  387908,
+  26540
+ ],
+ "Find the bird!": [
+  20,
+  414448,
+  10796
+ ],
+ "Look for blue and yellow feathers.": [
+  20,
+  425244,
+  18476
+ ],
+ "First, touch the bird. Then, touch the bananas.": [
+  20,
+  443720,
+  26156
+ ],
+ "First, touch the bird. Then, touch the treehouse.": [
+  20,
+  469876,
+  25772
+ ],
+ "First, touch the bird. Then, touch the bridge.": [
+  20,
+  495648,
+  24044
+ ],
+ "Find the bananas!": [
+  20,
+  519692,
+  12140
+ ],
+ "We are yellow fruit.": [
+  20,
+  531832,
+  12524
+ ],
+ "First, touch the bananas. Then, touch the treehouse.": [
+  20,
+  544356,
+  28268
+ ],
+ "First, touch the bananas. Then, touch the bridge.": [
+  20,
+  572624,
+  26924
+ ],
+ "First, touch the bananas. Then, touch the bird.": [
+  20,
+  599548,
+  26348
+ ],
+ "Find the treehouse!": [
+  20,
+  625896,
+  11948
+ ],
+ "Look for a wooden roof.": [
+  20,
+  637844,
+  13676
+ ],
+ "First, touch the treehouse. Then, touch the bridge.": [
+  20,
+  651520,
+  25964
+ ],
+ "First, touch the treehouse. Then, touch the bird.": [
+  20,
+  677484,
+  25964
+ ],
+ "First, touch the treehouse. Then, touch the bananas.": [
+  20,
+  703448,
+  28076
+ ],
+ "Find the bridge!": [
+  20,
+  731524,
+  10988
+ ],
+ "Walk on me to cross.": [
+  20,
+  742512,
+  12716
+ ],
+ "First, touch the bridge. Then, touch the bird.": [
+  20,
+  755228,
+  25196
+ ],
+ "First, touch the bridge. Then, touch the bananas.": [
+  20,
+  780424,
+  26924
+ ],
+ "First, touch the bridge. Then, touch the treehouse.": [
+  20,
+  807348,
+  26540
+ ],
+ "Find the penguin!": [
+  20,
+  833888,
+  11372
+ ],
+ "I have black and white feathers.": [
+  20,
+  845260,
+  16172
+ ],
+ "First, touch the penguin. Then, touch the lantern.": [
+  20,
+  861432,
+  26156
+ ],
+ "First, touch the penguin. Then, touch the igloo.": [
+  20,
+  887588,
+  25772
+ ],
+ "First, touch the penguin. Then, touch the sled.": [
+  20,
+  913360,
+  25772
+ ],
+ "Find the lantern!": [
+  20,
+  939132,
+  11948
+ ],
+ "I shine in the dark.": [
+  20,
+  951080,
+  12716
+ ],
+ "First, touch the lantern. Then, touch the igloo.": [
+  20,
+  963796,
+  26540
+ ],
+ "First, touch the lantern. Then, touch the sled.": [
+  21,
+  0,
+  26540
+ ],
+ "First, touch the lantern. Then, touch the penguin.": [
+  21,
+  26540,
+  26348
+ ],
+ "Find the igloo!": [
+  21,
+  52888,
+  11180
+ ],
+ "I am a house made of snow.": [
+  21,
+  64068,
+  14828
+ ],
+ "First, touch the igloo. Then, touch the sled.": [
+  21,
+  78896,
+  25772
+ ],
+ "First, touch the igloo. Then, touch the penguin.": [
+  21,
+  104668,
+  25772
+ ],
+ "First, touch the igloo. Then, touch the lantern.": [
+  21,
+  130440,
+  26924
+ ],
+ "Find the sled!": [
+  21,
+  157364,
+  10988
+ ],
+ "I slide across snow.": [
+  21,
+  168352,
+  13868
+ ],
+ "First, touch the sled. Then, touch the penguin.": [
+  21,
+  182220,
+  26348
+ ],
+ "First, touch the sled. Then, touch the lantern.": [
+  21,
+  208568,
+  26924
+ ],
+ "First, touch the sled. Then, touch the igloo.": [
+  21,
+  235492,
+  26732
+ ],
+ "Find the robot!": [
+  21,
+  262224,
+  11948
+ ],
+ "I have bright blue eyes.": [
+  21,
+  274172,
+  14444
+ ],
+ "First, touch the robot. Then, touch the rocket.": [
+  21,
+  288616,
+  26924
+ ],
+ "First, touch the robot. Then, touch the planet.": [
+  21,
+  315540,
+  25964
+ ],
+ "First, touch the robot. Then, touch the helmet.": [
+  21,
+  341504,
+  26156
+ ],
+ "Find the rocket!": [
+  21,
+  367660,
+  11756
+ ],
+ "I have a pointed red nose.": [
+  21,
+  379416,
+  15980
+ ],
+ "First, touch the rocket. Then, touch the planet.": [
+  21,
+  395396,
+  25964
+ ],
+ "First, touch the rocket. Then, touch the helmet.": [
+  21,
+  421360,
+  25964
+ ],
+ "First, touch the rocket. Then, touch the robot.": [
+  21,
+  447324,
+  27116
+ ],
+ "Find the planet!": [
+  21,
+  474440,
+  11372
+ ],
+ "I have rings.": [
+  21,
+  485812,
+  10412
+ ],
+ "First, touch the planet. Then, touch the helmet.": [
+  21,
+  496224,
+  25964
+ ],
+ "First, touch the planet. Then, touch the robot.": [
+  21,
+  522188,
+  26732
+ ],
+ "First, touch the planet. Then, touch the rocket.": [
+  21,
+  548920,
+  26156
+ ],
+ "Find the helmet!": [
+  21,
+  575076,
+  11180
+ ],
+ "I keep Nico’s head safe.": [
+  21,
+  586256,
+  15596
+ ],
+ "First, touch the helmet. Then, touch the robot.": [
+  21,
+  601852,
+  26540
+ ],
+ "First, touch the helmet. Then, touch the rocket.": [
+  21,
+  628392,
+  26348
+ ],
+ "First, touch the helmet. Then, touch the planet.": [
+  21,
+  654740,
+  25772
+ ],
+ "Find the dolphin!": [
+  21,
+  680512,
+  11948
+ ],
+ "I breathe air, but I live in the sea.": [
+  21,
+  692460,
+  19820
+ ],
+ "First, touch the dolphin. Then, touch the jellyfish.": [
+  21,
+  712280,
+  28268
+ ],
+ "First, touch the dolphin. Then, touch the crab.": [
+  21,
+  740548,
+  25964
+ ],
+ "First, touch the dolphin. Then, touch the treasure chest.": [
+  21,
+  766512,
+  29996
+ ],
+ "Find the jellyfish!": [
+  21,
+  796508,
+  12140
+ ],
+ "I float like a pink umbrella.": [
+  21,
+  808648,
+  16364
+ ],
+ "First, touch the jellyfish. Then, touch the crab.": [
+  21,
+  825012,
+  26540
+ ],
+ "First, touch the jellyfish. Then, touch the treasure chest.": [
+  21,
+  851552,
+  30956
+ ],
+ "First, touch the jellyfish. Then, touch the dolphin.": [
+  21,
+  882508,
+  28844
+ ],
+ "Find the crab!": [
+  21,
+  911352,
+  10796
+ ],
+ "I have two claws and walk sideways.": [
+  21,
+  922148,
+  19244
+ ],
+ "First, touch the crab. Then, touch the treasure chest.": [
+  21,
+  941392,
+  28076
+ ],
+ "First, touch the crab. Then, touch the dolphin.": [
+  21,
+  969468,
+  26924
+ ],
+ "First, touch the crab. Then, touch the jellyfish.": [
+  22,
+  0,
+  27116
+ ],
+ "Find the treasure chest!": [
+  22,
+  27116,
+  13484
+ ],
+ "Open my lid to find gold.": [
+  22,
+  40600,
+  17324
+ ],
+ "First, touch the treasure chest. Then, touch the dolphin.": [
+  22,
+  57924,
+  29996
+ ],
+ "First, touch the treasure chest. Then, touch the jellyfish.": [
+  22,
+  87920,
+  30188
+ ],
+ "First, touch the treasure chest. Then, touch the crab.": [
+  22,
+  118108,
+  27692
+ ],
+ "Find the monkey!": [
+  22,
+  145800,
+  10988
+ ],
+ "I swing from branches using my arms.": [
+  22,
+  156788,
+  21548
+ ],
+ "First, touch the monkey. Then, touch the rainbow.": [
+  22,
+  178336,
+  26732
+ ],
+ "First, touch the monkey. Then, touch the paddle.": [
+  22,
+  205068,
+  25580
+ ],
+ "First, touch the monkey. Then, touch the frog.": [
+  22,
+  230648,
+  25772
+ ],
+ "Find the rainbow!": [
+  22,
+  256420,
+  11756
+ ],
+ "I am a bright curve of colours in the sky.": [
+  22,
+  268176,
+  20588
+ ],
+ "First, touch the rainbow. Then, touch the paddle.": [
+  22,
+  288764,
+  25964
+ ],
+ "First, touch the rainbow. Then, touch the frog.": [
+  22,
+  314728,
+  26348
+ ],
+ "First, touch the rainbow. Then, touch the monkey.": [
+  22,
+  341076,
+  26540
+ ],
+ "Find the paddle!": [
+  22,
+  367616,
+  10988
+ ],
+ "Use me to move the canoe.": [
+  22,
+  378604,
+  14636
+ ],
+ "First, touch the paddle. Then, touch the frog.": [
+  22,
+  393240,
+  25004
+ ],
+ "First, touch the paddle. Then, touch the monkey.": [
+  22,
+  418244,
+  25580
+ ],
+ "First, touch the paddle. Then, touch the rainbow.": [
+  22,
+  443824,
+  26540
+ ],
+ "Find the frog!": [
+  22,
+  470364,
+  11180
+ ],
+ "I jump from a lily pad into the water.": [
+  22,
+  481544,
+  20972
+ ],
+ "First, touch the frog. Then, touch the monkey.": [
+  22,
+  502516,
+  25580
+ ],
+ "First, touch the frog. Then, touch the rainbow.": [
+  22,
+  528096,
+  26348
+ ],
+ "First, touch the frog. Then, touch the paddle.": [
+  22,
+  554444,
+  25196
+ ],
+ "Find the owl!": [
+  22,
+  579640,
+  10988
+ ],
+ "I have feathers and hunt at night.": [
+  22,
+  590628,
+  16364
+ ],
+ "First, touch the owl. Then, touch the moon.": [
+  22,
+  606992,
+  23660
+ ],
+ "First, touch the owl. Then, touch the fox.": [
+  22,
+  630652,
+  25004
+ ],
+ "First, touch the owl. Then, touch the snowman.": [
+  22,
+  655656,
+  25196
+ ],
+ "Find the moon!": [
+  22,
+  680852,
+  10412
+ ],
+ "I look like a yellow banana in the sky.": [
+  22,
+  691264,
+  20588
+ ],
+ "First, touch the moon. Then, touch the fox.": [
+  22,
+  711852,
+  25196
+ ],
+ "First, touch the moon. Then, touch the snowman.": [
+  22,
+  737048,
+  25964
+ ],
+ "First, touch the moon. Then, touch the owl.": [
+  22,
+  763012,
+  23660
+ ],
+ "Find the fox!": [
+  22,
+  786672,
+  11372
+ ],
+ "I have a bushy tail and orange fur.": [
+  22,
+  798044,
+  17708
+ ],
+ "First, touch the fox. Then, touch the snowman.": [
+  22,
+  815752,
+  27308
+ ],
+ "First, touch the fox. Then, touch the owl.": [
+  22,
+  843060,
+  24044
+ ],
+ "First, touch the fox. Then, touch the moon.": [
+  22,
+  867104,
+  24812
+ ],
+ "Find the snowman!": [
+  22,
+  891916,
+  11372
+ ],
+ "My nose is a carrot. I melt in the sun.": [
+  22,
+  903288,
+  23660
+ ],
+ "First, touch the snowman. Then, touch the owl.": [
+  22,
+  926948,
+  25004
+ ],
+ "First, touch the snowman. Then, touch the moon.": [
+  22,
+  951952,
+  25964
+ ],
+ "First, touch the snowman. Then, touch the fox.": [
+  23,
+  0,
+  26348
+ ],
+ "Find the comet!": [
+  23,
+  26348,
+  11180
+ ],
+ "I have a bright tail in the sky.": [
+  23,
+  37528,
+  16172
+ ],
+ "First, touch the comet. Then, touch Earth.": [
+  23,
+  53700,
+  23084
+ ],
+ "First, touch the comet. Then, touch the telescope.": [
+  23,
+  76784,
+  28076
+ ],
+ "First, touch the comet. Then, touch the alien.": [
+  23,
+  104860,
+  26348
+ ],
+ "Find Earth!": [
+  23,
+  131208,
+  10412
+ ],
+ "I am the planet where you live.": [
+  23,
+  141620,
+  15788
+ ],
+ "First, touch Earth. Then, touch the telescope.": [
+  23,
+  157408,
+  26348
+ ],
+ "First, touch Earth. Then, touch the alien.": [
+  23,
+  183756,
+  24044
+ ],
+ "First, touch Earth. Then, touch the comet.": [
+  23,
+  207800,
+  23660
+ ],
+ "Find the telescope!": [
+  23,
+  231460,
+  12716
+ ],
+ "Look through me to see distant stars.": [
+  23,
+  244176,
+  17900
+ ],
+ "First, touch the telescope. Then, touch the alien.": [
+  23,
+  262076,
+  28460
+ ],
+ "First, touch the telescope. Then, touch the comet.": [
+  23,
+  290536,
+  27692
+ ],
+ "First, touch the telescope. Then, touch Earth.": [
+  23,
+  318228,
+  25388
+ ],
+ "Find the alien!": [
+  23,
+  343616,
+  11372
+ ],
+ "I am a little green visitor from another planet.": [
+  23,
+  354988,
+  23084
+ ],
+ "First, touch the alien. Then, touch the comet.": [
+  23,
+  378072,
+  26732
+ ],
+ "First, touch the alien. Then, touch Earth.": [
+  23,
+  404804,
+  23852
+ ],
+ "First, touch the alien. Then, touch the telescope.": [
+  23,
+  428656,
+  28268
  ]
 }

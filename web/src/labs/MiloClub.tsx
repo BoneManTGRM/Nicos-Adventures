@@ -1,3 +1,4 @@
+import examples from "./radioExamples.json";
 import {useRef,useState} from "react";
 import {levels,levelOrder} from "./englishTrail";
 import Voice from "./EnglishSound";
@@ -24,7 +25,7 @@ function scene(w:number){
 export function MiloBanner({t,open}:{t:T;open:()=>void}){
  return <button className="mc-intro" onClick={open}><span style={scene(0)}/><b>{t("Nico’s Rescue Club","Club de rescate de Nico")}<small>{t("Play a mission →","Juega una misión →")}</small></b></button>
 }
-type RecordCard={step:number;wins:number;retry:number[]};
+type RecordCard={updated?:number;step:number;wins:number;retry:number[]};
 type Log=Record<number,RecordCard>;
 function load(key:string):Log{
  try{
@@ -46,17 +47,19 @@ export default function MiloClub({level,pick,storage,t,leave}:ClubProps){
  const root=useRef<HTMLDivElement>(null);
  const id=level*4+w,card=log[id]??fresh();
  const row=islands.map((_,i)=>log[level*4+i]??fresh());
+ const recent=Object.keys(log).map(Number).filter(i=>i>=0&&i<cards.length&&log[i].step>0).sort((a,b)=>(log[b].updated??0)-(log[a].updated??0))[0];
  const wins=row.filter(v=>v.wins).length;
  const returnToTop=()=>{if(root.current && root.current.getBoundingClientRect().top<80)root.current.scrollIntoView({block:"start"})};
  function go(i:number,r=-1){select(i);focus(r);returnToTop()}
  function save(value:RecordCard){
-  const next={...log,[id]:value};update(next);
+  const next={...log,[id]:{...value,updated:Date.now()}};update(next);
   if(key)try{localStorage.setItem(key,JSON.stringify(next))}catch{/* no profile data leaves the device */}
  }
  return <div className="mc" ref={root}>
  <div className="mc-head"><button onClick={()=>w<0?leave():go(-1)}>‹ {w<0?t("Course","Curso"):t("Map","Mapa")}</button>
  <b>{t("Rescue Club","Club de rescate")}</b><span>★ {wins}/4</span></div>
  {w<0?<><select aria-label={t("Mission level","Nivel de misión")} value={level} onChange={e=>pick(+e.target.value)}>{levelOrder.map(i=><option key={i} value={i}>{levels[i]}</option>)}</select>
+ {recent!==undefined&&<button className="ep-next" onClick={()=>{pick(Math.floor(recent/4));go(recent%4)}}>{t("Continue","Continuar")} · {t(islands[recent%4][0],islands[recent%4][1])} · {levels[Math.floor(recent/4)]} · {log[recent].step+1}/6 →</button>}
  <strong>{t("Choose a friend. Collect all four badges!","¡Elige un amigo y reúne las cuatro insignias!")}</strong>
  <div className="mc-grid">{islands.map(([en,es,icon],i)=><button key={en} onClick={()=>go(i)}>
  <span style={scene(i)}>{row[i].wins>0&&<b>★</b>}</span>{t(en,es)}
@@ -100,13 +103,13 @@ function Round({id,w,t,card,save,go,review,returnToTop}:RoundProps){
  return <article className="mc-turn">
  <div className="mc-bar"><strong>{icon} {t(en,es)}</strong><span>{steps[step]} · {step+1}/6</span></div>
  <div className="mc-progress" aria-hidden>{steps.map((x,i)=><i key={x} className={i<step||i===step&&won?"fill":i===step?"now":""}/>)}</div>
- {step===0&&!won&&<><small>{t(goal,meta)}</small><b lang="en">Find the {noun}!</b></>}
+ {step===0&&!won&&<><small>{t(goal,meta)}</small><b lang="en">Find the {noun}!</b><Voice t={t} text={"Find the "+noun+"!"}/></>}
  <div className={'mc-art '+(step===0&&!won||won&&step===5?'mc-big':'')} style={scene(w)}>
  {step===0&&!won&&spots[w].map(([name,x,y],i)=><button key={name} aria-label={name} style={{left:x+"%",top:y+"%"}} className={assisted&&i===target?"mc-glow":""} onClick={()=>i===target?finish():tryAgain(clue)}>+</button>)}
  {won&&<span className="mc-star">{step===5?icon:"★"}</span>}</div>
  {won?<div className="mc-reward" role="status"><h3>{step===5&&review<0?t("Rescue complete!","¡Rescate completo!"):t("You got it!","¡Lo lograste!")}</h3>
  <strong>{step===0?noun:step===2?answer[0]:step===5&&review<0?rescued[w]:speech}</strong>
- {step!==2&&<Voice text={speech} t={t}/>}
+ {step!==2&&<Voice text={step===5?examples[id]:speech} t={t}/>}
  <button className="ep-next" onClick={next}>{review>=0?t("Back to map","Volver al mapa"):step===5?t("Collect badge →","Guardar insignia →"):t("Next →","Siguiente →")}</button></div>:<>
  {(step===1||step===3||step===4)&&<Voice text={speech} t={t}/>}
  {step===1&&<strong lang="en">{q}</strong>}
@@ -119,16 +122,22 @@ function Round({id,w,t,card,save,go,review,returnToTop}:RoundProps){
   build([...built,x]);if(built.length===2)finish()
  }}>{x}</button>)}</>}
  {step===4&&<><strong lang="en">{speech.replace(missing,"_____")}</strong>
- <form onSubmit={e=>{e.preventDefault();if(word.trim().toLowerCase()===missing.toLowerCase())finish();else tryAgain(missing)}}>
+ <form onSubmit={e=>{e.preventDefault();if(word.trim().toLowerCase()===missing.toLowerCase())finish();else{
+ const guess=word.trim().toLowerCase(),expected=missing.toLowerCase();
+ const k=Array.from(expected).findIndex((c,i)=>guess[i]!==c);
+ tryAgain(k<0?t("Check for extra letters.","Revisa si sobran letras."):t("Letter ","Letra ")+(k+1)+" · "+expected[k].toUpperCase());
+ }}}>
  <input aria-label={t("Missing word","Palabra que falta")} value={word} placeholder={t("Tap letters or type","Toca letras o escribe")} autoComplete="off" spellCheck={false} autoCapitalize="off" onChange={e=>type(e.target.value)}/>
  <div className="mc-letters">{tiles.map((c,i)=><button type="button" key={i} onClick={()=>type(word+c)}>{c}</button>)}<button type="button" aria-label={t("Erase","Borrar")} onClick={()=>type(word.slice(0,-1))}>⌫</button></div>
  <button className="ep-next" disabled={!word.trim()}>{t("Check","Revisar")}</button></form></>}
  {step===5&&<><b>{t("Your turn on the radio!","¡Tu turno en la radio!")}</b><p lang="en">{say}</p>
+ <Voice text={say} t={t}/>
  <small>{t("Say it to a friend or a toy. No microphone needed.","Díselo a un amigo o a un juguete. No necesitas micrófono.")}</small>
  <button onClick={finish} className="ep-next">{t("I said it!","¡Lo dije!")}</button>
- <button onClick={()=>tryAgain(speech)}>{t("Let me hear Nico first","Primero quiero escuchar a Nico")}</button>{miss&&<Voice text={speech} t={t}/>}</>}
+ <button aria-expanded={help} onClick={()=>{hint(!help);if(!card.retry.includes(5))save({...card,retry:[...card.retry,5]})}}>{help?t("Hide example","Ocultar ejemplo"):t("Hear an example","Escuchar un ejemplo")}</button>
+ {help&&<div className="ep-text"><b>{t("Nico’s answer","La respuesta de Nico")}</b><p lang="en">{examples[id]}</p><Voice text={examples[id]} t={t}/><small>{t("Now change one thing and say it your way.","Ahora cambia algo y dilo a tu manera.")}</small></div>}</>}
  {step<5&&<button className="mc-hint" onClick={()=>{hint(true);if(!card.retry.includes(step))save({...card,retry:[...card.retry,step]})}}>{t("Give me a clue","Dame una pista")}</button>}
- {(miss||help)&&<small className="mc-coach" role="status" lang="en">{miss||(step===4?missing.slice(0,1)+" • ".repeat(missing.length-1):step===2?sign+" → "+answer[0]:model)}</small>}
+ {step<5&&(miss||help)&&<small className="mc-coach" role="status" lang="en">{miss||(step===4?missing.slice(0,1)+" • ".repeat(missing.length-1):step===2?sign+" → "+answer[0]:model)}</small>}
  </>}
  </article>
 }

@@ -1,0 +1,434 @@
+[
+ [
+  {
+   "name": "turtle",
+   "mx": "tortuga",
+   "x": 74,
+   "y": 62,
+   "clue": "I have a green shell.",
+   "find": "Find the turtle!",
+   "pairs": [
+    "First, touch the turtle. Then, touch the bucket.",
+    "First, touch the turtle. Then, touch the starfish.",
+    "First, touch the turtle. Then, touch the boat."
+   ]
+  },
+  {
+   "name": "bucket",
+   "mx": "cubeta",
+   "x": 14,
+   "y": 73,
+   "clue": "I am red. Fill me with sand.",
+   "find": "Find the bucket!",
+   "pairs": [
+    "First, touch the bucket. Then, touch the starfish.",
+    "First, touch the bucket. Then, touch the boat.",
+    "First, touch the bucket. Then, touch the turtle."
+   ]
+  },
+  {
+   "name": "starfish",
+   "mx": "estrella de mar",
+   "x": 84,
+   "y": 87,
+   "clue": "I have five arms.",
+   "find": "Find the starfish!",
+   "pairs": [
+    "First, touch the starfish. Then, touch the boat.",
+    "First, touch the starfish. Then, touch the turtle.",
+    "First, touch the starfish. Then, touch the bucket."
+   ]
+  },
+  {
+   "name": "boat",
+   "mx": "velero",
+   "x": 85,
+   "y": 26,
+   "clue": "I have a white sail.",
+   "find": "Find the boat!",
+   "pairs": [
+    "First, touch the boat. Then, touch the turtle.",
+    "First, touch the boat. Then, touch the bucket.",
+    "First, touch the boat. Then, touch the starfish."
+   ]
+  }
+ ],
+ [
+  {
+   "name": "bird",
+   "mx": "ave",
+   "x": 23,
+   "y": 16,
+   "clue": "Look for blue and yellow feathers.",
+   "find": "Find the bird!",
+   "pairs": [
+    "First, touch the bird. Then, touch the bananas.",
+    "First, touch the bird. Then, touch the treehouse.",
+    "First, touch the bird. Then, touch the bridge."
+   ]
+  },
+  {
+   "name": "bananas",
+   "mx": "plátanos",
+   "x": 87,
+   "y": 76,
+   "clue": "We are yellow fruit.",
+   "find": "Find the bananas!",
+   "pairs": [
+    "First, touch the bananas. Then, touch the treehouse.",
+    "First, touch the bananas. Then, touch the bridge.",
+    "First, touch the bananas. Then, touch the bird."
+   ]
+  },
+  {
+   "name": "treehouse",
+   "mx": "casa del árbol",
+   "x": 69,
+   "y": 20,
+   "clue": "Look for a wooden roof.",
+   "find": "Find the treehouse!",
+   "pairs": [
+    "First, touch the treehouse. Then, touch the bridge.",
+    "First, touch the treehouse. Then, touch the bird.",
+    "First, touch the treehouse. Then, touch the bananas."
+   ]
+  },
+  {
+   "name": "bridge",
+   "mx": "puente",
+   "x": 55,
+   "y": 65,
+   "clue": "Walk on me to cross.",
+   "find": "Find the bridge!",
+   "pairs": [
+    "First, touch the bridge. Then, touch the bird.",
+    "First, touch the bridge. Then, touch the bananas.",
+    "First, touch the bridge. Then, touch the treehouse."
+   ]
+  }
+ ],
+ [
+  {
+   "name": "penguin",
+   "mx": "pingüino",
+   "x": 83,
+   "y": 52,
+   "clue": "I have black and white feathers.",
+   "find": "Find the penguin!",
+   "pairs": [
+    "First, touch the penguin. Then, touch the lantern.",
+    "First, touch the penguin. Then, touch the igloo.",
+    "First, touch the penguin. Then, touch the sled."
+   ]
+  },
+  {
+   "name": "lantern",
+   "mx": "linterna",
+   "x": 63,
+   "y": 66,
+   "clue": "I shine in the dark.",
+   "find": "Find the lantern!",
+   "pairs": [
+    "First, touch the lantern. Then, touch the igloo.",
+    "First, touch the lantern. Then, touch the sled.",
+    "First, touch the lantern. Then, touch the penguin."
+   ]
+  },
+  {
+   "name": "igloo",
+   "mx": "iglú",
+   "x": 16,
+   "y": 31,
+   "clue": "I am a house made of snow.",
+   "find": "Find the igloo!",
+   "pairs": [
+    "First, touch the igloo. Then, touch the sled.",
+    "First, touch the igloo. Then, touch the penguin.",
+    "First, touch the igloo. Then, touch the lantern."
+   ]
+  },
+  {
+   "name": "sled",
+   "mx": "trineo",
+   "x": 36,
+   "y": 85,
+   "clue": "I slide across snow.",
+   "find": "Find the sled!",
+   "pairs": [
+    "First, touch the sled. Then, touch the penguin.",
+    "First, touch the sled. Then, touch the lantern.",
+    "First, touch the sled. Then, touch the igloo."
+   ]
+  }
+ ],
+ [
+  {
+   "name": "robot",
+   "mx": "robot",
+   "x": 84,
+   "y": 54,
+   "clue": "I have bright blue eyes.",
+   "find": "Find the robot!",
+   "pairs": [
+    "First, touch the robot. Then, touch the rocket.",
+    "First, touch the robot. Then, touch the planet.",
+    "First, touch the robot. Then, touch the helmet."
+   ]
+  },
+  {
+   "name": "rocket",
+   "mx": "cohete",
+   "x": 12,
+   "y": 27,
+   "clue": "I have a pointed red nose.",
+   "find": "Find the rocket!",
+   "pairs": [
+    "First, touch the rocket. Then, touch the planet.",
+    "First, touch the rocket. Then, touch the helmet.",
+    "First, touch the rocket. Then, touch the robot."
+   ]
+  },
+  {
+   "name": "planet",
+   "mx": "planeta",
+   "x": 78,
+   "y": 13,
+   "clue": "I have rings.",
+   "find": "Find the planet!",
+   "pairs": [
+    "First, touch the planet. Then, touch the helmet.",
+    "First, touch the planet. Then, touch the robot.",
+    "First, touch the planet. Then, touch the rocket."
+   ]
+  },
+  {
+   "name": "helmet",
+   "mx": "casco",
+   "x": 44,
+   "y": 21,
+   "clue": "I keep Nico’s head safe.",
+   "find": "Find the helmet!",
+   "pairs": [
+    "First, touch the helmet. Then, touch the robot.",
+    "First, touch the helmet. Then, touch the rocket.",
+    "First, touch the helmet. Then, touch the planet."
+   ]
+  }
+ ],
+ [
+  {
+   "name": "dolphin",
+   "mx": "delfín",
+   "x": 25,
+   "y": 16,
+   "clue": "I breathe air, but I live in the sea.",
+   "find": "Find the dolphin!",
+   "pairs": [
+    "First, touch the dolphin. Then, touch the jellyfish.",
+    "First, touch the dolphin. Then, touch the crab.",
+    "First, touch the dolphin. Then, touch the treasure chest."
+   ]
+  },
+  {
+   "name": "jellyfish",
+   "mx": "medusa",
+   "x": 84,
+   "y": 14,
+   "clue": "I float like a pink umbrella.",
+   "find": "Find the jellyfish!",
+   "pairs": [
+    "First, touch the jellyfish. Then, touch the crab.",
+    "First, touch the jellyfish. Then, touch the treasure chest.",
+    "First, touch the jellyfish. Then, touch the dolphin."
+   ]
+  },
+  {
+   "name": "crab",
+   "mx": "cangrejo",
+   "x": 22,
+   "y": 83,
+   "clue": "I have two claws and walk sideways.",
+   "find": "Find the crab!",
+   "pairs": [
+    "First, touch the crab. Then, touch the treasure chest.",
+    "First, touch the crab. Then, touch the dolphin.",
+    "First, touch the crab. Then, touch the jellyfish."
+   ]
+  },
+  {
+   "name": "treasure chest",
+   "mx": "cofre del tesoro",
+   "x": 82,
+   "y": 79,
+   "clue": "Open my lid to find gold.",
+   "find": "Find the treasure chest!",
+   "pairs": [
+    "First, touch the treasure chest. Then, touch the dolphin.",
+    "First, touch the treasure chest. Then, touch the jellyfish.",
+    "First, touch the treasure chest. Then, touch the crab."
+   ]
+  }
+ ],
+ [
+  {
+   "name": "monkey",
+   "mx": "mono",
+   "x": 22,
+   "y": 19,
+   "clue": "I swing from branches using my arms.",
+   "find": "Find the monkey!",
+   "pairs": [
+    "First, touch the monkey. Then, touch the rainbow.",
+    "First, touch the monkey. Then, touch the paddle.",
+    "First, touch the monkey. Then, touch the frog."
+   ]
+  },
+  {
+   "name": "rainbow",
+   "mx": "arcoíris",
+   "x": 81,
+   "y": 14,
+   "clue": "I am a bright curve of colours in the sky.",
+   "find": "Find the rainbow!",
+   "pairs": [
+    "First, touch the rainbow. Then, touch the paddle.",
+    "First, touch the rainbow. Then, touch the frog.",
+    "First, touch the rainbow. Then, touch the monkey."
+   ]
+  },
+  {
+   "name": "paddle",
+   "mx": "remo",
+   "x": 20,
+   "y": 78,
+   "clue": "Use me to move the canoe.",
+   "find": "Find the paddle!",
+   "pairs": [
+    "First, touch the paddle. Then, touch the frog.",
+    "First, touch the paddle. Then, touch the monkey.",
+    "First, touch the paddle. Then, touch the rainbow."
+   ]
+  },
+  {
+   "name": "frog",
+   "mx": "rana",
+   "x": 83,
+   "y": 83,
+   "clue": "I jump from a lily pad into the water.",
+   "find": "Find the frog!",
+   "pairs": [
+    "First, touch the frog. Then, touch the monkey.",
+    "First, touch the frog. Then, touch the rainbow.",
+    "First, touch the frog. Then, touch the paddle."
+   ]
+  }
+ ],
+ [
+  {
+   "name": "owl",
+   "mx": "búho",
+   "x": 24,
+   "y": 16,
+   "clue": "I have feathers and hunt at night.",
+   "find": "Find the owl!",
+   "pairs": [
+    "First, touch the owl. Then, touch the moon.",
+    "First, touch the owl. Then, touch the fox.",
+    "First, touch the owl. Then, touch the snowman."
+   ]
+  },
+  {
+   "name": "moon",
+   "mx": "luna",
+   "x": 83,
+   "y": 14,
+   "clue": "I look like a yellow banana in the sky.",
+   "find": "Find the moon!",
+   "pairs": [
+    "First, touch the moon. Then, touch the fox.",
+    "First, touch the moon. Then, touch the snowman.",
+    "First, touch the moon. Then, touch the owl."
+   ]
+  },
+  {
+   "name": "fox",
+   "mx": "zorro",
+   "x": 18,
+   "y": 74,
+   "clue": "I have a bushy tail and orange fur.",
+   "find": "Find the fox!",
+   "pairs": [
+    "First, touch the fox. Then, touch the snowman.",
+    "First, touch the fox. Then, touch the owl.",
+    "First, touch the fox. Then, touch the moon."
+   ]
+  },
+  {
+   "name": "snowman",
+   "mx": "muñeco de nieve",
+   "x": 82,
+   "y": 62,
+   "clue": "My nose is a carrot. I melt in the sun.",
+   "find": "Find the snowman!",
+   "pairs": [
+    "First, touch the snowman. Then, touch the owl.",
+    "First, touch the snowman. Then, touch the moon.",
+    "First, touch the snowman. Then, touch the fox."
+   ]
+  }
+ ],
+ [
+  {
+   "name": "comet",
+   "mx": "cometa",
+   "x": 19,
+   "y": 14,
+   "clue": "I have a bright tail in the sky.",
+   "find": "Find the comet!",
+   "pairs": [
+    "First, touch the comet. Then, touch Earth.",
+    "First, touch the comet. Then, touch the telescope.",
+    "First, touch the comet. Then, touch the alien."
+   ]
+  },
+  {
+   "name": "Earth",
+   "mx": "Tierra",
+   "x": 83,
+   "y": 16,
+   "clue": "I am the planet where you live.",
+   "find": "Find Earth!",
+   "pairs": [
+    "First, touch Earth. Then, touch the telescope.",
+    "First, touch Earth. Then, touch the alien.",
+    "First, touch Earth. Then, touch the comet."
+   ]
+  },
+  {
+   "name": "telescope",
+   "mx": "telescopio",
+   "x": 15,
+   "y": 46,
+   "clue": "Look through me to see distant stars.",
+   "find": "Find the telescope!",
+   "pairs": [
+    "First, touch the telescope. Then, touch the alien.",
+    "First, touch the telescope. Then, touch the comet.",
+    "First, touch the telescope. Then, touch Earth."
+   ]
+  },
+  {
+   "name": "alien",
+   "mx": "extraterrestre",
+   "x": 84,
+   "y": 57,
+   "clue": "I am a little green visitor from another planet.",
+   "find": "Find the alien!",
+   "pairs": [
+    "First, touch the alien. Then, touch the comet.",
+    "First, touch the alien. Then, touch Earth.",
+    "First, touch the alien. Then, touch the telescope."
+   ]
+  }
+ ]
+]
