@@ -1,8 +1,8 @@
 import StudyPlan from "./StudyPlan";
 import EnglishQuest from "./EnglishQuest";
-import {useEffect,useRef,useState} from "react";
+import {useRef,useState} from "react";
 import {useOptionalAppStore} from "../app/AppStoreContext";
-import {acquireNarration} from "../nico/speechCoordinator";
+import Voice from "./EnglishSound";
 import {languageEvidence} from "../school/cambridgeLanguage";
 import {levels,stories,levelOrder} from "./englishTrail";
 import scenes from "./englishScenes.webp";
@@ -29,33 +29,6 @@ function readMarks(key:string):Marks{
   if(obj && typeof obj==="object" && !Array.isArray(obj))return obj;
  }catch{/* Private browsing may block storage. */}
  return {};
-}
-function Voice({text,t}:{text:string;t:Translate}){
- const stop=useRef<(()=>void)|null>(null);
- const [failed,fail]=useState(false),[playing,set]=useState(false);
- useEffect(()=>{
-  const hide=()=>{if(document.hidden)stop.current?.()};
-  document.addEventListener("visibilitychange",hide);
-  return ()=>{document.removeEventListener("visibilitychange",hide);stop.current?.()};
- },[text]);
- function play(rate:number){
-  stop.current?.();
-  try{
-   const speech=window.speechSynthesis, line=new SpeechSynthesisUtterance(text);
-   line.lang="en-GB";line.rate=rate;
-   const release=acquireNarration(()=>stop.current?.());
-   const finish=()=>{
-    line.onend=line.onerror=null;stop.current=null;release();set(false);
-   };
-   stop.current=()=>{finish();speech.cancel()};
-   line.onend=finish;line.onerror=()=>{finish();fail(true)};
-   set(true);fail(false);speech.speak(line);
-  }catch{stop.current?.();fail(true)}
- }
- return <><div className="ep-row">
- <button onClick={()=>playing?stop.current?.():play(.92)}>{playing?t("■ Stop","■ Detener"):t("▶ Listen","▶ Escucha")}</button>
- <button onClick={()=>play(.68)}>{t("Slowly","Despacio")}</button></div>
- {failed&&<small role="status">{t("Voice unavailable. Read the text together.","Sin voz disponible. Lean el texto juntos.")}</small>}</>;
 }
 export default function EnglishPath({es}:{es:boolean}){
  const id=useOptionalAppStore()?.profile.id;
