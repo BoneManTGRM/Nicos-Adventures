@@ -105,6 +105,37 @@ try {
   await lab.goto(origin+'/?play=nico-labs&lab=english&lang=es-MX',{waitUntil:'domcontentloaded'});
   await lab.getByRole('button',{name:/^Prueba inicial ·/}).tap({timeout:30000});
   await sound('▶ Escucha',1,'assessment-es');
+  // Exercise placement with a disposable profile, separate from lesson scores.
+  await lab.goto(origin+'/?play=nico-labs&lab=english&lang=en',{waitUntil:'domcontentloaded'});
+  const placement = lab.locator('.ep-path article.sp');
+  const placeTap = name => placement.getByRole('button',{name,exact:true}).tap({timeout:9000});
+  const placementTab = lab.getByRole('button',{name:'Placement',exact:true});
+  await placementTab.tap({timeout:30000});
+  await placeTap('Young Learners · Pre A1 – A2 →');
+  await sound('▶ Listen',1,'placement');
+  const submitChoice = async name => { await placeTap(name); await placeTap('Confirm →'); };
+  await submitChoice('🍌');
+  await placeTap('Pause');
+  await lab.reload({waitUntil:'domcontentloaded'});
+  await placementTab.tap({timeout:30000});
+  await placeTap('Resume · Young Learners →');
+  await expect(placement).toContainText('Which pet?');
+  evidence.checks.push('placement-resume');
+  for (const answer of ['🐇','a bag','3','are','feet','the red pencil','played football','to catch the bus','eleven','saw','drawing']) {
+    await submitChoice(answer);
+  }
+  await expect(placement).toContainText('Round 3');
+  for (let i=0;i<6;i++) await submitChoice('I don’t know');
+  await expect(placement).toContainText('12/18');
+  await placeTap('Open course · A1 Movers →');
+  await expect(lab.getByRole('combobox',{name:'Course level'})).toHaveValue('1');
+  await expect(placement).toContainText('Starting check · 0/6');
+  evidence.checks.push('placement-adaptive-movers-and-score-isolation');
+  await placementTab.tap();
+  await placeTap('← Placement tests');
+  await placeTap('Young Learners · Pre A1 – A2 →');
+  await expect(placement).toContainText('🍏');
+  evidence.checks.push('placement-alternate-form');
   await lab.close();
   expect(errors).toEqual([]);
   evidence.checks.push('no-uncaught-browser-errors');
