@@ -1,3 +1,4 @@
+import { PlayLab } from "./PlayLab";
 import { decode, destination } from "./discovery";
 import { Tutor } from "./Tutor";
 import { City } from "./City";
@@ -185,7 +186,7 @@ function Journey({ es, close, visit }: Props) {
           ◆ {won.length}/{models.length} · ★ {stars.length}
         </span>
       </div>
-      {!active && tab === 0 && <Panorama kind="explorer" />}
+      {!active && tab === 0 && <PlayLab es={es} open={select} />}
       <nav
         className={expanded ? "xp-open" : ""}
         aria-label={t("Destinations~Destinos")}
@@ -634,3 +635,4 @@ function Journey({ es, close, visit }: Props) {
     </div>
   );
 }
+

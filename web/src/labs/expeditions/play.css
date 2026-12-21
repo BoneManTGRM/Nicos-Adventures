@@ -1,0 +1,26 @@
+.xp .kit {
+  margin: 12px auto 20px;
+  padding: clamp(10px,2vw,22px);
+  border-radius: 24px;
+  color: white;
+  background: radial-gradient(ellipse at top left,#106575,#102850 73%);
+  box-shadow: 0 6px 0 #092142;
+}
+.kit-row,.kit-body {display:flex; align-items:center; gap:8px; justify-content:space-between}
+.kit-row {flex-wrap:wrap; margin:7px 0}
+.kit-row b {flex:1 1 150px; font-size:clamp(17px,2.1vw,22px); line-height:1.23}
+.kit-body {display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px}
+.kit-stage {position:relative}
+.kit .xp-scene {width:100%;max-height:320px;margin:0; border:2px solid #67dace}
+.kit .kit-row select,.kit .kit-row button {padding:9px 10px; min-height:44px; border-radius:14px}
+.kit .kit-row select {flex:1; text-align:center;max-width:270px}
+.kit-dial .kit-row {flex-wrap:nowrap;align-items:stretch}
+.kit .kit-dial button {flex:1;padding:7px 2px; font-size:clamp(13px,2vw,16px)}
+.kit-dial button span {display:block;margin:2px auto 6px;height:7px;border-radius:5px;background:currentColor}
+.kit .kit-dial button[aria-pressed=true] {background:#71f6d2;color:#082f42;box-shadow:0 0 0 2px #fff}
+.xp .kit .kit-go {background:#ffd64b;color:#392300;width:100%;font-size:19px;font-weight:900;border:0;box-shadow:0 4px #df802e;margin:6px 0 10px}
+.kit summary {cursor:pointer;padding:9px 0;color:#a9ffeb}
+.kit-stars {position:absolute;inset:5% 0 auto;text-align:center;font-size:32px;animation:kit-pop .55s ease-out;filter:drop-shadow(0 2px 4px #102850)}
+@keyframes kit-pop {from {transform:scale(.3) translateY(45px)} 70% {transform:scale(1.18)}}
+@media(max-width:760px){.kit-body{grid-template-columns:100%;gap:6px}}
+@media(prefers-reduced-motion:reduce){.kit *{animation:none!important;transition:none!important}}

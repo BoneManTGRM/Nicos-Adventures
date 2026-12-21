@@ -27,13 +27,17 @@ const dots = (n: number) => Array.from({ length: n }, (_, i) => i);
 const mint = "#5bf5cf",
   gold = "#ffce69",
   blue = "#5caaff";
-export function Scene({ s, a, b }: { s: Model; a: number; b: number }) {
+export function Scene({ s, a, b, trial }: { s: Model; a: number; b: number; trial?: number }) {
   const uid = useId();
   const panel = sets[s.id];
   const v = measure(s, a, b),
     w = a * 12,
     h = Math.min(60, 8 * Math.sqrt(v)),
     r = 9 + b * 8;
+  const progress = trial ?? 0;
+  const shake = Math.sin(progress * Math.PI * 10) * (1-progress);
+  const lift = progress * (v <= 20 ? 58 : 9);
+  const bend = trial === undefined ? h : h * Math.min(1, progress * 2);
   const count = Math.max(
     0,
     Math.min(40, s.id === "evidence" ? a + b : s.id === "market" ? a : v),
@@ -155,6 +159,7 @@ export function Scene({ s, a, b }: { s: Model; a: number; b: number }) {
           <rect width="380" height="200" fill={`url(#${uid})`} />
         </g>
       )}
+      {trial !== undefined && <rect x="12" y="191" width={356*progress} height="5" fill={mint} rx="2"/>}
       {s.id === "bridge" ? (
         <>
           <rect width="380" height="200" fill="#072340" opacity=".2" />
@@ -203,13 +208,13 @@ export function Scene({ s, a, b }: { s: Model; a: number; b: number }) {
           {["#271b24", "#c64324", "#ff9b42"].map((color, i) => (
             <path
               key={color}
-              d={`M${190 - w} ${68 - i * b * 0.085} q${w} ${h * 2} ${w * 2} 0`}
+              d={`M${190 - w} ${68 - i * b * 0.085} q${w} ${bend * 2} ${w * 2} 0`}
               stroke={color}
               strokeWidth={[b * 0.48 + 3, b * 0.48, 2][i]}
               fill="none"
             />
           ))}
-          <g transform={`translate(190 ${68 + h - b * 0.24})`}>
+          <g transform={`translate(190 ${68 + bend - b * 0.24 - 33 * Math.max(0,1-progress*2) * Number(trial !== undefined)})`}>
             <path
               d="M-18 0V-23H18V0Z"
               fill="#ffbc48"
@@ -245,6 +250,7 @@ export function Scene({ s, a, b }: { s: Model; a: number; b: number }) {
             strokeWidth="3"
           />
           <circle cx="180" cy="132" r="8" fill="#733318" />
+          <g transform={`rotate(${progress * (v<=8 ? -16 : -3)} 180 90)`}>
           <path
             d={`M${180 - 13 * a} 90H${180 + 13 * b}`}
             stroke={mint}
@@ -262,6 +268,7 @@ export function Scene({ s, a, b }: { s: Model; a: number; b: number }) {
             stroke={gold}
             strokeWidth="5"
           />
+          </g>
         </>
       ) : s.id === "gear" ? (
         <>
@@ -270,6 +277,7 @@ export function Scene({ s, a, b }: { s: Model; a: number; b: number }) {
         </>
       ) : s.id === "tower" ? (
         <>
+          <g transform={`translate(${12*shake} 0) rotate(${shake*6+(v<0.6 ? 78*progress**3 : 0)} ${190+b*1.8} 172)`}>
           <rect
             x={190 - b * 1.8}
             y={172 - a * 2.5}
@@ -287,6 +295,7 @@ export function Scene({ s, a, b }: { s: Model; a: number; b: number }) {
             fill={`url(#${uid}glasshouse)`}
           />
           <circle cx="190" cy={172 - a * 1.25} r="7" fill={gold} />
+          </g>
           <path d="M70 177H310" stroke={blue} strokeWidth="9" />
           <text x="190" y="196">
             ↔
@@ -300,9 +309,9 @@ export function Scene({ s, a, b }: { s: Model; a: number; b: number }) {
               key={i}
               transform={`translate(${190 + (i - (b - 1) / 2) * 34} 0)`}
             >
-              <path d="M0 24V120" stroke={gold} strokeWidth="4" />
+              <path d={`M0 24V${120-lift}`} stroke={gold} strokeWidth="4" />
               <circle
-                cy="109"
+                cy={109-lift}
                 r="12"
                 fill="#285478"
                 stroke={mint}
@@ -312,7 +321,7 @@ export function Scene({ s, a, b }: { s: Model; a: number; b: number }) {
           ))}
           <rect
             x="85"
-            y="120"
+            y={120-lift}
             width="210"
             height={a * 0.4 + 10}
             fill={`url(#${uid}metal)`}
@@ -353,16 +362,18 @@ export function Scene({ s, a, b }: { s: Model; a: number; b: number }) {
             strokeWidth="3"
           />
           <rect x="139" y="26" width="102" height="32" rx="8" fill="#ab5932" />
+          {trial !== undefined && <circle cx="190" cy="106" r={10+Math.min(38,v)*progress} fill="#ffef71" opacity={0.2+progress*0.8}/>}
           <text x="190" y="48">
-            {b} Ω
+            {trial === undefined ? b+" Ω" : ""}
           </text>
           <text x="77" y="151">
-            {a} V
+            {trial === undefined ? a+" V" : ""}
           </text>
         </>
       ) : s.id === "grid" ? (
         <>
           <circle cx="310" cy="45" r={14 + b * 3} fill={`url(#${uid}sun)`} />
+          {trial !== undefined && dots(10).map(i=><path key={i} transform={`translate(${18+35*i} 23)`} d="M0 0L12 -10L24 0V17H0Z" fill={i<Math.floor(progress*v)?"#fff26b":"#243651"} stroke="white"/>)}
           {dots(a).map((i) => (
             <g
               key={i}
@@ -425,6 +436,12 @@ export function Scene({ s, a, b }: { s: Model; a: number; b: number }) {
             stroke="#597487"
             strokeWidth="2"
           />
+          {trial !== undefined && <g>
+            <path d="M293 180L303 94H324L335 180Z" fill="#fff2d0" />
+            <path d="M300 120H327L330 144H297Z" fill="#e44042"/>
+            <circle cx="313" cy="86" r="12" fill={v>=400 && progress>0.5?"#fff583":"#587090"}/>
+            <path d="M313 86L379 56V116Z" fill="#fff583" opacity={progress*Math.min(0.85,v/500)}/>
+          </g>}
           <g transform="translate(190 95)">
             <g style={{ animation: `xp-spin ${10 / a}s linear infinite` }}>
               {[0, 120, 240].map((i) => (
@@ -457,6 +474,7 @@ export function Scene({ s, a, b }: { s: Model; a: number; b: number }) {
               fill="none"
             />
           ))}
+          <g transform={`rotate(${progress*Math.min(75,v/14)} 190 100)`}>
           {dots(a).map((i) => (
             <rect
               key={i}
@@ -470,6 +488,7 @@ export function Scene({ s, a, b }: { s: Model; a: number; b: number }) {
               strokeWidth="2"
             />
           ))}
+          </g>
         </>
       ) : s.id === "savings" ? (
         <>
@@ -739,3 +758,4 @@ export function Rover({ es }: { es: boolean }) {
     </div>
   );
 }
+
