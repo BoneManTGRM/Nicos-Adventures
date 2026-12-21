@@ -1,0 +1,11 @@
+.ep-path .sp{display:grid;gap:12px;padding:clamp(12px,3cqw,24px)}
+.sp input,.sp progress,.sp img{width:100%;max-width:100%;display:block}
+.sp progress{accent-color:#007559}
+.sp input{font:inherit;font-size:18px;color:#102345;background:#fff;border:2px solid #6284a3;padding:10px;border-radius:12px;min-height:48px}
+.sp img,.sp-pic{border-radius:14px}
+.sp-pic{aspect-ratio:1.5;background-size:200% 200%;width:min(100%,480px)}
+.sp button:disabled{opacity:.55}
+.sp details[open]{padding:10px;background:#eff7ff;border-radius:14px}
+.sp details p{margin-block:8px}
+.sp details button{display:block;margin-top:8px}
+.sp .ep-text{border-left:4px solid #136885}

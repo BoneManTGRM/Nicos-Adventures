@@ -1,3 +1,4 @@
+import StudyPlan from "./StudyPlan";
 import EnglishQuest from "./EnglishQuest";
 import {useEffect,useRef,useState} from "react";
 import {useOptionalAppStore} from "../app/AppStoreContext";
@@ -63,7 +64,7 @@ export default function EnglishPath({es}:{es:boolean}){
 }
 function Path({es,storage}:{es:boolean;storage:string}){
  const t:Translate=(a,b)=>es?b:a;
- const [tab,change]=useState(4),[story,pick]=useState(0),[step,go]=useState(0),[task,choose]=useState(0);
+ const [tab,change]=useState(5),[story,pick]=useState(0),[step,go]=useState(0),[task,choose]=useState(0);
  const [marks,update]=useState(()=>readMarks(storage));
  const box=useRef<HTMLElement>(null);
  const skills=[t("Listen","Escucha"),t("Read","Lee"),t("Grammar","Gramática"),t("Write","Escribe"),t("Speak","Habla")];
@@ -82,10 +83,11 @@ function Path({es,storage}:{es:boolean;storage:string}){
  const count=(list:number[])=>list.filter(i=>marks[i]==="done").length;
  return <section ref={box} className="ep-path">
  <header><h3>Cambridge English</h3><small>{t("Independent practice • Start with Starters or choose your level.","Práctica independiente • Empieza con Starters o elige tu nivel.")}</small></header>
- <div className="ep-row"><button aria-pressed={tab===4} onClick={()=>change(4)}>{t("★ Play","★ Jugar")}</button>{[t("Level practice","Por nivel"),t("Primary","Primaria"),t("Review","Repaso")+" ("+queue.length+")",t("Word lab ↓","Palabras ↓")].map((label,i)=>
+ <div className="ep-row"><button aria-pressed={tab===5} onClick={()=>change(5)}>{t("My course","Mi curso")}</button><button aria-pressed={tab===4} onClick={()=>change(4)}>{t("★ Play","★ Jugar")}</button>{[t("Level practice","Por nivel"),t("Primary","Primaria"),t("Review","Repaso")+" ("+queue.length+")",t("Word lab ↓","Palabras ↓")].map((label,i)=>
  <button key={i} aria-pressed={tab===i} onClick={()=>{
   change(i);if(i===3)box.current?.nextElementSibling?.scrollIntoView({block:"center"});
  }}>{label}</button>)}</div>
+ <StudyPlan active={tab===5} {...{t,Voice,storage,marks,jump}}/>
  {tab===4&&<EnglishQuest t={t} Voice={Voice} marks={marks} award={id=>mark("done",id)} lesson={i=>jump(i*20)}/>}
  {tab===0&&<>
  <select aria-label={t("Level","Nivel")} value={level} onChange={e=>jump(+e.target.value*20)}>
