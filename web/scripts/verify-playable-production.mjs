@@ -100,6 +100,39 @@ try {
   await sound('Slowly',0.76,'slow');
   await lab.getByRole('button',{name:'■ Stop',exact:true}).tap();
   await expect.poll(()=>lab.locator('audio[data-english-prompt]').first().evaluate(el=>el.paused)).toBe(true);
+  const hunt = lab.locator('section.th');
+  const tapHunt = name => hunt.getByRole('button',{name,exact:true}).tap({timeout:12000});
+  await lab.locator('button.th-banner').tap({timeout:15000});
+  await tapHunt('Coral Cove');
+  await sound('▶ Listen',1,'treasure');
+  const stickers = new Set();
+  for (let turn=1;turn<=4;turn++) {
+    await expect(hunt.locator('.th-turn')).toContainText('Clue '+turn+'/4');
+    await tapHunt('Read clue');
+    const clue = await hunt.locator('.th-turn .ep-text').innerText();
+    const match = /^Find the (.+)!$/.exec(clue);
+    expect(match).toBeTruthy();
+    stickers.add(match[1]);
+    await tapHunt(match[1]);
+    await expect(hunt).toContainText('Album · '+turn+'/32');
+    if (turn===1) {
+      // A child may leave while the success animation is still playing.
+      await tapHunt('Album · 1/32');
+      await tapHunt(match[1]);
+      await expect(hunt.locator('.th-word b')).toHaveText(match[1]);
+      await lab.reload({waitUntil:'domcontentloaded'});
+      await lab.locator('button.th-banner').tap({timeout:20000});
+      await tapHunt('Resume · Coral Cove · Find it 2/4 →');
+    } else if (turn<4) await tapHunt('Next clue →');
+  }
+  expect(stickers.size).toBe(4);
+  await expect(hunt).toContainText('★ 1/24');
+  await tapHunt('See my star ★');
+  await tapHunt('See my stickers');
+  await expect(hunt.locator('.th-stickers button')).toHaveCount(4);
+  await tapHunt('‹ Map');
+  await tapHunt('‹ Course');
+  evidence.checks.push('treasure-instant-save-resume-award');
   // Play a complete round on a disposable mobile profile. A retry should
   // earn a badge and keep just the missed radio clue available to revisit.
   await lab.locator('button.mc-intro').tap({timeout:15000});
@@ -200,4 +233,3 @@ try {
   await browser?.close();
   console.log(JSON.stringify(evidence, null, 2));
 }
-
