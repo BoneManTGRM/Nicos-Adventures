@@ -1,3 +1,4 @@
+import Placement from "./Placement";
 import {useState,type ComponentType} from "react";
 import {levels,levelOrder,stories} from "./englishTrail";
 import {guides,prep,paper,starter,oral,forms,matches,type Item} from "./studyBank";
@@ -5,7 +6,7 @@ import strip from "./storyStrip.webp";
 import "./studyPlan.css";
 type T=(en:string,mx:string)=>string;
 type VoiceType=ComponentType<{text:string;t:T}>;
-type Props={active:boolean;t:T;Voice:VoiceType;storage:string;marks:Record<string,string>;jump:(n:number)=>void};
+type Props={tab:number;change:(n:number)=>void;active:boolean;t:T;Voice:VoiceType;storage:string;marks:Record<string,string>;jump:(n:number)=>void};
 type Score={results:string;rubric:string;time:number};
 type Ledger=Record<string,Score>;
 const blank:Score={results:"",rubric:"",time:0};
@@ -25,14 +26,15 @@ function ordered(item:Item,index:number){
  const k=(index*17+item.prompt.length+Math.floor(index/2))%a.length;
  return a.slice(k).concat(a.slice(0,k));
 }
-export default function StudyPlan({active,t,storage,marks,jump,Voice}:Props){
+export default function StudyPlan({tab,change,active,t,storage,marks,jump,Voice}:Props){
  const key=storage?storage+".course2":"";
  const [book,set]=useState(()=>initial(key));
  const [saved,save]=useState(!!key);
  const [level,pick]=useState(()=>{const latest=Number(Object.keys(book).filter(k=>Number.isInteger(+k)&&+k>=0&&+k<=22).sort((a,b)=>book[b].time-book[a].time)[0]??0);return latest===22?0:Math.floor(latest/2)});
  const [mode,open]=useState(-1),[retry,redo]=useState(-1),[feedback,tell]=useState("");
  const [version,bump]=useState(0);
- if(!active)return null;
+ const placement=<Placement active={tab===6} {...{storage,t,Voice}} choose={i=>{pick(i);show(-1);change(5)}}/>;
+ if(!active)return <>{placement}{null}</>;
  const names=[t("Listening","Comprensión auditiva"),t("Reading","Lectura"),t("Language","Uso del inglés"),t("Writing","Escritura"),t("Speaking","Expresión oral")];
  const [en,mx,model,frame]=guides[level];
  const codes=level===0?[0,1,22]:[level*2,level*2+1];
@@ -55,7 +57,8 @@ export default function StudyPlan({active,t,storage,marks,jump,Voice}:Props){
   const s=record(c),len=tasks(c).length;
   return <button key={c} onClick={()=>show(c)}>{label(c)} · {s.results.length}/{len} {completed(c)?t("• Report","• Informe"):"→"}</button>;
  };
- if(mode<0)return <article className="sp ep-card">
+ if(mode<0)return <>{placement}<article className="sp ep-card">
+ <button onClick={()=>change(6)}>{t("Not sure? Find my level →","¿Tienes dudas? Encuentra tu nivel →")}</button>
  <select aria-label={t("Course level","Nivel del curso")} value={level} onChange={e=>pick(+e.target.value)}>{levelOrder.map(i=><option key={i} value={i}>{levels[i]}</option>)}</select>
  <h3>{t("My goal","Mi meta")}</h3><p>{t(en,mx)}</p>
  <div className="ep-text" lang="en">{model}<br/><b>{frame}</b></div>
@@ -96,7 +99,7 @@ export default function StudyPlan({active,t,storage,marks,jump,Voice}:Props){
  {fixes.map(({c,i,k})=><button key={k} onClick={()=>show(c,i)}>{label(c)} · {names[skills(c,i)]} {i+1} · {book[k]?.time>Date.now()?new Date(book[k].time).toLocaleDateString():t("Today","Hoy")}</button>)}
  <a href={"https://www.cambridgeenglish.org/exams-and-tests/qualifications/"+prep[level]+"/preparation/"} target="_blank" rel="noreferrer">{t("Official Cambridge preparation and samples","Preparación y muestras oficiales de Cambridge")} ↗</a>
  <small>{saved?t("Progress on this profile and device. No drafts or recordings saved.","Avance en este perfil y dispositivo. No se guardan textos ni grabaciones."):t("Session only. Keep this lab open.","Solo esta sesión. Mantén abierto el laboratorio.")}</small>
- </article>;
+ </article></>;
  const s=record(mode),items=tasks(mode),j=retry>=0?retry:s.results.length+s.rubric.length;
  const item=items[j],long=mode===22,limit=items.length+(long?4:2);
  function submit(answer:string){
@@ -114,7 +117,7 @@ export default function StudyPlan({active,t,storage,marks,jump,Voice}:Props){
   write(String(mode),{...s,rubric:s.rubric.slice(0,pos)+x+s.rubric.slice(pos+1),time:Date.now()});
   if(retry>=0)show(-1);
  }
- return <article className="sp ep-card">
+ return <>{placement}<article className="sp ep-card">
  <div className="ep-row"><button onClick={()=>show(-1)}>← {t("My course","Mi curso")}</button></div>
  <small>{levels[level]} · {label(mode)} · {Math.min(limit,j+1)}/{limit}</small>
  <progress value={j} max={limit}/>
@@ -127,7 +130,7 @@ export default function StudyPlan({active,t,storage,marks,jump,Voice}:Props){
  feedback?<><h3>{feedback}</h3><p lang="en">{item.audio||item.text}</p><strong lang="en">{item.prompt} • {item.options[0].split("~")[0]}</strong><button onClick={()=>show(-1)}>{t("Back to plan","Volver al plan")}</button></>:
  item?<Question key={version+"-"+j} {...{item,t,Voice,submit}} index={mode*11+j} skill={names[skills(mode,j)]}/>:
  <Performance key={j} {...{t,Voice,rate,long,level}} n={j-items.length} code={mode}/>}
- </article>;
+ </article></>;
 }
 function Question({item,t,Voice,submit,index,skill}:{item:Item;t:T;Voice:VoiceType;submit:(x:string)=>void;index:number;skill:string}){
  const [answer,input]=useState("");
