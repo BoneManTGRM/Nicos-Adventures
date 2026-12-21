@@ -100,6 +100,57 @@ try {
   await sound('Slowly',0.76,'slow');
   await lab.getByRole('button',{name:'■ Stop',exact:true}).tap();
   await expect.poll(()=>lab.locator('audio[data-english-prompt]').first().evaluate(el=>el.paused)).toBe(true);
+  // Play a complete round on a disposable mobile profile. A retry should
+  // earn a badge and keep just the missed radio clue available to revisit.
+  await lab.locator('button.mc-intro').tap({timeout:15000});
+  const club = lab.locator('.ep-path .mc');
+  const tapClub = name => club.getByRole('button',{name,exact:true}).tap({timeout:12000});
+  await club.locator('.mc-grid button').first().tap();
+  await tapClub('turtle');
+  await tapClub('Next →');
+  await sound('▶ Listen',1,'rescue-radio');
+  await tapClub('a bird');
+  await expect(club.locator('.mc-coach')).toContainText('blue sea');
+  await tapClub('the turtle');
+  await tapClub('Next →');
+  await tapClub('swim');
+  await tapClub('Next →');
+  for (const part of ['The turtle','likes the','blue sea.']) await tapClub(part);
+  await tapClub('Next →');
+  await club.getByRole('textbox',{name:'Missing word'}).fill('turtle');
+  await tapClub('Check');
+  await tapClub('Next →');
+  await tapClub('I said it!');
+  await tapClub('Collect badge →');
+  await expect(club).toContainText('1/44');
+  await club.locator('.mc-coach button').first().tap();
+  await tapClub('the turtle');
+  await tapClub('Back to map');
+  await expect(club.locator('.mc-coach')).toHaveCount(0);
+  await expect(club.locator('.mc-grid')).toBeVisible();
+  await club.screenshot({path:'production-proof/rescue-club.png'});
+  evidence.checks.push('rescue-club-scene-radio-reading-order-spelling-speaking-badge-and-retry');
+  // Verify real on-device generation in Chromium, including module and WASM
+  // delivery. The test sends only fixed examples to the same-origin worker.
+  const speech = await lab.evaluate(async () => {
+    const worker = new Worker('/luna-worker.mjs',{type:'module'});
+    try {
+      const speak = (id,text,mx) => new Promise((resolve,reject)=>{
+        const timer=setTimeout(()=>reject(Error('Voice timed out')),85000);
+        worker.onerror=e=>{clearTimeout(timer);reject(Error(e.message || 'Voice worker failed'))};
+        worker.onmessage=({data})=>{
+          if(data.id!==id)return;
+          clearTimeout(timer);
+          const pcm=data.pcm;
+          resolve(Boolean(pcm && pcm.length>9000 && pcm.every(Number.isFinite) && pcm.some(x=>Math.abs(x)>.05)));
+        };
+        worker.postMessage({id,text,mx});
+      });
+      return [await speak(1,'Milo made a stage out of sand.',false),await speak(2,'Hola, amigo.',true)];
+    } finally {worker.terminate()}
+  });
+  expect(speech).toEqual([true,true]);
+  evidence.checks.push('luna-local-english-and-spanish-speech');
   await lab.getByRole('button',{name:'★ Play',exact:true}).tap();
   await sound('▶ Listen',1,'game');
   await lab.goto(origin+'/?play=nico-labs&lab=english&lang=es-MX',{waitUntil:'domcontentloaded'});
@@ -149,3 +200,4 @@ try {
   await browser?.close();
   console.log(JSON.stringify(evidence, null, 2));
 }
+
