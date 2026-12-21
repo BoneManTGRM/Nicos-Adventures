@@ -11,11 +11,11 @@ concurrency:
 jobs:
   browser-quality:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
     defaults:
       run:
         working-directory: web
@@ -32,7 +32,7 @@ jobs:
         timeout-minutes: 5
         run: npx playwright install --with-deps chromium webkit
       - name: Run Golden Adventure browser matrix
-        run: npm run test:e2e -- --shard=${{ matrix.shard }}/8
+        run: npm run test:e2e -- --shard=${{ matrix.shard }}/16
       - name: Upload browser evidence
         if: always()
         uses: actions/upload-artifact@v4
