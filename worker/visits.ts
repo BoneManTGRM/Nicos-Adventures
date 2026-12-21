@@ -11,10 +11,10 @@ function readToken(payload: unknown): string | null {
 }
 
 export async function visitorCount(shouldCount:boolean): Promise<number> {
-  const signal = AbortSignal.timeout(8000);
+  const signal = AbortSignal.timeout(15000);
   const tokenResponse = await fetch(`${AUTH_URL}/token/anonymous`, {
     headers: { Accept: "application/json" },
-    signal, redirect: "error",
+    signal, redirect: "manual",
   });
   if (!tokenResponse.ok) throw new Error("Anonymous visitor token unavailable");
   const token = readToken(await tokenResponse.json());
@@ -28,11 +28,13 @@ export async function visitorCount(shouldCount:boolean): Promise<number> {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({ count_visit: shouldCount }),
-    signal, redirect: "error",
+    signal, redirect: "manual",
   });
   if (!response.ok) throw new Error("Visitor count unavailable");
   const payload = await response.json() as unknown;
-  const count = Number(Array.isArray(payload) ? payload[0] : payload);
+  const raw = Array.isArray(payload) ? payload[0] : payload;
+  if (typeof raw !== "number" && typeof raw !== "string") throw new Error("Visitor count missing");
+  const count = Number(raw);
   if (!Number.isFinite(count) || count < 0) throw new Error("Invalid visitor count");
   return Math.round(count);
 }
