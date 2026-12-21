@@ -24,3 +24,42 @@
 @keyframes kit-pop {from {transform:scale(.3) translateY(45px)} 70% {transform:scale(1.18)}}
 @media(max-width:760px){.kit-body{grid-template-columns:100%;gap:6px}}
 @media(prefers-reduced-motion:reduce){.kit *{animation:none!important;transition:none!important}}
+
+.xp .kit {background:linear-gradient(124deg,#093d5b,#101f47 75%);padding:clamp(10px,1.6vw,20px)}
+.kit .rk-head,.rk-top,.rk-strip,.rk-help,.rk-feedback {display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.kit .rk-head strong,.rk-top strong,.rk-goal {font:850 clamp(18px,2vw,24px)/1.18 var(--display,system-ui)}
+.kit .rk-head span {color:#ffde78;margin-right:auto;white-space:nowrap}
+.kit .rk-head select {padding:7px 9px;margin:0}
+.kit .rk-picker {display:flex;position:relative;gap:6px;overflow-x:auto;padding:8px 2px 11px;margin:4px 0 6px;scrollbar-width:thin;scrollbar-color:#67dace #12254b}
+.xp .kit .rk-picker button {flex:1 0 74px;position:relative;margin:0;padding:5px 2px 7px;font:750 13px/1.16 system-ui;background:#204869;color:#fff;border:1px solid #5282a0;border-radius:15px}
+.kit .rk-picker button span {display:block;font-size:26px;margin-bottom:3px}
+.xp .kit .rk-picker button[aria-pressed=true],.xp .kit .rk-top button[aria-pressed=true]{color:#12274c;background:#77f4d6;border-color:white;box-shadow:0 3px #169c94}
+.kit .rk-top {margin:3px 0 10px}
+.kit .rk-top button {margin:0 0 0 5px;min-width:44px;padding:4px 7px;background:#23496b;color:white;border-color:#668aa6}
+.kit .rk-scene {display:block;width:100%;height:auto;background:#35c4ed;border-radius:18px 18px 0 0}
+.kit .rk-strip {padding:8px 13px;color:#c6fff8;background:#052239;border-radius:0 0 16px 16px;font-size:14px}
+.kit .rk-goal {color:#fff;padding:6px 0 13px}
+.kit .kit-dial strong {color:#a6f6ff}
+.kit .kit-dial input[type=range] {width:100%;height:32px;accent-color:#6bffde;cursor:pointer;margin:0}
+.kit .rk-help {justify-content:flex-start;margin-top:6px}
+.kit .rk-help button {padding:7px 12px}
+.kit .rk-feedback {background:#153f61;color:#fff;padding:8px 12px;border-radius:14px;margin:6px 0}
+.kit .rk-feedback button {background:#78fbd8;color:#123751}
+.kit .rk-feedback small {width:100%;color:#d9f8ff}
+.xp .kit details {background:#e1f6ff;color:#0e3653;padding:3px 14px;border-radius:14px;margin:12px 0 0}
+.xp .kit details summary,.xp .kit details p {color:#103f54}
+.xp .kit button:focus-visible,.xp .kit select:focus-visible{outline:3px solid #ffdc46;outline-offset:2px}
+.rk-cloud {animation:rk-drift 7s ease-in-out infinite alternate}
+.rk-rotor {transform-box:fill-box;transform-origin:center;animation:rk-fan .23s linear infinite alternate}
+@keyframes rk-drift {to{transform:translateX(34px)}}
+@keyframes rk-fan {to{transform:scaleX(.22)}}
+@media(max-width:760px){
+  .kit .rk-head strong {font-size:17px}
+  .kit .rk-head span {font-size:13px}
+  .kit .rk-head select {padding:4px;max-width:46%;flex:1 0 115px}
+  .kit .rk-picker button span {font-size:22px}
+  .kit .rk-top strong {font-size:17px}
+  .kit .rk-goal {padding:4px 0 7px}
+  .kit .rk-strip {font-size:13px;padding:5px 9px}
+  .kit .rk-top {margin:0 0 7px}
+}

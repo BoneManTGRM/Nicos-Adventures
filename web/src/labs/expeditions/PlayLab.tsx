@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useAppStore } from "../../app/AppStoreContext";
+import { Rescue, rescue } from "./Rescue";
+import { useEffect, useState, useRef } from "react";
 import { local } from "../../school/course";
 import { Listen, useReader } from "../WordTools";
 import { models, measure } from "./models";
@@ -64,29 +66,64 @@ export const games: Game[] = [
 
 export function PlayLab({es,open}:{es:boolean;open:(id:string)=>void}) {
   const t = (s:string) => local(s,es);
+  const {profile}=useAppStore();
+  const storage="nico:engineering:1:"+profile.id;
   const [age,level] = useState(0);
   const [index,pick] = useState(0);
-  const [wins,mark] = useState<string[]>([]);
-  const [id,title] = games[index];
+  const [round,change] = useState(0);
+  const rail=useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    const row=rail.current;
+    const item=row?.children[index] as HTMLElement|undefined;
+    if(row&&item)row.scrollLeft=item.offsetLeft-(row.clientWidth-item.offsetWidth)/2;
+  },[index]);
+  const [wins,mark] = useState<string[]>(()=>{
+    try {
+      const a:unknown=JSON.parse(localStorage.getItem(storage)||"[]");
+      return Array.isArray(a)?Array.from(new Set<string>(a.filter(k=>typeof k==="string" && (games.some(g=>g[0]===k)||/^[0-2]-[0-2]$/.test(k))))):[];
+    } catch {return []}
+  });
+  function award(key:string){
+    if(wins.includes(key))return;
+    const updated=[...wins,key];
+    mark(updated);
+    try{localStorage.setItem(storage,JSON.stringify(updated))}catch{/* Keep playing in memory. */}
+  }
+  const [id,title]=games[Math.max(0,index-rescue.length)];
+  const choices=[...rescue.map(g=>[g[0],t(g[1])]),...games.map(g=>{
+    const [icon,...name]=t(g[1]).split(" ");
+    return [icon,name.join(" ")];
+  })];
+  function choose(n:number){
+    pick(n);
+    const first=[0,1,2].find(i=>!wins.includes(n+"-"+i));
+    change(first??0);
+  }
+  const next=()=>choose((index+1)%choices.length);
   return <div className="kit">
-    <div className="kit-row">
+    <div className="rk-head">
       <strong>{t("Build & play~Construye y juega")}</strong>
-      <span>⭐ {wins.length}/{games.length}</span>
+      <span>⭐ {wins.length}/{games.length+rescue.length*3}</span>
       <select aria-label={t("Age~Edad")} value={age} onChange={e=>level(+e.target.value)}>
         {[t("5–7 · Play~5–7 · Juega"),t("8–10 · Explore~8–10 · Explora"),t("11+ · Design~11+ · Diseña")].map((label,i)=>
           <option key={i} value={i}>{label}</option>)}
       </select>
     </div>
-    <div className="kit-row">
-      <button aria-label={t("Previous~Anterior")} onClick={()=>pick((index+games.length-1)%games.length)}>←</button>
-      <select aria-label={t("Experiment~Experimento")} value={index} onChange={e=>pick(+e.target.value)}>
-        {games.map(([key,label],i)=><option key={key} value={i}>{wins.includes(key)?"★ ":""}{t(label)}</option>)}
-      </select>
-      <button aria-label={t("Next~Siguiente")} onClick={()=>pick((index+1)%games.length)}>→</button>
+    <div ref={rail} className="rk-picker" role="group" aria-label={t("Experiment~Experimento")}>
+      {choices.map(([icon,name],n)=>{
+        const solved=n<rescue.length?[0,1,2].every(r=>wins.includes(n+"-"+r)):wins.includes(games[n-rescue.length][0]);
+        return <button key={n} aria-pressed={n===index} onClick={()=>choose(n)}>
+          <span aria-hidden="true">{icon}</span>{solved?"★ ":""}{name}
+        </button>
+      })}
     </div>
-    {age===2 ? <button className="kit-go" onClick={()=>open(id)}>{t(title)} · {t("Open full workbench~Abrir taller completo")} →</button> :
-      <Trial key={id+age+String(es)} es={es} game={games[index]} explore={age===1}
-        win={()=>{if(!wins.includes(id)) mark([...wins,id])}} next={()=>pick((index+1)%games.length)}/>}
+    {index<rescue.length ?
+      <Rescue key={index+"-"+age+"-"+round} kind={index} age={age} es={es} round={round} change={change}
+        next={next} won={wins} earn={award}/> :
+      age===2 ? <button className="kit-go" onClick={()=>open(id)}>{t(title)} · {t("Open full workbench~Abrir taller completo")} →</button> :
+      <Trial key={id+age+String(es)} es={es} game={games[index-rescue.length]} explore={age===1}
+        win={()=>award(id)} next={next}/>}
+    {wins.length===19&&<p>🏆 {t("All 19 stars! Can you teach someone your favorite trick?~¡Las 19 estrellas! ¿Puedes enseñarle a alguien tu truco favorito?")}</p>}
   </div>;
 }
 
@@ -95,7 +132,7 @@ function Trial({game,es,explore,win,next}:{game:Game;es:boolean;explore:boolean;
   const reader = useReader(es);
   const [id,,goal,first,x,y,why,home] = game;
   const s = models.find(m=>m.id===id)!;
-  const [i,setI] = useState(0), [j,setJ] = useState(1);
+  const [i,setI] = useState(id==="gear"?1:0), [j,setJ] = useState(1);
   const [run,start] = useState<number|null>(null);
   const [last,remember] = useState("");
   const [previous,compare] = useState("");
@@ -153,7 +190,7 @@ function Trial({game,es,explore,win,next}:{game:Game;es:boolean;explore:boolean;
   }
   const message = run===1?result+" "+t(why):t(goal);
   return <>
-    <div className="kit-row"><b>{t(goal)}</b><Listen es={es} reader={reader} lines={[message,t(x[0]),...t(x[2]).split("|"),...(explore?[t(y[0]),...t(y[2]).split("|")]:[])]}/></div>
+    <div className="kit-row"><b>{t(goal)}</b>{reader.canSpeak&&<Listen es={es} reader={reader} lines={[message,t(x[0]),...t(x[2]).split("|"),...(explore?[t(y[0]),...t(y[2]).split("|")]:[])]}/>}</div>
     <div className="kit-body">
       <div className="kit-stage">
         <Scene s={s} a={a} b={b} trial={run??0}/>
