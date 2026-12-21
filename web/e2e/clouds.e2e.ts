@@ -1,6 +1,26 @@
+import {readFileSync} from "node:fs";
+import {createHash} from "node:crypto";
+import type {Locator} from "@playwright/test";
+import cueIndex from "../src/labs/lunaLab.json";
 import {expect, test} from "@playwright/test";
 import {clouds, layers} from "../src/labs/skyGuide";
 
+// A new blob URL is allocated for every card. Match the actual bytes against
+// the selected language's slice so stale or swapped recordings cannot pass.
+async function checkCloudAudio(player:Locator,id:string,language:number){
+  const [pack,start,length]=(cueIndex as Record<string,number[]>)[id+"-"+language];
+  const bytes=readFileSync("src/labs/lunaLab"+pack+".bin").subarray(start,start+length);
+  expect(bytes.length).toBe(length);
+  const expected=createHash("sha256").update(bytes).digest("hex");
+  await expect(player).toHaveAttribute("lang",language?"es-MX":"en-US");
+  await expect(player).toHaveAttribute("src",/^blob:/);
+  const digest=await player.evaluate(async (audio:HTMLAudioElement)=>{
+    const response=await fetch(audio.src);
+    const hash=await crypto.subtle.digest("SHA-256",await response.arrayBuffer());
+    return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,"0")).join("");
+  });
+  expect(digest).toBe(expected);
+}
 test.use({serviceWorkers:"block"});
 test.afterEach(async({page})=>{
   expect((await page.pageErrors()).map(error=>error.message)).toEqual([]);
@@ -17,12 +37,12 @@ test("Science opens the bilingual sky guide, experiments and printable lessons",
     await expect(lab.locator(".sky-browse h3")).toContainText(cloud.name[l]);
     await expect(lab.locator(".sky-notes")).toContainText(cloud.clue[l]);
     const player=lab.locator(".sky-notes audio");
-    await expect(player).toHaveAttribute("src","/narration/v2/"+cloud.id+"-"+l+".mp3");
+    await checkCloudAudio(player,cloud.id,l);
     await expect(player).toHaveAttribute("preload","none");
     await expect(player).toHaveJSProperty("paused",true);
   }
   await page.locator(".world-lang").click();
-  await expect(lab.locator(".sky-notes audio")).toHaveAttribute("src","/narration/v2/"+clouds[9].id+"-"+(1-l)+".mp3");
+  await checkCloudAudio(lab.locator(".sky-notes audio"),clouds[9].id,1-l);
   await expect(cards.last()).toHaveAttribute("aria-pressed","true");
   await expect(lab.locator(".sky-browse h3")).toContainText(clouds[9].name[1-l]);
   await page.locator(".world-lang").click();

@@ -32,6 +32,17 @@ test('discovery facts, source cards, quizzes and local-only voice controls',asyn
  await page.locator('#nico-question').fill('4');await page.locator('.nico-question-form button').click();await expect(page.locator('.nico-chat-answer').last()).toContainText(es?'¿Es tu respuesta a un reto?':'Is that your answer to a challenge?');
  await page.getByTestId('nico-quiz').click();await page.locator('.discovery-quiz>div button').first().click();await expect(page.locator('.discovery-quiz')).toContainText(es?'¡Exacto!':'You got it!');
  await page.getByTestId('nico-quiz').click();await page.locator('#nico-question').fill('3');await page.locator('.nico-question-form button').click();await expect(page.locator('.discovery-quiz')).toContainText(es?'¡Exacto!':'You got it!');
+ // Check the default narrator, then explicitly exercise the installed voice transport.
+ const panel=page.locator('.nico-narration');
+ await panel.locator('summary').click();
+ const narrator=panel.locator('select').first();
+ const installed=es?'local-es':'local-en';
+ const supported=await page.evaluate(()=>typeof Worker!=='undefined' && typeof AudioContext!=='undefined' && typeof WebAssembly!=='undefined');
+ await expect(narrator).toHaveValue(supported?'luna':installed);
+ await expect(narrator.locator('option').filter({hasText:'Remote Premium'})).toHaveCount(0);
+ await narrator.selectOption(installed);
+ await expect(narrator).toHaveValue(installed);
+ await panel.locator('summary').click();
  await page.getByRole('button',{name:es?'Leer respuesta':'Read answer',exact:true}).click();await expect(page.locator('.nico-narration')).toHaveAttribute('data-narration-status','speaking');
  expect(await page.evaluate(()=> (window as unknown as {__speech:{calls:{voice:string}[]}}).__speech.calls.at(-1)?.voice)).toBe(es?'local-es':'local-en');
  await page.getByRole('button',{name:es?'Pausar voz':'Pause voice',exact:true}).click();await expect(page.locator('.nico-narration')).toHaveAttribute('data-narration-status','paused');await page.getByRole('button',{name:es?'Detener voz':'Stop voice',exact:true}).click();

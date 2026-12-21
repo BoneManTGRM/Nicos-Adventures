@@ -6,6 +6,17 @@ const key='nicos-world-local-save-v4';
 const es=(info:TestInfo)=>info.project.metadata.language==='es-MX';
 const profile=(page:Page):Promise<LocalProfile>=>page.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k)!);return s.profiles.find((p:{id:string})=>p.id===s.activeProfileId);},key);
 async function boot(page:Page,info:TestInfo){await page.goto('/');await expect(page.getByTestId('continue-world')).toBeVisible();if(es(info))await page.getByRole('button',{name:'Cambiar a español de México'}).click();}
+async function checkDirectory(page:Page,info:TestInfo){
+ // Production includes the released Learning Lab. The default local build omits it.
+ const released=!!process.env.NICO_PRODUCTION_URL || process.env.VITE_LEARNING_LAB_RELEASE==='true';
+ const destinations=page.locator('.fw-destination-grid>.fw-destination');
+ await expect(destinations).toHaveCount(released?18:17);
+ const lab=es(info)?'Laboratorio de Aprendizaje de Nico':'Nico’s Learning Lab';
+ await expect(destinations.filter({has:page.getByText(lab,{exact:true})})).toHaveCount(released?1:0);
+ const labels=await destinations.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-label')));
+ expect(labels.every(Boolean)).toBe(true);
+ expect(new Set(labels).size).toBe(labels.length);
+}
 async function menu(page:Page,kind:'create'|'more'){
  const visible=page.locator(`.world-travel [data-journey-nav="${kind}"]`);
  await (await visible.count()?visible:page.locator(`.fw-bottom-nav [data-journey-nav="${kind}"]`)).click();
@@ -32,7 +43,7 @@ test('first screen has three clear choices, labeled navigation and direct missio
  }
  await layout(page);await info.attach('simplified-first-screen',{body:await page.screenshot(),contentType:'image/png'});
  await page.getByTestId('world-explore').click();await expect(page.locator('#world-atlas-title')).toBeFocused();
- await expect(page.locator('.fw-destination-grid>.fw-destination')).toHaveCount(17);
+ await checkDirectory(page,info);
  await page.locator('.fw-brand').click();await page.getByTestId('continue-world').click();
  await expect(page.locator('.fw-app')).toHaveAttribute('data-active-section','robo-lab');
  expect((await profile(page)).adventures.starBridge.step).toBe('map_revealed');
@@ -86,7 +97,7 @@ test('home empty states reach the right workshops and every destination remains 
  await boot(page,info);await goHome(page);await expect(page.getByText(/Build a two-robot team|Forma un equipo de dos robots/)).toHaveCount(0);
  await page.getByTestId('home-create-pet').click();await expect(page.locator('.fw-app')).toHaveAttribute('data-active-section','pet-workshop');
  await goHome(page);await page.getByTestId('home-create-art').click();await expect(page.locator('.fw-app')).toHaveAttribute('data-active-section','art-studio');
- await page.locator('.fw-brand').click();await expect(page.locator('.fw-destination-grid>.fw-destination')).toHaveCount(17);
+ await page.locator('.fw-brand').click();await checkDirectory(page,info);
  await expect(page.locator('.fw-destination-grid>.is-locked')).toHaveCount(1);
 });
 

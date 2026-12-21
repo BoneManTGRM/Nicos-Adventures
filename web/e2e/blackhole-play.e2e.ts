@@ -19,7 +19,12 @@ test("Measure a horizon, launch stars and light, tilt the gas disk and compare t
     await expect(scene).toHaveAttribute("data-bh-scene", view);
     await expect(page.locator("[data-pick-lesson]")).toHaveValue(String(number));
     expect(new URL(page.url()).searchParams.get("lesson") ?? "1").toBe(String(number));
-    await expect(audio).toHaveAttribute("src", new RegExp("nl-voice-bh-" + number + "-" + (es ? "es" : "en") + ".*\\.mp3"));
+    const clip=2*(number-1)+Number(es);
+    await expect(audio).toHaveAttribute("src",new RegExp("/nl-voice-milo-"+clip+"-[^/]+[.]mp3$"));
+    await audio.evaluate((el:HTMLAudioElement)=>{el.preload="metadata";el.load()});
+    await expect.poll(()=>audio.evaluate((el:HTMLAudioElement)=>{
+      return !el.error && Number.isFinite(el.duration) && el.duration>0;
+    })).toBe(true);
     await expect(finding).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   }

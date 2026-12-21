@@ -95,9 +95,15 @@ async function assertPageChrome(page: Page, title: string, label: string, expect
   await expect(heading).toHaveText(title);
   if (expectFocus) await expect(heading).toBeFocused();
   else await expect(heading).toBeVisible();
+  // Becca's accessible page heading is clipped. Her visible heading is in the illustrated hero.
+  const hero = page.locator('.fw-app[data-active-section="becca-corner"] .becca-hero__copy h2');
+  if (await page.locator('.fw-app[data-active-section="becca-corner"]').count()) {
+    await expect(hero).toBeVisible();
+    await expect(hero).toHaveText(title);
+  }
   const metrics = await page.evaluate(() => {
     const topbar = document.querySelector<HTMLElement>(".fw-topbar")?.getBoundingClientRect();
-    const pageTitle = document.querySelector<HTMLElement>("#page-title")?.getBoundingClientRect();
+    const pageTitle = (document.querySelector<HTMLElement>(".becca-hero__copy h2") ?? document.querySelector<HTMLElement>("#page-title"))?.getBoundingClientRect();
     const bottomNavigation = document.querySelector<HTMLElement>(".fw-bottom-nav")?.getBoundingClientRect();
     return {
       bodyWidth: document.body.scrollWidth,
@@ -287,7 +293,7 @@ test("all destinations keep their main local interactions working", async ({ pag
   await expect(unicornStage).toHaveAttribute("data-host", "lua");
   await expect(unicornStage.locator(".unicorn-lab__guide")).toHaveAttribute("alt", /Lua/);
   await expect(unicornStage.locator(".unicorn-nameplate")).toContainText("Lua");
-  const turnButton = page.getByRole("button", { name: language === "es-MX" ? /Voltear/ : /Turn/ });
+  const turnButton = page.locator(".unicorn-lab__controls").getByRole("button", { name: language === "es-MX" ? /Voltear/ : /Turn/ });
   await turnButton.click();
   await expect(unicornStage).toHaveAttribute("data-unicorn-pose", "turn");
   await expect(page.locator(".becca-unicorn")).not.toHaveAttribute("src", initialPoseSource ?? "");

@@ -1,6 +1,9 @@
 import {expect,test} from '@playwright/test';
 const key='nicos-world-local-save-v4';
 test('minimal real-route smash → ramps → warning → visible safe response → one bank → reload',async({page},info)=>{
+ // The simulated drive still runs in 75 ms steps. WebKit needs more wall time
+ // for the canvas frames and screenshots on both mobile profiles.
+ if(info.project.name.startsWith('webkit-')) test.setTimeout(210_000);
  await page.addInitScript(()=>{const original=crypto.getRandomValues.bind(crypto);Object.defineProperty(crypto,'getRandomValues',{value:<T extends ArrayBufferView<ArrayBuffer>>(array:T):T=>{if(array instanceof Uint32Array&&array.length===1){array[0]=17;return array;}return original(array);}});});
  await page.clock.install();await page.goto('/');await expect(page.getByTestId('continue-world')).toBeVisible();
  await page.evaluate(({key,language})=>{const s=JSON.parse(localStorage.getItem(key)!);const p=s.profiles.find((p:{id:string})=>p.id===s.activeProfileId);p.language=language;p.selectedSection='game-arcade';p.nico.speechEnabled=false;localStorage.setItem(key,JSON.stringify(s));},{key,language:info.project.metadata.language});
@@ -16,12 +19,20 @@ test('minimal real-route smash → ramps → warning → visible safe response �
  let smashed=false,landed=false,warned=false;
  for(let i=0;i<330;i++){
   await page.clock.runFor(75);
-  const d=Number((await page.getByTestId('garage-distance').innerText()).replace(/[^0-9]/g,''));
+  const state=await page.evaluate((sample)=>{
+   const drive=document.querySelector('.cg-drive')!;
+   const distance=document.querySelector<HTMLElement>('[data-testid="garage-distance"]')!;
+   const save=sample?JSON.parse(localStorage.getItem('nicos-world-local-save-v4')!):null;
+   const resume=save?.profiles.find((p:{id:string})=>p.id===save.activeProfileId).creativeGames.garage.resume;
+   return {distance:Number(distance.innerText.replace(/[^0-9]/g,'')),phase:drive.getAttribute('data-sky-phase'),
+    crashed:!!document.querySelector('.cg-crash-card'),grounded:!!resume&&resume.x>1990&&resume.contacts>0&&Math.abs(resume.a)<.7};
+  },!landed);
+  const d=state.distance;
   if(!smashed&&d>=24){smashed=true;await visual('intro-crate-impact');}
   // The saved state is sampled every 1.5 s; original ramp geometry/criteria stay fixed.
-  if(!landed){const r=await page.evaluate(key=>{const s=JSON.parse(localStorage.getItem(key)!);return s.profiles.find((p:{id:string})=>p.id===s.activeProfileId).creativeGames.garage.resume;},key);if(r&&r.x>1990&&r.contacts>0&&Math.abs(r.a)<.7){landed=true;await visual('ramp-two-grounded');}}
-  if(await page.locator('.cg-drive').getAttribute('data-sky-phase')==='warning'){warned=true;expect(d).toBeGreaterThanOrEqual(300);expect(Number(await page.locator('.cg-drive').getAttribute('data-active-seconds'))).toBeGreaterThanOrEqual(20);await visual('committed-sky-warning');break;}
-  await expect(page.locator('.cg-crash-card')).toHaveCount(0);
+  if(!landed&&state.grounded){landed=true;await visual('ramp-two-grounded');}
+  if(state.phase==='warning'){warned=true;expect(d).toBeGreaterThanOrEqual(300);expect(Number(await page.locator('.cg-drive').getAttribute('data-active-seconds'))).toBeGreaterThanOrEqual(20);await visual('committed-sky-warning');break;}
+  expect(state.crashed).toBe(false);
  }
  await page.mouse.up();expect(smashed).toBe(true);expect(landed).toBe(true);expect(warned).toBe(true);
  const action=(await page.locator('.cg-drive').getAttribute('data-sky-safe'))==='gas'?'ArrowRight':'ArrowLeft';await page.keyboard.down(action);const warning=Number(await page.locator('.cg-drive').getAttribute('data-sky-duration'));expect(warning).toBeGreaterThanOrEqual(1.5);await page.clock.runFor(Math.ceil(warning*1000)+1600);await page.keyboard.up(action);
