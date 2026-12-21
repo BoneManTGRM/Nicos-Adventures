@@ -23,3 +23,6 @@
 @keyframes eq-wiggle{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 @keyframes eq-float{50%{transform:translateY(5px)}}
 @container(min-width:680px){.eq-map{grid-template-columns:repeat(6,minmax(0,1fr))}.eq{grid-template-columns:1fr 1fr;align-items:start}.eq select,.eq>button{grid-column:1/-1}.eq-map{grid-column:1/-1;grid-row:2}.eq .ep-card{grid-row:3;grid-column:2}.eq-view{grid-row:3;grid-column:1}}
+/* Keep Nico's face clear on narrow screens. */
+.eq-view{flex-direction:column;align-items:flex-end;justify-content:space-between;box-sizing:border-box;padding:7px 7px 23px}
+.eq-view strong,.eq-view b{font-size:clamp(.75rem,3.8cqw,1rem);padding:4px 8px;max-width:58%;line-height:1.2}

@@ -14,15 +14,15 @@ const islands=[
 ];
 const spots:[string,number,number,string][] []=[
  [["turtle",74,62,"I have a green shell."],["bucket",14,73,"I am red. Fill me with sand."],["starfish",84,87,"I have five arms."],["boat",85,26,"I have a white sail."]],
- [["bird",23,16,"Look for blue and yellow feathers."],["bananas",87,76,"We are yellow fruit."],["treehouse",69,20,"Look for a wooden roof."],["bridge",55,51,"Walk on me to cross."]],
- [["penguin",83,52,"I have black and white feathers."],["lantern",63,66,"I shine in the dark."],["igloo",16,31,"I am a house made of snow."],["sled",36,84,"I slide across snow."]],
- [["robot",84,54,"I have bright blue eyes."],["rocket",12,27,"I have a pointed red nose."],["planet",78,13,"I have rings."],["helmet",46,29,"I keep Milo’s head safe."]]
+ [["bird",23,16,"Look for blue and yellow feathers."],["bananas",87,76,"We are yellow fruit."],["treehouse",69,20,"Look for a wooden roof."],["bridge",55,65,"Walk on me to cross."]],
+ [["penguin",83,52,"I have black and white feathers."],["lantern",63,66,"I shine in the dark."],["igloo",16,31,"I am a house made of snow."],["sled",36,85,"I slide across snow."]],
+ [["robot",84,54,"I have bright blue eyes."],["rocket",12,27,"I have a pointed red nose."],["planet",78,13,"I have rings."],["helmet",44,21,"I keep Nico’s head safe."]]
 ];
 function scene(w:number){
  return {backgroundImage:"url("+art+")",backgroundPosition:(w%2)*100+"% "+Math.floor(w/2)*100+"%"};
 }
 export function MiloBanner({t,open}:{t:T;open:()=>void}){
- return <button className="mc-intro" onClick={open}><span style={scene(0)}/><b>{t("Milo’s Rescue Club","Club de rescate de Milo")}<small>{t("Play a mission →","Juega una misión →")}</small></b></button>
+ return <button className="mc-intro" onClick={open}><span style={scene(0)}/><b>{t("Nico’s Rescue Club","Club de rescate de Nico")}<small>{t("Play a mission →","Juega una misión →")}</small></b></button>
 }
 type RecordCard={step:number;wins:number;retry:number[]};
 type Log=Record<number,RecordCard>;
@@ -62,7 +62,7 @@ export default function MiloClub({level,pick,storage,t,leave}:ClubProps){
  <span style={scene(i)}>{row[i].wins>0&&<b>★</b>}</span>{t(en,es)}
  <small>{row[i].step?t("Resume","Continuar")+" "+(row[i].step+1)+"/6":row[i].wins?icon+" "+t("Play again","Otra vez"):t("Start →","Empezar →")}</small>
  </button>)}</div>
- {row.some(v=>v.retry.length>0)&&<div className="mc-coach"><strong>{t("One more try with Milo","Otro intento con Milo")}</strong>{row.map((v,i)=>v.retry.length?<button key={i} onClick={()=>go(i,v.retry[0])}>{islands[i][2]} {t("Practise","Practicar")} · {v.retry.length}</button>:null)}</div>}
+ {row.some(v=>v.retry.length>0)&&<div className="mc-coach"><strong>{t("One more try with Nico","Otro intento con Nico")}</strong>{row.map((v,i)=>v.retry.length?<button key={i} onClick={()=>go(i,v.retry[0])}>{islands[i][2]} {t("Practise","Practicar")} · {v.retry.length}</button>:null)}</div>}
  <small>{t("My badges","Mis insignias")} · {Object.values(log).filter(c=>c.wins).length}/44</small>
  </>:<Round key={id+"."+review+"."+card.step+"."+card.wins} {...{id,w,t,card,save,go,review,returnToTop}}/>}
  </div>
@@ -126,7 +126,7 @@ function Round({id,w,t,card,save,go,review,returnToTop}:RoundProps){
  {step===5&&<><b>{t("Your turn on the radio!","¡Tu turno en la radio!")}</b><p lang="en">{say}</p>
  <small>{t("Say it to a friend or a toy. No microphone needed.","Díselo a un amigo o a un juguete. No necesitas micrófono.")}</small>
  <button onClick={finish} className="ep-next">{t("I said it!","¡Lo dije!")}</button>
- <button onClick={()=>tryAgain(speech)}>{t("Let me hear Milo first","Primero quiero escuchar a Milo")}</button>{miss&&<Voice text={speech} t={t}/>}</>}
+ <button onClick={()=>tryAgain(speech)}>{t("Let me hear Nico first","Primero quiero escuchar a Nico")}</button>{miss&&<Voice text={speech} t={t}/>}</>}
  {step<5&&<button className="mc-hint" onClick={()=>{hint(true);if(!card.retry.includes(step))save({...card,retry:[...card.retry,step]})}}>{t("Give me a clue","Dame una pista")}</button>}
  {(miss||help)&&<small className="mc-coach" role="status" lang="en">{miss||(step===4?missing.slice(0,1)+" • ".repeat(missing.length-1):step===2?sign+" → "+answer[0]:model)}</small>}
  </>}
