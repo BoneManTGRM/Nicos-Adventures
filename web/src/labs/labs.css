@@ -117,3 +117,21 @@
  .nl-expedition b {align-self:flex-end;font-size:16px}
 }
 @media print {.nl-action,.nl-buddy{display:none}}
+
+/* Leave room for the subject controls and the first game on short phones. */
+@media (max-width: 670px) and (max-height: 800px) {
+  .fw-app:not([data-play-layout=true]) .fw-page-header[data-section-id=nico-labs].atlas-arrival:has(+ .nl-directory) {
+    min-height: 76px; padding: 8px 4%; margin: 8px 0;
+  }
+  .fw-page-header[data-section-id=nico-labs]:has(+ .nl-directory) p { display:none }
+  .nl-directory .nl-school-nav { margin-bottom: 0; padding-block: 3px }
+  .nl-directory button.nl-expedition {
+    min-height: 88px; margin: 7px auto; padding: 8px 12px;
+    background-position: 0 0, right center; background-size: cover, auto 116%;
+    background-image: linear-gradient(90deg,#092a49 36%,#092a49eb 55%,transparent 78%),url(../assets/atlas/nl-flight.webp);
+    font-size: 17px;
+  }
+  .nl-expedition span { max-width: 66% }
+  .nl-expedition small { font-size: 12px; margin-top: 3px }
+  .nl-directory .nl-subjects button { min-height:44px }
+}

@@ -27,11 +27,12 @@ export default function Treasure({t,storage,leave}:Props){
  const name=(w:number)=>t(places[w][0],places[w][1]);
  function start(w:number,m:number){
   const r=book.run?.world===w&&book.run.mode===m?book.run:begin(w,m);
-  save({...book,run:r});choose(m);show("play");top();
+  keep(null);save({...book,run:r});choose(m);show("play");top();
  }
  function map(){show("map");inspect(-1);top()}
  function album(){show("album");inspect(-1);top()}
- const r=book.run;
+ // Keep the solved picture visible while the saved book already points to the next clue.
+ const r=screen==="play"&&last?last:book.run;
  const item=word>=0?scenes[Math.floor(word/4)][word%4]:null;
  return <section className="th" ref={root}>
  <div className="th-tools"><button onClick={screen==="map"?leave:map}>‹ {screen==="map"?t("Course","Curso"):t("Map","Mapa")}</button>
@@ -47,9 +48,9 @@ export default function Treasure({t,storage,leave}:Props){
  <div className="th-grid">{places.map((_,i)=><button key={i} onClick={()=>start(i,mode)}><span style={picture(i)}>{book.stars.includes(i*3+mode)&&<b>★</b>}</span>{name(i)}</button>)}</div>
  </>}
  {screen==="play"&&r&&<HuntTurn key={r.world+"-"+r.mode+"-"+r.turn} {...{r,t}} title={name(r.world)}
- assist={()=>save({...book,run:{...r,helped:true}})} next={()=>{
-  const b=collect(book,r);save(b);
-  if(!b.run){keep(r);show("award")}top()
+ assist={()=>save({...book,run:{...r,helped:true}})} found={()=>{keep(r);save(collect(book,r))}} next={()=>{
+  if(book.run)keep(null);else show("award");
+  top()
  }}/>}
  {screen==="album"&&<>
  <h3>{t("My picture dictionary","Mi diccionario ilustrado")}</h3>
@@ -72,14 +73,14 @@ export default function Treasure({t,storage,leave}:Props){
  <button onClick={map}>{t("Finish for now","Terminar por ahora")}</button></div>}
  </section>
 }
-function HuntTurn({r,t,title,next,assist}:{r:Run;t:T;title:string;next:()=>void;assist:()=>void}){
+function HuntTurn({r,t,title,next,assist,found}:{r:Run;t:T;title:string;next:()=>void;assist:()=>void;found:()=>void}){
  const {first,other,row,prompt}=challenge(r);
  const [one,hit]=useState(false),[won,win]=useState(false),[peek,reveal]=useState(false),[hint,light]=useState(false),[miss,wrong]=useState(-1);
  const target=one?other:first;
  function tap(i:number){
   if(i!==target){wrong(i);assist();return}
   wrong(-1);light(false);
-  if(r.mode===2&&!one)hit(true);else win(true)
+  if(r.mode===2&&!one)hit(true);else {win(true);found()}
  }
  return <article className="th-turn">
  <div className="th-tools"><b>{title}</b><span>{r.turn>=4?t("Try again","Repaso"):t("Clue","Pista")} {r.turn+1}/{r.order.length}</span></div>
@@ -92,7 +93,7 @@ function HuntTurn({r,t,title,next,assist}:{r:Run;t:T;title:string;next:()=>void;
  <div className="th-actions">
  {won?<><strong lang="en">{row[first].name}{r.mode===2?" → "+row[other].name:""}</strong>
  <span lang="es-MX">{row[first].mx}{r.mode===2?" → "+row[other].mx:""}</span>
- <button className="ep-next" onClick={next}>{r.turn===r.order.length-1&&(!r.helped||r.turn>=4)?t("Collect star ★","Guardar estrella ★"):t("Next clue →","Siguiente pista →")}</button>
+ <button className="ep-next" onClick={next}>{r.turn===r.order.length-1&&(!r.helped||r.turn>=4)?t("See my star ★","Ver mi estrella ★"):t("Next clue →","Siguiente pista →")}</button>
  <div lang="en">{prompt}</div><Voice text={prompt} t={t}/></>:<>
  <strong aria-live="polite">{one?t("Good! Now the second one.","¡Bien! Ahora el segundo."):r.mode===2?t("Listen. Tap two in order.","Escucha. Toca dos en orden."):t("Listen. Tap the right spot.","Escucha. Toca el lugar correcto.")}</strong>
  <Voice text={prompt} t={t}/>
