@@ -236,7 +236,7 @@ test("all destinations keep their main local interactions working", async ({ pag
   const text = copy[language];
   const runtimeErrors: string[] = [];
   const externalRequests: string[] = [];
-  const robotName = "Nico's BoltBot";
+  const robotName = language === "es-MX" ? "BoltBot de Nico" : "Nico's BoltBot";
   const monsterName = `Nova ${language === "es-MX" ? "MX" : "EN"}`;
   const petName = `Sparky ${language === "es-MX" ? "MX" : "EN"}`;
   const artworkTitle = language === "es-MX" ? "Póster del sitio" : "Site Adventure Poster";
