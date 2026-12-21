@@ -175,8 +175,10 @@ test("An independent answer powers the comet and the speed setting survives a re
   await expect(page.locator('[data-power="heart"]')).toHaveCount(0);
   await page.locator("#close").click();
   await page.locator("#fire").click();
-  await page.clock.runFor(3500);
+  // Bricks consume charges as soon as the ball reaches them.
   await expect(page.locator("#rally")).toContainText("×3");
+  // Include the 950 ms launch delay before measuring three seconds of play.
+  await page.clock.runFor(4200);
   await expect(page.locator("#playtime")).toBeVisible();
   await expect(page.locator("#clock")).toHaveText(/1:2[0-7]/);
   await expect(page.locator("#lives svg:not(.dim)")).toHaveCount(3);
