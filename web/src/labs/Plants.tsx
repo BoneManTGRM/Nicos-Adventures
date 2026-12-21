@@ -1,6 +1,5 @@
 import { useState } from "react";
-import "./nature.css";
-import garden from "./garden-bed.webp";
+import { GardenBed } from "./NatureArt";
 import specimens from "./bean-parts.webp";
 import "./plants.css";
 
@@ -49,7 +48,7 @@ function BeanScene({stage,sun,soil}: {stage:number; sun:boolean; soil:string}) {
       </linearGradient>
       <linearGradient id="bean-wet" x2="0" y2="1"><stop stopColor="#9df4ff"/><stop offset="1" stopColor="#144276" stopOpacity=".4"/></linearGradient>
     </defs>
-    <image href={garden} y="-1" width="640" height="535" preserveAspectRatio="none"/>
+    <GardenBed/>
     {!sun&&<g>
       <rect width="640" height="504" fill="#071737" opacity=".85"/>
       <path fill="#fff5c5" d="M98 35A45 45 0 1 0 130 111Q61 112 98 35"/>

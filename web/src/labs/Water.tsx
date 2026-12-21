@@ -1,7 +1,6 @@
 import { useState } from "react";
-import "./nature.css";
+import { GardenBed } from "./NatureArt";
 import lake from "./lake-slope.webp";
-import earth from "./garden-bed.webp";
 import "./water.css";
 
 // Processes follow https://water.usgs.gov/edu/watercycle-kids-beg.html
@@ -28,10 +27,11 @@ function Landscape({ high, grass }: { high:boolean; grass:boolean }) {
       <radialGradient id="nlw-light"><stop stopColor="#fff9bf" stopOpacity=".72"/><stop offset="1" stopColor="#fffcb6" stopOpacity="0"/></radialGradient>
       <linearGradient id="nlw-road" x2="0" y2="1"><stop stopColor="#8995a5"/><stop offset="1" stopColor="#273549"/></linearGradient>
     </defs>
+    <rect width="640" height="432" fill="#386792"/>
     <image href={lake} width="640" height="432" preserveAspectRatio="none"/>
     {high?<circle cx="99" cy="109" r="95" fill="url(#nlw-light)"/>:<rect width="640" height="432" fill="#072651" opacity=".38"/>}
     <g clipPath="url(#nlw-bank)">
-      <image href={earth} x="310" y="-34" width="340" height="475" preserveAspectRatio="none"/>
+      <GardenBed bank/>
       <rect x="310" y="271" width="330" height="161" fill="#301708" opacity=".36"/>
     </g>
     <path d="M314 328Q430 332 640 281" fill="none" stroke={grass?"#517520":"#212633"} strokeWidth="6"/>
