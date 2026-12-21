@@ -1,14 +1,14 @@
 import {readFileSync} from "node:fs";
 import {createHash} from "node:crypto";
 import type {Locator} from "@playwright/test";
-import cueIndex from "../src/labs/lunaLab.json";
 import {expect, test} from "@playwright/test";
 import {clouds, layers} from "../src/labs/skyGuide";
 
 // A new blob URL is allocated for every card. Match the actual bytes against
 // the selected language's slice so stale or swapped recordings cannot pass.
 async function checkCloudAudio(player:Locator,id:string,language:number){
-  const [pack,start,length]=(cueIndex as Record<string,number[]>)[id+"-"+language];
+  const cueIndex:Record<string,number[]>=JSON.parse(readFileSync("src/labs/lunaLab.json","utf8"));
+  const [pack,start,length]=cueIndex[id+"-"+language];
   const bytes=readFileSync("src/labs/lunaLab"+pack+".bin").subarray(start,start+length);
   expect(bytes.length).toBe(length);
   const expected=createHash("sha256").update(bytes).digest("hex");
