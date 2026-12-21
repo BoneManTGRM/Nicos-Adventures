@@ -48,8 +48,8 @@ export function FriendsMap({ profile, update, announce, close }: { profile: Loca
     const k = keys.current, touches = [...pointers.current.values()];
     input.current.x = Number(k.has('KeyD') || k.has('ArrowRight')) - Number(k.has('KeyA') || k.has('ArrowLeft')) + touches.reduce((v, p) => v + p.x, 0);
     input.current.y = Number(k.has('KeyS') || k.has('ArrowDown')) - Number(k.has('KeyW') || k.has('ArrowUp')) + touches.reduce((v, p) => v + p.y, 0);
-    control.current.wake();
-  }, []);
+    if (s.status === "playing") control.current.wake();
+  }, [s]);
   useEffect(() => {
     const oldOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden'; document.body.classList.add('friends-map-open');
@@ -91,7 +91,8 @@ export function FriendsMap({ profile, update, announce, close }: { profile: Loca
         camera.current = cameraFor(s.player, bufferedWidth, bufferedHeight, overviewRef.current);
         drawMap(ctx, assets, s, camera.current);
       }
-      lastFrame = now; frames++;
+      lastFrame = now;
+      frames++;
       if (previousAction && !s.action && s.revision !== previousRevision && s.completed.includes(previousAction)) {
         const stop = STOPS.find(p => p.id === previousAction)!;
         const message = { en: stop.result, 'es-MX': stop.resultado };
@@ -108,7 +109,7 @@ export function FriendsMap({ profile, update, announce, close }: { profile: Loca
       const rect = surface.current.getBoundingClientRect();
       const ratio = Math.min(1, 1024 / Math.max(1, rect.width), 640 / Math.max(1, rect.height));
       bufferedWidth = Math.max(1, Math.round(rect.width * ratio)); bufferedHeight = Math.max(1, Math.round(rect.height * ratio));
-      wake();
+      if (!frames || (s.status === 'playing' && (element.width !== bufferedWidth || element.height !== bufferedHeight))) wake();
     };
     const observer = new ResizeObserver(resize); observer.observe(surface.current!); resize();
     control.current = { wake, cancel, save };

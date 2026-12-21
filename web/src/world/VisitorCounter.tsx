@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Language } from "../types";
 
 const AUTH_URL = "https://ep-proud-recipe-ars04tvu.neonauth.c-4.us-west-2.aws.neon.tech/neondb/auth";
@@ -46,11 +46,31 @@ async function requestVisitorCount(): Promise<number> {
 export function VisitorCounter({ language }: { language: Language }) {
   const [count, setCount] = useState<number | null>(null);
 
+  const counter = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const isProduction = ["nicos-world.com", "www.nicos-world.com"].includes(window.location.hostname);
     if (!isProduction) return;
-    visitorRequest ??= requestVisitorCount();
-    visitorRequest.then(setCount).catch(() => setCount(null));
+    const node = counter.current;
+    if (!node) return;
+    let active = true;
+    function displayCount() {
+      visitorRequest ??= requestVisitorCount();
+      visitorRequest.then(value => { if (active) setCount(value); }).catch(() => {
+        visitorRequest = null;
+      });
+    }
+    // Keep optional third-party requests out of gameplay and lesson startup.
+    if (!("IntersectionObserver" in window)) {
+      displayCount();
+      return () => { active = false; };
+    }
+    const observer = new IntersectionObserver(entries => {
+      if (!active || !entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      displayCount();
+    });
+    observer.observe(node);
+    return () => { active = false; observer.disconnect(); };
   }, []);
 
   const copy = language === "es-MX"
@@ -58,7 +78,7 @@ export function VisitorCounter({ language }: { language: Language }) {
     : { label: "explorers have visited this world", private: "This browser is counted once. No personal data is stored." };
 
   return (
-    <div className="visitor-counter" aria-label={count === null ? copy.private : `${count.toLocaleString()} ${copy.label}`}>
+    <div ref={counter} className="visitor-counter" aria-label={count === null ? copy.private : `${count.toLocaleString()} ${copy.label}`}>
       <span aria-hidden="true">🚀</span>
       <div hidden={count === null}>
         <strong>{count?.toLocaleString()}</strong>
