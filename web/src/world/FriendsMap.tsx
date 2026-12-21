@@ -104,12 +104,18 @@ export function FriendsMap({ profile, update, announce, close }: { profile: Loca
       Object.assign(element.dataset, { room: inside.room ?? 'island', roomFound: String(inside.found.length), roomPath: String(inside.path.length), frames: String(frames), x: position.x.toFixed(2), y: position.y.toFixed(2), traveled: s.traveled.toFixed(2), path: String(s.path.length), averageFrameMs: (totalWork / frames).toFixed(3), worstFrameMs: worstWork.toFixed(3), renderer: 'canvas2d', frameCap: '30', companions: '4' });
       if (s.status === 'playing' && (inside.room ? roomBusy(inside, input.current) : busy(s, input.current))) wake();
     };
+    let viewportWidth = window.innerWidth, viewportHeight = window.innerHeight;
     const resize = () => {
       if (!surface.current) return;
       const rect = surface.current.getBoundingClientRect();
       const ratio = Math.min(1, 1024 / Math.max(1, rect.width), 640 / Math.max(1, rect.height));
       bufferedWidth = Math.max(1, Math.round(rect.width * ratio)); bufferedHeight = Math.max(1, Math.round(rect.height * ratio));
-      if (!frames || (s.status === 'playing' && (element.width !== bufferedWidth || element.height !== bufferedHeight))) wake();
+      // The pause overlay can resize the play surface. Only repaint a paused
+      // scene for an actual window resize, such as rotating a phone.
+      const rotated = viewportWidth !== window.innerWidth || viewportHeight !== window.innerHeight;
+      viewportWidth = window.innerWidth;
+      viewportHeight = window.innerHeight;
+      if (!frames || rotated || (s.status === 'playing' && (element.width !== bufferedWidth || element.height !== bufferedHeight))) wake();
     };
     const observer = new ResizeObserver(resize); observer.observe(surface.current!); resize();
     control.current = { wake, cancel, save };
