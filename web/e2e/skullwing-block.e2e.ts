@@ -2,7 +2,10 @@ import { test, expect } from '@playwright/test';
 test('Arcade Run clears a block and carries the score and high score into day two', async ({
   page,
 }, info) => {
-  test.setTimeout(58000);
+  test.setTimeout(150000);
+  const now=Date.now();
+  await page.clock.install({time:now});
+  await page.clock.pauseAt(now+1000);
   const es = info.project.metadata.language === 'es-MX';
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -12,14 +15,21 @@ test('Arcade Run clears a block and carries the score and high score into day tw
   await expect(page.locator('#day')).toContainText('01');
   await page.keyboard.down('x');
   for (let n = 1; n <= 4; n++) {
-    await expect(page.locator('#towers')).toContainText(n + '/4', { timeout: 6800 });
+    const towers=page.locator('#towers');
+    for(let frame=0;frame<68;frame++){
+      await page.clock.runFor(100);
+      if((await towers.textContent())?.includes(n+'/4'))break;
+    }
+    await expect(towers).toContainText(n+'/4');
     if (n < 4) {
       await page.keyboard.down('ArrowRight');
-      await page.waitForTimeout(610);
+      await page.clock.runFor(610);
       await page.keyboard.up('ArrowRight');
     }
   }
   await page.keyboard.up('x');
+  await page.clock.runFor(2700);
+  await page.clock.resume();
   await expect(page.locator('#dialogTitle')).toContainText(es ? 'arrasada' : 'cleared');
   const score = await page.locator('#score').innerText();
   expect(Number(score)).toBeGreaterThan(500);

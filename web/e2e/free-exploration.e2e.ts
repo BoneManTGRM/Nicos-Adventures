@@ -1,5 +1,9 @@
 import {test,expect} from "@playwright/test";
 
+// These navigation tests intercept the classroom API. The service worker
+// can otherwise take ownership of requests before WebKit's test router.
+test.use({serviceWorkers:"block"});
+
 test("a blank class code opens the library, practice and Labs work both ways", async ({page},info)=>{
   const es=info.project.metadata.language==="es-MX",lang=es?"es-MX":"en";
   const requests:string[]=[];

@@ -155,6 +155,9 @@ test("Practice opens every skill, remembers hints and counts an independent revi
 });
 
 test("An independent answer powers the comet and the speed setting survives a reload", async ({page}, info) => {
+  const now=Date.now();
+  await page.clock.install({time:now});
+  await page.clock.pauseAt(now+1000);
   await page.goto("/games/comet-quest/?lang="+info.project.metadata.language);
   await page.locator("#pals").click();
   await expect(page.locator("#close")).toBeInViewport({ratio:0.99});
@@ -172,6 +175,7 @@ test("An independent answer powers the comet and the speed setting survives a re
   await expect(page.locator('[data-power="heart"]')).toHaveCount(0);
   await page.locator("#close").click();
   await page.locator("#fire").click();
+  await page.clock.runFor(3500);
   await expect(page.locator("#rally")).toContainText("×3");
   await expect(page.locator("#playtime")).toBeVisible();
   await expect(page.locator("#clock")).toHaveText(/1:2[0-7]/);
