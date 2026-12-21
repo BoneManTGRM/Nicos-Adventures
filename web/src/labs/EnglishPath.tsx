@@ -1,8 +1,9 @@
+import EnglishQuest from "./EnglishQuest";
 import {useEffect,useRef,useState} from "react";
 import {useOptionalAppStore} from "../app/AppStoreContext";
 import {acquireNarration} from "../nico/speechCoordinator";
 import {languageEvidence} from "../school/cambridgeLanguage";
-import {levels,stories} from "./englishTrail";
+import {levels,stories,levelOrder} from "./englishTrail";
 import scenes from "./englishScenes.webp";
 import "./englishPath.css";
 
@@ -62,14 +63,14 @@ export default function EnglishPath({es}:{es:boolean}){
 }
 function Path({es,storage}:{es:boolean;storage:string}){
  const t:Translate=(a,b)=>es?b:a;
- const [tab,change]=useState(0),[story,pick]=useState(0),[step,go]=useState(0),[task,choose]=useState(0);
+ const [tab,change]=useState(4),[story,pick]=useState(0),[step,go]=useState(0),[task,choose]=useState(0);
  const [marks,update]=useState(()=>readMarks(storage));
  const box=useRef<HTMLElement>(null);
  const skills=[t("Listen","Escucha"),t("Read","Lee"),t("Grammar","Gramática"),t("Write","Escribe"),t("Speak","Habla")];
  const level=Math.floor(story/4),item=stories[story],p=primary[task];
  const key=tab===1?"p"+task:String(story*5+step);
- function mark(value:"again"|"done"){
-  const next={...marks,[key]:value};update(next);
+ function mark(value:"again"|"done",id=key){
+  const next={...marks,[id]:value};update(next);
   if(storage)try{localStorage.setItem(storage,JSON.stringify(next))}catch{/* Session only. */}
  }
  const ids=stories.flatMap((_,i)=>skills.map((_,j)=>i*5+j));
@@ -81,13 +82,14 @@ function Path({es,storage}:{es:boolean;storage:string}){
  const count=(list:number[])=>list.filter(i=>marks[i]==="done").length;
  return <section ref={box} className="ep-path">
  <header><h3>Cambridge English</h3><small>{t("Independent practice • Start with Starters or choose your level.","Práctica independiente • Empieza con Starters o elige tu nivel.")}</small></header>
- <div className="ep-row">{[t("Level practice","Por nivel"),"Primary",t("Review","Repaso")+" ("+queue.length+")",t("Word lab ↓","Palabras ↓")].map((label,i)=>
+ <div className="ep-row"><button aria-pressed={tab===4} onClick={()=>change(4)}>{t("★ Play","★ Jugar")}</button>{[t("Level practice","Por nivel"),t("Primary","Primaria"),t("Review","Repaso")+" ("+queue.length+")",t("Word lab ↓","Palabras ↓")].map((label,i)=>
  <button key={i} aria-pressed={tab===i} onClick={()=>{
   change(i);if(i===3)box.current?.nextElementSibling?.scrollIntoView({block:"center"});
  }}>{label}</button>)}</div>
+ {tab===4&&<EnglishQuest t={t} Voice={Voice} marks={marks} award={id=>mark("done",id)} lesson={i=>jump(i*20)}/>}
  {tab===0&&<>
  <select aria-label={t("Level","Nivel")} value={level} onChange={e=>jump(+e.target.value*20)}>
- {levels.map((l,i)=><option key={l} value={i}>{l} · {count(ids.slice(i*20,i*20+20))}/20</option>)}</select>
+ {levelOrder.map(i=><option key={i} value={i}>{levels[i]} · {count(ids.slice(i*20,i*20+20))}/20</option>)}</select>
  <div className="ep-titles" lang="en">{stories.slice(level*4,level*4+4).map((s,i)=>
  <button key={i} aria-pressed={i===story%4} onClick={()=>jump(level*20+i*5)}>
  {count(ids.slice(level*20+i*5,level*20+i*5+5))===5?"✓ ":i+1+". "}{s.title}</button>)}</div>
@@ -116,8 +118,8 @@ function Path({es,storage}:{es:boolean;storage:string}){
  <button className="ep-next" onClick={()=>{mark("done");choose((task+1)%primary.length)}}>{t("I tried it • Next","Lo intenté • Siguiente")}</button></div></article></>}
  {tab===2&&<article><div className="ep-card">
  <h3>{t("My practice","Mi práctica")}</h3>
- <p>{t("Questions solved","Preguntas resueltas")} · {count(ids.filter(i=>i%5<3))}/96</p>
- <p>{t("Writing and speaking self-checks","Autoevaluaciones de escritura y habla")} · {count(ids.filter(i=>i%5>=3))}/64</p>
+ <p>{t("Questions solved","Preguntas resueltas")} · {count(ids.filter(i=>i%5<3))}/{stories.length*3}</p>
+ <p>{t("Writing and speaking self-checks","Autoevaluaciones de escritura y habla")} · {count(ids.filter(i=>i%5>=3))}/{stories.length*2}</p>
  <small>{t("Practice only. This is not an exam result.","Solo práctica. No es un resultado de examen.")}</small>
  {queue.length===0&&<p>{t("No retries waiting.","No hay ejercicios pendientes de repaso.")}</p>}
  {queue.map(i=><button key={i} onClick={()=>jump(i)}>{stories[Math.floor(i/5)].title} · {skills[i%5]} ↻</button>)}
