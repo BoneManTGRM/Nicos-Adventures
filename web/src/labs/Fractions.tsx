@@ -1,3 +1,4 @@
+import wholePizza from "./whole-pizza.webp";
 import { useId, useState } from "react";
 import { changeAmount, compare, comparisons, matches, pizza, toggleSlice, type Pizza } from "./schoolMath";
 import "./schoolMath.css";
@@ -29,16 +30,8 @@ function PizzaPlate({ value, side, es, set }: {
       <radialGradient id={id+"crust"}>
         <stop offset=".8" stopColor="#ac4111"/><stop offset=".93" stopColor="#ffbe51"/><stop offset="1" stopColor="#d66b24"/>
       </radialGradient>
-      <radialGradient id={id+"cheese"}>
-        <stop stopColor="#fff4a4"/><stop offset=".84" stopColor="#ffd44b"/><stop offset="1" stopColor="#ff9d16"/>
-      </radialGradient>
-      <g id={id+"top"}>
-        <circle r="11" cy="1" fill="#c53815"/><circle r="10" fill="#ff5937"/>
-        <path d="M-6-3l3-3m7 8-2 2" stroke="#ffb08a" strokeLinecap="round" strokeWidth="3"/>
-        <circle r="2" cx="3" cy="-4" fill="#bb301e"/>
-      </g>
-      <path id={id+"leaf"} d="M0 10Q-16-3 2-11Q13-1 0 10" fill="#36ad56" stroke="#187642" strokeWidth="1.5"/>
-      <clipPath id={id+"slice"}><path d={wedge(82)}/></clipPath>
+      <clipPath id={id+"slice"}><path d={wedge(99)}/></clipPath>
+      <image id={id+"photo"} href={wholePizza} x="-102" y="-102" width="204" height="204"/>
     </defs>
     <circle cy="4" r="115" fill="#0b1539" opacity=".25"/>
     <circle r="114" fill="white" stroke={accent} strokeWidth="4"/>
@@ -46,7 +39,7 @@ function PizzaPlate({ value, side, es, set }: {
     {Array.from({length: pieces}, (_, i) => {
       const on = filled.includes(i);
       const select = () => set?.(toggleSlice(value, i));
-      const toppings = Math.max(1, Math.round(10 / pieces));
+
       return <g key={i} transform={`rotate(${(i+.5)*step})`} data-piece={i}
         role={set ? "button" : undefined} tabIndex={set ? 0 : undefined}
         aria-pressed={set ? on : undefined}
@@ -56,17 +49,11 @@ function PizzaPlate({ value, side, es, set }: {
         })}>
         <path d={wedge(99)} fill={on ? paint("crust") : "#d6e1f4"} stroke={on ? "#853d23" : "#6b80a3"} strokeWidth="2"/>
         {on && <g pointerEvents="none">
-          <path d={wedge(87)} fill="#d74624"/>
-          <path d={wedge(82)} fill={paint("cheese")}/>
           <g clipPath={paint("slice")}>
-            {Array.from({length: toppings}, (_, j) =>
-              <g key={j} transform={`rotate(${((j+.5)/toppings-.5)*step})`}>
-                <use href={"#"+id+"top"} x={i%2 ? 3 : -4} y="-65" />
-                <use href={"#"+id+"leaf"} transform={`translate(${i%2 ? -6 : 6} -43) rotate(${i%2 ? 35 : -35}) scale(.66)`} />
-                {pieces < 9 && <circle cx="-2" cy="-28" r="5" fill="none" stroke="#60403a" strokeWidth="3.5"/>}
-              </g>)}
+            <use href={"#"+id+"photo"} transform={`rotate(${-(i+.5)*step})`}/>
           </g>
-          <path d={wedge(98)} fill="none" stroke="#783f24" strokeWidth="2"/>
+          <path d={wedge(99)} fill="none" stroke="#4c2016" strokeWidth="2.5"/>
+          <path d={wedge(98)} fill="none" stroke="#fff4cb" strokeWidth=".85"/>
         </g>}
         {!on && set && <path d="M-8-59H8M0-67V-51" pointerEvents="none" stroke="#61769b"
           strokeWidth="4" strokeLinecap="round" transform={`rotate(${-(i+.5)*step} 0 -59)`} />}

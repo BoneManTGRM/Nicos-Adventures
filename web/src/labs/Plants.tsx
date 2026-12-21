@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { Cloud, Sun } from "./NatureArt";
+import "./nature.css";
+import garden from "./garden-bed.webp";
+import specimens from "./bean-parts.webp";
 import "./plants.css";
 
 // A simplified observation sequence for common beans. Conditions affect whether
@@ -29,21 +31,7 @@ const stages = [
 
 function Leaf({x,y,flip=false,angle=0,size=1}:{x:number;y:number;flip?:boolean;angle?:number;size?:number}) {
   return <g transform={`translate(${x} ${y}) rotate(${angle}) scale(${flip?-size:size} ${size})`}>
-    <path fill="#2b8e46" stroke="#13654c" strokeWidth="4"
-      d="M0 0Q-33 40-90 9Q-118-9-138-39Q-96-74-27-54Q13-38 0 0"/>
-    <path fill="#8bd853" d="M0-5Q-48-29-133-39Q-83-73-26-51Q5-38 0-5"/>
-    <path d="M9 3Q-46-25-126-37 M-41-18L-58-48M-73-26L-88-48M-43-18L-79 4M-79-28L-100-12"
-      fill="none" stroke="#c7f278" strokeWidth="4" strokeLinecap="round"/>
-  </g>;
-}
-
-function Bloom({x,y,flip=false}:{x:number;y:number;flip?:boolean}) {
-  return <g transform={`translate(${x} ${y}) scale(${flip?-1:1} 1)`}>
-    <path d="M0 0Q-24-2-33-26Q-40-60-16-62Q-4-66 0-55Q15-68 29-50Q45-20 0 0Z" fill="#f198db" stroke="#ac427f" strokeWidth="3"/>
-    <path d="M0 0C-22-5-22-24-32-22C-72-20-34 21 0 0C20 14 51 0 37-18Q23-34 0 0" fill="#ea529f" stroke="#b42f73" strokeWidth="3"/>
-    <path d="M-20-21Q-16-39 10-25Q20-13 1 0Q-22-2-20-21" fill="#fff1ff"/>
-    <path d="M-14-7Q-19-15-2-19Q9-15 1-6Z" fill="#ffb531"/>
-    <path d="M-14 2L0 12L21-2L4-1Z" fill="#2a8347"/>
+    <use href="#bean-leaf" transform="scale(.255) translate(-612 -336)"/>
   </g>;
 }
 
@@ -51,63 +39,57 @@ function BeanScene({stage,sun,soil}: {stage:number; sun:boolean; soil:string}) {
   const tall=stage>=4;
   return <svg viewBox="0 0 640 504" aria-hidden="true">
     <defs>
-      <linearGradient id="nlb-sky" x2="0" y2="1">
-        <stop stopColor={sun?"#69d9ff":"#122456"}/><stop offset="1" stopColor={sun?"#fff5bb":"#6868a7"}/>
+      <image id="bean-atlas" href={specimens} width="1254" height="1254"/>
+      {(["leaf","bloom","pod","seed"] as const).map((part,i)=><g key={part}>
+        <clipPath id={"crop-"+part}><rect x={(i%2)*627} y={i>1?627:0} width="627" height="627"/></clipPath>
+        <g id={"bean-"+part} clipPath={`url(#crop-${part})`}><use href="#bean-atlas"/></g>
+      </g>)}
+      <linearGradient id="bean-stalk">
+        <stop stopColor="#274717"/><stop offset=".34" stopColor="#90b733"/><stop offset="1" stopColor="#355417"/>
       </linearGradient>
-      <linearGradient id="nlb-soil" x2="0" y2="1">
-        <stop stopColor={soil==="wet"?"#524656":soil==="dry"?"#ce8f50":"#9e613c"}/><stop offset="1" stopColor="#442333"/>
-      </linearGradient>
-      <path id="nlb-seed" d="M-28 4C-33-21-2-26 17-17C39-8 24 25 11 16Q2 9-9 17Q-25 25-28 4"/>
+      <linearGradient id="bean-wet" x2="0" y2="1"><stop stopColor="#9df4ff"/><stop offset="1" stopColor="#144276" stopOpacity=".4"/></linearGradient>
     </defs>
-    <rect width="640" height="504" fill="url(#nlb-sky)"/>
-    {sun?<><Sun x={87} y={85} bright/><Cloud x={540} y={95} scale={.64}/><Cloud x={35} y={197} scale={.47}/></>:
-      <g fill="#fff1bd"><path d="M98 35A45 45 0 1 0 130 111Q61 112 98 35"/>
-        {[175,242,338,447,564].map(x=><circle key={x} cx={x} cy={x%101+24} r="5"/>)}
-      </g>}
-    <path d="M0 215Q74 199 176 252T405 251Q545 156 640 160V353H0Z" fill={sun?"#75ce9c":"#395c80"}/>
-    <path d="M0 281Q95 235 268 275T640 216V365H0Z" fill={sun?"#47b78d":"#243775"}/>
-    <path d="M0 287Q137 242 308 311Q541 289 640 257V358H0Z" fill={sun?"#a3df58":"#1c4970"}/>
-    <rect x="0" y="350" width="640" height="154" fill="url(#nlb-soil)"/>
-    <path d="M0 360Q123 347 302 355T640 350" fill="none" stroke={soil==="dry"?"#e3ac66":"#76482c"} strokeWidth="23"/>
-    {Array.from({length:72},(_,i)=><ellipse key={i} cx={i*275%637} cy={376+i*101%126} rx={i%7+2}
-      ry={i%5+1} fill={i%3?"#41242c":"#ffcb8c"} opacity=".45"/>)}
-    {soil==="wet"&&<path d="M0 336Q150 323 300 336T640 335V370H0Z" fill="#2da7ef" opacity=".85"/>}
-    {soil==="dry"&&<path d="M100 355l17 33-43 15 11 46M521 350l19 22-39 24 12 20" stroke="#79482e" strokeWidth="7" fill="none"/>}
+    <image href={garden} y="-1" width="640" height="535" preserveAspectRatio="none"/>
+    {!sun&&<g>
+      <rect width="640" height="504" fill="#071737" opacity=".85"/>
+      <path fill="#fff5c5" d="M98 35A45 45 0 1 0 130 111Q61 112 98 35"/>
+      {Array.from({length:32},(_,i)=><circle key={i} cx={23+i*273%605} cy={16+i*117%201} r={1+i%3*.6} fill="white"/>)}
+    </g>}
+    {soil==="wet"&&<>
+      <path d="M0 326Q82 320 180 327T387 326T640 325V398H0Z" fill="url(#bean-wet)" opacity=".78"/>
+      <path d="M0 326Q82 320 180 327T387 326T640 325" fill="none" stroke="#ddfcff" strokeWidth="3"/>
+    </>}
+    {soil==="dry"&&<g>
+      <rect y="351" width="640" height="153" fill="#e1a154" opacity=".48"/>
+      <path d="M100 355l17 33-43 15 11 46M521 350l19 22-39 24 12 20M117 388l34 5 13 33M501 396l-30 -8" stroke="#54290e" strokeWidth="5" fill="none"/>
+    </g>}
     {stage>0&&<g transform={`translate(319 ${stage===1?390:351}) scale(${Math.min(.45+stage*.16,1)})`} strokeLinecap="round" fill="none">
-      <path stroke="#fce6ae" strokeWidth="10" d="M0 0Q20 57-2 90L-4 138"/>
-      {(stage>=2)&&<path stroke="#ffeacc" strokeWidth="5" d="M4 20Q-38 41-97 40L-140 55M-56 38L-83 56L-122 71M8 24Q58 40 89 38L140 63M76 38L101 65M9 54L-51 75L-79 102M-23 65L-54 103L-62 121M7 58Q54 81 84 81L130 104M46 76L64 107M-3 95L37 117M-4 111L-35 132M-9 25L-22 58"/>}
+      <path fill="#ffeac0" d="M-7 0Q11 54-3 90L-4 138L3 93Q23 53 7 0Z"/>
+      {stage>=2&&[-1,1].map(side=><g key={side} transform={`scale(${side} 1)`} stroke="#ffe5b6">
+        {[0,1,2,3].map(i=><g key={i} transform={`translate(${i===0?7:4} ${12+i*24}) scale(${1-i*.2} ${side===1?1:.86})`}>
+          <path strokeWidth="4" d="M0 0Q35 26 77 23T145 56"/>
+          <path strokeWidth="1.9" d="M34 16Q39 44 65 57L72 71M44 43L40 62M72 23Q78 53 101 57L116 71M92 54L87 67M103 29L124 43 131 54M55 21L69 37"/>
+        </g>)}
+      </g>)}
     </g>}
-    {stage<2&&<g transform="translate(321 387) rotate(-22)">
-      <use href="#nlb-seed" fill="#b23639" stroke="#672131" strokeWidth="5"/>
-      <path d="M-19 0Q-18-15 5-12" stroke="#f47065" fill="none" strokeWidth="6" strokeLinecap="round"/>
-      <path d="M-9 12Q-2 3 9 11" stroke="#f8da99" fill="none" strokeWidth="6"/>
-    </g>}
+    {stage<2&&<use href="#bean-seed" transform="translate(320 388) rotate(-16) scale(.145) translate(-940 -938)"/>}
     {stage>=2&&<g transform={tall?"":stage===3?"translate(88 96) scale(.725)":"translate(198 219) scale(.38)"}>
       <g fill="none" strokeLinecap="round">
-        <path d="M319 353Q301 280 325 215L313 139" stroke="#167142" strokeWidth="21"/>
-        <path d="M315 350Q297 280 321 215L309 139" stroke="#8cce40" strokeWidth="8"/>
-        <path d="M322 222Q281 174 236 177M318 189Q354 152 398 144M311 276Q265 256 214 257" stroke="#216c45" strokeWidth="11"/>
+        <path d="M319 353Q301 280 325 215L313 139" stroke="url(#bean-stalk)" strokeWidth="16"/>
+        <path d="M322 222Q281 174 236 177M318 189Q354 152 398 144M311 276Q265 256 214 257" stroke="#416516" strokeWidth="7"/>
       </g>
-      <Leaf x={238} y={178} angle={-3}/>
-      <Leaf x={394} y={144} flip size={.91}/>
-      <Leaf x={223} y={256} angle={-25} size={.81}/>
-      <Leaf x={314} y={144} angle={23} size={.85}/>
-      {stage===2&&<g fill="#dbdd6f" stroke="#86aa49" strokeWidth="5"><ellipse cx="289" cy="285" rx="32" ry="25"/><ellipse cx="344" cy="285" rx="32" ry="25"/></g>}
+      <Leaf x={238} y={178} angle={14}/>
+      <Leaf x={394} y={144} flip angle={-14} size={.96}/>
+      <Leaf x={223} y={256} angle={-14} size={.81}/>
+      <Leaf x={314} y={144} angle={41} size={.85}/>
+      {stage===2&&<g fill="#c5d769" stroke="#739539" strokeWidth="4"><ellipse cx="289" cy="285" rx="31" ry="22"/><ellipse cx="344" cy="285" rx="31" ry="22"/></g>}
       {tall&&<>
-        <path d="M318 168Q308 90 359 98M324 131L289 121M319 224Q386 166 425 195" stroke="#226741" strokeWidth="9" fill="none"/>
-        <Bloom x={366} y={89}/><Bloom x={285} y={110} flip/>
-        <Leaf x={421} y={191} flip size={.77} angle={20}/>
+        <path d="M318 168Q308 90 359 112M324 131L288 125M319 224Q386 166 425 195" stroke="#526d19" strokeWidth="7" fill="none"/>
+        <use href="#bean-bloom" transform="translate(359 116) rotate(16) scale(.17) translate(-927 -603)"/>
+        <use href="#bean-bloom" transform="translate(288 130) rotate(-24) scale(-.14 .14) translate(-927 -603)"/>
+        <Leaf x={421} y={191} flip size={.72} angle={6}/>
       </>}
-      {stage===5&&<g>
-        <path d="M424 185Q465 169 489 255Q497 308 554 311Q493 354 451 264Q437 224 424 185Z" fill="#a5de38" stroke="#257437" strokeWidth="6"/>
-        <path d="M427 194Q462 196 470 245T539 313Q490 321 464 266Z" fill="#72b72f"/>
-        {[0,1,2,3].map(i=><use key={i} href="#nlb-seed" transform={`translate(${451+13*i+3*i*i} ${213+i*30}) rotate(${70-i*13}) scale(.54)`} fill="#e4fb89" stroke="#608922" strokeWidth="4"/>)}
-      </g>}
-    </g>}
-    {sun&&<g transform="translate(80 309)">
-      <path d="M0 14Q-15-16-31-6Q-30 14 0 14M0 14Q18-17 32-11Q25 10 0 14" fill="#14894b"/>
-      <path d="M0 15V-12" stroke="#14894b" strokeWidth="5"/>
-      {[0,72,144,216,288].map(a=><ellipse key={a} transform={`translate(0 -12) rotate(${a})`} cy="-13" rx="9" ry="14" fill="#fff"/>)}<circle cy="-12" r="9" fill="#ffb612"/>
+      {stage===5&&<use href="#bean-pod" transform="translate(420 191) scale(.245) translate(-10 -650)"/>}
     </g>}
   </svg>;
 }
