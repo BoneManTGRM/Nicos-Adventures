@@ -1,0 +1,22 @@
+.ep-path,.ep-path .ep-card{display:grid;gap:12px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.ep-path{padding:clamp(10px,3cqw,22px);border-radius:22px;background:linear-gradient(130deg,#d5f5ee,#e1ebff);margin-bottom:18px;scroll-margin-top:80px;overflow-wrap:anywhere}
+.ep-path header{display:grid;gap:4px}
+.ep-path .ep-row{display:flex;gap:6px;flex-wrap:wrap}
+.ep-path .ep-row button{flex:1 1 auto;font-size:.94rem}
+.ep-path .ep-titles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.ep-path select,.ep-path textarea{width:100%;max-width:100%;font-size:16px}
+.ep-path article{background:white;border-radius:18px;overflow:hidden;box-shadow:0 4px 10px #15335c12}
+.ep-path .ep-card{padding:16px;align-content:start}
+.ep-path .ep-picture>[role=img]{background-size:200% 200%;aspect-ratio:1.5}
+.ep-path summary,.ep-path a{display:list-item;cursor:pointer;color:#125584;padding:10px 0}
+.ep-path a{display:block}
+.ep-path p{font-weight:600;line-height:1.55}
+.ep-path .ep-text,.ep-path textarea{padding:12px;background:#f2f7ff;border-radius:12px;color:#102345}
+.ep-path textarea{min-height:106px;font-family:inherit}
+.ep-path button.ep-good,.ep-path button.ep-next{background:#006857;color:white;border-color:#006857}
+.ep-path button.ep-wrong{background:#fff1d8;border-color:#b2600e}
+.ep-path button:disabled{opacity:1}
+@container(min-width:660px){
+.ep-path .ep-picture{display:grid;grid-template-columns:43% 57%;align-items:start}
+.ep-path .ep-titles{grid-template-columns:repeat(4,minmax(0,1fr))}
+}

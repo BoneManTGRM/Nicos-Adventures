@@ -1,3 +1,4 @@
+import EnglishPath from "./EnglishPath";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { acquireNarration } from "../nico/speechCoordinator";
 import { shelf } from "./readingShelf";
@@ -130,6 +131,7 @@ export default function English({es}:{es:boolean}){
   return <div className="nl-english">
     <audio ref={voice.word} src={wordTrack} preload="metadata"/>
     <audio ref={voice.phrase} key={voice.src} src={voice.src} preload="metadata"/>
+    <EnglishPath es={es}/>
     <nav className="eng-modes" aria-label={t("Activities","Actividades")}>
       {modes.map((pair,i)=><button type="button" key={i} data-el-mode={i} aria-pressed={i===mode} onClick={()=>choose(index,i)}>{pair[lang]}</button>)}
     </nav>
@@ -223,3 +225,4 @@ export default function English({es}:{es:boolean}){
     </div>
   </div>;
 }
+
