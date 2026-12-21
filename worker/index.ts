@@ -1,3 +1,4 @@
+import {visitorCount} from "./visits";
 import {progressRequest,progressStore} from "./progress";
 import {DurableObject} from "cloudflare:workers";
 import {lessonsPerWorkshop} from "../web/src/labs/dailyMissions";
@@ -29,13 +30,21 @@ export default {
  async fetch(request:Request,env:Env){
   const url=new URL(request.url);
   const sync=url.pathname==="/api/progress";
-  if(!sync&&url.pathname!=="/api/school")return env.ASSETS.fetch(request);
+  const visits=url.pathname==="/api/visits";
+  if(!sync&&!visits&&url.pathname!=="/api/school")return env.ASSETS.fetch(request);
   if(request.method!=="POST")return fail("method",405);
   if(request.headers.get("Origin")!==url.origin||request.headers.get("Content-Type")?.split(";")[0]!=="application/json")return fail("origin",403);
   const length=Number(request.headers.get("Content-Length")??"NaN");
   if(!Number.isInteger(length)||length>(sync?100000:1000)||length<2)return fail("size",413);
   try{
    const data=await request.json() as Record<string,unknown>;
+   if(visits){
+     if(typeof data?.count!=="boolean"||Object.keys(data).length!==1)return fail("invalid");
+     if(!allowed(request,true))return fail("busy",429);
+     // Never forward client headers, browser identifiers or profile data.
+     try {return output({total:await visitorCount(data.count)});}
+     catch {return output({total:null});}
+   }
    if(sync){
      if(!allowed(request,true))return fail("busy",429);
      const body=progressRequest(data);
