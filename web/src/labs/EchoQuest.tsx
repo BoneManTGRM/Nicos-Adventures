@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {Hear} from "./AcademyAudio";
+import EnglishSound from "./EnglishSound";
 import {mix,soundTip,type T} from "./academyBank";
 import {units} from "./islandBank";
 import "./echo.css";
@@ -98,6 +98,7 @@ export default function EchoQuest({book=empty,b,t,save,exit}:Props){
  next={advance}/>}</section>
 }
 function Challenge({word,mx,run,t,help,solve,next}:{word:string;mx:string;run:Flight;t:T;help:()=>void;solve:()=>void;next:()=>void}){
+ const [show,reveal]=useState(false);
  const [used,set]=useState<number[]>([]),[value,edit]=useState(""),[wrong,miss]=useState(false);
  const tiles=mix(word.split(""),word.length+run.at);
  if(tiles.join("")===word)tiles.reverse();
@@ -107,12 +108,13 @@ function Challenge({word,mx,run,t,help,solve,next}:{word:string;mx:string;run:Fl
  }
  if(run.solved)return <>
  <strong className="eq-answer" role="status">✓ <span lang="en">{word}</span> · <span lang="es-MX">{mx}</span></strong>
- <Hear key="repeat" lines={[word]} t={t}/>
+ <EnglishSound key="repeat" text={word} t={t} flight/>
  <small>{t("Say it aloud. Can you use it in a sentence?","Dila en voz alta. ¿Puedes usarla en una oración?")}</small>
  <button className="ac-main" onClick={next}>{(run.at+1)%5===0?t("🚀 Rescue!","🚀 ¡Al rescate!"):t("Next","Siguiente")} →</button></>;
  return <>
  <small>{t("Listen, then spell the word.","Escucha y luego escribe la palabra.")}</small>
- <Hear lines={[word]} t={t} help={help}/>
+ <EnglishSound text={word} t={t} flight/>
+ {show?<p lang="en">{word}</p>:<button onClick={()=>{help();reveal(true)}}>{t("Show script","Ver texto")}</button>}
  {run.typing?<form onSubmit={e=>{e.preventDefault();if(value.trim())check(value)}}>
  <input aria-label={t("Spell the word","Escribe la palabra")} lang="en" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} value={value} onChange={e=>{edit(e.target.value);miss(false)}}/>
  <button disabled={!value.trim()}>{t("Check","Revisar")}</button></form>:<>

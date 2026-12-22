@@ -1,10 +1,16 @@
 import {useEffect,useRef,useState} from "react";
 import {acquireNarration} from "../nico/speechCoordinator";
+import echoCues from "./echoCues.json";
 import index from "./elSpeak.json";
 
 const packs=import.meta.glob<string>("./elSpeak*.bin",{eager:true,query:"?url",import:"default"});
 const cache=new Map<number,Promise<Blob>>();
 const cues:Record<string,number[]>=index;
+const echo:Record<string,number[]>=echoCues;
+const sizes=new Map<number,number>();
+for(const [n,start,length] of [...Object.values(cues),...Object.values(echo)]){
+ sizes.set(n,Math.max(sizes.get(n)||0,start+length));
+}
 
 function getPack(n:number){
  const existing=cache.get(n);
@@ -15,17 +21,17 @@ function getPack(n:number){
  const request=fetch(url,{signal:abort.signal,cache:"no-cache"}).then(async res=>{
   if(!res.ok)throw Error("Audio pack unavailable");
   const blob=await res.blob();
-  if(blob.size!==Object.values(cues).reduce((size,[group,start,length])=>group===n?Math.max(size,start+length):size,0))throw Error("Incomplete audio pack");
+  if(blob.size!==sizes.get(n))throw Error("Incomplete audio pack");
   return blob;
  }).catch(error=>{cache.delete(n);throw error}).finally(()=>clearTimeout(timer));
  cache.set(n,request);
  return request;
 }
-type Props={text:string;t:(en:string,mx:string)=>string};
+type Props={flight?:boolean;text:string;t:(en:string,mx:string)=>string};
 export default function EnglishSound(props:Props){
  return <Clip key={props.text} {...props}/>;
 }
-function Clip({text,t}:Props){
+function Clip({text,t,flight}:Props){
  const audio=useRef<HTMLAudioElement>(null);
  const stop=useRef<null|(()=>void)>(null);
  const [state,set]=useState<"loading"|"ready"|"error">("loading");
@@ -38,7 +44,8 @@ function Clip({text,t}:Props){
   let alive=true,url="";
   function hide(){if(document.hidden)stop.current?.()}
   document.addEventListener("visibilitychange",hide);
-  const cue=Object.hasOwn(cues,text)?cues[text]:null;
+  const source=flight?echo:cues;
+  const cue=Object.hasOwn(source,text)?source[text]:null;
   if(!cue)set("error");
   else{
    const [n,start,len]=cue;
@@ -54,7 +61,7 @@ function Clip({text,t}:Props){
    el.removeAttribute("src");el.load();
    if(url)URL.revokeObjectURL(url);
   };
- },[text,retry]);
+ },[text,retry,flight]);
  function begin(rate:number,device=false){
   stop.current?.();warn(false);
   const el=audio.current!;
