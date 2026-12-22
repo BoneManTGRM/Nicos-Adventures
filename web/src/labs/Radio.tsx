@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {Hear,Mic} from "./AcademyAudio";
+import {Hear} from "./AcademyAudio";
 import {mix,type T} from "./academyBank";
 import "./radio.css";
 
@@ -62,6 +62,7 @@ export function Radio({place,art,t,level,calls,save,close}:{place:number;art:str
 }
 
 function Exchange({t,level,trip,art,initial,invitation,leave,update}:{t:T;level:number;trip:string[];art:string;initial:number;invitation:string;leave:()=>void;update:(at:number,spoken:boolean)=>void}){
+ const [hidden,hide]=useState(false);
  const [at,step]=useState(initial),[picked,pick]=useState<number[]>([]),[wrong,miss]=useState(false),[model,show]=useState(false);
  if(at===3)return <div className="nr"><strong>🏅 {t("Transmission complete!","¡Transmisión completa!")}</strong>
  <p lang="en">{level>2?invitation:t("Now change one detail and tell your own story.","Ahora cambia un detalle y cuenta tu propia historia.")}</p>
@@ -69,13 +70,13 @@ function Exchange({t,level,trip,art,initial,invitation,leave,update}:{t:T;level:
  const q=trip[3+at*2],line=trip[4+at*2],words=line.split(" "),full=picked.length===words.length;
  const tiles=mix(words.map((_,i)=>i),at+line.length);
  if(tiles.every((j,i)=>j===i))tiles.reverse();
- function send(spoken:boolean){update(at+1,spoken);step(at+1);pick([]);miss(false);show(false)}
+ function send(spoken:boolean){hide(false);update(at+1,spoken);step(at+1);pick([]);miss(false);show(false)}
  return <div className="nr" key={at}>
  <div className="nr-head"><button onClick={leave}>‹ {trip[0]} {t(trip[1],trip[2])}</button><b>📡 {at+1}/3</b></div>
  <div className="nr-msg"><img src={art} alt="Nico"/><strong lang="en">{q}</strong></div>
  <Hear t={t} lines={[q]}/>
  <small>{full?t("Say your reply out loud.","Di tu respuesta en voz alta."):t("Tap the words to build your reply.","Toca las palabras para formar tu respuesta.")}</small>
- <div className="nr-reply" lang="en" aria-live="polite">{picked.map(i=>words[i]).join(" ")} {!full&&"▱"}</div>
+ <div className="nr-reply" lang="en" aria-live="polite">{hidden?words.map(w=>w.replace(/[A-Za-z]/g,"•")).join(" "):picked.map(i=>words[i]).join(" ")} {!full&&"▱"}</div>
  {!full?<><div className="nr-tiles">{tiles.map(i=><button key={i} lang="en" disabled={picked.includes(i)} data-help={wrong&&words[i]===words[picked.length]} onClick={()=>{
  if(words[i]!==words[picked.length]){miss(true);return}
  miss(false);pick([...picked,i])
@@ -84,7 +85,7 @@ function Exchange({t,level,trip,art,initial,invitation,leave,update}:{t:T;level:
  <button onClick={()=>show(!model)}>{model?t("Hide example","Ocultar ejemplo"):t("Show example","Ver ejemplo")}</button>
  {model&&<p lang="en">{line}</p>}</>:<>
  <Hear key="reply" t={t} lines={[line]}/>
- <details><summary>{t("Record my voice","Grabar mi voz")}</summary><Mic t={t}/></details>
+ <button className="nr-memory" aria-pressed={hidden} onClick={()=>hide(!hidden)}>{hidden?t("👀 Check my reply","👀 Ver mi respuesta"):t("🧠 Hide it and say it","🧠 Oculta la frase y repítela")}</button>
  {level>=2&&<small>{t("Add a reason or a detail of your own.","Agrega una razón o un detalle propio.")}</small>}
  <button className="ac-main nr-send" onClick={()=>send(true)}>🎙 {t("I said it!","¡Ya lo dije!")} →</button>
  <button onClick={()=>send(false)}>{t("Reading only","Solo lectura")}</button></>}

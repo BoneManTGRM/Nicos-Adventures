@@ -16,8 +16,7 @@
 .nr-tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .ep-path .ac .nr-tiles button[data-help=true]{background:#ffcd40}
 .ep-path .ac .nr .nr-send{background:#93f2cd;color:#143058;border-color:#5addc5}
-.ep-path .ac .nr details{color:#153154;background:#ecf2ff;padding:8px}
-.ep-path .ac .nr details small{color:#153154}
 .ep-path .ac .np-final>.ns-orbit{font-size:1rem;animation:none}
 .ep-path .ac .np-length:has(>.nr)>:not(.nr),.ep-path .ac .np-final:has(>.nr)>:not(.nr){display:none}
 @media(prefers-reduced-motion:no-preference){.np[data-still=false] .nr-msg{animation:np-win .32s ease-out}}
+.ep-path .ac .nr .nr-memory[aria-pressed=true]{background:#ffdf81;color:#152d50}.ep-path .ac .nr-tiles button{min-height:46px;min-width:46px}
