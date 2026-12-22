@@ -2,7 +2,7 @@ import QuickEnglish,{type Races} from "./QuickEnglish";
 import StarFlight from "./StarFlight";
 import Scene from "./AcademyScene";
 import NewCheck,{freshPass,type Evidence} from "./AcademyCheck";
-import {useRef,useState} from "react";
+import {useRef,useState,type ReactNode} from "react";
 import {levels,levelOrder,stories} from "./englishTrail";
 import {prep} from "./studyBank";
 import {units,rules,ruleId,storyAudio} from "./islandBank";
@@ -129,7 +129,7 @@ function Ladder({t,track,select}:{t:T;track:number;select:(n:number)=>void}){
  <button disabled={!v.trim()||!!a.min&&v.trim().split(/\s+/).length<a.min} onClick={()=>advance(true)}>{t("Yes","Sí")}</button> <button onClick={()=>advance(false)}>{t("Needs help","Necesita ayuda")}</button></>}
  </article>
 }
-export default function Academy({storage,t,leave}:{storage:string;t:T;leave:()=>void}){
+export default function Academy({storage,t,leave,courses}:{courses?:ReactNode;storage:string;t:T;leave:()=>void}){
  const top=useRef<HTMLDivElement>(null);
  const key=storage?storage+".academy.1":"";
  const [db,update]=useState(()=>read(key)),[lost,warn]=useState(!key),[tab,open]=useState(5),[u,unit]=useState(0),[world,play]=useState(-1),[boss,challenge]=useState(false),[focus,filter]=useState("");
@@ -172,7 +172,7 @@ export default function Academy({storage,t,leave}:{storage:string;t:T;leave:()=>
  const mixed=log.rounds?.["0-12"];
  const rotation=((mixed?.cycle||0)*3)%page.length;
  const back=()=>nav(world>=11?5:0);
- return <div ref={top} className="ac">
+ return <><div ref={top} className="ac">
  <div className="ac-title"><img src={art[0]} alt=""/><div><h3>Cambridge English</h3><small>{t("270 stories · 8 levels + 3 Schools tracks","270 historias · 8 niveles + 3 versiones escolares")}</small></div></div>
  <select aria-label={t("Academy level","Nivel de academia")} value={track} onChange={e=>select(+e.target.value)}>{levelOrder.map(n=><option key={n} value={n}>{levels[n]} · {units[band(n)].length} {t("stories","historias")}</option>)}</select>
  {lost&&<small role="alert">{t("Session only. Progress may be lost.","Solo esta sesión. Es posible perder el avance.")}</small>}
@@ -180,6 +180,7 @@ export default function Academy({storage,t,leave}:{storage:string;t:T;leave:()=>
  {tab===6&&<AdventureIsland key={track} track={track} t={t} book={log.book||{}} save={book=>save({book})} exit={()=>nav(5)}/>}
  {(tab===5||tab===0)&&world<0&&!flight&&<button className="ai-open" onClick={()=>nav(6)}><img src={a1} alt=""/><span>{t("Adventure Island","Isla Aventura")} →<small>{t("15 games · Play 3 missions","15 juegos · Juega 3 misiones")}</small></span></button>}
  {tab===5&&<>
+ {courses&&<button onClick={()=>document.getElementById("english-audio-club")?.scrollIntoView({block:"start"})}>🎧 {t("Recorded lessons, games & placement","Lecciones grabadas, juegos y nivel")} ↓</button>}
  <button onClick={()=>{search("");start(11,page.length-9)}}>✨ {t("New story","Historia nueva")} · {page[page.length-9].words[0].en} →</button>
  <div className="ac-summary"><strong>{page.length} {t("story lessons","lecciones con historia")}</strong><small>{12*page.length} {t("practice questions","preguntas de práctica")}</small></div>
  <button className="ac-main ac-mix" onClick={()=>start(12,0)}>{mixed?.at?t("Resume","Continuar")+" "+(mixed.at+1)+"/20":t("20 mixed questions","20 preguntas variadas")} {mixed?.best!==undefined?"★ "+mixed.best+"/20":""} →</button>
@@ -246,4 +247,5 @@ export default function Academy({storage,t,leave}:{storage:string;t:T;leave:()=>
  <p>{achieved>=2&&freshPass(log.evidence)&&checks.every((_,j)=>log.checks[j])?t("Discuss next steps with your teacher.","Consulta el siguiente paso con tu docente."):t("Collect more independent evidence.","Faltan evidencias independientes.")}</p></>}
  {world<0&&!flight&&tab!==6&&<button onClick={leave}>{t("More courses & word games","Más cursos y juegos de palabras")} →</button>}
  </div>
+ {tab===5&&courses&&<div id="english-audio-club" className="ep-card" style={{scrollMarginTop:90}}>{courses}</div>}</>
 }

@@ -58,7 +58,13 @@ function Path({es,storage}:{es:boolean;storage:string}){
  }
  const count=(list:number[])=>list.filter(i=>marks[i]==="done").length;
  if(tab===10)return <section ref={box} className="ep-path">
- <Academy t={t} storage={storage} leave={()=>change(5)}/></section>;
+ <Academy t={t} storage={storage} leave={()=>{change(5);box.current?.scrollIntoView({block:"start"})}} courses={<>
+ <div className="ep-row">
+ <button onClick={()=>{change(6);box.current?.scrollIntoView({block:"start"})}}>{t("Placement","Prueba de nivel")}</button>
+ <button onClick={()=>{change(4);box.current?.scrollIntoView({block:"start"})}}>{t("★ Play","★ Jugar")}</button>
+ </div>
+ <StudyPlan tab={5} change={n=>{change(n);box.current?.scrollIntoView({block:"start"})}} active {...{t,Voice,storage,marks,jump}}/>
+ </>}/></section>;
  return <section ref={box} className="ep-path">
  <header><h3>Cambridge English</h3><small>{t("Independent practice • Start with Starters or choose your level.","Práctica independiente • Empieza con Starters o elige tu nivel.")}</small></header>
  <div className="ep-row"><button aria-pressed={tab===5} onClick={()=>change(5)}>{t("My course","Mi curso")}</button><button aria-pressed={tab===6} onClick={()=>change(6)}>{t("Placement","Prueba de nivel")}</button><button aria-pressed={tab===4} onClick={()=>change(4)}>{t("★ Play","★ Jugar")}</button>{[t("Level practice","Por nivel"),t("Primary","Primaria"),t("Review","Repaso")+" ("+queue.length+")",t("Word lab ↓","Palabras ↓")].map((label,i)=>
