@@ -41,3 +41,17 @@
 .ep-path .ac .ac-jungle button{font-size:clamp(29px,10cqw,52px);position:relative;padding:5px;background:#e6ffc1;border-color:#a2d469;box-shadow:0 3px #10493d}
 .ep-path .ac .ac-jungle button:disabled{opacity:1;background:#ffe7a8}
 .ep-path .ac .ac-jungle span{position:absolute;bottom:0;right:0;font-size:.6em;animation:ac-reveal .35s ease-out}
+.ep-path .ac-title,.ep-path .ac-topic,.ep-path .ac-summary{display:flex;align-items:center;gap:10px;min-width:0}
+.ep-path .ac-title img,.ep-path .ac-topic img{width:clamp(54px,16cqw,80px);aspect-ratio:1;object-fit:cover;border-radius:15px}
+.ep-path .ac-title h3{font-size:1.13rem;color:#152d4b;line-height:1.16;margin:0}
+.ep-path .ac .ac-title small,.ep-path .ac .ac-summary small{font-size:.86rem;line-height:1.25}
+.ep-path .ac .ac-summary{border-radius:15px;background:#cfefe9;padding:10px;color:#103556;justify-content:space-between}
+.ep-path .ac .ac-summary small{max-width:49%;text-align:right}
+.ep-path .ac .ac-lessons{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,288px),1fr));align-items:start}
+.ep-path .ac .ac-lessons article{padding:10px;gap:7px}
+.ep-path .ac .ac-lessons summary{padding:4px 0;min-height:32px}
+.ep-path .ac .ac-lessons details{padding:0}
+.ep-path .ac .ac-lessons details[open]{display:grid;gap:8px}
+.ep-path .ac .ac-mix{background:#ffe08b;color:#132e52;border-color:#193c67}
+.ep-path .ac nav.ac-row button{font-size:.9rem;padding:6px}
+.ep-path .ac>select{width:100%;font-weight:bold}

@@ -180,7 +180,7 @@ export default function NicoLabs({ es }: { es: boolean }) {
       <span style={{flex:1,font:"800 clamp(18px,3vw,26px)/1.12 var(--display)"}}>
         {es ? "Inglés Cambridge" : "Cambridge English"}
         <small style={{display:"block",marginTop:5,color:"#b5fff1",font:"700 14px/1.3 system-ui"}}>
-          {es ? "Prueba de nivel y juegos" : "Placement test & games"}
+          {es ? "198 historias · Preguntas y juegos" : "198 stories · Questions & games"}
         </small>
       </span>
       <b aria-hidden="true" style={{borderRadius:"50%",background:"#ffdf79",color:"#102748",
@@ -215,7 +215,7 @@ export default function NicoLabs({ es }: { es: boolean }) {
           <span className="nl-door-label">
             <strong>{item.title[lang]}</strong>
             <span>{item.id === "english" ? (es ? "Inglés Cambridge" : "Cambridge English") : item.hint[lang]}</span>
-            <span className="nl-count">{lessonCount(item.id)} {es?"lecciones":"lessons"}</span>
+            <span className="nl-count">{item.id==="english"?(es?"198 historias":"198 stories"):lessonCount(item.id)+(es?" lecciones":" lessons")}</span>
             <WorldIcon name="next" />
           </span>
         </button>
@@ -236,10 +236,13 @@ export default function NicoLabs({ es }: { es: boolean }) {
           {es ? "Clase" : "Class"}
         </button>
       </div>
+      {(active.id!=="english"||teaching)&&<>
+      {active.id==="english"&&<strong>{es?"Clase · Fichas para imprimir":"Class · Printable worksheets"}</strong>}
       <LessonPicker lab={active.id} lesson={lesson} es={es} onChange={selectLesson}/>
       <Recording id={active.id+"-"+lesson} es={es} intro/>
       <LabVoice key={active.id+lesson} es={es}/>
       <LearningCheck key={active.id+lesson} lab={active.id} lesson={lesson} es={es}/>
+      </>}
       {teaching && <Suspense fallback={<p role="status">{es ? "Preparando…" : "Getting ready…"}</p>}>
         <Classroom key={lesson} lesson={lesson} id={active.id} title={active.title[lang]} es={es} />
       </Suspense>}

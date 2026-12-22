@@ -40,7 +40,7 @@ export default function EnglishPath({es}:{es:boolean}){
 }
 function Path({es,storage}:{es:boolean;storage:string}){
  const t:Translate=(a,b)=>es?b:a;
- const [tab,change]=useState(5),[story,pick]=useState(0),[step,go]=useState(0),[task,choose]=useState(0);
+ const [tab,change]=useState(10),[story,pick]=useState(0),[step,go]=useState(0),[task,choose]=useState(0);
  const [marks,update]=useState(()=>readMarks(storage));
  const box=useRef<HTMLElement>(null);
  const skills=[t("Listen","Escucha"),t("Read","Lee"),t("Grammar","Gramática"),t("Write","Escribe"),t("Speak","Habla")];
@@ -57,6 +57,8 @@ function Path({es,storage}:{es:boolean;storage:string}){
   if(box.current && box.current.getBoundingClientRect().top<0)box.current.scrollIntoView({block:"start"});
  }
  const count=(list:number[])=>list.filter(i=>marks[i]==="done").length;
+ if(tab===10)return <section ref={box} className="ep-path">
+ <Academy t={t} storage={storage} leave={()=>change(5)}/></section>;
  return <section ref={box} className="ep-path">
  <header><h3>Cambridge English</h3><small>{t("Independent practice • Start with Starters or choose your level.","Práctica independiente • Empieza con Starters o elige tu nivel.")}</small></header>
  <div className="ep-row"><button aria-pressed={tab===5} onClick={()=>change(5)}>{t("My course","Mi curso")}</button><button aria-pressed={tab===6} onClick={()=>change(6)}>{t("Placement","Prueba de nivel")}</button><button aria-pressed={tab===4} onClick={()=>change(4)}>{t("★ Play","★ Jugar")}</button>{[t("Level practice","Por nivel"),t("Primary","Primaria"),t("Review","Repaso")+" ("+queue.length+")",t("Word lab ↓","Palabras ↓")].map((label,i)=>
@@ -64,8 +66,8 @@ function Path({es,storage}:{es:boolean;storage:string}){
   change(i);if(i===3)box.current?.nextElementSibling?.scrollIntoView({block:"center"});
  }}>{label}</button>)}</div>
  {(tab===5||tab===4||tab===6)&&<button type="button" className="nc-launch ac-launch" onClick={()=>change(10)}>
- <img src={badge} alt=""/><span>{t("Nico’s English Academy","Academia de inglés de Nico")}<small>{t("10 worlds · Tutor · Timed papers · Family","10 mundos · Tutor · Simulacros · Familia")}</small></span><b>→</b></button>}
- {tab===10&&<Academy t={t} storage={storage} leave={()=>change(5)}/>}
+ <img src={badge} alt=""/><span>{t("Nico’s English Academy","Academia de inglés de Nico")}<small>{t("198 stories · Lessons & questions","198 historias · Lecciones y preguntas")}</small></span><b>→</b></button>}
+
  {(tab===5||tab===4)&&<button type="button" className="nc-launch" onClick={()=>change(9)}>
   <img src={badge} alt=""/><span>{t("Nico’s Secret Codes","Códigos secretos de Nico")}
   <small>{t("44 missions · Find the hidden words","44 misiones · Descubre las palabras secretas")}</small></span><b aria-hidden="true">→</b>
@@ -145,5 +147,3 @@ function Create({item,writing,t,mark}:Activity&{writing:boolean}){
  <button onClick={()=>{mark("again");set(false);show(false)}}>{t("Try again","Volver a intentar")}</button></div></>}
  </>;
 }
-
-

@@ -22,14 +22,15 @@ import a9 from "../assets/atlas/nl-nico-english.webp";
 import "./academy.css";
 const art=[a0,a1,a2,a3,a4,a5,a6,a7,a8,a9];
 type Mark={unit:number;world:number;label:string;attempts:number;wins:number;streak:number;due:number;misses:number[];first:boolean};
-type Log={jungle?:Record<number,number>;evidence?:Evidence;marks:Record<string,Mark>;runs:Runs;gear:number;checks:boolean[];done:string[]};
+type Round={cycle?:number;at:number;points:number;best?:number};
+type Log={rounds?:Record<string,Round>;jungle?:Record<number,number>;evidence?:Evidence;marks:Record<string,Mark>;runs:Runs;gear:number;checks:boolean[];done:string[]};
 type DB={track:number;data:Record<number,Log>};
 const blank=():Log=>({marks:{},runs:{},gear:0,checks:[],done:[]});
 function read(key:string):DB{
  try{const d=JSON.parse(localStorage.getItem(key)||"null");if(key&&d?.data&&levels[d.track])return d}catch{/* private window */}
  return {track:0,data:{}}
 }
-type Card=Task&{world:number;label:string;tip?:string;word?:string;dialog?:string[];clip?:string};
+type Card=Task&{source?:number;world:number;label:string;tip?:string;word?:string;dialog?:string[];clip?:string};
 function deck(track:number,u:number,w:number,log:Log,boss:boolean,t:T):Card[]{
  const b=band(track),page=units[b],unit=page[u],rule=rules[b][u%10],grammar="rule"+u%10,turn=log.marks[grammar]?.attempts||0;
  const pick=(n:number)=>unit.words[n%4],word=pick(0),s=stories[track*4+u%4],focus=track>=8?school[u%10]:word.en;
@@ -55,12 +56,27 @@ function deck(track:number,u:number,w:number,log:Log,boss:boolean,t:T):Card[]{
  const combo=[g,vocab[u%4],readCard,ear,spell[(u+1)%4]];
  return boss?mix([...combo,clip,...cup],u+turn):[[g],vocab,[readCard],voice,spell,[ear,clip],cup,[writing],[travel],mix(combo,u+turn)][w];
 }
-type RecordMark=(card:Card,pass:boolean)=>void;
-function Mission({cards,t,mark,finish,world}:{cards:Card[];t:T;mark:RecordMark;finish:()=>void;world:number}){
- const [list]=useState(cards),[i,move]=useState(0),[score,add]=useState(0),[start]=useState(Date.now);
+function practice(track:number,u:number,mixed:boolean,log:Log,t:T){
+ const page=units[band(track)];
+ function story(j:number){
+  const get=(w:number)=>deck(track,j,w,log,false,t);
+  const words=get(1),listen=get(5);
+  const spelling=get(4).map((c,k)=>{
+   const word=page[j].words[k],letters=mix([...word.en],j+k);
+   if(letters.join("")===word.en)letters.reverse();
+   return {...c,lines:undefined,q:t("Spell the English word","Escribe la palabra en inglés")+" • "+word.mx+"\n"+letters.join("  ")};
+  });
+  const cards=mixed?[get(2)[0],words[j%4],get(0)[0],listen[1],spelling[(j+1)%4]]:[get(2)[0],...words,get(0)[0],listen[0],...spelling,listen[1]];
+  return cards.map(c=>({...c,source:j}));
+ }
+ return mixed?[0,1,2,3].flatMap(offset=>story((u+offset)%page.length)):story(u)
+}
+type RecordMark=(card:Card,pass:boolean,at:number,points:number)=>void;
+function Mission({cards,t,mark,finish,world,resume}:{resume?:Round;cards:Card[];t:T;mark:RecordMark;finish:()=>void;world:number}){
+ const [list]=useState(cards),[i,move]=useState(resume?.at||0),[score,add]=useState(resume?.at?resume.points:0),[start]=useState(Date.now);
  const [value,set]=useState(""),[help,assist]=useState(false),[answer,judge]=useState<boolean|null>(null),[stage,step]=useState(0);
  const c=list[i],target=c.key||c.options?.[0],words=value.trim().split(/\s+/).filter(Boolean).length;
- function check(ok:boolean){const pass=ok&&!help;mark(c,pass);judge(ok);if(pass)add(score+1)}
+ function check(ok:boolean){const pass=ok&&!help;mark(c,pass,i+1,score+Number(pass));judge(ok);if(pass)add(score+1)}
  const notes=c.min?[
  words<c.min&&t("Add detail. Who did what?","Agrega detalles. ¿Quién hizo qué?"),
  !!c.max&&words>c.max&&t("Trim repeated points.","Elimina repeticiones."),
@@ -73,7 +89,7 @@ function Mission({cards,t,mark,finish,world}:{cards:Card[];t:T;mark:RecordMark;f
  c.min===3&&!clean(value).split(" ").includes(c.label)&&t("Include the mission word.","Incluye la palabra de la misión.")
  ].filter(Boolean):[];
  return <article key={i}>
- <div className="ac-road" aria-hidden="true"><span style={{left:(i+(answer!==null?1:0))/list.length*85+"%"}}>{["🛡️","⛵","🔦","🎙️","🚀","🚁","⚽","🪄","✈️","🏃"][world]}</span><b>{["🏰","🏝️","🔑","🎶","🪐","🦕","🥅","📖","🌎","🏆"][world]}</b></div>
+ <div className="ac-road" aria-hidden="true"><span style={{left:(i+(answer!==null?1:0))/list.length*85+"%"}}>{["🛡️","⛵","🔦","🎙️","🚀","🚁","⚽","🪄","✈️","🏃"][world]||"🚀"}</span><b>{["🏰","🏝️","🔑","🎶","🪐","🦕","🥅","📖","🌎","🏆"][world]||"🏁"}</b></div>
  <small>{i+1} / {list.length} • ⭐ {score} {world===6?"⚽":""}</small><progress max={list.length} value={i+(answer!==null?1:0)}/>
  {answer===null?<>{c.clip&&<Voice text={c.clip} t={t}/>}
  {c.oral?<><h4>{c.q}</h4><p>{c.tip||c.dialog?.[stage]}</p><Hear t={t} lines={[c.word||c.dialog![stage]]}/><Mic key={stage} t={t}/>
@@ -85,6 +101,7 @@ function Mission({cards,t,mark,finish,world}:{cards:Card[];t:T;mark:RecordMark;f
  </>:<div role="status"><h4>{help?t("With help • Try again later","Con ayuda • Repasa después"):answer?t("You did it!","¡Lo lograste!"):t("Let’s practise","Vamos a practicar")}</h4>
  {target&&<p>{c.q.includes("___")?c.q.replace("___",target):c.q+" → "+target}</p>}
  {c.lines&&<p>{c.lines.join(" ")}</p>}{c.tip&&<p>{c.tip}</p>}{c.min&&<p>{value}</p>}
+ {world>=11&&<p>⭐ {score}/{i+1} {t("without help","sin ayuda")}</p>}
  {world===6&&<b>⚽ {score} / {i+1} • {Math.floor((Date.now()-start)/1000)} s</b>}
  <button className="ac-main" onClick={()=>{if(i===list.length-1)return finish();move(i+1);judge(null);set("");assist(false);step(0)}}>{i===list.length-1?t("Finish","Terminar"):t("Next","Siguiente")} →</button></div>}
  </article>
@@ -112,30 +129,54 @@ function Ladder({t,track,select}:{t:T;track:number;select:(n:number)=>void}){
 export default function Academy({storage,t,leave}:{storage:string;t:T;leave:()=>void}){
  const top=useRef<HTMLDivElement>(null);
  const key=storage?storage+".academy.1":"";
- const [db,update]=useState(()=>read(key)),[lost,warn]=useState(!key),[tab,open]=useState(0),[u,unit]=useState(0),[world,play]=useState(-1),[boss,challenge]=useState(false),[focus,filter]=useState("");
+ const [db,update]=useState(()=>read(key)),[lost,warn]=useState(!key),[tab,open]=useState(5),[u,unit]=useState(0),[world,play]=useState(-1),[boss,challenge]=useState(false),[focus,filter]=useState("");
  const {track}=db,log=db.data[track]||blank(),b=band(track),page=units[b],marks=Object.values(log.marks),now=Date.now(),due=Object.entries(log.marks).filter(([,v])=>v.due<=now).sort((a,b)=>a[1].due-b[1].due);
  const badges=["⭐","🎧","👑","🛸","🦖","🏆"],wins=marks.filter(m=>m.wins).length;
  function persist(x:DB){update(x);try{if(key)localStorage.setItem(key,JSON.stringify(x))}catch{warn(true)}}
  function save(x:Partial<Log>){persist({...db,data:{...db.data,[track]:{...log,...x}}})}
  function nav(n:number){if(top.current&&top.current.getBoundingClientRect().top<70)top.current.scrollIntoView({block:"start"});open(n);play(-1);challenge(false);filter("")}
- function select(n:number){unit(0);persist({...db,track:n});nav(0)}
+ function select(n:number){search("");unit(0);persist({...db,track:n});nav(tab===0&&world<11?0:5)}
  function start(w:number,j=u,id="",hard=false){nav(0);unit(j);play(w);filter(id);challenge(hard)}
- function mark(c:Card,pass:boolean){
+ function mark(c:Card,pass:boolean,at:number,points:number){
   const m=log.marks[c.id],streak=pass?(m?.streak||0)+1:0,time=Date.now();
-  const next={unit:u,world:c.world,label:c.label,attempts:(m?.attempts||0)+1,wins:(m?.wins||0)+Number(pass),first:m?.first??pass,streak,due:time+[0,1,3,7,14,30,60][Math.min(streak,6)]*86400000,misses:pass?m?.misses||[]:[...(m?.misses||[]),time]};
-  save({marks:{...log.marks,[c.id]:next}})
+  const next={unit:c.source??u,world:c.world,label:c.label,attempts:(m?.attempts||0)+1,wins:(m?.wins||0)+Number(pass),first:m?.first??pass,streak,due:time+[0,1,3,7,14,30,60][Math.min(streak,6)]*86400000,misses:pass?m?.misses||[]:[...(m?.misses||[]),time]};
+  const complete=at===(world===12?20:12);
+  const prior=log.rounds?.[token];
+  const round={cycle:(prior?.cycle||0)+Number(complete),at:complete?0:at,points,best:complete?Math.max(prior?.best??0,points):prior?.best};
+  save({marks:{...log.marks,[c.id]:next},...(world>=11?{rounds:{...log.rounds,[token]:round}}:{})})
  }
  const finished=log.done,token=u+"-"+(boss?10:world),nextMission=Array.from({length:page.length*10},(_,n)=>n).find(n=>!finished.includes(Math.floor(n/10)+"-"+n%10));
  const achieved=Object.entries(log.runs).filter(([f,r])=>result(track,+f,r).met).length;
  const checks=[t("An adult verified a new official sample under exam conditions.","Un adulto verificó una muestra oficial nueva en condiciones de examen."),t("A reviewer assessed independent writing.","Se evaluó escritura independiente."),t("A reviewer assessed live speaking.","Se evaluó conversación en vivo.")];
- const area=world===10?5:world<0?u%10:world;
+ const area=world===10?5:world<0||world>=11?u%10:world;
+ const [query,search]=useState("");
+ const names=[t("Worlds","Mundos"),t("Tutor","Tutor"),t("Level check","Nivel"),t("Timed papers","Simulacros"),t("Family","Familia"),t("Lessons","Lecciones")];
+ const list=page.map((v,j)=>({v,j})).filter(({v})=>[v.text,...v.words.flatMap(x=>[x.en,x.mx])].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
+ const mixed=log.rounds?.["0-12"];
+ const rotation=((mixed?.cycle||0)*3)%page.length;
+ const back=()=>nav(world>=11?5:0);
  return <div ref={top} className="ac">
- <div className="ac-row"><button onClick={leave}>← {t("Course","Curso")}</button><select aria-label={t("Academy level","Nivel de academia")} value={track} onChange={e=>select(+e.target.value)}>{levelOrder.map(n=><option key={n} value={n}>{levels[n]}</option>)}</select></div>
+ <div className="ac-title"><img src={art[0]} alt=""/><div><h3>Cambridge English</h3><small>{t("198 stories · 8 levels + 3 Schools tracks","198 historias · 8 niveles + 3 versiones escolares")}</small></div></div>
+ <select aria-label={t("Academy level","Nivel de academia")} value={track} onChange={e=>select(+e.target.value)}>{levelOrder.map(n=><option key={n} value={n}>{levels[n]} · {units[band(n)].length} {t("stories","historias")}</option>)}</select>
  {lost&&<small role="alert">{t("Session only. Progress may be lost.","Solo esta sesión. Es posible perder el avance.")}</small>}
- <nav className="ac-row">{[t("Worlds","Mundos"),t("Tutor","Tutor"),t("Level check","Nivel"),t("Timed papers","Simulacros"),t("Family","Familia")].map((x,i)=><button key={i} aria-pressed={tab===i} onClick={()=>nav(i)}>{x}</button>)}</nav>
+ {world<0&&<nav className="ac-row">{[5,0,1,2,3,4].map(i=><button key={i} aria-pressed={tab===i} onClick={()=>nav(i)}>{names[i]}</button>)}</nav>}
+ {tab===5&&<>
+ <div className="ac-summary"><strong>{page.length} {t("story lessons","lecciones con historia")}</strong><small>{12*page.length} {t("practice questions","preguntas de práctica")}</small></div>
+ <button className="ac-main ac-mix" onClick={()=>start(12,0)}>{mixed?.at?t("Resume","Continuar")+" "+(mixed.at+1)+"/20":t("20 mixed questions","20 preguntas variadas")} {mixed?.best!==undefined?"★ "+mixed.best+"/20":""} →</button>
+ <input type="search" aria-label={t("Find a lesson","Buscar una lección")} placeholder={t("Find a word or story…","Busca una palabra o historia…")} value={query} onChange={e=>search(e.target.value)}/>
+ {!list.length&&<button onClick={()=>search("")}>{t("No match · Show all","Sin resultados · Ver todo")}</button>}
+ <div className="ac-lessons">{list.map(({v,j})=>{
+  const entry=log.rounds?.[j+"-11"];
+  return <article key={j}><div className="ac-topic"><img loading="lazy" alt="" src={art[j%10]}/><div><b>{j+1}. {v.words[0].en} · {v.words[1].en}</b><small>{v.words[2].en} · {v.words[3].en}</small></div></div>
+  <div className="ac-row"><button className="ac-main ac-begin" onClick={()=>start(11,j)}>{entry?.at?t("Resume","Continuar")+" "+(entry.at+1)+"/12":t("12 questions","12 preguntas")} →</button>
+  <button onClick={()=>{unit(j);nav(0)}}>{t("Games","Juegos")}</button></div>
+  {entry?.best!==undefined&&<small>⭐ {t("Best","Mejor")} {entry.best}/12</small>}
+  <details><summary>{t("Read & learn","Lee y aprende")}</summary><p lang="en">{v.text}</p><Hear t={t} lines={[v.text]}/>{v.words.map(x=><p key={x.en}><b>{x.en}</b> • {x.mx}</p>)}<p>{t(rules[b][j%10].en,rules[b][j%10].mx)}</p></details></article>
+ })}</div>
+ </>}
  {tab===0&&<>
- <div className="ac-hero"><img src={art[area]} alt="Nico"/><span>{badges[log.gear]}</span><b>{world===10?t("Jungle delivery","Entrega en la selva"):boss?t("Boss round","Reto final"):world<0?t("Nico’s English Academy","Academia de inglés de Nico"):t(worlds[world][0],worlds[world][1])}</b></div>
- {world<0?<><small>{t("198 stories × 10 activities across eight levels. Schools tracks share the core.","198 historias × 10 actividades en ocho niveles. Las versiones escolares comparten la base.")}</small>
+ {world<11&&<div className="ac-hero"><img src={art[area]} alt="Nico"/><span>{badges[log.gear]}</span><b>{world===10?t("Jungle delivery","Entrega en la selva"):boss?t("Boss round","Reto final"):world<0?t("Nico’s English Academy","Academia de inglés de Nico"):t(worlds[world][0],worlds[world][1])}</b></div>}
+ {world<0&&<><small>{t("198 stories × 10 activities across eight levels. Schools tracks share the core.","198 historias × 10 actividades en ocho niveles. Las versiones escolares comparten la base.")}</small>
  <progress value={finished.filter(x=>!x.endsWith("-10")).length} max={page.length*10}/>
  <div className="ac-row"><select value={u} aria-label={t("Story","Historia")} onChange={e=>unit(+e.target.value)}>{page.map((v,j)=><option key={j} value={j}>{j+1}. {v.words[0].en} · {v.words[1].en}</option>)}</select>
  <button onClick={()=>unit((u+1)%page.length)}>{u+1}/{page.length} →</button></div>
@@ -144,10 +185,12 @@ export default function Academy({storage,t,leave}:{storage:string;t:T;leave:()=>
  <div className="ac-grid">{worlds.map(([en,mx],j)=><button key={j} onClick={()=>start(j)}><img src={art[j]} alt=""/><span>{finished.includes(u+"-"+j)?"✓":icons[j]} {t(en,mx)}</span></button>)}</div>
  <button className="ac-main" onClick={()=>start(9,u,"",true)}>🔥 {t("Optional boss • 10 tasks","Reto opcional • 10 tareas")}</button>
  <small>{t("Choose Nico’s badge. Unlock one every five successful challenges.","Elige la insignia de Nico. Gana una cada cinco retos logrados.")} · {wins}</small>
- <div className="ac-row">{badges.map((x,i)=><button key={i} disabled={wins<i*5} aria-pressed={i===log.gear} onClick={()=>save({gear:i})}>{x}</button>)}</div></>:<>
- <button onClick={()=>nav(0)}>← {t("Map","Mapa")}</button>
- {world===10?<Scene t={t} unit={u} band={b} finish={score=>{save({jungle:{...log.jungle,[u]:score}});nav(0)}}/>:<Mission key={token+focus} cards={deck(track,u,world,log,boss,t).filter(x=>!focus||x.id===focus)} mark={mark} t={t} world={world} finish={()=>{if(!focus&&!finished.includes(token))save({done:[...finished,token]});nav(0)}}/>}
- </>}</>}
+ <div className="ac-row">{badges.map((x,i)=><button key={i} disabled={wins<i*5} aria-pressed={i===log.gear} onClick={()=>save({gear:i})}>{x}</button>)}</div></>}
+ {world>=0&&<>
+ <button onClick={back}>← {world>=11?names[5]:t("Map","Mapa")}</button>
+ {world===10?<Scene t={t} unit={u} band={b} finish={score=>{save({jungle:{...log.jungle,[u]:score}});nav(0)}}/>:<Mission key={token+focus} resume={world>=11?log.rounds?.[token]:undefined} cards={world>=11?practice(track,world===12?rotation:u,world===12,log,t):deck(track,u,world,log,boss,t).filter(x=>!focus||x.id===focus)} mark={mark} t={t} world={world} finish={()=>{if(world>=11)return back();if(!focus&&!finished.includes(token))save({done:[...finished,token]});nav(0)}}/>}
+ </>}
+ </>}
  {tab===1&&<><h4>{t("Due now","Para hoy")} · {due.length}</h4>
  <small>{t("Try misses again now. Correct answers return after 1, 3, 7, 14, 30 and 60 days.","Repite errores ahora. Los aciertos vuelven en 1, 3, 7, 14, 30 y 60 días.")}</small>
  {due.map(([id,m])=><button className="ac-choice" key={id} onClick={()=>start(m.world,m.unit,id)}>{icons[m.world]} {m.label} · {m.misses.length} ↻</button>)}
@@ -170,5 +213,6 @@ export default function Academy({storage,t,leave}:{storage:string;t:T;leave:()=>
  {checks.map((label,j)=><button key={j} className="ac-choice" aria-pressed={!!log.checks[j]} onClick={()=>save({checks:checks.map((_,i)=>j===i?!log.checks[i]:!!log.checks[i])})}>{log.checks[j]?"✓":"○"} {label}</button>)}
  <p>{freshPass(log.evidence)?"✓":"○"} {t("First look • 4/5 without the script","Primera vez • 4/5 sin guion")}</p>
  <p>{achieved>=2&&freshPass(log.evidence)&&checks.every((_,j)=>log.checks[j])?t("Discuss next steps with your teacher.","Consulta el siguiente paso con tu docente."):t("Collect more independent evidence.","Faltan evidencias independientes.")}</p></>}
+ {world<0&&<button onClick={leave}>{t("More courses & word games","Más cursos y juegos de palabras")} →</button>}
  </div>
 }
