@@ -66,6 +66,11 @@ function Exchange({t,level,trip,art,initial,invitation,leave,update}:{t:T;level:
  const [at,step]=useState(initial),[picked,pick]=useState<number[]>([]),[wrong,miss]=useState(false),[model,show]=useState(false);
  if(at===3)return <div className="nr"><strong>🏅 {t("Transmission complete!","¡Transmisión completa!")}</strong>
  <p lang="en">{level>2?invitation:t("Now change one detail and tell your own story.","Ahora cambia un detalle y cuenta tu propia historia.")}</p>
+ <details className="nr-swap"><summary>{t("🎭 Swap roles with Nico","🎭 Cambia de papel con Nico")}</summary>
+ <small>{t("Ask the questions. Let a friend answer, then swap!","Haz las preguntas. ¡Que alguien te responda y luego cambien de papel!")}</small>
+ <Hear t={t} lines={trip.slice(3)}/>
+ {trip.slice(3).map((line,i)=><div key={i} lang="en">{line}</div>)}
+ </details>
  <button onClick={leave}>{t("Choose another route","Elige otra ruta")}</button></div>
  const q=trip[3+at*2],line=trip[4+at*2],words=line.split(" "),full=picked.length===words.length;
  const tiles=mix(words.map((_,i)=>i),at+line.length);

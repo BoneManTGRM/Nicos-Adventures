@@ -20,3 +20,4 @@
 .ep-path .ac .np-length:has(>.nr)>:not(.nr),.ep-path .ac .np-final:has(>.nr)>:not(.nr){display:none}
 @media(prefers-reduced-motion:no-preference){.np[data-still=false] .nr-msg{animation:np-win .32s ease-out}}
 .ep-path .ac .nr .nr-memory[aria-pressed=true]{background:#ffdf81;color:#152d50}.ep-path .ac .nr-tiles button{min-height:46px;min-width:46px}
+.ep-path .ac .nr .nr-swap{color:white;background:#213f70;border-radius:16px;padding:8px}.nr-swap summary{cursor:pointer;padding:12px;font-weight:800}.nr-swap>div[lang]{background:#c0fff1;color:#112649;text-align:left;padding:7px 11px;border-radius:14px 14px 14px 2px;margin:7px 12% 7px 0}.nr-swap>div[lang]:nth-last-child(odd){background:#ffefb3;margin:7px 0 7px 12%;border-radius:14px 14px 2px 14px;text-align:right}
