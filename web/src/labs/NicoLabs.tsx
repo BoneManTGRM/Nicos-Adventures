@@ -180,7 +180,7 @@ export default function NicoLabs({ es }: { es: boolean }) {
       <span style={{flex:1,font:"800 clamp(18px,3vw,26px)/1.12 var(--display)"}}>
         {es ? "Inglés Cambridge" : "Cambridge English"}
         <small style={{display:"block",marginTop:5,color:"#b5fff1",font:"700 14px/1.3 system-ui"}}>
-          {es ? "198 historias · Preguntas y juegos" : "198 stories · Questions & games"}
+          {es ? "270 historias · Preguntas y juegos" : "270 stories · Questions & games"}
         </small>
       </span>
       <b aria-hidden="true" style={{borderRadius:"50%",background:"#ffdf79",color:"#102748",
@@ -215,7 +215,7 @@ export default function NicoLabs({ es }: { es: boolean }) {
           <span className="nl-door-label">
             <strong>{item.title[lang]}</strong>
             <span>{item.id === "english" ? (es ? "Inglés Cambridge" : "Cambridge English") : item.hint[lang]}</span>
-            <span className="nl-count">{item.id==="english"?(es?"198 historias":"198 stories"):lessonCount(item.id)+(es?" lecciones":" lessons")}</span>
+            <span className="nl-count">{item.id==="english"?(es?"270 historias":"270 stories"):lessonCount(item.id)+(es?" lecciones":" lessons")}</span>
             <WorldIcon name="next" />
           </span>
         </button>

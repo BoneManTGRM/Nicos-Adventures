@@ -66,7 +66,7 @@ function Path({es,storage}:{es:boolean;storage:string}){
   change(i);if(i===3)box.current?.nextElementSibling?.scrollIntoView({block:"center"});
  }}>{label}</button>)}</div>
  {(tab===5||tab===4||tab===6)&&<button type="button" className="nc-launch ac-launch" onClick={()=>change(10)}>
- <img src={badge} alt=""/><span>{t("Nico’s English Academy","Academia de inglés de Nico")}<small>{t("198 stories · Lessons & questions","198 historias · Lecciones y preguntas")}</small></span><b>→</b></button>}
+ <img src={badge} alt=""/><span>{t("Nico’s English Academy","Academia de inglés de Nico")}<small>{t("270 stories · Lessons & questions","270 historias · Lecciones y preguntas")}</small></span><b>→</b></button>}
 
  {(tab===5||tab===4)&&<button type="button" className="nc-launch" onClick={()=>change(9)}>
   <img src={badge} alt=""/><span>{t("Nico’s Secret Codes","Códigos secretos de Nico")}

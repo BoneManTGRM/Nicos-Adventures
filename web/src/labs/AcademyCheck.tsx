@@ -1,3 +1,4 @@
+import {alternate} from "./islandChecks";
 import {useState} from "react";
 import {mix,type T} from "./academyBank";
 import {Hear} from "./AcademyAudio";
@@ -16,17 +17,20 @@ const samples=[
 `The student paper promised to publish every letter it received about homework. When twenty arrived making almost the same point, the editors asked the writers to sign a joint letter. This left room for two students who supported extra homework to explain why. Some readers mistook the new layout for evidence that opinion was equally divided.|Why combine letters?|to include other views/to hide all criticism/to reduce homework|What did some readers misunderstand?|how many people held each view/when the paper appeared/who wrote the article|Did your team win the robotics prize?~No, but the judges asked us to demonstrate our steering system to the winners. That meant more to us than a medal.|What did the judges admire?|how the robot turned/how fast it moved/how it looked|How does the student feel?|proud/embarrassed/indifferent|The robot ___ we built can turn in a narrow space.|which/who/whose`,
 `Students campaigning for a later start to the school day cited improved attendance during a month-long trial. The head pointed out that the trial coincided with rehearsals for the school musical. When the students separated performers from the rest, the improvement was smaller but still visible. They published both figures, despite warnings that doing so might weaken their case.|Why separate the groups?|to examine another possible cause/to exclude poor performers/to compare different schools|What did publishing both figures demonstrate?|willingness to acknowledge limits/rejection of the entire trial/certainty about the cause|You seem relieved the science club lost its sponsor.~I will miss the equipment. I won't miss having to make every experiment sound like an advertisement. We can finally publish the failures too.|What did the sponsor constrain?|what could be reported/who could attend/how long experiments lasted|What does the student value now?|freedom to be honest/better equipment/greater publicity|Had we started earlier, we ___ the deadline.|would have met/will meet/would meet yesterday`
 ].map(line=>line.split("|"));
-export type Evidence={answers:number[];help:boolean};
-export const freshPass=(e?:Evidence)=>!!e&&!e.help&&e.answers.length===5&&e.answers.filter(i=>i===0).length>=4;
+type Attempt={answers:number[];help:boolean};
+export type Evidence=Attempt&{past?:Attempt[]};
+const passed=(e?:Attempt)=>!!e&&!e.help&&e.answers.length===5&&e.answers.filter(i=>i===0).length>=4;
+export const freshPass=(e?:Evidence)=>passed(e)||!!e?.past?.some(passed);
 export default function NewCheck({track,t,e,save}:{track:number;t:T;e?:Evidence;save:(v:Evidence)=>void}){
- const [active,start]=useState(false),a=samples[track],answers=e?.answers||[],n=answers.length;
+ const [active,start]=useState(false),past=e?.past||[],idx=past.length,a=idx?alternate(track,idx):samples[track],answers=e?.answers||[],n=answers.length;
  const tasks=[1,3,6,8,10].map(j=>({q:a[j],options:a[j+1].split("/")}));
  const item=tasks[n];
  return <article>
- <h4>{t("First look • One set per track","Primera vez • Una serie por nivel")}</h4>
+ <h4>{t("First look • Set","Primera vez • Serie")+ " "+(idx+1)+"/10"}</h4>
+ {past.length>0&&<details><summary>{t("Previous checks","Pruebas anteriores")}</summary>{past.map((v,k)=><p key={k}>{k+1}. {v.answers.filter(x=>x===0).length}/5 {v.help?t("With script","Con guion"):passed(v)?"✓":"↻"}</p>)}</details>}
  {!item?<><p>{answers.filter(v=>v===0).length}/5 · {e?.help?t("Script used","Con guion"):t("First answers","Primeras respuestas")}</p>
- <details><summary>{t("Review together","Revisar juntos")}</summary><p>{a[0]} {a[5].replaceAll("~"," ")}</p>{tasks.map((v,j)=><p key={j}>{answers[j]===0?"✓":"↻"} {v.q} → {v.options[0]}</p>)}</details></>:!active?<><small>{t("Two reading, two listening, one grammar. Answers lock on tap. Use headphones or ask someone to read. Showing the script counts as help.","Dos de lectura, dos de escucha y una de gramática. Cada toque guarda la respuesta. Usa audífonos o pide que te lean. Ver el guion cuenta como ayuda.")}</small><button onClick={()=>start(true)}>{n?t("Resume","Continuar"):t("Start fresh check","Iniciar prueba nueva")}</button></>:<div key={n}>
- <small>{n+1}/5</small>{n<2?<p>{a[0]}</p>:n<4?<Hear t={t} lines={a[5].split("~")} help={()=>save({answers,help:true})}/>:null}
- <h4>{item.q}</h4>{mix([0,1,2],track*43+n*7).map(i=><button className="ac-choice" key={i} onClick={()=>{save({answers:[...answers,i],help:!!e?.help})}}>{item.options[i]}</button>)}</div>}
+ <details><summary>{t("Review together","Revisar juntos")}</summary><p>{a[0]} {a[5].replaceAll("~"," ")}</p>{tasks.map((v,j)=><p key={j}>{answers[j]===0?"✓":"↻"} {v.q} → {v.options[0]}</p>)}</details>{idx<9&&<button onClick={()=>{save({answers:[],help:false,past:[...past,{answers,help:!!e?.help}]});start(false)}}>{t("New set after practice","Otra serie después de practicar")} →</button>}</>:!active?<><small>{t("Two reading, two listening, one grammar. Answers lock on tap. Use headphones or ask someone to read. Showing the script counts as help.","Dos de lectura, dos de escucha y una de gramática. Cada toque guarda la respuesta. Usa audífonos o pide que te lean. Ver el guion cuenta como ayuda.")}</small><button onClick={()=>start(true)}>{n?t("Resume","Continuar"):t("Start fresh check","Iniciar prueba nueva")}</button></>:<div key={n}>
+ <small>{n+1}/5</small>{n<2?<p>{a[0]}</p>:n<4?<Hear t={t} lines={a[5].split("~")} help={()=>save({answers,help:true,past})}/>:null}
+ <h4>{item.q}</h4>{mix([0,1,2],track*43+n*7+idx*31).map(i=><button className="ac-choice" key={i} onClick={()=>{save({answers:[...answers,i],help:!!e?.help,past})}}>{item.options[i]}</button>)}</div>}
  </article>
 }

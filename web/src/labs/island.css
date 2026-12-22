@@ -1,0 +1,29 @@
+.ep-path .ac .ai-open{display:flex;align-items:center;text-align:left;gap:12px;color:#fff;background:linear-gradient(115deg,#073d49,#12665c);font-size:1.13rem;border:2px solid #064450;box-shadow:0 4px #072d39;padding:0;overflow:hidden}
+.ep-path .ai-open img{width:29%;height:80px;object-fit:cover;object-position:center 30%}
+.ep-path .ac .ai-open small{font-size:.88rem;color:#fff2a6}
+.ep-path .ac .ai{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.ep-path .ai-hero{position:relative;border-radius:20px;overflow:hidden;background:#123154}
+.ep-path .ai-hero img{width:100%;height:clamp(130px,46cqw,265px);display:block;object-fit:cover;object-position:50% 32%;animation:ac-pan 12s ease-in-out infinite alternate}
+.ep-path .ai-hero b{position:absolute;inset:auto 0 0;padding:48px 15px 10px;color:white;font-size:1.38rem;background:linear-gradient(transparent,#092241)}
+.ep-path .ai-map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 6px;padding:14px 7px 23px;background:radial-gradient(ellipse at top left,#4ee1c4,transparent 42%),linear-gradient(165deg,#087f94,#18487b);border-radius:18px}
+.ep-path .ac .ai-map button{position:relative;padding:10px 2px 8px;background:#fff5c4;border-color:#fce696;box-shadow:0 4px #bf8c37;font-size:.85rem;overflow-wrap:anywhere}
+.ep-path .ai-map span{display:block;font-size:1.9rem;margin:0 0 5px}
+.ep-path .ai-map button:nth-child(3n+2){transform:translateY(8px);background:#e0ffe0;border-color:#bbfabe;box-shadow:0 4px #5ba984}
+.ep-path .ai-map b{position:absolute;right:-3px;top:-6px;background:#172950;color:#ffdf64;border-radius:14px;padding:4px;min-width:23px}
+.ep-path .ai-route{background:linear-gradient(120deg,#c1e4fc,#bcf4d6);font-size:1.55rem;position:relative;text-align:right;padding:4px;border-radius:16px}
+.ep-path .ai-route span{position:absolute;transition:left .4s ease;animation:ac-bob 2s ease-in-out infinite alternate}
+.ep-path .ai-palette,.ep-path .ai-raft,.ep-path .ai-sea,.ep-path .ai-pics>div>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.ep-path .ac .ai-palette button{border-radius:24px;border:2px solid #243c56;color:#fff;text-shadow:0 1px 4px #000;font-size:1.2rem}
+.ep-path .ai-palette [aria-pressed=true]{outline:3px solid #172451;outline-offset:1px}
+.ep-path .ai-sea{border-radius:18px;padding:8px;background:linear-gradient(#56bbfb,#e4fbff 60%,#1699ae 61%,#056ca4);align-items:end;min-height:130px}
+.ep-path .ac .ai-sea button{border:0;background:transparent;box-shadow:none;padding:0;opacity:1}
+.ep-path .ai-sea button:first-child{align-self:start}
+.ep-path .ai-sea svg{pointer-events:none;animation:ac-bob 2s ease-in-out infinite alternate;width:100%;max-width:90px}
+.ep-path .ai-pics{display:grid;grid-template-columns:1fr 1fr;gap:7px;text-align:center}
+.ep-path .ai-pics>div>div{gap:2px}
+.ep-path .ac .ai-pics button,.ep-path .ai-pics span{display:grid;place-items:center;background:#daf2ff;border-radius:10px;padding:0;font-size:clamp(19px,6cqw,32px);min-height:45px;border-width:1px;box-shadow:none}
+.ep-path .ac .ai-raft button,.ep-path .ac .ai .ac-row button[aria-pressed]{font-size:1.6rem}
+.ep-path .ai-raft{background:#945229;padding:8px;box-shadow:0 6px #61d4eb;border-radius:14px}
+.ep-path .ac .ai-strip{text-align:center;font-size:2rem}
+.ep-path .ai-flag{text-align:center;font-size:3.4rem;animation:ac-reveal .5s ease-out}
+@media(prefers-reduced-motion:reduce){.ep-path .ai *{animation:none!important;transition:none!important}}
