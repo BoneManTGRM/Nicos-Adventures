@@ -1,0 +1,28 @@
+.ep-path .ac button.rs-door,.ep-path .ac .rs-sky{background:radial-gradient(ellipse at 75% 130%,#0fc5d5,transparent 50%),radial-gradient(circle at 20% 35%,#ffffff88 1px,transparent 1.6px) 0 0/37px 31px,linear-gradient(135deg,#201752,#5629aa 62%,#21205e);color:white;border:2px solid #392492;border-radius:20px;text-align:center;padding:14px}
+.ep-path .ac button.rs-door{display:flex;align-items:center;justify-content:space-between;font-size:clamp(17px,4cqw,24px);text-align:left;gap:6px;box-shadow:0 4px #21134e}
+.ep-path .ac .rs-door small{color:#bafffc;font-size:14px;margin-top:4px}
+.ep-path .ac .rs-door b{white-space:nowrap;font-size:16px;color:#ffe988}
+.ep-path .ac .rs{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;text-align:center;background:#edf5ff;border-radius:17px;padding:6px}
+.rs-row,.rs-tiles,.rs-pets,.rs form{display:flex;align-items:center;gap:6px;justify-content:center;flex-wrap:wrap}
+.rs-row>*{flex:1 1 auto}
+.ep-path .ac .rs-row button{padding:6px}
+.rs-pets{margin:12px auto;display:grid;grid-template-columns:repeat(4,1fr);max-width:380px}
+.rs-pets span{border:1px solid #ffffff40;border-radius:45%;font-size:32px;background:#672b9e66;filter:grayscale(.85)}
+.rs-pets span[data-saved=true]{background:#27f7e736;filter:none;border-color:#ffde67}
+.ep-path .ac .rs-pets small{color:white;line-height:1.2}
+.ep-path .ac .rs .rs-go,.ep-path .ac .rs-tiles button[data-hint=true]{background:#ffdc53;border-color:#975309;color:#302005;box-shadow:0 4px #b96818}
+.rs-route{position:relative;margin:35px 22px 22px;border-top:3px dashed #8dffff}
+.rs-route span,.rs-route i{position:absolute;top:-2px;font-size:36px;transform:translate(-50%,-50%) rotate(45deg);transition:left .4s ease-out}
+.rs-route i{left:100%;font-style:normal;transform:translate(-50%,-50%);border:2px solid #9bffff;background:#77ebff44;border-radius:50%}
+.rs-flight[data-win=true] .rs-route i{background:#ffbf33;box-shadow:0 0 22px #ffcf44}
+.rs-line{padding:10px;background:white;color:#201a58;font-weight:850;line-height:1.4;font-size:clamp(18px,4cqw,24px);border:2px dashed #8874d4;border-radius:14px;overflow-wrap:anywhere}
+.ep-path .ac .rs-tiles{gap:9px 6px;padding:3px 0}
+.ep-path .ac .rs-tiles button{background:#adf8ee;border-color:#174676;box-shadow:0 3px #174676;font-size:18px;overflow-wrap:anywhere}
+.ep-path .ac .rs-tiles button:disabled{opacity:.35;box-shadow:none;background:#d1e2f7}
+.ep-path .ac .rs input{min-width:0;flex:1 1 145px}
+@media(prefers-reduced-motion:no-preference){
+.rs-flight[data-win=true] .rs-route i{animation:rs-hop .64s ease-out}
+@keyframes rs-hop{50%{transform:translate(-55%,-85%) scale(1.35) rotate(18deg)}}
+}
+@media(prefers-reduced-motion:reduce){.rs-route span{transition:none}}
+.ep-path .ac .rs div[role=status]{color:#223d62;font-weight:700;line-height:1.35}.ep-path .ac .rs .rs-sky strong,.ep-path .ac .rs .rs-sky b{color:white}.ep-path .ac .rs strong{color:#173056}.ep-path .ac .rs-row button:first-child:not(:disabled){background:#a1f4ee}

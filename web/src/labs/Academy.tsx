@@ -1,3 +1,4 @@
+import Rescue,{RescueDoor,RescueReport,type RescueBook} from "./Rescue";
 import Rally,{RallyDoor,RallyReport,type Garage} from "./Rally";
 import DragonCase,{Door as DragonDoor,CaseReport,type Files} from "./DragonCase";
 import EchoQuest,{EchoReport,type EchoBook} from "./EchoQuest";
@@ -30,7 +31,7 @@ import "./academy.css";
 const art=[a0,a1,a2,a3,a4,a5,a6,a7,a8,a9];
 type Mark={retained?:boolean;unit:number;world:number;label:string;attempts:number;wins:number;streak:number;due:number;misses:number[];first:boolean};
 type Round={cycle?:number;at:number;points:number;best?:number};
-type Log={garage?:Garage;files?:Files;echo?:EchoBook;cups?:Cups;races?:Races;book?:Passport;results?:Record<string,number>;flight?:Record<number,number>;rounds?:Record<string,Round>;jungle?:Record<number,number>;evidence?:Evidence;marks:Record<string,Mark>;runs:Runs;gear:number;checks:boolean[];done:string[]};
+type Log={rescue?:RescueBook;garage?:Garage;files?:Files;echo?:EchoBook;cups?:Cups;races?:Races;book?:Passport;results?:Record<string,number>;flight?:Record<number,number>;rounds?:Record<string,Round>;jungle?:Record<number,number>;evidence?:Evidence;marks:Record<string,Mark>;runs:Runs;gear:number;checks:boolean[];done:string[]};
 type DB={track:number;data:Record<number,Log>};
 const blank=():Log=>({marks:{},runs:{},gear:0,checks:[],done:[]});
 function read(key:string):DB{
@@ -179,11 +180,12 @@ export default function Academy({storage,t,leave,courses}:{courses?:ReactNode;st
  const rotation=((mixed?.cycle||0)*3)%page.length;
  const back=()=>nav(world>=11?5:0);
  return <><div ref={top} className="ac">
- {tab===11?<Rally key={track} b={b} t={t} g={log.garage} save={garage=>save({garage})} exit={()=>nav(5)}/>:tab===8?<ActionPark key={track+"-"+sport} game={sport} t={t} track={track} cups={log.cups||{}} save={cups=>save({cups})} exit={()=>nav(5)}/>:<>
+ {tab===12?<Rescue key={track} t={t} beginner={b<2} book={log.rescue} save={rescue=>save({rescue})} exit={()=>nav(5)}/>:tab===11?<Rally key={track} b={b} t={t} g={log.garage} save={garage=>save({garage})} exit={()=>nav(5)}/>:tab===8?<ActionPark key={track+"-"+sport} game={sport} t={t} track={track} cups={log.cups||{}} save={cups=>save({cups})} exit={()=>nav(5)}/>:<>
  <div className="ac-title"><img src={art[0]} alt=""/><div><h3>Cambridge English</h3><small>{t("270 stories · 8 levels + 3 Schools tracks","270 historias · 8 niveles + 3 versiones escolares")}</small></div></div>
  <select aria-label={t("Academy level","Nivel de academia")} value={track} onChange={e=>select(+e.target.value)}>{levelOrder.map(n=><option key={n} value={n}>{levels[n]} · {units[band(n)].length} {t("stories","historias")}</option>)}</select>
  {lost&&<small role="alert">{t("Session only. Progress may be lost.","Solo esta sesión. Es posible perder el avance.")}</small>}
  {world<0&&!flight&&<nav className="ac-row">{[5,0,1,2,3,4].map(i=><button key={i} aria-pressed={tab===i} onClick={()=>nav(i)}>{names[i]}</button>)}</nav>}
+ {(tab===5||tab===0||tab===1)&&world<0&&!flight&&<RescueDoor t={t} book={log.rescue} go={()=>nav(12)}/> }
  {(tab===5||tab===0)&&world<0&&!flight&&<RallyDoor t={t} g={log.garage} go={()=>nav(11)}/>}
  {tab===10&&<DragonCase key={track} t={t} b={b} files={log.files} save={files=>save({files})} exit={()=>nav(5)}/>}
  {(tab===5||tab===0)&&world<0&&!flight&&<DragonDoor t={t} files={log.files} open={()=>nav(10)}/>}
@@ -246,7 +248,7 @@ export default function Academy({storage,t,leave,courses}:{courses?:ReactNode;st
  {tab===7&&<><button onClick={()=>nav(3)}>← {t("Timed papers","Simulacros")}</button><QuickEnglish key={track} track={track} t={t} records={log.races||{}} save={races=>save({races})}/></>}
  {tab===3&&<button className="ac-main" onClick={()=>nav(7)}>⏱ {t("Quick challenge · 5 questions","Reto rápido · 5 preguntas")} →</button>}
  {tab===3&&<Papers key={track} t={t} track={track} runs={log.runs} save={runs=>save({runs})}/>}
- {tab===4&&<>{log.garage&&<RallyReport t={t} g={log.garage}/>} {log.files&&<CaseReport t={t} files={log.files}/>}{log.echo&&<EchoReport book={log.echo} t={t}/>}<ParkScores t={t} cups={log.cups||{}}/><IslandReport book={log.book||{}} t={t}/><NewCheck key={track} track={track} t={t} e={log.evidence} save={evidence=>save({evidence})}/><h4>{t("First attempts","Primeros intentos")}</h4>
+ {tab===4&&<>{log.rescue&&<RescueReport t={t} book={log.rescue}/>}{log.garage&&<RallyReport t={t} g={log.garage}/>} {log.files&&<CaseReport t={t} files={log.files}/>}{log.echo&&<EchoReport book={log.echo} t={t}/>}<ParkScores t={t} cups={log.cups||{}}/><IslandReport book={log.book||{}} t={t}/><NewCheck key={track} track={track} t={t} e={log.evidence} save={evidence=>save({evidence})}/><h4>{t("First attempts","Primeros intentos")}</h4>
  <small>{t("Practice evidence on this device. Speaking and writing use partner ratings. No predicted grade.","Práctica en este dispositivo. Habla y escritura usan revisión en pareja. Sin predicción de nota.")}</small>
  {[1,0,2,3,4,5,7].map(j=>{const set=marks.filter(x=>x.world===j||j===1&&x.world===6||j===3&&x.world===8),n=set.filter(x=>x.first).length;
  return <article key={j}>{icons[j]} {t(skills[j][0],skills[j][1])} • {set.length?Math.round(n*100/set.length)+"% ("+n+"/"+set.length+")":"—"}<progress value={n} max={set.length||1}/><small>{t("Correct again when due","Otro acierto al repasar a tiempo")} · {set.filter(x=>x.retained).length} / {set.length}</small></article>})}
