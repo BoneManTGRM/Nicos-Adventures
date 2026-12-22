@@ -1,3 +1,4 @@
+import StarFlight from "./StarFlight";
 import Scene from "./AcademyScene";
 import NewCheck,{freshPass,type Evidence} from "./AcademyCheck";
 import {useRef,useState} from "react";
@@ -23,7 +24,7 @@ import "./academy.css";
 const art=[a0,a1,a2,a3,a4,a5,a6,a7,a8,a9];
 type Mark={unit:number;world:number;label:string;attempts:number;wins:number;streak:number;due:number;misses:number[];first:boolean};
 type Round={cycle?:number;at:number;points:number;best?:number};
-type Log={rounds?:Record<string,Round>;jungle?:Record<number,number>;evidence?:Evidence;marks:Record<string,Mark>;runs:Runs;gear:number;checks:boolean[];done:string[]};
+type Log={flight?:Record<number,number>;rounds?:Record<string,Round>;jungle?:Record<number,number>;evidence?:Evidence;marks:Record<string,Mark>;runs:Runs;gear:number;checks:boolean[];done:string[]};
 type DB={track:number;data:Record<number,Log>};
 const blank=():Log=>({marks:{},runs:{},gear:0,checks:[],done:[]});
 function read(key:string):DB{
@@ -134,7 +135,7 @@ export default function Academy({storage,t,leave}:{storage:string;t:T;leave:()=>
  const badges=["⭐","🎧","👑","🛸","🦖","🏆"],wins=marks.filter(m=>m.wins).length;
  function persist(x:DB){update(x);try{if(key)localStorage.setItem(key,JSON.stringify(x))}catch{warn(true)}}
  function save(x:Partial<Log>){persist({...db,data:{...db.data,[track]:{...log,...x}}})}
- function nav(n:number){if(top.current&&top.current.getBoundingClientRect().top<70)top.current.scrollIntoView({block:"start"});open(n);play(-1);challenge(false);filter("")}
+ function nav(n:number){launch(false);if(top.current&&top.current.getBoundingClientRect().top<70)top.current.scrollIntoView({block:"start"});open(n);play(-1);challenge(false);filter("")}
  function select(n:number){search("");unit(0);persist({...db,track:n});nav(tab===0&&world<11?0:5)}
  function start(w:number,j=u,id="",hard=false){nav(0);unit(j);play(w);filter(id);challenge(hard)}
  function mark(c:Card,pass:boolean,at:number,points:number){
@@ -145,7 +146,21 @@ export default function Academy({storage,t,leave}:{storage:string;t:T;leave:()=>
   const round={cycle:(prior?.cycle||0)+Number(complete),at:complete?0:at,points,best:complete?Math.max(prior?.best??0,points):prior?.best};
   save({marks:{...log.marks,[c.id]:next},...(world>=11?{rounds:{...log.rounds,[token]:round}}:{})})
  }
- const finished=log.done,token=u+"-"+(boss?10:world),nextMission=Array.from({length:page.length*10},(_,n)=>n).find(n=>!finished.includes(Math.floor(n/10)+"-"+n%10));
+ const finished=log.done,token=u+"-"+(boss?10:world);
+ const completed=worlds.map((_,i)=>finished.includes(u+"-"+i)),count=completed.filter(Boolean).length;
+ const nextWorld=completed.indexOf(false);
+ const [flight,launch]=useState(false);
+ const jumpStory=(j:number)=>{unit(j);nav(0)};
+ const actions=[
+  t("Fix a sentence","Corrige una oración"),t("Find four words","Busca cuatro palabras"),
+  t("Solve a clue","Resuelve una pista"),t("Say four words","Di cuatro palabras"),
+  t("Spell four words","Escribe cuatro palabras"),t("Listen for clues","Escucha las pistas"),
+  t("Score four goals","Marca cuatro goles"),t("Write a story","Escribe una historia"),
+  t("Talk with Nico","Habla con Nico"),t("Try five challenges","Supera cinco retos")
+ ];
+ const titles=["The lost ball","Wet paws","The fruit bowl","Inside my bag","Simon says","The jumping fish","Wake up!","Getting dressed","On the road","An empty cup","Hide and seek","A tiny mouse","By the sea","Birthday wishes","The runaway kite"];
+ const title=b===0?titles[u]:page[u].words.map(x=>x.en).slice(0,2).join(" · ");
+ const best=log.flight?.[u];
  const achieved=Object.entries(log.runs).filter(([f,r])=>result(track,+f,r).met).length;
  const checks=[t("An adult verified a new official sample under exam conditions.","Un adulto verificó una muestra oficial nueva en condiciones de examen."),t("A reviewer assessed independent writing.","Se evaluó escritura independiente."),t("A reviewer assessed live speaking.","Se evaluó conversación en vivo.")];
  const area=world===10?5:world<0||world>=11?u%10:world;
@@ -159,7 +174,7 @@ export default function Academy({storage,t,leave}:{storage:string;t:T;leave:()=>
  <div className="ac-title"><img src={art[0]} alt=""/><div><h3>Cambridge English</h3><small>{t("198 stories · 8 levels + 3 Schools tracks","198 historias · 8 niveles + 3 versiones escolares")}</small></div></div>
  <select aria-label={t("Academy level","Nivel de academia")} value={track} onChange={e=>select(+e.target.value)}>{levelOrder.map(n=><option key={n} value={n}>{levels[n]} · {units[band(n)].length} {t("stories","historias")}</option>)}</select>
  {lost&&<small role="alert">{t("Session only. Progress may be lost.","Solo esta sesión. Es posible perder el avance.")}</small>}
- {world<0&&<nav className="ac-row">{[5,0,1,2,3,4].map(i=><button key={i} aria-pressed={tab===i} onClick={()=>nav(i)}>{names[i]}</button>)}</nav>}
+ {world<0&&!flight&&<nav className="ac-row">{[5,0,1,2,3,4].map(i=><button key={i} aria-pressed={tab===i} onClick={()=>nav(i)}>{names[i]}</button>)}</nav>}
  {tab===5&&<>
  <div className="ac-summary"><strong>{page.length} {t("story lessons","lecciones con historia")}</strong><small>{12*page.length} {t("practice questions","preguntas de práctica")}</small></div>
  <button className="ac-main ac-mix" onClick={()=>start(12,0)}>{mixed?.at?t("Resume","Continuar")+" "+(mixed.at+1)+"/20":t("20 mixed questions","20 preguntas variadas")} {mixed?.best!==undefined?"★ "+mixed.best+"/20":""} →</button>
@@ -175,14 +190,23 @@ export default function Academy({storage,t,leave}:{storage:string;t:T;leave:()=>
  })}</div>
  </>}
  {tab===0&&<>
- {world<11&&<div className="ac-hero"><img src={art[area]} alt="Nico"/><span>{badges[log.gear]}</span><b>{world===10?t("Jungle delivery","Entrega en la selva"):boss?t("Boss round","Reto final"):world<0?t("Nico’s English Academy","Academia de inglés de Nico"):t(worlds[world][0],worlds[world][1])}</b></div>}
- {world<0&&<><small>{t("198 stories × 10 activities across eight levels. Schools tracks share the core.","198 historias × 10 actividades en ocho niveles. Las versiones escolares comparten la base.")}</small>
- <progress value={finished.filter(x=>!x.endsWith("-10")).length} max={page.length*10}/>
- <div className="ac-row"><select value={u} aria-label={t("Story","Historia")} onChange={e=>unit(+e.target.value)}>{page.map((v,j)=><option key={j} value={j}>{j+1}. {v.words[0].en} · {v.words[1].en}</option>)}</select>
- <button onClick={()=>unit((u+1)%page.length)}>{u+1}/{page.length} →</button></div>
- {due.length?<button className="ac-main" onClick={()=>start(due[0][1].world,due[0][1].unit,due[0][0])}>{t("Repair","Repasar")} • {due[0][1].label}</button>:nextMission!==undefined&&<button className="ac-main" onClick={()=>start(nextMission%10,Math.floor(nextMission/10))}>{t("Continue","Continuar")} {Math.floor(nextMission/10)+1} • {icons[nextMission%10]}</button>}
+ {world>=0&&world<11&&<div className="ac-hero"><img src={art[area]} alt="Nico"/><span>{badges[log.gear]}</span><b>{world===10?t("Jungle delivery","Entrega en la selva"):boss?t("Boss round","Reto final"):world<0?t("Nico’s English Academy","Academia de inglés de Nico"):t(worlds[world][0],worlds[world][1])}</b></div>}
+ {flight&&<><button onClick={()=>nav(0)}>← {t("Worlds","Mundos")}</button><StarFlight t={t} seed={u+track*47} scene={page[u]} award={stars=>save({flight:{...log.flight,[u]:Math.max(best??0,stars)}})} leave={()=>nav(0)}/></>}
+ {world<0&&!flight&&<>
+ <div className="wm-pass">
+ <div className="wm-cover"><img src={art[(u+2)%10]} alt=""/><span>{badges[log.gear]} {t("Story","Historia")} {u+1}/{page.length}</span>
+ <b lang="en">{title}</b></div>
+ <div className="wm-meter"><strong>{t("Worlds finished","Mundos completados")}</strong><strong>{count}/10</strong></div>
+ <div className="wm-steps" aria-hidden="true">{completed.map((v,i)=><i key={i} className={v?"won":i===nextWorld?"now":""}/>)}</div>
+ {nextWorld>=0?<button className="wm-go" onClick={()=>start(nextWorld)}>{icons[nextWorld]} {t("Next","Sigue")} · {t(worlds[nextWorld][0],worlds[nextWorld][1])} →</button>:<button className="wm-go" onClick={()=>jumpStory((u+1)%page.length)}>🏆 {u+1===page.length?t("Return to story 1","Volver a la historia 1"):t("Next story","Siguiente historia")} →</button>}
+ </div>
+ <div className="ac-row wm-picker"><button aria-label={t("Previous story","Historia anterior")} onClick={()=>jumpStory((u+page.length-1)%page.length)}>←</button>
+ <select value={u} aria-label={t("Story","Historia")} onChange={e=>jumpStory(+e.target.value)}>{page.map((v,j)=><option key={j} value={j}>{j+1}. {b===0?titles[j]:v.words[0].en+" · "+v.words[1].en}</option>)}</select>
+ <button aria-label={t("Next story","Siguiente historia")} onClick={()=>jumpStory((u+1)%page.length)}>→</button></div>
+ <button className="wm-flight" onClick={()=>{nav(0);launch(true)}}><img src={a4} alt=""/><span>{t("Star flight","Vuelo estelar")} ↗<small>{best===undefined?t("Match · Spell · Build","Une · Escribe · Arma"):"★ "+best+"/3 · "+t("Play again","Jugar otra vez")}</small></span></button>
+ {due.length>0&&<button onClick={()=>start(due[0][1].world,due[0][1].unit,due[0][0])}>↻ {t("Review","Repasar")} ({due.length}) · {due[0][1].label}</button>}
  {b<3&&<button onClick={()=>start(10)}>🐒 {t("Jungle delivery","Entrega en la selva")} • {log.jungle?.[u]!==undefined?"✓ "+t("Solo","Sin ayuda")+" "+log.jungle[u]+"/5":t("5 deliveries","5 entregas")}</button>}
- <div className="ac-grid">{worlds.map(([en,mx],j)=><button key={j} onClick={()=>start(j)}><img src={art[j]} alt=""/><span>{finished.includes(u+"-"+j)?"✓":icons[j]} {t(en,mx)}</span></button>)}</div>
+ <div className="ac-grid wm-grid">{worlds.map(([en,mx],j)=><button key={j} onClick={()=>start(j)} className={completed[j]?"wm-done":""}><img src={art[j]} alt=""/><b>{completed[j]?"✓":j+1}</b><span>{t(en,mx)}</span><small>{actions[j]}</small></button>)}</div>
  <button className="ac-main" onClick={()=>start(9,u,"",true)}>🔥 {t("Optional boss • 10 tasks","Reto opcional • 10 tareas")}</button>
  <small>{t("Choose Nico’s badge. Unlock one every five successful challenges.","Elige la insignia de Nico. Gana una cada cinco retos logrados.")} · {wins}</small>
  <div className="ac-row">{badges.map((x,i)=><button key={i} disabled={wins<i*5} aria-pressed={i===log.gear} onClick={()=>save({gear:i})}>{x}</button>)}</div></>}
@@ -213,6 +237,6 @@ export default function Academy({storage,t,leave}:{storage:string;t:T;leave:()=>
  {checks.map((label,j)=><button key={j} className="ac-choice" aria-pressed={!!log.checks[j]} onClick={()=>save({checks:checks.map((_,i)=>j===i?!log.checks[i]:!!log.checks[i])})}>{log.checks[j]?"✓":"○"} {label}</button>)}
  <p>{freshPass(log.evidence)?"✓":"○"} {t("First look • 4/5 without the script","Primera vez • 4/5 sin guion")}</p>
  <p>{achieved>=2&&freshPass(log.evidence)&&checks.every((_,j)=>log.checks[j])?t("Discuss next steps with your teacher.","Consulta el siguiente paso con tu docente."):t("Collect more independent evidence.","Faltan evidencias independientes.")}</p></>}
- {world<0&&<button onClick={leave}>{t("More courses & word games","Más cursos y juegos de palabras")} →</button>}
+ {world<0&&!flight&&<button onClick={leave}>{t("More courses & word games","Más cursos y juegos de palabras")} →</button>}
  </div>
 }

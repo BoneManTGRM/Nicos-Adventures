@@ -55,3 +55,34 @@
 .ep-path .ac .ac-mix{background:#ffe08b;color:#132e52;border-color:#193c67}
 .ep-path .ac nav.ac-row button{font-size:.9rem;padding:6px}
 .ep-path .ac>select{width:100%;font-weight:bold}
+.ep-path .wm-pass,.ep-path .sf-sky{background:linear-gradient(135deg,#172449,#253465 68%,#343576);border-radius:20px;padding:12px;color:#fff;overflow:hidden;box-shadow:0 4px 0 #bdcde5}
+.ep-path .wm-cover{position:relative;margin:-12px -12px 9px;isolation:isolate}
+.ep-path .wm-cover img{display:block;width:100%;height:clamp(132px,40cqw,245px);object-fit:cover;object-position:50% 30%}
+.ep-path .wm-cover b{position:absolute;inset:auto 0 0;padding:46px 13px 6px;color:#fff;background:linear-gradient(transparent,#172449);font-size:1.4rem;line-height:1.12}
+.ep-path .wm-cover span{position:absolute;left:10px;top:10px;background:#101e40ed;color:white;border:1px solid #ffffff77;padding:5px 11px;border-radius:20px;font-size:.87rem;font-weight:800}
+.ep-path .wm-meter,.ep-path .wm-steps{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:.94rem}
+.ep-path .wm-steps{margin:7px 0 14px}
+.ep-path .wm-steps i{flex:1;height:10px;border-radius:6px;background:#53608b}
+.ep-path .wm-steps .won{background:#67edcd}
+.ep-path .wm-steps .now{background:#ffcd58}
+.ep-path .ac .wm-go{width:100%;background:#ffdb68;color:#102249;border:0;box-shadow:0 3px #d99426;margin-bottom:4px}
+.ep-path .ac .wm-picker button{flex:0 0 46px}
+.ep-path .ac .wm-flight{display:flex;gap:12px;align-items:center;text-align:left;background:linear-gradient(115deg,#282357,#503a99);border:0;padding:0 7px 0 0;overflow:hidden;color:#fff;font-size:1.17rem;box-shadow:0 4px #191944}
+.ep-path .wm-flight img{width:29%;height:80px;object-fit:cover}
+.ep-path .ac .wm-flight small{color:#fae49d;font-size:.86rem}
+.ep-path .ac .wm-grid button{position:relative;gap:4px;padding-bottom:10px}
+.ep-path .wm-grid b{position:absolute;left:6px;top:6px;display:grid;place-items:center;border-radius:50%;width:29px;height:29px;color:white;background:#1a315c;border:2px solid #fff}
+.ep-path .wm-grid .wm-done b{background:#006652}
+.ep-path .wm-grid span{padding:3px 3px 0}
+.ep-path .ac .wm-grid small{font-size:.84rem;padding:0 5px;line-height:1.15}
+.ep-path .sf-sky span{float:right;color:#ffdb68}
+.ep-path .sf-track{position:relative;text-align:right;font-size:1.9rem;background:radial-gradient(#fff9 1px,transparent 1.5px) 0 0/23px 19px}
+.ep-path .sf-track i{position:absolute;transition:left .45s ease-out;font-style:normal;transform:rotate(30deg)}
+.ep-path .sf-pairs{display:grid;gap:8px}
+.ep-path .sf-pairs>div{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}
+.ep-path .ac .sf button{min-width:0;overflow-wrap:anywhere;min-height:50px}
+.ep-path .ac .sf-pairs button:last-child{background:#e0f6ff}
+.ep-path .ac .sf button:disabled{opacity:.8;background:#b4f4d7;border-color:#258761}
+.ep-path .sf-answer{padding:15px;border:2px dashed #4c739a;border-radius:13px;min-height:54px;font-weight:800;background:#fff5cd}
+.ep-path .sf [role=status]:empty{display:none}
+@media(prefers-reduced-motion:reduce){.ep-path .sf-track i{transition:none}}
