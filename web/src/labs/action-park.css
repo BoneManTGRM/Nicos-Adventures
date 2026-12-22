@@ -80,3 +80,24 @@
 .np-score span{color:#036552;font-weight:800}
 .ep-path .ac .np-final details p{text-align:left;padding:6px;border-bottom:1px solid #ccc}
 @media(max-width:380px){.ep-path .ac .np-length button{gap:6px;padding:9px;font-size:1rem}}
+
+.ep-path .ac .np-doors{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+@media(min-width:740px){.ep-path .ac .np-doors{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ep-path .ac .np-doors button:nth-child(4){background:radial-gradient(ellipse at 50% 20%,#fff29c,#e99636 45%,#932c36 78%)}
+.ep-path .ac .np-retry,.ep-path .ac .nc-serve{background:#ffe391;border-color:#b7740a;justify-content:center;display:flex;align-items:center;gap:9px;color:#182958;box-shadow:0 3px #a56514}
+.ncafe{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(#89eae2,#eafff8 58%,#bf6739 58%,#f9bb77);padding:30px 9px 13px;border-radius:20px;border:3px solid #252956}
+.ncafe:before{content:"";position:absolute;inset:0 0 auto;height:22px;background:repeating-linear-gradient(90deg,#f44b67 0 24px,#fff7db 24px 48px);box-shadow:0 4px #19274d26;border-radius:0 0 9px 9px}
+.nc-ticket{display:flex;align-items:center;gap:9px;text-align:left}
+.nc-ticket img{width:23%;aspect-ratio:1;object-fit:cover;object-position:50% 20%;border:3px solid #fff;border-radius:50%;background:#314776}
+.nc-ticket>div{background:white;border-radius:14px;padding:8px 10px;flex:1;box-shadow:0 3px #38758454}
+.ep-path .ac .nc-ticket h4{font-size:clamp(1.01rem,5cqw,1.27rem);line-height:1.2}
+.ep-path .ac .nc-ticket button{border:0;box-shadow:none;font-size:.88rem;min-height:40px;color:#116077;padding:3px 0;text-decoration:underline}
+.nc-tray{margin:12px auto;display:flex;justify-content:center;gap:8px;width:86%;padding:6px;border-radius:60px;background:#273768;border:4px solid #fff8db;box-shadow:0 5px #844730}
+.nc-tray span{display:grid;place-items:center;line-height:1;color:#fff;min-height:46px;min-width:46px;background:#445e91;border-radius:50%}
+.nc-tray b{animation:np-win .45s;font-size:2.1rem}
+.nc-food{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.ep-path .ac .nc-food button{border-radius:18px;min-height:54px;padding:4px;font-size:clamp(1.85rem,10cqw,2.7rem);background:linear-gradient(white,#fff0c6);border:2px solid #fff;box-shadow:0 4px #a05637}
+.ep-path .ac .nc-food button[data-hint=true]{outline:4px solid #ffdc35;border-color:#6e430d}
+.ep-path .ac .nc-serve{background:#9eefdb;border-color:#127363;box-shadow:0 3px #044953}
+
+.ep-path .ac .np-doors .np-count{color:white;font-size:.8rem;padding-top:3px}
