@@ -1,3 +1,4 @@
+import QuickEnglish,{type Races} from "./QuickEnglish";
 import StarFlight from "./StarFlight";
 import Scene from "./AcademyScene";
 import NewCheck,{freshPass,type Evidence} from "./AcademyCheck";
@@ -25,7 +26,7 @@ import "./academy.css";
 const art=[a0,a1,a2,a3,a4,a5,a6,a7,a8,a9];
 type Mark={retained?:boolean;unit:number;world:number;label:string;attempts:number;wins:number;streak:number;due:number;misses:number[];first:boolean};
 type Round={cycle?:number;at:number;points:number;best?:number};
-type Log={book?:Passport;results?:Record<string,number>;flight?:Record<number,number>;rounds?:Record<string,Round>;jungle?:Record<number,number>;evidence?:Evidence;marks:Record<string,Mark>;runs:Runs;gear:number;checks:boolean[];done:string[]};
+type Log={races?:Races;book?:Passport;results?:Record<string,number>;flight?:Record<number,number>;rounds?:Record<string,Round>;jungle?:Record<number,number>;evidence?:Evidence;marks:Record<string,Mark>;runs:Runs;gear:number;checks:boolean[];done:string[]};
 type DB={track:number;data:Record<number,Log>};
 const blank=():Log=>({marks:{},runs:{},gear:0,checks:[],done:[]});
 function read(key:string):DB{
@@ -137,7 +138,7 @@ export default function Academy({storage,t,leave}:{storage:string;t:T;leave:()=>
  function persist(x:DB){update(x);try{if(key)localStorage.setItem(key,JSON.stringify(x))}catch{warn(true)}}
  function save(x:Partial<Log>){persist({...db,data:{...db.data,[track]:{...log,...x}}})}
  function nav(n:number){launch(false);if(top.current&&top.current.getBoundingClientRect().top<70)top.current.scrollIntoView({block:"start"});open(n);play(-1);challenge(false);filter("")}
- function select(n:number){search("");unit(0);persist({...db,track:n});nav(tab===6?6:tab===0&&world<11?0:5)}
+ function select(n:number){search("");unit(0);persist({...db,track:n});nav(tab===7?7:tab===6?6:tab===0&&world<11?0:5)}
  function start(w:number,j=u,id="",hard=false){nav(0);unit(j);play(w);filter(id);challenge(hard)}
  function mark(c:Card,pass:boolean,at:number,points:number){
   const time=Date.now(),m=log.marks[c.id],early=pass&&m&&m.due>time,streak=pass?(m?.streak||0)+(early?0:1):0;
@@ -228,6 +229,8 @@ export default function Academy({storage,t,leave}:{storage:string;t:T;leave:()=>
  <button onClick={()=>start(0,j)}>{t("Try it","Inténtalo")}</button>
  {item.words.map(x=>{const m=log.marks["word"+x.en];return <article key={x.en}><b>{x.en} • {x.mx}</b> {m?m.wins+"/"+m.attempts:"—"}<Hear lines={[x.en]} t={t}/><button onClick={()=>start(4,j,"spell"+x.en)}>{t("Spell","Deletrea")}</button></article>})}</details>})}</>}
  {tab===2&&<Ladder key={track} t={t} track={track} select={select}/>}
+ {tab===7&&<><button onClick={()=>nav(3)}>← {t("Timed papers","Simulacros")}</button><QuickEnglish key={track} track={track} t={t} records={log.races||{}} save={races=>save({races})}/></>}
+ {tab===3&&<button className="ac-main" onClick={()=>nav(7)}>⏱ {t("Quick challenge · 5 questions","Reto rápido · 5 preguntas")} →</button>}
  {tab===3&&<Papers key={track} t={t} track={track} runs={log.runs} save={runs=>save({runs})}/>}
  {tab===4&&<><IslandReport book={log.book||{}} t={t}/><NewCheck key={track} track={track} t={t} e={log.evidence} save={evidence=>save({evidence})}/><h4>{t("First attempts","Primeros intentos")}</h4>
  <small>{t("Practice evidence on this device. Speaking and writing use partner ratings. No predicted grade.","Práctica en este dispositivo. Habla y escritura usan revisión en pareja. Sin predicción de nota.")}</small>
