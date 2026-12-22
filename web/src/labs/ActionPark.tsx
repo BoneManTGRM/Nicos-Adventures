@@ -5,16 +5,41 @@ import {Hear} from "./AcademyAudio";
 import nico from "../assets/atlas/nl-nico-english.webp";
 import "./action-park.css";
 
-export type Cups=Record<number,{runs:number;first:number;best:number}>;
+type Match={start:number;at:number;points:number;helped?:boolean;review:string[]};
+type RecordCard={runs:number;first:number;best:number;total?:number;legacy?:number;records?:Record<number,number>;active?:Record<number,Match>;cursor?:number;lastSize?:number};
+export type Cups=Record<number,RecordCard>;
+const sizes=[10,20,30];
+function caption(c:RecordCard|undefined,t:T){
+ const active=sizes.find(size=>c?.active?.[size]);
+ if(active&&c?.active)return t("Resume","Seguir")+" "+c.active[active].at+"/"+active;
+ if(c?.lastSize)return t("Best","Récord")+" "+c.records?.[c.lastSize]+"/"+c.lastSize;
+ return "10 · 20 · 30";
+}
+const football=[
+ ["Nico ___ a blue shirt.","has/have/having","One player takes has.","Con un jugador usa has."],
+ ["I ___ on the red team.","am/is/are","Use am after I.","Con I usa am."],
+ ["There ___ two balls.","are/is/am","Two means more than one.","Dos es más de uno."],
+ ["Can you ___ the ball?","kick/kicks/kicking","Use the short verb after can.","Después de can usa el verbo sin terminación."],
+ ["Look! The keeper is ___.","jumping/jump/jumps","For an action now, try -ing.","Para una acción en curso usa -ing."],
+ ["___ is my hat? On the bench.","Where/Who/How","Ask about a place.","Pregunta por un lugar."],
+ ["We have two ___.","goals/goal/a goal","Two needs a plural.","Con dos usa el plural."],
+ ["___ are my boots.","These/This/That","Boots is plural.","Boots está en plural."],
+ ["Nico has ___ orange ball.","an/a/two","Orange starts with a vowel sound.","Orange empieza con sonido de vocal."],
+ ["___ is in goal? Ana!","Who/Where/What colour","Ask about a person.","Pregunta por una persona."],
+ ["My friends ___ football.","like/likes/liking","Friends takes the simple verb.","Con friends usa el verbo sin s."],
+ ["The ball ___ red.","is/am/are","There is just one ball.","Solo hay una pelota."]
+].map(([q,key,en,mx])=>({examples:[q],options:key.split("/"),en,mx}));
 const games=[["⚽","Goal rush","Golazo"],["🎈","Sky pop","Globos"],["🐢","Reef rescue","Rescate marino"]];
 const medals=["🏆","🎖️","🐚"];
 export function ParkDoors({t,launch,cups}:{t:T;launch:(n:number)=>void;cups:Cups}){
  return <div className="np-doors">{games.map(([icon,en,mx],i)=><button key={i} onClick={()=>launch(i)}>
- <span aria-hidden="true">{icon}</span>{t(en,mx)}{cups[i]?.runs>0&&<b>{medals[i]} {cups[i].best}/3</b>}</button>)}</div>
+ <span aria-hidden="true">{icon}</span>{t(en,mx)}<b>{caption(cups[i],t)}</b></button>)}</div>
 }
 export function ParkScores({t,cups}:{t:T;cups:Cups}){
  return <details><summary>{t("Action games","Juegos de acción")}</summary>
- {games.map(([icon,en,mx],i)=>{const c=cups[i];return <p key={i}>{icon} {t(en,mx)} · {c?t("First try","Al primer intento")+" "+c.first+"/"+(3*c.runs):"—"}</p>})}</details>
+ {games.map(([icon,en,mx],i)=>{const c=cups[i];return <p key={i}>{icon} {t(en,mx)} · {c?.runs?t("First try","Al primer intento")+" "+c.first+"/"+(c.total??3*c.runs):"—"}
+ {c&&(c.legacy??c.best)>0&&<small>{t("Previous best","Récord anterior")} · {c.legacy??c.best}/3</small>}
+ {sizes.map(size=>{const match=c?.active?.[size],best=c?.records?.[size];return match||best!=null?<small key={size}>{size} · {best!=null?t("Best","Récord")+" "+best+"/"+size:""} {match?t("In progress","En curso")+" "+match.at+"/"+size:""}</small>:null})}</p>})}</details>
 }
 const animals=["fish","turtle","crab"],hues=["pink","green","gold"],paint=["#ff719e","#7dfa9c","#ffe260"];
 const spots=["left","middle","right"];
@@ -30,6 +55,7 @@ function Buddy({species,hue}:{species:number;hue:number}){
 }
 
 export default function ActionPark({t,track,game,cups,save,exit}:{t:T;track:number;game:number;cups:Cups;save:(v:Cups)=>void;exit:()=>void}){
+ const [size,lengthOf]=useState(0),[start,offset]=useState(0),[review,reviewed]=useState<string[]>([]);
  const [round,setRound]=useState(0),[wins,setWins]=useState(0),[hint,setHint]=useState(""),[solved,solve]=useState(false),[done,finish]=useState(false),[end,summary]=useState(false);
  const [pop,burst]=useState(-1);
  const [pos,move]=useState(1),[letter,spell]=useState(0),[sound,enable]=useState(true),[still,pause]=useState(()=>typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -47,27 +73,61 @@ export default function ActionPark({t,track,game,cups,save,exit}:{t:T;track:numb
    })
   }catch{/* Visual cues always work. */}
  }
- const b=band(track),c=cups[game]||{runs:0,first:0,best:0},n=(c.runs-Number(done&&round===2))*3+round;
- const [icon,en,mx]=games[game],r=rules[b][n%rules[b].length],sentence=r.examples[Math.floor(n/rules[b].length)%2];
+ const b=band(track),c:RecordCard=cups[game]||{runs:0,first:0,best:0},n=start+round;
+ const [icon,en,mx]=games[game],last=round===size-1;
+ const grammar=rules[b].flatMap((rule,i)=>rule.examples.map((sentence,j)=>({rule,sentence,order:i+j*rules[b].length}))).sort((x,y)=>x.order-y.order);
+ if(b===0)football.forEach((rule,i)=>grammar.splice(i*3,0,{rule,sentence:rule.examples[0],order:0}));
+ const {rule:r,sentence}=grammar[n%grammar.length];
  const keeper=(n*2+1)%3;
- const pool=units[b].flatMap(u=>u.words).filter(w=>/^[a-z]+$/i.test(w.en));
- const word=pool[(n*7+Math.floor(n/pool.length))%pool.length],letters=word.en.toUpperCase(),goal=letters[letter],chunk=Math.floor(letter/5)*5;
+ const pool=Array.from(new Map(units[b].flatMap(u=>u.words).filter(w=>/^[a-z]+$/i.test(w.en)).map(w=>[w.en.toLowerCase(),w])).values());
+ const word=pool[n%pool.length],letters=word.en.toUpperCase(),goal=letters[letter],chunk=Math.floor(letter/5)*5;
  const tiles=mix([...new Set((letters.slice(chunk,chunk+5)+"AEIOULNS").split(""))].slice(0,6),n+chunk);
- const target=mix([0,1,2,3,4,5],Math.floor(n/3)+track)[round],row=Math.floor(target/3),col=target%3;
- const species=(i:number)=>(i+n+Math.floor(i/3))%3,hue=(i:number)=>(Math.floor(i/3)+2*n)%3;
- const animal=animals[species(target)],other=animals[species((1-row)*3+col)];
- const clue=b===0?"Find the "+hues[hue(target)]+" "+animal+".":b===1?"Find the "+animal+(row?" below":" above")+" the "+other+".":b<4?"Rescue the "+animal+" in the "+(row?"bottom":"top")+" row. Leave the other one alone.":"Ignore the "+hues[hue((1-row)*3)]+" "+animal+". Rescue its twin in the opposite row.";
- function miss(msg:string){setHint(msg);ping(195)}
+ const target=mix([0,1,2,3,4,5],Math.floor(n/6)+track)[n%6],row=Math.floor(target/3),col=target%3;
+ const species=(i:number)=>(i+n+Math.floor(i/3))%3,hue=(i:number)=>(Math.floor(i/3)+2*n+Math.floor(n/6))%3;
+ const animal=animals[species(target)],other=animals[species((1-row)*3+col)],colour=hues[hue(target)],side=row?"bottom":"top",direction=row?"below":"above";
+ const opposite=hues[hue((1-row)*3)],location=col===1?"in the middle":"on the "+spots[col];
+ const clues=[
+ "Find the "+colour+" "+animal+".",
+ "Save the "+animal+" in the "+side+" row.",
+ "Which "+animal+" is "+location+"?",
+ "Pick the "+animal+" "+direction+" the "+other+".",
+ "Find the "+colour+" animal "+location+".",
+ "Leave the "+opposite+" "+animal+" alone. Help the other "+animal+".",
+ "Go to the "+side+" row. Pick the animal "+location+".",
+ "One "+animal+" is "+opposite+". Rescue its twin.",
+ "Look "+direction+" the "+opposite+" "+other+". Who is there?",
+ "Ignore the "+(row?"top":"bottom")+" row. Choose the "+animal+"."
+ ];
+ const clue=clues[(Math.floor(n/3)+Math.min(b,5))%clues.length];
+ const solution=game===0?sentence.replace("___",r.options[0]):game===1?word.en+" · "+word.mx:clue+" → "+colour+" "+animal;
+ function storeMatch(size:number,value:Match){
+  save({...cups,[game]:{...c,active:{...c.active,[size]:value},cursor:Math.max(c.cursor??3*c.runs,value.start+size)}})
+ }
+ function begin(size:number){
+  const match=c.active?.[size]??{start:c.cursor??3*c.runs,at:0,points:0,review:[]};
+  if(!c.active?.[size])storeMatch(size,match);
+  lengthOf(size);offset(match.start);setRound(match.at);setWins(match.points);reviewed(match.review);summary(false);
+  reset();if(match.helped)setHint(t("Try again. You can do it!","¡Inténtalo de nuevo!"));
+  playfield.current?.scrollIntoView({block:"start"})
+ }
+ function miss(msg:string){
+  if(!hint)storeMatch(size,{start,at:round,points:wins,review,helped:true});
+  setHint(msg);ping(195)
+ }
  function win(x:number){
   if(done)return;
   move(x);finish(true);ping(420,true);
-  const points=wins+Number(!hint);setWins(points);
-  if(round===2)save({...cups,[game]:{runs:c.runs+1,first:c.first+points,best:Math.max(c.best,points)}})
+  const points=wins+Number(!hint),notes=hint?[...review,solution]:review;
+  setWins(points);reviewed(notes);
+  if(!last){storeMatch(size,{start,at:round+1,points,review:notes});return}
+  const active={...c.active};delete active[size];
+  save({...cups,[game]:{...c,active,runs:c.runs+1,first:c.first+points,total:(c.total??c.runs*3)+size,legacy:c.legacy??c.best,
+   lastSize:size,records:{...c.records,[size]:Math.max(c.records?.[size]??0,points)}}})
  }
+ function reset(){solve(false);finish(false);setHint("");spell(0);move(1);burst(-1)}
  function next(){
-  if(round===2&&!end){summary(true);return}
-  if(end){summary(false);setWins(0)}
-  setRound((round+1)%3);solve(false);finish(false);setHint("");spell(0);move(1);burst(-1);
+  if(last)summary(true);
+  else{setRound(round+1);reset()}
   playfield.current?.scrollIntoView({block:"start"})
  }
  const cheer=[t("GOAL!","¡GOOOL!"),t("You spelled it!","¡Lo deletreaste!"),t("Rescued!","¡A salvo!")];
@@ -75,9 +135,17 @@ export default function ActionPark({t,track,game,cups,save,exit}:{t:T;track:numb
  <div className="np-tools"><button onClick={exit}>‹ {t("Back","Volver")}</button><strong>{icon} {t(en,mx)}</strong>
  <button aria-label={t("Game sounds","Sonidos del juego")} aria-pressed={sound} onClick={()=>{enable(!sound);if(!sound)ping(510,false,true)}}>{sound?"🔊":"🔇"}</button>
  <button aria-label={t("Pause motion","Pausar movimiento")} aria-pressed={still} onClick={()=>pause(!still)}>{still?"▶":"Ⅱ"}</button></div>
- {end?<div className="np-final"><div>{medals[game]}</div><h4>{t("Three missions complete!","¡Tres misiones completas!")}</h4><p>{t("First try","Al primer intento")} · {wins}/3</p>
- <button onClick={next}>{t("New round","Otra ronda")}</button> <button onClick={exit}>{t("Finish","Terminar")}</button></div>:<>
- <div className="np-progress" aria-label={t("Round","Ronda")+" "+(round+1)+"/3"}>{[0,1,2].map(i=><i key={i} data-win={i<round+Number(done)}>{i<round+Number(done)?"★":i+1}</i>)}</div>
+ {!size?<div className="np-length">
+ <h4>{t("How many questions?","¿Cuántas preguntas?")}</h4>
+ {sizes.map((v,i)=>{const match=c.active?.[v],best=c.records?.[v];return <button key={v} onClick={()=>begin(v)}>
+ <b>{v}</b><span>{match?t("Resume","Continuar")+" · "+match.at+"/"+v:[t("Warm-up","Calentamiento"),t("Challenge","Desafío"),t("Championship","Campeonato")][i]}
+ <small>{best!=null?t("Best","Récord")+" "+best+"/"+v:t("Questions","Preguntas")+" · "+v}</small></span>{["🥉","🥈","🏆"][i]}</button>})}
+ <small>{t("Pause any time. Each answer saves your place on this device.","Pausa cuando quieras. Cada respuesta guarda tu avance en este dispositivo.")}</small></div>
+ :end?<div className="np-final"><div>{medals[game]}</div><h4>{t(size+" questions complete!","¡"+size+" preguntas completadas!")}</h4><p>{t("First try","Al primer intento")} · {wins}/{size}</p>
+ {review.length>0&&<details><summary>{t("Practise again","Repasa")} · {review.length}</summary>{review.map((x,i)=><p lang="en" key={i}>{x}</p>)}</details>}
+ <button onClick={()=>lengthOf(0)}>{t("New round","Otra ronda")}</button> <button onClick={exit}>{t("Finish","Terminar")}</button></div>:<>
+ <div className="np-score"><b>{t("Question","Pregunta")} {round+1}/{size}</b><span>★ {wins} {t("first try","al primer intento")}</span></div>
+ <div className="np-progress" aria-hidden="true">{[0,1,2,3,4].map(i=><i key={i} data-win={i<round%5+Number(done)}>{i<round%5+Number(done)?"★":5*Math.floor(round/5)+i+1}</i>)}</div>
  <div className="np-round" key={game+"-"+n}>
  {game===0?<><h4 lang="en">{solved?sentence.replace("___",r.options[0]):sentence}</h4>
  <div className="np-pitch np-scene">
@@ -99,7 +167,8 @@ export default function ActionPark({t,track,game,cups,save,exit}:{t:T;track:numb
  </div></>}
  {done&&<div className="np-sparks" aria-hidden="true">{sky.map((color,i)=><i key={color} style={{left:(10+i*16)+"%",color,animationDelay:i*.058+"s"}}>★</i>)}</div>}
  <div role="status">{done?<div className="np-cheer">{cheer[game]} {game===1?word.en:""} ★</div>:hint&&!(game===0&&solved&&hint===t(r.en,r.mx))?<p className="np-help">{hint}</p>:null}</div>
- {done&&<button className="ac-main" onClick={next}>{round===2?t("Collect medal","Recoge tu medalla"):t("Next","Siguiente")} →</button>}
+ {done&&<button className="ac-main" onClick={next}>{last?t("Collect medal","Recoge tu medalla"):(round+1)%5===0?t("Checkpoint! Keep playing","¡Etapa completa! Sigue jugando"):t("Next","Siguiente")} →</button>}
+ {done&&!last&&(round+1)%5===0&&<button onClick={exit}>{t("Take a break","Descansar")}</button>}
  <Hear key={Number(solved)} t={t} lines={[game===0?sentence.replace("___",solved?r.options[0]:"blank"):game===1?word.en:clue]}/>
  </div></>}
  </div>

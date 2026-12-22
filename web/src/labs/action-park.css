@@ -70,3 +70,13 @@
 .ep-path .ai-route[data-clear=true]{background:linear-gradient(120deg,#ffdc71,#fff1af)}
 .ep-path .ai h4[role=status]{animation:np-win .44s ease-out;background:#adf4dc;border-radius:12px;text-align:center;padding:6px}
 @keyframes np-unveil{from{background:#ffd870}to{background:transparent}}
+.np-length{display:grid;gap:14px;padding:10px 0;text-align:center}
+.ep-path .ac .np-length button{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;text-align:left;padding:12px;border-color:#20557a;box-shadow:0 4px #14365c;background:linear-gradient(115deg,#e3fff6,#bcf6ee);font-size:1.18rem}
+.ep-path .ac .np-length button:nth-of-type(2){background:linear-gradient(120deg,#e1f3ff,#d3dbff)}
+.ep-path .ac .np-length button:nth-of-type(3){background:linear-gradient(110deg,#fff2c9,#ffd783)}
+.np-length button b{background:#16375a;color:white;border-radius:50%;width:48px;text-align:center;font-size:1.35rem;line-height:48px}
+.np-length button span{min-width:0;overflow-wrap:anywhere}
+.np-score{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:1rem}
+.np-score span{color:#036552;font-weight:800}
+.ep-path .ac .np-final details p{text-align:left;padding:6px;border-bottom:1px solid #ccc}
+@media(max-width:380px){.ep-path .ac .np-length button{gap:6px;padding:9px;font-size:1rem}}
