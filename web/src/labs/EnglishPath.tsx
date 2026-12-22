@@ -1,3 +1,5 @@
+import CodeClub from "./CodeClub";
+import badge from "../assets/atlas/nl-nico-stars.webp";
 import StudyPlan from "./StudyPlan";
 import EnglishQuest from "./EnglishQuest";
 import {useRef,useState} from "react";
@@ -60,6 +62,11 @@ function Path({es,storage}:{es:boolean;storage:string}){
  <button key={i} aria-pressed={tab===i} onClick={()=>{
   change(i);if(i===3)box.current?.nextElementSibling?.scrollIntoView({block:"center"});
  }}>{label}</button>)}</div>
+ {(tab===5||tab===4)&&<button type="button" className="nc-launch" onClick={()=>change(9)}>
+  <img src={badge} alt=""/><span>{t("Nico’s Secret Codes","Códigos secretos de Nico")}
+  <small>{t("44 missions · Find the hidden words","44 misiones · Descubre las palabras secretas")}</small></span><b aria-hidden="true">→</b>
+ </button>}
+ {tab===9&&<CodeClub {...{t,storage}} leave={()=>{change(5);box.current?.scrollIntoView({block:"start"})}}/>}
  <StudyPlan tab={tab} change={change} active={tab===5} {...{t,Voice,storage,marks,jump}}/>
  {tab===4&&<EnglishQuest t={t} Voice={Voice} marks={marks} award={id=>mark("done",id)} lesson={i=>jump(i*20)}/>}
  {tab===0&&<>
@@ -134,3 +141,4 @@ function Create({item,writing,t,mark}:Activity&{writing:boolean}){
  <button onClick={()=>{mark("again");set(false);show(false)}}>{t("Try again","Volver a intentar")}</button></div></>}
  </>;
 }
+
