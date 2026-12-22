@@ -1,0 +1,39 @@
+.ep-path .ac .dv{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;background:linear-gradient(155deg,#075981,#081543 65%);padding:10px;border-radius:20px;color:white;scroll-margin-top:90px;text-align:center}
+.ep-path .ac .dv :is(strong,p,summary,small){color:white}
+.ep-path .ac button.dv-door{background:linear-gradient(115deg,#083172,#007478);text-align:left;color:white;padding:0;overflow:hidden;border:2px solid #032f61}
+.dv-label,.dv-top{display:flex;align-items:center;gap:9px;justify-content:space-between}
+.dv-label{justify-content:start;font-size:20px}
+.ep-path .ac .dv-label small{color:#cbfffa;font-size:14px}
+.dv-label i,.ep-path .ac .dv .dv-album button,.dv-picture{background-image:url("./reef.webp");background-size:300% 300%;aspect-ratio:1}
+.dv-label i{width:80px;flex:none}
+.dv-album,.dv-picture{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:min(100%,440px);justify-self:center}
+.ep-path .ac .dv .dv-album button{padding:0;display:flex;align-items:end;overflow:hidden;box-shadow:none}
+.ep-path .ac .dv .dv-album button[aria-pressed=true]{border:3px solid #ffdc3f}
+.ep-path .ac .dv-album span{display:block;background:#032052df;font-size:clamp(11px,3cqw,16px);color:white;width:100%;padding:4px 0}
+.dv-picture{width:min(100%,165px,22svh);gap:0;border-radius:16px;overflow:hidden;grid-template-rows:repeat(3,1fr);box-shadow:0 0 18px #39ffe980}
+.dv-picture[data-end=true]{width:min(100%,305px,40svh)}
+.dv-picture i{background:linear-gradient(145deg,#0a9ead,#104491);border:1px solid #6abfff88;display:grid;place-items:center;font-size:24px;color:#ffda53}
+.dv-picture i[data-lit=true]{opacity:0}
+.dv-pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.dv-pairs>div{display:grid;gap:8px;grid-template-rows:repeat(4,1fr)}
+.ep-path .ac .dv button{overflow-wrap:anywhere;padding:6px;line-height:1.12}
+.ep-path .ac .dv button[aria-pressed=true],.ep-path .ac .dv .dv-gold{background-color:#ffdb56;border-color:#ffc337;color:#142b51}
+.ep-path .ac .dv button[data-wrong=true]{background:#ffbdad;border-color:#ff7350}
+.ep-path .ac .dv progress{width:45%}
+@media(prefers-reduced-motion:no-preference){.dv-picture i{transition:opacity .38s}.dv-picture[data-end=true]{animation:dv-pop .56s ease-out} @keyframes dv-pop{from{transform:scale(.67)}70%{transform:scale(1.04)}}}
+.dv-sea{position:relative;isolation:isolate;overflow:hidden;height:min(47svh,380px);min-height:260px;border-radius:18px;border:2px solid #42dfed;background:repeating-linear-gradient(90deg,#0694cc24 0 32.8%,#bdffff47 32.8% 33.333%),radial-gradient(ellipse at top,#37fee4,#037dba 37%,#122558 90%);display:grid;place-items:center;align-content:center;gap:16px}
+.dv-sea:before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#fff3 2px,transparent 3px) 0 0/57px 71px,radial-gradient(circle,transparent 4px,#cff5 5px,transparent 6px) 0 0/83px 99px;z-index:-1}
+.dv-sea strong,.dv-sea small{background:#001842de;border-radius:20px;padding:5px 12px;z-index:2}
+.dv-sea strong:first-child{position:absolute;top:4px}
+.dv-sea small{position:absolute;bottom:54px;pointer-events:none}
+.dv-sea small:empty{display:none}
+.dv-pads,.dv-wave{position:absolute;width:100%;display:grid;grid-template-columns:repeat(3,1fr);bottom:6px;gap:3px}
+.dv-wave{bottom:40%;place-items:center;animation:dv-drift linear forwards}
+.dv-wave i{display:grid;place-items:center;font:32px sans-serif}
+.dv-wave b{border-radius:50%;width:32px;height:32px;background:radial-gradient(circle at 30% 24%,white 8%,#82fbff 35%,#b098ff 70%,white);box-shadow:0 0 16px white;border:2px solid white}
+.dv-wave b[data-gold=true]{background:radial-gradient(circle at 32% 26%,white,#ffeb57 36%,#ff8200 75%);box-shadow:0 0 24px #ffce00}
+.dv-swim,.dv-medal{background:url("./reef.webp") 0 0/300% 300%;aspect-ratio:1;border-radius:50%;border:3px solid #ffe681;box-shadow:0 0 15px #fff9;width:min(40%,140px)}
+.dv-swim{position:absolute;bottom:62px;transform:translateX(-50%);width:58px}
+.ep-path .ac .dv .dv-pads button{font-size:24px;min-height:44px;touch-action:manipulation}
+@keyframes dv-drift{from{bottom:calc(100% - 78px)}to{bottom:74px}}
+@media(prefers-reduced-motion:no-preference){.dv-swim{transition:left .13s ease-out}.dv-sea:before{animation:dv-current 5s linear infinite}.dv-sea small{animation:dv-rise .9s ease-out both}@keyframes dv-rise{to{transform:translateY(-85px);opacity:0}}@keyframes dv-current{to{background-position:0 -71px,0 -99px}}}
