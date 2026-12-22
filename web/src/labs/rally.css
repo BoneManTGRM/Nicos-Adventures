@@ -35,3 +35,18 @@
 .ep-path .ac .rr .rr-gate .rr-row{flex-wrap:wrap}
 .ep-path .ac .rr .rr-gate .rr-row button{flex:1 1 90px;min-height:58px;font-size:18px}
 .ep-path .ac .rr .rr-finish span{font-size:72px;filter:drop-shadow(0 0 22px #ffb02599)}
+.ep-path .ac button.rr-open{
+ background:linear-gradient(90deg,#101131ef,#14102a8a 55%,#170a1d22),url("./rallyWorlds.webp") center top/100% auto;
+ min-height:clamp(104px,24cqw,166px);text-shadow:0 2px 4px #11052a}
+.ep-path .ac .rr-open b{text-shadow:none}
+.ep-path .ac .rr{background:radial-gradient(ellipse at top,#363574,#14132f 60%);border:2px solid #574886}
+.ep-path .ac .rr .rr-stage{box-shadow:0 0 0 1px #aba9ff66}
+.ep-path .ac .rr select.rr-lesson{width:100%;min-width:0;text-overflow:ellipsis;background:#272452;color:#fafaff;border:2px solid #7975bb;text-align:center}
+.ep-path .ac .rr .rr-cars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.ep-path .ac .rr .rr-cars button{font-size:clamp(11px,2.6cqw,16px);padding:4px}
+.ep-path .ac .rr .rr-cars button:last-child{grid-column:1/-1;font-size:16px}
+.ep-path .ac .rr .rr-cars i{background:url("./rallyCars.webp") no-repeat;background-size:200% 200%;width:100%;max-width:104px;height:auto;aspect-ratio:1.5;border-radius:0;box-shadow:none}
+.ep-path .ac .rr .rr-tracks button{background:linear-gradient(#0b12304d,#0b1230e8),url("./rallyWorlds.webp") center top/100% 300%;color:white;min-height:76px;text-shadow:0 1px 4px #040627;padding-top:25px}
+.ep-path .ac .rr .rr-tracks button:nth-child(2){background-position:center,center}
+.ep-path .ac .rr .rr-tracks button:nth-child(3){background-position:center,bottom}
+.ep-path .ac .rr .rr-tracks button[aria-pressed=true]{color:#ffef88;border-color:#ffdb47;box-shadow:0 0 8px #ffa21180}

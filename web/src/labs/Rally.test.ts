@@ -27,3 +27,20 @@ it("rewards collecting a star, jumping a rock and taking turbo",()=>{
  }
  expect(pass(0).stars).toBe(1);expect(pass(3).hit).toBe(.5);expect(pass(3,.4).stars).toBe(2);expect(pass(5).boost).toBe(2)
 });
+
+import {topicQuestion} from "./Rally";
+import {topics} from "./wordTrips";
+it("gives every topic three rounds using all four words and both examples",()=>{
+ for(let i=0;i<topics.length;i++){
+  const seen=new Set<string>();
+  for(let at=0;at<12;at++){
+   const q=topicQuestion(i,17,at);
+   expect(Math.floor(q.id/4)).toBe(i);
+   expect(new Set(q.options).size).toBe(3);
+   expect(q.options.includes(q.key)).toBe(true);
+   if(q.stage===1)expect(q.mask.includes("___")).toBe(true);
+   if(q.stage<2)seen.add(q.en);
+  }
+  expect(seen.size).toBe(8);
+ }
+});

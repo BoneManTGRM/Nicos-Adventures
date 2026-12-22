@@ -1918,5 +1918,2405 @@
   39,
   1073380,
   19244
+ ],
+ "speed": [
+  43,
+  0,
+  13676
+ ],
+ "Watch my speed!": [
+  43,
+  13676,
+  17132
+ ],
+ "The car picks up speed.": [
+  43,
+  30808,
+  18860
+ ],
+ "brakes": [
+  43,
+  49668,
+  13100
+ ],
+ "The brakes squeak.": [
+  43,
+  62768,
+  15980
+ ],
+ "Check the brakes before the race.": [
+  43,
+  78748,
+  21164
+ ],
+ "tyre": [
+  43,
+  99912,
+  13484
+ ],
+ "One tyre is flat.": [
+  43,
+  113396,
+  17708
+ ],
+ "We need a new tyre.": [
+  43,
+  131104,
+  17132
+ ],
+ "engine": [
+  43,
+  148236,
+  13868
+ ],
+ "The engine roars like a lion.": [
+  43,
+  162104,
+  23852
+ ],
+ "Start the engine!": [
+  43,
+  185956,
+  16172
+ ],
+ "turn": [
+  43,
+  202128,
+  13292
+ ],
+ "Please turn left.": [
+  43,
+  215420,
+  16940
+ ],
+ "We turn at the fountain.": [
+  43,
+  232360,
+  17708
+ ],
+ "stop": [
+  43,
+  250068,
+  12524
+ ],
+ "Can we stop here?": [
+  43,
+  262592,
+  15980
+ ],
+ "Please stop at the gate.": [
+  43,
+  278572,
+  18476
+ ],
+ "pass": [
+  43,
+  297048,
+  13100
+ ],
+ "Can we pass the red car?": [
+  43,
+  310148,
+  19244
+ ],
+ "Two cars pass us.": [
+  43,
+  329392,
+  18476
+ ],
+ "win": [
+  43,
+  347868,
+  13100
+ ],
+ "We can win this race!": [
+  43,
+  360968,
+  17900
+ ],
+ "Did you win a prize?": [
+  43,
+  378868,
+  16748
+ ],
+ "crater": [
+  43,
+  395616,
+  13676
+ ],
+ "Steam rises from the crater.": [
+  43,
+  409292,
+  21548
+ ],
+ "The crater looks like a bowl.": [
+  43,
+  430840,
+  19628
+ ],
+ "smoke": [
+  43,
+  450468,
+  13292
+ ],
+ "The smoke curls up.": [
+  43,
+  463760,
+  17708
+ ],
+ "I see black smoke.": [
+  43,
+  481468,
+  17324
+ ],
+ "cliff": [
+  43,
+  498792,
+  12332
+ ],
+ "A bird flies above the cliff.": [
+  43,
+  511124,
+  21356
+ ],
+ "The cliff is very steep.": [
+  43,
+  532480,
+  18668
+ ],
+ "valley": [
+  43,
+  551148,
+  13484
+ ],
+ "Mist fills the valley.": [
+  43,
+  564632,
+  18668
+ ],
+ "Our town is in a valley.": [
+  43,
+  583300,
+  19244
+ ],
+ "temple": [
+  43,
+  602544,
+  13484
+ ],
+ "We found an old temple.": [
+  43,
+  616028,
+  19244
+ ],
+ "The temple glows at sunset.": [
+  43,
+  635272,
+  20396
+ ],
+ "steps": [
+  43,
+  655668,
+  12908
+ ],
+ "Count the stone steps.": [
+  43,
+  668576,
+  17708
+ ],
+ "There are fifty steps.": [
+  43,
+  686284,
+  17132
+ ],
+ "waterfall": [
+  43,
+  703416,
+  14060
+ ],
+ "The waterfall makes a rainbow.": [
+  43,
+  717476,
+  22316
+ ],
+ "I can hear a waterfall.": [
+  43,
+  739792,
+  18860
+ ],
+ "vines": [
+  43,
+  758652,
+  14060
+ ],
+ "Long vines hang down.": [
+  43,
+  772712,
+  20012
+ ],
+ "The vines hide a path.": [
+  43,
+  792724,
+  18668
+ ],
+ "tower": [
+  43,
+  811392,
+  13292
+ ],
+ "The tower touches the clouds.": [
+  43,
+  824684,
+  20780
+ ],
+ "Our tower has a clock.": [
+  43,
+  845464,
+  18092
+ ],
+ "tunnel": [
+  43,
+  863556,
+  13484
+ ],
+ "We enter a dark tunnel.": [
+  43,
+  877040,
+  18092
+ ],
+ "The tunnel goes under the river.": [
+  43,
+  895132,
+  20972
+ ],
+ "street": [
+  43,
+  916104,
+  13292
+ ],
+ "My street is busy.": [
+  43,
+  929396,
+  17132
+ ],
+ "We live on this street.": [
+  43,
+  946528,
+  16556
+ ],
+ "sign": [
+  43,
+  963084,
+  13292
+ ],
+ "A pink sign flashes.": [
+  43,
+  976376,
+  19052
+ ],
+ "What does that sign say?": [
+  43,
+  995428,
+  17708
+ ],
+ "wake": [
+  44,
+  0,
+  11948
+ ],
+ "I wake up early.": [
+  44,
+  11948,
+  17132
+ ],
+ "Birds wake me up.": [
+  44,
+  29080,
+  16748
+ ],
+ "wash": [
+  44,
+  45828,
+  12908
+ ],
+ "I wash my face.": [
+  44,
+  58736,
+  18092
+ ],
+ "Please wash your hands.": [
+  44,
+  76828,
+  18092
+ ],
+ "comb": [
+  44,
+  94920,
+  13292
+ ],
+ "I comb my hair.": [
+  44,
+  108212,
+  16556
+ ],
+ "Can you comb the doll's hair?": [
+  44,
+  124768,
+  19628
+ ],
+ "breakfast": [
+  44,
+  144396,
+  14444
+ ],
+ "What is for breakfast?": [
+  44,
+  158840,
+  17900
+ ],
+ "We eat breakfast outside.": [
+  44,
+  176740,
+  20396
+ ],
+ "bed": [
+  44,
+  197136,
+  11564
+ ],
+ "My bed is soft.": [
+  44,
+  208700,
+  17324
+ ],
+ "Look under the bed!": [
+  44,
+  226024,
+  16556
+ ],
+ "wardrobe": [
+  44,
+  242580,
+  15404
+ ],
+ "Open the wardrobe.": [
+  44,
+  257984,
+  17132
+ ],
+ "My coat is in the wardrobe.": [
+  44,
+  275116,
+  21356
+ ],
+ "lamp": [
+  44,
+  296472,
+  12716
+ ],
+ "Turn on the lamp.": [
+  44,
+  309188,
+  16364
+ ],
+ "My lamp looks like a star.": [
+  44,
+  325552,
+  20588
+ ],
+ "rug": [
+  44,
+  346140,
+  12716
+ ],
+ "I sit on the rug.": [
+  44,
+  358856,
+  16940
+ ],
+ "The rug has red stripes.": [
+  44,
+  375796,
+  20204
+ ],
+ "fridge": [
+  44,
+  396000,
+  13484
+ ],
+ "The fridge is humming.": [
+  44,
+  409484,
+  17324
+ ],
+ "Put the milk in the fridge.": [
+  44,
+  426808,
+  19052
+ ],
+ "cup": [
+  44,
+  445860,
+  12140
+ ],
+ "My cup is empty.": [
+  44,
+  458000,
+  17708
+ ],
+ "I made a cup of tea.": [
+  44,
+  475708,
+  17516
+ ],
+ "bowl": [
+  44,
+  493224,
+  12908
+ ],
+ "We need a big bowl.": [
+  44,
+  506132,
+  16940
+ ],
+ "Mix the fruit in a bowl.": [
+  44,
+  523072,
+  18668
+ ],
+ "fork": [
+  44,
+  541740,
+  13100
+ ],
+ "Where is my fork?": [
+  44,
+  554840,
+  16556
+ ],
+ "I eat pasta with a fork.": [
+  44,
+  571396,
+  20972
+ ],
+ "soap": [
+  44,
+  592368,
+  12332
+ ],
+ "This soap smells like roses.": [
+  44,
+  604700,
+  21932
+ ],
+ "The soap slipped away!": [
+  44,
+  626632,
+  17708
+ ],
+ "towel": [
+  44,
+  644340,
+  13484
+ ],
+ "My towel is wet.": [
+  44,
+  657824,
+  17324
+ ],
+ "Hang up your towel.": [
+  44,
+  675148,
+  16748
+ ],
+ "bubble": [
+  44,
+  691896,
+  12908
+ ],
+ "A bubble popped on my nose.": [
+  44,
+  704804,
+  20588
+ ],
+ "Can you blow a bubble?": [
+  44,
+  725392,
+  16556
+ ],
+ "shower": [
+  44,
+  741948,
+  14060
+ ],
+ "The shower is warm.": [
+  44,
+  756008,
+  17516
+ ],
+ "I sing in the shower.": [
+  44,
+  773524,
+  17516
+ ],
+ "sweep": [
+  44,
+  791040,
+  12524
+ ],
+ "I sweep the floor.": [
+  44,
+  803564,
+  16748
+ ],
+ "We sweep up the leaves.": [
+  44,
+  820312,
+  17708
+ ],
+ "fold": [
+  44,
+  838020,
+  13676
+ ],
+ "I fold the towels.": [
+  44,
+  851696,
+  17324
+ ],
+ "Please fold this shirt.": [
+  44,
+  869020,
+  17708
+ ],
+ "tidy": [
+  44,
+  886728,
+  13676
+ ],
+ "Let's tidy our room.": [
+  44,
+  900404,
+  17708
+ ],
+ "I tidy my desk after school.": [
+  44,
+  918112,
+  22508
+ ],
+ "carry": [
+  44,
+  940620,
+  13292
+ ],
+ "Can you carry this box?": [
+  44,
+  953912,
+  18860
+ ],
+ "We carry the bags together.": [
+  44,
+  972772,
+  19628
+ ],
+ "cape": [
+  45,
+  0,
+  12140
+ ],
+ "My cape is red.": [
+  45,
+  12140,
+  17132
+ ],
+ "The cape flaps in the wind.": [
+  45,
+  29272,
+  18860
+ ],
+ "mask": [
+  45,
+  48132,
+  13292
+ ],
+ "I made a tiger mask.": [
+  45,
+  61424,
+  17900
+ ],
+ "Who is behind the mask?": [
+  45,
+  79324,
+  18668
+ ],
+ "boots": [
+  45,
+  97992,
+  12716
+ ],
+ "My boots can fly!": [
+  45,
+  110708,
+  18092
+ ],
+ "Put on your boots.": [
+  45,
+  128800,
+  15788
+ ],
+ "shield": [
+  45,
+  144588,
+  13484
+ ],
+ "My shield is round.": [
+  45,
+  158072,
+  18092
+ ],
+ "I painted a sun on my shield.": [
+  45,
+  176164,
+  21164
+ ],
+ "dragon": [
+  45,
+  197328,
+  13676
+ ],
+ "Our dragon sneezes sparks.": [
+  45,
+  211004,
+  21356
+ ],
+ "The dragon loves pancakes.": [
+  45,
+  232360,
+  20588
+ ],
+ "castle": [
+  45,
+  252948,
+  14060
+ ],
+ "We built a sand castle.": [
+  45,
+  267008,
+  18668
+ ],
+ "The castle has ten rooms.": [
+  45,
+  285676,
+  19628
+ ],
+ "king": [
+  45,
+  305304,
+  13484
+ ],
+ "The king lost his crown.": [
+  45,
+  318788,
+  18668
+ ],
+ "A frog became the king.": [
+  45,
+  337456,
+  18860
+ ],
+ "queen": [
+  45,
+  356316,
+  13292
+ ],
+ "The queen rides a pony.": [
+  45,
+  369608,
+  18860
+ ],
+ "I waved to the queen.": [
+  45,
+  388468,
+  17708
+ ],
+ "wand": [
+  45,
+  406176,
+  10604
+ ],
+ "My wand makes bubbles.": [
+  45,
+  416780,
+  18860
+ ],
+ "Wave the wand twice.": [
+  45,
+  435640,
+  18860
+ ],
+ "trick": [
+  45,
+  454500,
+  12524
+ ],
+ "Watch this trick!": [
+  45,
+  467024,
+  16748
+ ],
+ "Teach me a magic trick.": [
+  45,
+  483772,
+  18476
+ ],
+ "disappear": [
+  45,
+  502248,
+  14636
+ ],
+ "Can you disappear?": [
+  45,
+  516884,
+  16172
+ ],
+ "I saw the coin disappear.": [
+  45,
+  533056,
+  19628
+ ],
+ "clap": [
+  45,
+  552684,
+  12332
+ ],
+ "We clap for the magician.": [
+  45,
+  565016,
+  18668
+ ],
+ "Please clap three times.": [
+  45,
+  583684,
+  19244
+ ],
+ "captain": [
+  45,
+  602928,
+  14060
+ ],
+ "The captain wears a patch.": [
+  45,
+  616988,
+  18860
+ ],
+ "Our captain can sing.": [
+  45,
+  635848,
+  17900
+ ],
+ "sail": [
+  45,
+  653748,
+  12332
+ ],
+ "The white sail is huge.": [
+  45,
+  666080,
+  18668
+ ],
+ "Wind fills the sail.": [
+  45,
+  684748,
+  18668
+ ],
+ "anchor": [
+  45,
+  703416,
+  14828
+ ],
+ "Drop the anchor!": [
+  45,
+  718244,
+  16364
+ ],
+ "The anchor is heavy.": [
+  45,
+  734608,
+  17900
+ ],
+ "island": [
+  45,
+  752508,
+  13484
+ ],
+ "I see a tiny island.": [
+  45,
+  765992,
+  18668
+ ],
+ "Nobody lives on this island.": [
+  45,
+  784660,
+  21548
+ ],
+ "clue": [
+  45,
+  806208,
+  12716
+ ],
+ "The first clue is green.": [
+  45,
+  818924,
+  17900
+ ],
+ "I found a clue!": [
+  45,
+  836824,
+  15980
+ ],
+ "code": [
+  45,
+  852804,
+  13100
+ ],
+ "The code has four numbers.": [
+  45,
+  865904,
+  18668
+ ],
+ "We wrote in code.": [
+  45,
+  884572,
+  16556
+ ],
+ "secret": [
+  45,
+  901128,
+  13868
+ ],
+ "The secret is out!": [
+  45,
+  914996,
+  17132
+ ],
+ "I know a secret.": [
+  45,
+  932128,
+  16556
+ ],
+ "message": [
+  45,
+  948684,
+  13868
+ ],
+ "The message is upside down.": [
+  45,
+  962552,
+  21740
+ ],
+ "I sent a message to Dad.": [
+  45,
+  984292,
+  20780
+ ],
+ "swing": [
+  46,
+  0,
+  13484
+ ],
+ "I love the swing.": [
+  46,
+  13484,
+  17516
+ ],
+ "The swing goes high.": [
+  46,
+  31000,
+  17324
+ ],
+ "slide": [
+  46,
+  48324,
+  13676
+ ],
+ "The slide is wet.": [
+  46,
+  62000,
+  16940
+ ],
+ "I went down the slide.": [
+  46,
+  78940,
+  17900
+ ],
+ "rope": [
+  46,
+  96840,
+  12716
+ ],
+ "We jump rope together.": [
+  46,
+  109556,
+  18668
+ ],
+ "Hold the rope tight.": [
+  46,
+  128224,
+  16940
+ ],
+ "ball": [
+  46,
+  145164,
+  10796
+ ],
+ "Catch the ball!": [
+  46,
+  155960,
+  15596
+ ],
+ "The ball bounced twice.": [
+  46,
+  171556,
+  18668
+ ],
+ "hoop": [
+  46,
+  190224,
+  11948
+ ],
+ "The hoop is high.": [
+  46,
+  202172,
+  16556
+ ],
+ "It went through the hoop!": [
+  46,
+  218728,
+  16556
+ ],
+ "bounce": [
+  46,
+  235284,
+  13100
+ ],
+ "Watch it bounce!": [
+  46,
+  248384,
+  16172
+ ],
+ "I bounce the ball twice.": [
+  46,
+  264556,
+  20012
+ ],
+ "score": [
+  46,
+  284568,
+  13292
+ ],
+ "What is the score?": [
+  46,
+  297860,
+  16556
+ ],
+ "We checked the score.": [
+  46,
+  314416,
+  16172
+ ],
+ "coach": [
+  46,
+  330588,
+  13100
+ ],
+ "My coach cheers for me.": [
+  46,
+  343688,
+  18668
+ ],
+ "Our coach has a plan.": [
+  46,
+  362356,
+  18284
+ ],
+ "pool": [
+  46,
+  380640,
+  13292
+ ],
+ "The pool is warm.": [
+  46,
+  393932,
+  16940
+ ],
+ "We swim in the pool.": [
+  46,
+  410872,
+  17708
+ ],
+ "goggles": [
+  46,
+  428580,
+  14252
+ ],
+ "My goggles are blue.": [
+  46,
+  442832,
+  17708
+ ],
+ "I wear goggles to swim.": [
+  46,
+  460540,
+  20204
+ ],
+ "float": [
+  46,
+  480744,
+  12908
+ ],
+ "I can float now.": [
+  46,
+  493652,
+  16748
+ ],
+ "Can a leaf float?": [
+  46,
+  510400,
+  16364
+ ],
+ "splash": [
+  46,
+  526764,
+  14060
+ ],
+ "Please don't splash me.": [
+  46,
+  540824,
+  18284
+ ],
+ "Ducks splash in the water.": [
+  46,
+  559108,
+  19436
+ ],
+ "belt": [
+  46,
+  578544,
+  12524
+ ],
+ "I earned a yellow belt.": [
+  46,
+  591068,
+  18284
+ ],
+ "Tie your belt.": [
+  46,
+  609352,
+  15404
+ ],
+ "balance": [
+  46,
+  624756,
+  13484
+ ],
+ "I kept my balance.": [
+  46,
+  638240,
+  17516
+ ],
+ "Dancing helps my balance.": [
+  46,
+  655756,
+  20204
+ ],
+ "stretch": [
+  46,
+  675960,
+  13676
+ ],
+ "We stretch before class.": [
+  46,
+  689636,
+  19052
+ ],
+ "I stretch my arms.": [
+  46,
+  708688,
+  18092
+ ],
+ "mat": [
+  46,
+  726780,
+  12140
+ ],
+ "Stand on the mat.": [
+  46,
+  738920,
+  16748
+ ],
+ "The mat feels soft.": [
+  46,
+  755668,
+  17900
+ ],
+ "bike": [
+  46,
+  773568,
+  12716
+ ],
+ "My bike has a bell.": [
+  46,
+  786284,
+  17324
+ ],
+ "I ride my bike with Dad.": [
+  46,
+  803608,
+  20588
+ ],
+ "pedals": [
+  46,
+  824196,
+  13484
+ ],
+ "Put your feet on the pedals.": [
+  46,
+  837680,
+  19436
+ ],
+ "The pedals spin around.": [
+  46,
+  857116,
+  18668
+ ],
+ "path": [
+  46,
+  875784,
+  12524
+ ],
+ "Follow the path!": [
+  46,
+  888308,
+  15788
+ ],
+ "This path leads home.": [
+  46,
+  904096,
+  18092
+ ],
+ "hill": [
+  46,
+  922188,
+  13100
+ ],
+ "We rode up a hill.": [
+  46,
+  935288,
+  16556
+ ],
+ "The hill is green.": [
+  46,
+  951844,
+  16940
+ ],
+ "flour": [
+  47,
+  0,
+  13676
+ ],
+ "We need more flour.": [
+  47,
+  13676,
+  17324
+ ],
+ "There is flour on my nose.": [
+  47,
+  31000,
+  19628
+ ],
+ "sugar": [
+  47,
+  50628,
+  13868
+ ],
+ "Add a little sugar.": [
+  47,
+  64496,
+  16748
+ ],
+ "This cake has no sugar.": [
+  47,
+  81244,
+  19436
+ ],
+ "butter": [
+  47,
+  100680,
+  13676
+ ],
+ "The butter is melting.": [
+  47,
+  114356,
+  18284
+ ],
+ "I like butter on toast.": [
+  47,
+  132640,
+  19244
+ ],
+ "oven": [
+  47,
+  151884,
+  13484
+ ],
+ "Mum uses the oven.": [
+  47,
+  165368,
+  20204
+ ],
+ "Bread is baking in the oven.": [
+  47,
+  185572,
+  20588
+ ],
+ "pizza": [
+  47,
+  206160,
+  14444
+ ],
+ "Our pizza is square.": [
+  47,
+  220604,
+  17132
+ ],
+ "I love hot pizza.": [
+  47,
+  237736,
+  18476
+ ],
+ "slice": [
+  47,
+  256212,
+  13868
+ ],
+ "Take a slice.": [
+  47,
+  270080,
+  16172
+ ],
+ "One slice is left.": [
+  47,
+  286252,
+  17900
+ ],
+ "tomato": [
+  47,
+  304152,
+  14060
+ ],
+ "We made tomato sauce.": [
+  47,
+  318212,
+  19628
+ ],
+ "This tomato is ripe.": [
+  47,
+  337840,
+  19244
+ ],
+ "pepper": [
+  47,
+  357084,
+  13676
+ ],
+ "A green pepper fell out.": [
+  47,
+  370760,
+  19052
+ ],
+ "I like red pepper on top.": [
+  47,
+  389812,
+  20972
+ ],
+ "sandwich": [
+  47,
+  410784,
+  14252
+ ],
+ "My sandwich is huge.": [
+  47,
+  425036,
+  19052
+ ],
+ "Cut the sandwich in half.": [
+  47,
+  444088,
+  18860
+ ],
+ "napkin": [
+  47,
+  462948,
+  14444
+ ],
+ "May I have a napkin?": [
+  47,
+  477392,
+  17708
+ ],
+ "I folded my napkin.": [
+  47,
+  495100,
+  19052
+ ],
+ "bottle": [
+  47,
+  514152,
+  12908
+ ],
+ "Fill your bottle.": [
+  47,
+  527060,
+  15788
+ ],
+ "I brought a bottle of water.": [
+  47,
+  542848,
+  19436
+ ],
+ "apple": [
+  47,
+  562284,
+  13868
+ ],
+ "The apple is crunchy.": [
+  47,
+  576152,
+  18476
+ ],
+ "I packed an apple for lunch.": [
+  47,
+  594628,
+  20972
+ ],
+ "carrot": [
+  47,
+  615600,
+  12908
+ ],
+ "I pulled up a carrot.": [
+  47,
+  628508,
+  16940
+ ],
+ "The carrot has two legs!": [
+  47,
+  645448,
+  18284
+ ],
+ "potato": [
+  47,
+  663732,
+  14060
+ ],
+ "This potato looks like a heart.": [
+  47,
+  677792,
+  22124
+ ],
+ "I baked a potato.": [
+  47,
+  699916,
+  18284
+ ],
+ "corn": [
+  47,
+  718200,
+  13676
+ ],
+ "We grow corn here.": [
+  47,
+  731876,
+  16940
+ ],
+ "The corn is yellow.": [
+  47,
+  748816,
+  17132
+ ],
+ "peas": [
+  47,
+  765948,
+  13676
+ ],
+ "I counted six peas.": [
+  47,
+  779624,
+  19052
+ ],
+ "My peas rolled away.": [
+  47,
+  798676,
+  18668
+ ],
+ "menu": [
+  47,
+  817344,
+  13676
+ ],
+ "Here is the menu.": [
+  47,
+  831020,
+  16556
+ ],
+ "Can I see the menu?": [
+  47,
+  847576,
+  17708
+ ],
+ "waiter": [
+  47,
+  865284,
+  14060
+ ],
+ "The waiter brings tea.": [
+  47,
+  879344,
+  18092
+ ],
+ "We thanked the waiter.": [
+  47,
+  897436,
+  17324
+ ],
+ "soup": [
+  47,
+  914760,
+  12140
+ ],
+ "The soup is hot.": [
+  47,
+  926900,
+  15980
+ ],
+ "I ordered soup for lunch.": [
+  47,
+  942880,
+  19244
+ ],
+ "bill": [
+  47,
+  962124,
+  12908
+ ],
+ "Dad paid the bill.": [
+  47,
+  975032,
+  16940
+ ],
+ "The bill is on the table.": [
+  47,
+  991972,
+  19436
+ ],
+ "bee": [
+  48,
+  0,
+  12716
+ ],
+ "The bee visits flowers.": [
+  48,
+  12716,
+  18668
+ ],
+ "I hear a bee buzzing.": [
+  48,
+  31384,
+  17708
+ ],
+ "butterfly": [
+  48,
+  49092,
+  15404
+ ],
+ "A butterfly lands on me.": [
+  48,
+  64496,
+  20972
+ ],
+ "The butterfly has blue wings.": [
+  48,
+  85468,
+  21740
+ ],
+ "spider": [
+  48,
+  107208,
+  14636
+ ],
+ "A spider made a web.": [
+  48,
+  121844,
+  18092
+ ],
+ "The spider has eight legs.": [
+  48,
+  139936,
+  20204
+ ],
+ "snail": [
+  48,
+  160140,
+  13868
+ ],
+ "The snail moves slowly.": [
+  48,
+  174008,
+  19436
+ ],
+ "A snail carries its home.": [
+  48,
+  193444,
+  20012
+ ],
+ "owl": [
+  48,
+  213456,
+  12908
+ ],
+ "An owl watches us.": [
+  48,
+  226364,
+  18284
+ ],
+ "The owl turns its head.": [
+  48,
+  244648,
+  18284
+ ],
+ "bat": [
+  48,
+  262932,
+  12140
+ ],
+ "A bat flies at night.": [
+  48,
+  275072,
+  18476
+ ],
+ "The bat hangs upside down.": [
+  48,
+  293548,
+  21356
+ ],
+ "fox": [
+  48,
+  314904,
+  12908
+ ],
+ "The fox has red fur.": [
+  48,
+  327812,
+  18668
+ ],
+ "A fox crossed the field.": [
+  48,
+  346480,
+  19052
+ ],
+ "raccoon": [
+  48,
+  365532,
+  14252
+ ],
+ "The raccoon opened a box.": [
+  48,
+  379784,
+  20012
+ ],
+ "A raccoon looks like a bandit.": [
+  48,
+  399796,
+  22124
+ ],
+ "penguin": [
+  48,
+  421920,
+  13484
+ ],
+ "A penguin slides on its belly.": [
+  48,
+  435404,
+  22316
+ ],
+ "The penguin dives deep.": [
+  48,
+  457720,
+  19244
+ ],
+ "seal": [
+  48,
+  476964,
+  13484
+ ],
+ "The seal has whiskers.": [
+  48,
+  490448,
+  18668
+ ],
+ "A seal swims past.": [
+  48,
+  509116,
+  19244
+ ],
+ "ice": [
+  48,
+  528360,
+  13100
+ ],
+ "The ice is slippery.": [
+  48,
+  541460,
+  17900
+ ],
+ "Warm air melts ice.": [
+  48,
+  559360,
+  18860
+ ],
+ "cold": [
+  48,
+  578220,
+  13484
+ ],
+ "My nose feels cold.": [
+  48,
+  591704,
+  18860
+ ],
+ "It is cold today.": [
+  48,
+  610564,
+  17708
+ ],
+ "camel": [
+  48,
+  628272,
+  13292
+ ],
+ "The camel walks slowly.": [
+  48,
+  641564,
+  18668
+ ],
+ "I drew a camel with two humps.": [
+  48,
+  660232,
+  20204
+ ],
+ "cactus": [
+  48,
+  680436,
+  14252
+ ],
+ "Our cactus has a flower.": [
+  48,
+  694688,
+  20204
+ ],
+ "The cactus stores water.": [
+  48,
+  714892,
+  19052
+ ],
+ "lizard": [
+  48,
+  733944,
+  13868
+ ],
+ "A lizard sits in the sun.": [
+  48,
+  747812,
+  20204
+ ],
+ "The lizard runs away.": [
+  48,
+  768016,
+  19244
+ ],
+ "dune": [
+  48,
+  787260,
+  13292
+ ],
+ "We climbed a dune.": [
+  48,
+  800552,
+  16940
+ ],
+ "The wind shapes the dune.": [
+  48,
+  817492,
+  19436
+ ],
+ "lion": [
+  48,
+  836928,
+  13484
+ ],
+ "The lion is asleep.": [
+  48,
+  850412,
+  18284
+ ],
+ "I can roar like a lion.": [
+  48,
+  868696,
+  20012
+ ],
+ "zebra": [
+  48,
+  888708,
+  14060
+ ],
+ "A zebra has stripes.": [
+  48,
+  902768,
+  18668
+ ],
+ "The zebra drinks water.": [
+  48,
+  921436,
+  18860
+ ],
+ "elephant": [
+  48,
+  940296,
+  14060
+ ],
+ "An elephant sprays water.": [
+  48,
+  954356,
+  20588
+ ],
+ "The elephant lifts a log.": [
+  48,
+  974944,
+  20012
+ ],
+ "giraffe": [
+  48,
+  994956,
+  12908
+ ],
+ "The giraffe eats leaves.": [
+  48,
+  1007864,
+  19244
+ ],
+ "A giraffe has a long neck.": [
+  48,
+  1027108,
+  20204
+ ],
+ "train": [
+  49,
+  0,
+  13868
+ ],
+ "The train is late.": [
+  49,
+  13868,
+  17132
+ ],
+ "We travel by train.": [
+  49,
+  31000,
+  18668
+ ],
+ "platform": [
+  49,
+  49668,
+  14636
+ ],
+ "We waited on the platform.": [
+  49,
+  64304,
+  20780
+ ],
+ "Which platform do we need?": [
+  49,
+  85084,
+  18860
+ ],
+ "clock": [
+  49,
+  103944,
+  12524
+ ],
+ "The clock says nine.": [
+  49,
+  116468,
+  16940
+ ],
+ "Look at the big clock.": [
+  49,
+  133408,
+  17324
+ ],
+ "bag": [
+  49,
+  150732,
+  12716
+ ],
+ "My bag feels heavy.": [
+  49,
+  163448,
+  18476
+ ],
+ "I packed a small bag.": [
+  49,
+  181924,
+  17900
+ ],
+ "doctor": [
+  49,
+  199824,
+  14636
+ ],
+ "The doctor checks my ears.": [
+  49,
+  214460,
+  20780
+ ],
+ "My aunt is a doctor.": [
+  49,
+  235240,
+  19052
+ ],
+ "nurse": [
+  49,
+  254292,
+  13292
+ ],
+ "The nurse gives me a sticker.": [
+  49,
+  267584,
+  21164
+ ],
+ "My uncle is a nurse.": [
+  49,
+  288748,
+  18284
+ ],
+ "firefighter": [
+  49,
+  307032,
+  15788
+ ],
+ "The firefighter climbs a ladder.": [
+  49,
+  322820,
+  22316
+ ],
+ "My mum is a firefighter.": [
+  49,
+  345136,
+  20588
+ ],
+ "dentist": [
+  49,
+  365724,
+  14060
+ ],
+ "The dentist counts my teeth.": [
+  49,
+  379784,
+  21740
+ ],
+ "We visited the dentist.": [
+  49,
+  401524,
+  18860
+ ],
+ "shelf": [
+  49,
+  420384,
+  12716
+ ],
+ "The shelf is full.": [
+  49,
+  433100,
+  16748
+ ],
+ "Put it on the shelf.": [
+  49,
+  449848,
+  16364
+ ],
+ "story": [
+  49,
+  466212,
+  13676
+ ],
+ "Tell me a story.": [
+  49,
+  479888,
+  15596
+ ],
+ "This story makes me laugh.": [
+  49,
+  495484,
+  19052
+ ],
+ "borrow": [
+  49,
+  514536,
+  13676
+ ],
+ "May I borrow this book?": [
+  49,
+  528212,
+  18284
+ ],
+ "We borrow comics on Fridays.": [
+  49,
+  546496,
+  22124
+ ],
+ "return": [
+  49,
+  568620,
+  14252
+ ],
+ "Please return the book.": [
+  49,
+  582872,
+  17900
+ ],
+ "I return my comics today.": [
+  49,
+  600772,
+  21164
+ ],
+ "screen": [
+  49,
+  621936,
+  14060
+ ],
+ "The screen lights up.": [
+  49,
+  635996,
+  17516
+ ],
+ "The screen is enormous.": [
+  49,
+  653512,
+  18476
+ ],
+ "popcorn": [
+  49,
+  671988,
+  14636
+ ],
+ "I smell popcorn!": [
+  49,
+  686624,
+  17708
+ ],
+ "We shared the popcorn.": [
+  49,
+  704332,
+  18476
+ ],
+ "film": [
+  49,
+  722808,
+  13676
+ ],
+ "The film starts soon.": [
+  49,
+  736484,
+  18092
+ ],
+ "My favourite film has robots.": [
+  49,
+  754576,
+  23276
+ ],
+ "laugh": [
+  49,
+  777852,
+  12524
+ ],
+ "We laugh together.": [
+  49,
+  790376,
+  16556
+ ],
+ "Funny faces make me laugh.": [
+  49,
+  806932,
+  21740
+ ],
+ "doll": [
+  49,
+  828672,
+  12716
+ ],
+ "My doll has curls.": [
+  49,
+  841388,
+  18668
+ ],
+ "I made my doll a dress.": [
+  49,
+  860056,
+  19244
+ ],
+ "puzzle": [
+  49,
+  879300,
+  13292
+ ],
+ "This puzzle is hard.": [
+  49,
+  892592,
+  17324
+ ],
+ "We finished the puzzle!": [
+  49,
+  909916,
+  16748
+ ],
+ "kite": [
+  49,
+  926664,
+  12524
+ ],
+ "My kite flies high.": [
+  49,
+  939188,
+  18860
+ ],
+ "A bird follows my kite.": [
+  49,
+  958048,
+  20204
+ ],
+ "blocks": [
+  49,
+  978252,
+  13292
+ ],
+ "Stack the blocks carefully.": [
+  49,
+  991544,
+  20012
+ ],
+ "My blocks fell down.": [
+  49,
+  1011556,
+  18476
+ ],
+ "under": [
+  50,
+  0,
+  13868
+ ],
+ "It is under my chair.": [
+  50,
+  13868,
+  18476
+ ],
+ "The cat sleeps under the bed.": [
+  50,
+  32344,
+  19436
+ ],
+ "behind": [
+  50,
+  51780,
+  14060
+ ],
+ "Hide behind the door.": [
+  50,
+  65840,
+  18284
+ ],
+ "Who is behind me?": [
+  50,
+  84124,
+  16748
+ ],
+ "between": [
+  50,
+  100872,
+  14252
+ ],
+ "Sit between us.": [
+  50,
+  115124,
+  16172
+ ],
+ "The ball is between two boxes.": [
+  50,
+  131296,
+  23084
+ ],
+ "inside": [
+  50,
+  154380,
+  14828
+ ],
+ "Look inside the bag.": [
+  50,
+  169208,
+  17900
+ ],
+ "A toy is inside the box.": [
+  50,
+  187108,
+  21356
+ ],
+ "big": [
+  50,
+  208464,
+  12716
+ ],
+ "That is a big dog.": [
+  50,
+  221180,
+  17324
+ ],
+ "My shoes are too big.": [
+  50,
+  238504,
+  18092
+ ],
+ "small": [
+  50,
+  256596,
+  13292
+ ],
+ "I found a small key.": [
+  50,
+  269888,
+  17516
+ ],
+ "The hole is too small.": [
+  50,
+  287404,
+  18668
+ ],
+ "heavy": [
+  50,
+  306072,
+  12908
+ ],
+ "This bag is heavy.": [
+  50,
+  318980,
+  17516
+ ],
+ "A piano is very heavy.": [
+  50,
+  336496,
+  20588
+ ],
+ "lightweight": [
+  50,
+  357084,
+  14060
+ ],
+ "My jacket is lightweight.": [
+  50,
+  371144,
+  19244
+ ],
+ "We chose a lightweight tent.": [
+  50,
+  390388,
+  20204
+ ],
+ "loud": [
+  50,
+  410592,
+  13292
+ ],
+ "The music is loud.": [
+  50,
+  423884,
+  17516
+ ],
+ "I heard a loud bang.": [
+  50,
+  441400,
+  18092
+ ],
+ "soft": [
+  50,
+  459492,
+  13100
+ ],
+ "She has a soft voice.": [
+  50,
+  472592,
+  18284
+ ],
+ "Listen for a soft sound.": [
+  50,
+  490876,
+  19244
+ ],
+ "whisper": [
+  50,
+  510120,
+  14060
+ ],
+ "We whisper in the library.": [
+  50,
+  524180,
+  19436
+ ],
+ "Can you whisper my name?": [
+  50,
+  543616,
+  18092
+ ],
+ "echo": [
+  50,
+  561708,
+  13484
+ ],
+ "I hear an echo.": [
+  50,
+  575192,
+  16556
+ ],
+ "The echo repeats my words.": [
+  50,
+  591748,
+  21356
+ ],
+ "yesterday": [
+  50,
+  613104,
+  14828
+ ],
+ "We played outside yesterday.": [
+  50,
+  627932,
+  21356
+ ],
+ "It rained yesterday.": [
+  50,
+  649288,
+  17708
+ ],
+ "today": [
+  50,
+  666996,
+  13292
+ ],
+ "What day is it today?": [
+  50,
+  680288,
+  18284
+ ],
+ "I feel great today.": [
+  50,
+  698572,
+  17516
+ ],
+ "tomorrow": [
+  50,
+  716088,
+  14060
+ ],
+ "See you tomorrow!": [
+  50,
+  730148,
+  16172
+ ],
+ "We will visit Grandma tomorrow.": [
+  50,
+  746320,
+  22316
+ ],
+ "later": [
+  50,
+  768636,
+  14060
+ ],
+ "Call me later.": [
+  50,
+  782696,
+  14828
+ ],
+ "We can play later.": [
+  50,
+  797524,
+  17132
+ ],
+ "share": [
+  50,
+  814656,
+  13292
+ ],
+ "Let's share my crayons.": [
+  50,
+  827948,
+  18668
+ ],
+ "We share our toys.": [
+  50,
+  846616,
+  17132
+ ],
+ "help": [
+  50,
+  863748,
+  11756
+ ],
+ "Can I help you?": [
+  50,
+  875504,
+  15788
+ ],
+ "We help each other.": [
+  50,
+  891292,
+  16364
+ ],
+ "invite": [
+  50,
+  907656,
+  13676
+ ],
+ "Let's invite our friends.": [
+  50,
+  921332,
+  19436
+ ],
+ "Who should we invite?": [
+  50,
+  940768,
+  15980
+ ],
+ "listen": [
+  50,
+  956748,
+  13868
+ ],
+ "Please listen to me.": [
+  50,
+  970616,
+  16556
+ ],
+ "I listen when you speak.": [
+  50,
+  987172,
+  18668
  ]
 }

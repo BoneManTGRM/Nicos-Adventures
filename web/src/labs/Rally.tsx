@@ -3,7 +3,10 @@ import {mix,type T} from "./academyBank";
 import {units,rules} from "./islandBank";
 import Voice from "./EnglishSound";
 import {useChimes} from "./sky";
-import {drive,length,paint,render,startMotion} from "./rallyRoad";
+import {drive,length,paint,startMotion} from "./rallyRoad";
+import {preload,drawRace} from "./rallyArt";
+import {cards,topics,choices} from "./wordTrips";
+import {useClips} from "./tripAudio";
 import "./rally.css";
 
 const tracks=[
@@ -12,8 +15,8 @@ const tracks=[
  ["Midnight City","Ciudad de medianoche","Light up the city! Let's race!","You won the midnight cup!"]
 ];
 const names=[["Fire","Fuego"],["Ice","Hielo"],["Sun","Sol"],["Storm","Tormenta"]];
-type Race={zone:number;seed:number;at:number;stars:number;miss:number[];gate:boolean;boost:boolean;review?:number[]};
-export type Garage={car?:number;quiet?:boolean;easy?:boolean;race?:Race;wins?:number;best?:Record<number,number>;records?:Record<number,number>};
+type Race={topic?:number;zone:number;seed:number;at:number;stars:number;miss:number[];gate:boolean;boost:boolean;review?:number[]};
+export type Garage={lesson?:number;car?:number;quiet?:boolean;easy?:boolean;race?:Race;wins?:number;best?:Record<number,number>;records?:Record<number,number>};
 export function question(b:number,seed:number,at:number){
  const page=units[b],unit=page[(seed*5+at)%page.length],kind=at%3;
  const rule=rules[b][(seed*4+Math.floor(at/3))%rules[b].length];
@@ -48,11 +51,15 @@ function Road({t,r,car,easy,preview,ping,arrive,paused,pause}:{t:T;r:Race;car:nu
   const m=motion.current;
   if(!preview&&r.boost&&m.distance===0)m.boost=1.7;
   const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let frame=0,last=0;
+  let frame=0,last=0,disposed=false;
+  void preload().then(()=>{if(!disposed&&(paused||still&&preview)){cancelAnimationFrame(frame);frame=requestAnimationFrame(loop)}});
   function loop(time:number){
-   const dt=last?Math.min(.06,(time-last)/1000):0;last=time;
-   const done=!paused&&!preview&&drive(m,dt,seed,easy,latest.current.ping);
-   ctx!.setTransform(2,0,0,2,0,0);render(ctx!,m,seed,r.zone,car,still?0:time/1000,preview);
+   let dt=last?Math.min(.3,(time-last)/1000):0;last=time;
+   let done=false;
+   while(!paused&&!preview&&!done&&dt>0){
+    const step=Math.min(dt,.04);done=drive(m,step,seed,easy,latest.current.ping);dt-=step
+   }
+   ctx!.setTransform(2,0,0,2,0,0);drawRace(ctx!,m,seed,r.zone,car,still?0:time/1000,preview);
    if(bar.current)bar.current.value=m.distance;
    if(score.current)score.current.textContent=String(m.stars+r.stars);
    if(done){latest.current.arrive(m.stars);return}
@@ -69,7 +76,7 @@ function Road({t,r,car,easy,preview,ping,arrive,paused,pause}:{t:T;r:Race;car:nu
    action(e.code==="ArrowLeft"?Math.max(-1,m.lane-1):e.code==="ArrowRight"?Math.min(1,m.lane+1):2)
   }
   window.addEventListener("keydown",key);document.addEventListener("visibilitychange",hide);
-  return ()=>{cancelAnimationFrame(frame);window.removeEventListener("keydown",key);document.removeEventListener("visibilitychange",hide)}
+  return ()=>{disposed=true;cancelAnimationFrame(frame);window.removeEventListener("keydown",key);document.removeEventListener("visibilitychange",hide)}
  },[paused,preview,car,seed,r.zone,easy,r.boost]);
  return <>
  <div className="rr-stage"><canvas width="960" height="720" ref={canvas} aria-label={t(tracks[r.zone][0],tracks[r.zone][1])} onPointerDown={e=>{
@@ -84,16 +91,21 @@ function Road({t,r,car,easy,preview,ping,arrive,paused,pause}:{t:T;r:Race;car:nu
 }
 const fresh=(zone:number,seed:number):Race=>({zone,seed,at:0,stars:0,miss:[],gate:false,boost:false});
 export default function Rally({g={},b,t,save,exit}:{g?:Garage;b:number;t:T;save:(g:Garage)=>void;exit:()=>void}){
+ const [browsing,browse]=useState(false);
  const [zone,track]=useState(g.race?.zone||0),[menu,garage]=useState(true),[paused,pause]=useState(false);
  const ping=useChimes(!!g.quiet),root=useRef<HTMLDivElement>(null);
  const r=g.race||fresh(zone,0),car=g.car??0,easy=g.easy??b<2;
  const review=r.review||[],at=review[0]??r.at,done=r.at===12&&!review.length;
+ const lesson=g.lesson??(b<2?-2:-1);
+ const suggested=[38,39,40][zone];
+ const selected=lesson===-2?suggested:lesson;
  const live=!menu&&!done&&!r.gate;
  const [en,mx,intro,win]=tracks[menu?zone:r.zone];
  useEffect(()=>{root.current?.scrollIntoView({block:"start"})},[menu,r.gate,r.at,review.length]);
  function start(){
   ping([330,440,660,880]);pause(false);garage(false);
-  if(!g.race||done)save({...g,race:fresh(zone,(g.wins||0)*3+zone)})
+  if(!g.race||done||browsing)save({...g,race:{...fresh(zone,(g.wins||0)*3+zone),topic:selected}});
+  browse(false)
  }
  function update(v:Partial<Race>){save({...g,race:{...r,...v}})}
  function next(){
@@ -104,25 +116,33 @@ export default function Rally({g={},b,t,save,exit}:{g?:Garage;b:number;t:T;save:
   ping([523,659,784,1047,1319]);
   save({...g,race:finished,wins:(g.wins||0)+1,best:{...g.best,[r.zone]:Math.max(g.best?.[r.zone]||0,12-r.miss.length)},records:{...g.records,[r.zone]:Math.max(g.records?.[r.zone]||0,r.stars)}})
  }
- const locked=!!g.race&&!done;
+ const locked=!!g.race&&!done&&!browsing;
  return <div className="rr" ref={root}>
- <div className="rr-head"><button onClick={menu?exit:()=>garage(true)}>‹ {menu?t("Back","Volver"):t("Garage","Garaje")}</button>
+ <div className="rr-head"><button onClick={menu?exit:()=>{track(r.zone);garage(true)}}>‹ {menu?t("Back","Volver"):t("Garage","Garaje")}</button>
  <strong>{t(en,mx)}</strong>
  {live?<button onClick={()=>pause(!paused)}>{paused?"▶":"Ⅱ"} {paused?t("Resume","Seguir"):t("Pause","Pausa")}</button>:<button aria-label={t("Sound effects","Efectos")} aria-pressed={!g.quiet} onClick={()=>save({...g,quiet:!g.quiet})}>{g.quiet?"🔕":"🔔"}</button>}</div>
  {menu?<><Road {...{t,car,easy,ping,pause}} preview paused={false} r={fresh(zone,0)} arrive={()=>{}}/>
- <button className="rr-go" onClick={start}>🏁 {locked?t("Resume","Seguir")+" "+r.at+"/12":t("Start your engines!","¡Arranca motores!")}</button>
+ {!locked?<select className="rr-lesson" aria-label={t("Race topic","Tema de la carrera")} value={lesson} onChange={e=>save({...g,lesson:Number(e.target.value)})}>
+ <option value={-2}>{t("Track theme","Tema de la pista")} · {t(topics[suggested][0],topics[suggested][1])}</option>
+ <option value={-1}>{t("My level · mixed practice","Mi nivel · práctica mixta")}</option>
+ {topics.map(([a,m],i)=><option key={i} value={i}>{i+1}. {t(a,m)}</option>)}
+ </select>:<strong>{r.topic!=null&&r.topic>=0?t(topics[r.topic][0],topics[r.topic][1]):t("Mixed practice","Práctica mixta")}</strong>}
+ <button className="rr-go" onClick={start}>🏁 {locked?t("Resume","Seguir")+" "+r.at+"/12":browsing?t("Replace race and start","Reemplazar carrera y empezar"):t("Start your engines!","¡Arranca motores!")}</button>
+ {browsing&&<small>{t("Starting a new race replaces your unfinished cup.","Al empezar otra carrera se reemplaza tu copa sin terminar.")}</small>}
  <small>{t("Tap a lane to steer. Grab stars, jump rocks and hit lightning for turbo. Solve 12 English gates to win!","Toca un carril. Junta estrellas, salta las rocas y atrapa rayos para acelerar. ¡Supera 12 retos de inglés para ganar!")}</small>
  <Voice key={intro} text={intro} t={t} flight/>
- {!locked&&<div className="rr-row">{tracks.map(([a,m],i)=><button key={a} aria-pressed={zone===i} onClick={()=>track(i)}>{t(a,m)}{g.best?.[i]!=null?" 🏆":""}</button>)}</div>}
- <div className="rr-row">{paint.map((colour,i)=><button key={i} aria-label={t(names[i][0],names[i][1])} aria-pressed={car===i} onClick={()=>save({...g,car:i})}><i style={{background:colour}}/></button>)}
+ {!locked&&<div className="rr-row rr-tracks">{tracks.map(([a,m],i)=><button key={a} aria-pressed={zone===i} onClick={()=>track(i)}>{t(a,m)}{g.best?.[i]!=null?" 🏆":""}</button>)}</div>}
+ <div className="rr-row rr-cars">{paint.map((_,i)=><button key={i} aria-label={t(names[i][0],names[i][1])} aria-pressed={car===i} onClick={()=>save({...g,car:i})}><i style={{backgroundPosition:(i%2?"100%":"0%")+" "+(i<2?"0%":"100%")}}/>{t(names[i][0],names[i][1])}</button>)}
  <button onClick={()=>save({...g,easy:!easy})}>{easy?t("Cruise","Paseo"):t("Sport","Deportivo")}</button></div>
- {locked&&<small>{t("Switch tracks after the cup. The current stretch restarts when you return from the garage.","Cambia de pista al ganar la copa. Al volver del garaje, se reinicia el tramo actual.")}</small>}</>
+ {locked&&<button onClick={()=>browse(true)}>{t("Explore other tracks and topics","Explorar otras pistas y temas")}</button>}
+ {browsing&&<button onClick={()=>{track(r.zone);browse(false)}}>{t("Keep my saved race","Conservar mi carrera guardada")} · {r.at}/12</button>}</>
  :done?<div className="rr-finish"><span>🏆</span><strong>{t("Cup won!","¡Ganaste la copa!")}</strong>
  <Voice text={win} t={t} flight/>
  <p>⭐ {r.stars} · {12-r.miss.length}/12 {t("without help","sin ayuda")}</p>
  {r.miss.length>0&&r.review===undefined&&<button onClick={()=>update({review:r.miss,gate:true})}>🔁 {t("Practise","Repasar")} · {r.miss.length}</button>}
  {r.review&&<small>✓ {t("Review complete","Repaso completo")}</small>}
  <button className="rr-go" onClick={()=>{track((r.zone+1)%3);garage(true)}}>{t("Next track","Siguiente pista")} →</button></div>
+ :r.gate&&r.topic!=null&&r.topic>=0?<WordGate key={"v"+at+"-"+review.length} {...{t,ping,next,at}} q={topicQuestion(r.topic,r.seed,at)} practice={!!review.length} helped={r.miss.includes(at)&&!review.length} miss={()=>{if(!r.miss.includes(at))update({miss:[...r.miss,at]})}}/>
  :r.gate?<Gate key={at+"-"+review.length} {...{t,ping,next}} q={question(b,r.seed,at)} at={at} helped={r.miss.includes(at)&&!review.length} practice={!!review.length} miss={()=>{if(!r.miss.includes(at))update({miss:[...r.miss,at]})}}/>
  :<Road key={r.at} {...{t,car,easy,ping,r,paused,pause}} preview={false} arrive={stars=>{ping([523,784]);update({gate:true,stars:r.stars+stars})}}/>}
  </div>
@@ -139,5 +159,42 @@ function Gate({t,q,ping,next,miss,at,helped,practice}:{t:T;q:ReturnType<typeof q
  <button className="rr-go" onClick={next}>{practice?t("Next","Siguiente"):at===11?t("Finish","Meta"):t("Race on!","¡A correr!")} →</button></>:<>
  <div className="rr-row">{q.choices.map(x=><button key={x} lang="en" data-help={tip&&x===q.key} onClick={()=>{if(x!==q.key){help();return}win(true);ping([494,659,988])}}>{x}</button>)}</div>
  {tip?<small role="status">{q.kind===1?t(q.rule.en,q.rule.mx):q.word+" · "+q.mx}</small>:<button onClick={help}>💡 {t("Hint","Pista")}</button>}</>}
+ </div>
+}
+
+// Each block uses all four words once. The second block switches sentences.
+export function topicQuestion(topic:number,seed:number,at:number){
+ const stage=Math.floor(at/4);
+ const id=topic*4+mix([0,1,2,3],seed*13+topic+stage*7)[at%4];
+ const card=cards[id],example=(seed+stage)%2;
+ const [en,mx]=card.examples[example];
+ const pos=(seed+id+at)%card.word.length,letter=card.word[pos];
+ const key=stage===2?letter:card.word;
+ const mask=stage===2?card.word.slice(0,pos)+"＿"+card.word.slice(pos+1):en.replace(new RegExp("\\b"+card.word+"\\b","i"),"___");
+ const options=stage===2?[key,...mix([..."abcdefghijklmnopqrstuvwxyz"].filter(x=>x!==key),seed+at).slice(0,2)]:choices(id);
+ return {stage,id,example,en,mx,key,mask,card,options:mix(options,seed*19+at*7+id)};
+}
+function WordGate({t,ping,next,miss,q,practice,helped,at}:{t:T;ping:(n:number[])=>void;next:()=>void;miss:()=>void;q:ReturnType<typeof topicQuestion>;practice:boolean;helped:boolean;at:number}){
+ const [slow,change]=useState(false),[tip,show]=useState(helped),[correct,win]=useState(false);
+ const voice=useClips(q.id,slow,q.example);
+ const word=q.stage===2&&!correct,clip=word?voice.isolated:voice.recording;
+ const audioReady=word?voice.wordSrc:voice.src;
+ function help(){miss();show(true)}
+ return <div className="rr-gate">
+ <audio ref={voice.word} src={voice.wordSrc||undefined} preload="metadata" lang="en"/>
+ <audio ref={voice.phrase} src={voice.src||undefined} preload="metadata" lang="en"/>
+ <strong>{practice?t("Practice","Repaso"):t("Pit stop","En boxes")} · {at+1}/12</strong>
+ {!correct&&<p>{[t("Which word do you hear?","¿Qué palabra escuchas?"),t("Complete the sentence.","Completa la oración."),t("Find the missing letter.","Encuentra la letra que falta.")][q.stage]}</p>}
+ {correct?<><b lang="en">{q.en}</b><p lang="es-MX">{q.mx}</p></>:q.stage!==0&&<b lang="en">{q.mask}</b>}
+ <div className="ep-row">
+ {clip.error?<button onClick={clip.retry}>↻ {t("Retry","Reintentar")}</button>:<button disabled={!audioReady} onClick={()=>voice.play(word?"word":"sentence")}>{voice.active?t("■ Stop","■ Detener"):t("▶ Listen","▶ Escuchar")}</button>}
+ <button aria-pressed={slow} onClick={()=>change(!slow)}>{t("Slow","Lento")}</button></div>
+ {voice.failed&&<small>{t("Try again or tap Hint.","Vuelve a intentar o toca Pista.")}</small>}
+ {correct?<><strong role="status">{practice||tip?"✓":at===11?"🏁":"⚡ Turbo!"} {q.card.word} · {q.card.mx}</strong>
+ <button className="rr-go" onClick={next}>{practice?t("Next","Siguiente"):at===11?t("Finish","Meta"):t("Race on!","¡A correr!")} →</button></>:<>
+ <div className="rr-row">{q.options.map(x=><button key={x} lang="en" data-help={tip&&x===q.key} onClick={()=>{
+  if(x!==q.key){help();return}voice.stop();win(true);ping([494,659,988])
+ }}>{x}</button>)}</div>
+ {tip?<small role="status">{q.en} · {q.mx}</small>:<button onClick={help}>💡 {t("Hint","Pista")}</button>}</>}
  </div>
 }

@@ -4,7 +4,7 @@ import cues from "./tripCues.json";
 
 it("keeps the six original topics and two bilingual examples per word",()=>{
  expect(topics[5][0]).toBe("Jump");
- expect(topics.length).toBe(36);
+ expect(topics.length).toBe(76);
  expect(cards.length).toBe(4*topics.length);
  expect(new Set(cards.map(c=>c.word)).size).toBe(cards.length);
  const lines=new Set<string>();
@@ -21,7 +21,7 @@ it("keeps the six original topics and two bilingual examples per word",()=>{
    if(j===1||i>=firstNew)expect(Object.hasOwn(cues,en)).toBe(true);
   });
  });
- expect(lines.size).toBe(288);
+ expect(lines.size).toBe(608);
 });
 it("finds cards by topic or translation without accents",()=>{
  expect(matches(20,"linea")).toBe(true);

@@ -1837,6 +1837,2326 @@
      ]
     }
    ]
+  },
+  {
+   "title": [
+    "Speedway",
+    "Autódromo"
+   ],
+   "img": "light",
+   "icon": "🏁",
+   "words": [
+    {
+     "word": "speed",
+     "mx": "velocidad",
+     "first": [
+      "Watch my speed!",
+      "¡Mira mi velocidad!"
+     ],
+     "second": [
+      "The car picks up speed.",
+      "El coche gana velocidad."
+     ]
+    },
+    {
+     "word": "brakes",
+     "mx": "frenos",
+     "first": [
+      "The brakes squeak.",
+      "Los frenos rechinan."
+     ],
+     "second": [
+      "Check the brakes before the race.",
+      "Revisa los frenos antes de la carrera."
+     ]
+    },
+    {
+     "word": "tyre",
+     "mx": "llanta",
+     "first": [
+      "One tyre is flat.",
+      "Una llanta está ponchada."
+     ],
+     "second": [
+      "We need a new tyre.",
+      "Necesitamos una llanta nueva."
+     ]
+    },
+    {
+     "word": "engine",
+     "mx": "motor",
+     "first": [
+      "The engine roars like a lion.",
+      "El motor ruge como un león."
+     ],
+     "second": [
+      "Start the engine!",
+      "¡Enciende el motor!"
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "Rally moves",
+    "Maniobras"
+   ],
+   "img": "planet",
+   "icon": "🏎️",
+   "words": [
+    {
+     "word": "turn",
+     "mx": "girar",
+     "first": [
+      "Please turn left.",
+      "Por favor, gira a la izquierda."
+     ],
+     "second": [
+      "We turn at the fountain.",
+      "Giramos en la fuente."
+     ]
+    },
+    {
+     "word": "stop",
+     "mx": "parar",
+     "first": [
+      "Can we stop here?",
+      "¿Podemos parar aquí?"
+     ],
+     "second": [
+      "Please stop at the gate.",
+      "Por favor, detente en la reja."
+     ]
+    },
+    {
+     "word": "pass",
+     "mx": "rebasar",
+     "first": [
+      "Can we pass the red car?",
+      "¿Podemos rebasar al coche rojo?"
+     ],
+     "second": [
+      "Two cars pass us.",
+      "Dos coches nos rebasan."
+     ]
+    },
+    {
+     "word": "win",
+     "mx": "ganar",
+     "first": [
+      "We can win this race!",
+      "¡Podemos ganar esta carrera!"
+     ],
+     "second": [
+      "Did you win a prize?",
+      "¿Ganaste un premio?"
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "Lava canyon",
+    "Cañón de lava"
+   ],
+   "img": "planet",
+   "icon": "🔥",
+   "words": [
+    {
+     "word": "crater",
+     "mx": "cráter",
+     "first": [
+      "Steam rises from the crater.",
+      "Sale vapor del cráter."
+     ],
+     "second": [
+      "The crater looks like a bowl.",
+      "El cráter parece un tazón."
+     ]
+    },
+    {
+     "word": "smoke",
+     "mx": "humo",
+     "first": [
+      "The smoke curls up.",
+      "El humo sube en espiral."
+     ],
+     "second": [
+      "I see black smoke.",
+      "Veo humo negro."
+     ]
+    },
+    {
+     "word": "cliff",
+     "mx": "acantilado",
+     "first": [
+      "A bird flies above the cliff.",
+      "Un pájaro vuela sobre el acantilado."
+     ],
+     "second": [
+      "The cliff is very steep.",
+      "El acantilado es muy empinado."
+     ]
+    },
+    {
+     "word": "valley",
+     "mx": "valle",
+     "first": [
+      "Mist fills the valley.",
+      "La neblina llena el valle."
+     ],
+     "second": [
+      "Our town is in a valley.",
+      "Nuestro pueblo está en un valle."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "Jungle ruins",
+    "Ruinas en la selva"
+   ],
+   "img": "plants",
+   "icon": "🛕",
+   "words": [
+    {
+     "word": "temple",
+     "mx": "templo",
+     "first": [
+      "We found an old temple.",
+      "Encontramos un templo antiguo."
+     ],
+     "second": [
+      "The temple glows at sunset.",
+      "El templo brilla al atardecer."
+     ]
+    },
+    {
+     "word": "steps",
+     "mx": "escalones",
+     "first": [
+      "Count the stone steps.",
+      "Cuenta los escalones de piedra."
+     ],
+     "second": [
+      "There are fifty steps.",
+      "Hay cincuenta escalones."
+     ]
+    },
+    {
+     "word": "waterfall",
+     "mx": "cascada",
+     "first": [
+      "The waterfall makes a rainbow.",
+      "La cascada forma un arcoíris."
+     ],
+     "second": [
+      "I can hear a waterfall.",
+      "Escucho una cascada."
+     ]
+    },
+    {
+     "word": "vines",
+     "mx": "lianas",
+     "first": [
+      "Long vines hang down.",
+      "Cuelgan unas lianas largas."
+     ],
+     "second": [
+      "The vines hide a path.",
+      "Las lianas esconden un camino."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "Neon city",
+    "Ciudad de neón"
+   ],
+   "img": "stars",
+   "icon": "🌃",
+   "words": [
+    {
+     "word": "tower",
+     "mx": "torre",
+     "first": [
+      "The tower touches the clouds.",
+      "La torre toca las nubes."
+     ],
+     "second": [
+      "Our tower has a clock.",
+      "Nuestra torre tiene un reloj."
+     ]
+    },
+    {
+     "word": "tunnel",
+     "mx": "túnel",
+     "first": [
+      "We enter a dark tunnel.",
+      "Entramos en un túnel oscuro."
+     ],
+     "second": [
+      "The tunnel goes under the river.",
+      "El túnel pasa debajo del río."
+     ]
+    },
+    {
+     "word": "street",
+     "mx": "calle",
+     "first": [
+      "My street is busy.",
+      "Mi calle está muy transitada."
+     ],
+     "second": [
+      "We live on this street.",
+      "Vivimos en esta calle."
+     ]
+    },
+    {
+     "word": "sign",
+     "mx": "letrero",
+     "first": [
+      "A pink sign flashes.",
+      "Un letrero rosa parpadea."
+     ],
+     "second": [
+      "What does that sign say?",
+      "¿Qué dice ese letrero?"
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "Morning routine",
+    "Rutina de la mañana"
+   ],
+   "img": "light",
+   "icon": "⏰",
+   "words": [
+    {
+     "word": "wake",
+     "mx": "despertar",
+     "first": [
+      "I wake up early.",
+      "Me despierto temprano."
+     ],
+     "second": [
+      "Birds wake me up.",
+      "Los pájaros me despiertan."
+     ]
+    },
+    {
+     "word": "wash",
+     "mx": "lavar",
+     "first": [
+      "I wash my face.",
+      "Me lavo la cara."
+     ],
+     "second": [
+      "Please wash your hands.",
+      "Por favor, lávate las manos."
+     ]
+    },
+    {
+     "word": "comb",
+     "mx": "peinar",
+     "first": [
+      "I comb my hair.",
+      "Me peino."
+     ],
+     "second": [
+      "Can you comb the doll's hair?",
+      "¿Puedes peinar a la muñeca?"
+     ]
+    },
+    {
+     "word": "breakfast",
+     "mx": "desayuno",
+     "first": [
+      "What is for breakfast?",
+      "¿Qué hay de desayuno?"
+     ],
+     "second": [
+      "We eat breakfast outside.",
+      "Desayunamos afuera."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "My bedroom",
+    "Mi cuarto"
+   ],
+   "img": "moon",
+   "icon": "🛏️",
+   "words": [
+    {
+     "word": "bed",
+     "mx": "cama",
+     "first": [
+      "My bed is soft.",
+      "Mi cama es suave."
+     ],
+     "second": [
+      "Look under the bed!",
+      "¡Mira debajo de la cama!"
+     ]
+    },
+    {
+     "word": "wardrobe",
+     "mx": "ropero",
+     "first": [
+      "Open the wardrobe.",
+      "Abre el ropero."
+     ],
+     "second": [
+      "My coat is in the wardrobe.",
+      "Mi abrigo está en el ropero."
+     ]
+    },
+    {
+     "word": "lamp",
+     "mx": "lámpara",
+     "first": [
+      "Turn on the lamp.",
+      "Enciende la lámpara."
+     ],
+     "second": [
+      "My lamp looks like a star.",
+      "Mi lámpara parece una estrella."
+     ]
+    },
+    {
+     "word": "rug",
+     "mx": "tapete",
+     "first": [
+      "I sit on the rug.",
+      "Me siento en el tapete."
+     ],
+     "second": [
+      "The rug has red stripes.",
+      "El tapete tiene rayas rojas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "In the kitchen",
+    "En la cocina"
+   ],
+   "img": "english",
+   "icon": "🥣",
+   "words": [
+    {
+     "word": "fridge",
+     "mx": "refrigerador",
+     "first": [
+      "The fridge is humming.",
+      "El refrigerador zumba."
+     ],
+     "second": [
+      "Put the milk in the fridge.",
+      "Pon la leche en el refrigerador."
+     ]
+    },
+    {
+     "word": "cup",
+     "mx": "taza",
+     "first": [
+      "My cup is empty.",
+      "Mi taza está vacía."
+     ],
+     "second": [
+      "I made a cup of tea.",
+      "Preparé una taza de té."
+     ]
+    },
+    {
+     "word": "bowl",
+     "mx": "tazón",
+     "first": [
+      "We need a big bowl.",
+      "Necesitamos un tazón grande."
+     ],
+     "second": [
+      "Mix the fruit in a bowl.",
+      "Mezcla la fruta en un tazón."
+     ]
+    },
+    {
+     "word": "fork",
+     "mx": "tenedor",
+     "first": [
+      "Where is my fork?",
+      "¿Dónde está mi tenedor?"
+     ],
+     "second": [
+      "I eat pasta with a fork.",
+      "Como pasta con un tenedor."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "Bath time",
+    "Hora del baño"
+   ],
+   "img": "sound",
+   "icon": "🫧",
+   "words": [
+    {
+     "word": "soap",
+     "mx": "jabón",
+     "first": [
+      "This soap smells like roses.",
+      "Este jabón huele a rosas."
+     ],
+     "second": [
+      "The soap slipped away!",
+      "¡Se me resbaló el jabón!"
+     ]
+    },
+    {
+     "word": "towel",
+     "mx": "toalla",
+     "first": [
+      "My towel is wet.",
+      "Mi toalla está mojada."
+     ],
+     "second": [
+      "Hang up your towel.",
+      "Cuelga tu toalla."
+     ]
+    },
+    {
+     "word": "bubble",
+     "mx": "burbuja",
+     "first": [
+      "A bubble popped on my nose.",
+      "Una burbuja reventó en mi nariz."
+     ],
+     "second": [
+      "Can you blow a bubble?",
+      "¿Puedes hacer una burbuja?"
+     ]
+    },
+    {
+     "word": "shower",
+     "mx": "regadera",
+     "first": [
+      "The shower is warm.",
+      "El agua de la regadera está tibia."
+     ],
+     "second": [
+      "I sing in the shower.",
+      "Canto en la regadera."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "Helping at home",
+    "Ayudo en casa"
+   ],
+   "img": "plants",
+   "icon": "🧹",
+   "words": [
+    {
+     "word": "sweep",
+     "mx": "barrer",
+     "first": [
+      "I sweep the floor.",
+      "Barro el piso."
+     ],
+     "second": [
+      "We sweep up the leaves.",
+      "Barremos las hojas."
+     ]
+    },
+    {
+     "word": "fold",
+     "mx": "doblar",
+     "first": [
+      "I fold the towels.",
+      "Doblo las toallas."
+     ],
+     "second": [
+      "Please fold this shirt.",
+      "Por favor, dobla esta camisa."
+     ]
+    },
+    {
+     "word": "tidy",
+     "mx": "ordenar",
+     "first": [
+      "Let's tidy our room.",
+      "Vamos a ordenar nuestro cuarto."
+     ],
+     "second": [
+      "I tidy my desk after school.",
+      "Ordeno mi escritorio después de la escuela."
+     ]
+    },
+    {
+     "word": "carry",
+     "mx": "cargar",
+     "first": [
+      "Can you carry this box?",
+      "¿Puedes cargar esta caja?"
+     ],
+     "second": [
+      "We carry the bags together.",
+      "Cargamos las bolsas juntos."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "Superhero gear",
+    "Equipo de superhéroe"
+   ],
+   "img": "light",
+   "icon": "🦸",
+   "words": [
+    {
+     "word": "cape",
+     "mx": "capa",
+     "first": [
+      "My cape is red.",
+      "Mi capa es roja."
+     ],
+     "second": [
+      "The cape flaps in the wind.",
+      "La capa ondea con el viento."
+     ]
+    },
+    {
+     "word": "mask",
+     "mx": "máscara",
+     "first": [
+      "I made a tiger mask.",
+      "Hice una máscara de tigre."
+     ],
+     "second": [
+      "Who is behind the mask?",
+      "¿Quién está detrás de la máscara?"
+     ]
+    },
+    {
+     "word": "boots",
+     "mx": "botas",
+     "first": [
+      "My boots can fly!",
+      "¡Mis botas vuelan!"
+     ],
+     "second": [
+      "Put on your boots.",
+      "Ponte las botas."
+     ]
+    },
+    {
+     "word": "shield",
+     "mx": "escudo",
+     "first": [
+      "My shield is round.",
+      "Mi escudo es redondo."
+     ],
+     "second": [
+      "I painted a sun on my shield.",
+      "Pinté un sol en mi escudo."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "Dragon castle",
+    "Castillo del dragón"
+   ],
+   "img": "creature",
+   "icon": "🐲",
+   "words": [
+    {
+     "word": "dragon",
+     "mx": "dragón",
+     "first": [
+      "Our dragon sneezes sparks.",
+      "Nuestro dragón estornuda chispas."
+     ],
+     "second": [
+      "The dragon loves pancakes.",
+      "Al dragón le encantan los hot cakes."
+     ]
+    },
+    {
+     "word": "castle",
+     "mx": "castillo",
+     "first": [
+      "We built a sand castle.",
+      "Hicimos un castillo de arena."
+     ],
+     "second": [
+      "The castle has ten rooms.",
+      "El castillo tiene diez cuartos."
+     ]
+    },
+    {
+     "word": "king",
+     "mx": "rey",
+     "first": [
+      "The king lost his crown.",
+      "El rey perdió su corona."
+     ],
+     "second": [
+      "A frog became the king.",
+      "Una rana se convirtió en rey."
+     ]
+    },
+    {
+     "word": "queen",
+     "mx": "reina",
+     "first": [
+      "The queen rides a pony.",
+      "La reina monta un poni."
+     ],
+     "second": [
+      "I waved to the queen.",
+      "Saludé a la reina."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "Magic show",
+    "Show de magia"
+   ],
+   "img": "stars",
+   "icon": "🪄",
+   "words": [
+    {
+     "word": "wand",
+     "mx": "varita",
+     "first": [
+      "My wand makes bubbles.",
+      "Mi varita hace burbujas."
+     ],
+     "second": [
+      "Wave the wand twice.",
+      "Agita la varita dos veces."
+     ]
+    },
+    {
+     "word": "trick",
+     "mx": "truco",
+     "first": [
+      "Watch this trick!",
+      "¡Mira este truco!"
+     ],
+     "second": [
+      "Teach me a magic trick.",
+      "Enséñame un truco de magia."
+     ]
+    },
+    {
+     "word": "disappear",
+     "mx": "desaparecer",
+     "first": [
+      "Can you disappear?",
+      "¿Puedes desaparecer?"
+     ],
+     "second": [
+      "I saw the coin disappear.",
+      "Vi desaparecer la moneda."
+     ]
+    },
+    {
+     "word": "clap",
+     "mx": "aplaudir",
+     "first": [
+      "We clap for the magician.",
+      "Aplaudimos al mago."
+     ],
+     "second": [
+      "Please clap three times.",
+      "Aplaude tres veces, por favor."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "Pirate ship",
+    "Barco pirata"
+   ],
+   "img": "globe",
+   "icon": "⛵",
+   "words": [
+    {
+     "word": "captain",
+     "mx": "capitán",
+     "first": [
+      "The captain wears a patch.",
+      "El capitán lleva un parche."
+     ],
+     "second": [
+      "Our captain can sing.",
+      "Nuestro capitán sabe cantar."
+     ]
+    },
+    {
+     "word": "sail",
+     "mx": "vela de barco",
+     "first": [
+      "The white sail is huge.",
+      "La vela blanca es enorme."
+     ],
+     "second": [
+      "Wind fills the sail.",
+      "El viento infla la vela."
+     ]
+    },
+    {
+     "word": "anchor",
+     "mx": "ancla",
+     "first": [
+      "Drop the anchor!",
+      "¡Suelta el ancla!"
+     ],
+     "second": [
+      "The anchor is heavy.",
+      "El ancla pesa mucho."
+     ]
+    },
+    {
+     "word": "island",
+     "mx": "isla",
+     "first": [
+      "I see a tiny island.",
+      "Veo una islita."
+     ],
+     "second": [
+      "Nobody lives on this island.",
+      "Nadie vive en esta isla."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "Secret agents",
+    "Agentes secretos"
+   ],
+   "img": "writing",
+   "icon": "🕵️",
+   "words": [
+    {
+     "word": "clue",
+     "mx": "pista",
+     "first": [
+      "The first clue is green.",
+      "La primera pista es verde."
+     ],
+     "second": [
+      "I found a clue!",
+      "¡Encontré una pista!"
+     ]
+    },
+    {
+     "word": "code",
+     "mx": "código",
+     "first": [
+      "The code has four numbers.",
+      "El código tiene cuatro números."
+     ],
+     "second": [
+      "We wrote in code.",
+      "Escribimos en código."
+     ]
+    },
+    {
+     "word": "secret",
+     "mx": "secreto",
+     "first": [
+      "The secret is out!",
+      "¡Se descubrió el secreto!"
+     ],
+     "second": [
+      "I know a secret.",
+      "Sé un secreto."
+     ]
+    },
+    {
+     "word": "message",
+     "mx": "mensaje",
+     "first": [
+      "The message is upside down.",
+      "El mensaje está al revés."
+     ],
+     "second": [
+      "I sent a message to Dad.",
+      "Le mandé un mensaje a papá."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "Playground",
+    "Recreo"
+   ],
+   "img": "english",
+   "icon": "🛝",
+   "words": [
+    {
+     "word": "swing",
+     "mx": "columpio",
+     "first": [
+      "I love the swing.",
+      "Me encanta el columpio."
+     ],
+     "second": [
+      "The swing goes high.",
+      "El columpio sube mucho."
+     ]
+    },
+    {
+     "word": "slide",
+     "mx": "resbaladilla",
+     "first": [
+      "The slide is wet.",
+      "La resbaladilla está mojada."
+     ],
+     "second": [
+      "I went down the slide.",
+      "Bajé por la resbaladilla."
+     ]
+    },
+    {
+     "word": "rope",
+     "mx": "cuerda",
+     "first": [
+      "We jump rope together.",
+      "Saltamos la cuerda juntos."
+     ],
+     "second": [
+      "Hold the rope tight.",
+      "Agarra bien la cuerda."
+     ]
+    },
+    {
+     "word": "ball",
+     "mx": "pelota",
+     "first": [
+      "Catch the ball!",
+      "¡Atrapa la pelota!"
+     ],
+     "second": [
+      "The ball bounced twice.",
+      "La pelota botó dos veces."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "Basketball",
+    "Basquetbol"
+   ],
+   "img": "light",
+   "icon": "🏀",
+   "words": [
+    {
+     "word": "hoop",
+     "mx": "aro",
+     "first": [
+      "The hoop is high.",
+      "El aro está alto."
+     ],
+     "second": [
+      "It went through the hoop!",
+      "¡Pasó por el aro!"
+     ]
+    },
+    {
+     "word": "bounce",
+     "mx": "botar",
+     "first": [
+      "Watch it bounce!",
+      "¡Mira cómo bota!"
+     ],
+     "second": [
+      "I bounce the ball twice.",
+      "Boto el balón dos veces."
+     ]
+    },
+    {
+     "word": "score",
+     "mx": "marcador",
+     "first": [
+      "What is the score?",
+      "¿Cómo va el marcador?"
+     ],
+     "second": [
+      "We checked the score.",
+      "Revisamos el marcador."
+     ]
+    },
+    {
+     "word": "coach",
+     "mx": "entrenador",
+     "first": [
+      "My coach cheers for me.",
+      "Mi entrenador me echa porras."
+     ],
+     "second": [
+      "Our coach has a plan.",
+      "Nuestro entrenador tiene un plan."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "Swimming pool",
+    "Alberca"
+   ],
+   "img": "globe",
+   "icon": "🏊",
+   "words": [
+    {
+     "word": "pool",
+     "mx": "alberca",
+     "first": [
+      "The pool is warm.",
+      "La alberca está tibia."
+     ],
+     "second": [
+      "We swim in the pool.",
+      "Nadamos en la alberca."
+     ]
+    },
+    {
+     "word": "goggles",
+     "mx": "goggles",
+     "first": [
+      "My goggles are blue.",
+      "Mis goggles son azules."
+     ],
+     "second": [
+      "I wear goggles to swim.",
+      "Uso goggles para nadar."
+     ]
+    },
+    {
+     "word": "float",
+     "mx": "flotar",
+     "first": [
+      "I can float now.",
+      "Ya puedo flotar."
+     ],
+     "second": [
+      "Can a leaf float?",
+      "¿Puede flotar una hoja?"
+     ]
+    },
+    {
+     "word": "splash",
+     "mx": "salpicar",
+     "first": [
+      "Please don't splash me.",
+      "Por favor, no me salpiques."
+     ],
+     "second": [
+      "Ducks splash in the water.",
+      "Los patos salpican en el agua."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "Martial arts",
+    "Artes marciales"
+   ],
+   "img": "english",
+   "icon": "🥋",
+   "words": [
+    {
+     "word": "belt",
+     "mx": "cinta",
+     "first": [
+      "I earned a yellow belt.",
+      "Me gané una cinta amarilla."
+     ],
+     "second": [
+      "Tie your belt.",
+      "Amárrate la cinta."
+     ]
+    },
+    {
+     "word": "balance",
+     "mx": "equilibrio",
+     "first": [
+      "I kept my balance.",
+      "Mantuve el equilibrio."
+     ],
+     "second": [
+      "Dancing helps my balance.",
+      "Bailar mejora mi equilibrio."
+     ]
+    },
+    {
+     "word": "stretch",
+     "mx": "estirar",
+     "first": [
+      "We stretch before class.",
+      "Nos estiramos antes de clase."
+     ],
+     "second": [
+      "I stretch my arms.",
+      "Estiro los brazos."
+     ]
+    },
+    {
+     "word": "mat",
+     "mx": "tapete",
+     "first": [
+      "Stand on the mat.",
+      "Párate sobre el tapete."
+     ],
+     "second": [
+      "The mat feels soft.",
+      "El tapete se siente suave."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "Bicycle trail",
+    "Ruta en bici"
+   ],
+   "img": "plants",
+   "icon": "🚲",
+   "words": [
+    {
+     "word": "bike",
+     "mx": "bici",
+     "first": [
+      "My bike has a bell.",
+      "Mi bici tiene un timbre."
+     ],
+     "second": [
+      "I ride my bike with Dad.",
+      "Paseo en bici con papá."
+     ]
+    },
+    {
+     "word": "pedals",
+     "mx": "pedales",
+     "first": [
+      "Put your feet on the pedals.",
+      "Pon los pies en los pedales."
+     ],
+     "second": [
+      "The pedals spin around.",
+      "Los pedales dan vueltas."
+     ]
+    },
+    {
+     "word": "path",
+     "mx": "sendero",
+     "first": [
+      "Follow the path!",
+      "¡Sigue el sendero!"
+     ],
+     "second": [
+      "This path leads home.",
+      "Este sendero lleva a casa."
+     ]
+    },
+    {
+     "word": "hill",
+     "mx": "colina",
+     "first": [
+      "We rode up a hill.",
+      "Subimos una colina en bici."
+     ],
+     "second": [
+      "The hill is green.",
+      "La colina es verde."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "Bakery",
+    "Panadería"
+   ],
+   "img": "english",
+   "icon": "🥐",
+   "words": [
+    {
+     "word": "flour",
+     "mx": "harina",
+     "first": [
+      "We need more flour.",
+      "Necesitamos más harina."
+     ],
+     "second": [
+      "There is flour on my nose.",
+      "Tengo harina en la nariz."
+     ]
+    },
+    {
+     "word": "sugar",
+     "mx": "azúcar",
+     "first": [
+      "Add a little sugar.",
+      "Agrega un poco de azúcar."
+     ],
+     "second": [
+      "This cake has no sugar.",
+      "Este pastel no tiene azúcar."
+     ]
+    },
+    {
+     "word": "butter",
+     "mx": "mantequilla",
+     "first": [
+      "The butter is melting.",
+      "La mantequilla se está derritiendo."
+     ],
+     "second": [
+      "I like butter on toast.",
+      "Me gusta la mantequilla en el pan tostado."
+     ]
+    },
+    {
+     "word": "oven",
+     "mx": "horno",
+     "first": [
+      "Mum uses the oven.",
+      "Mamá usa el horno."
+     ],
+     "second": [
+      "Bread is baking in the oven.",
+      "Se está horneando pan en el horno."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "Pizza party",
+    "Fiesta de pizza"
+   ],
+   "img": "planet",
+   "icon": "🍕",
+   "words": [
+    {
+     "word": "pizza",
+     "mx": "pizza",
+     "first": [
+      "Our pizza is square.",
+      "Nuestra pizza es cuadrada."
+     ],
+     "second": [
+      "I love hot pizza.",
+      "Me encanta la pizza caliente."
+     ]
+    },
+    {
+     "word": "slice",
+     "mx": "rebanada",
+     "first": [
+      "Take a slice.",
+      "Toma una rebanada."
+     ],
+     "second": [
+      "One slice is left.",
+      "Queda una rebanada."
+     ]
+    },
+    {
+     "word": "tomato",
+     "mx": "jitomate",
+     "first": [
+      "We made tomato sauce.",
+      "Hicimos salsa de jitomate."
+     ],
+     "second": [
+      "This tomato is ripe.",
+      "Este jitomate está maduro."
+     ]
+    },
+    {
+     "word": "pepper",
+     "mx": "pimiento",
+     "first": [
+      "A green pepper fell out.",
+      "Se cayó un pimiento verde."
+     ],
+     "second": [
+      "I like red pepper on top.",
+      "Me gusta el pimiento rojo encima."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "Picnic",
+    "Día de campo"
+   ],
+   "img": "plants",
+   "icon": "🧺",
+   "words": [
+    {
+     "word": "sandwich",
+     "mx": "sándwich",
+     "first": [
+      "My sandwich is huge.",
+      "Mi sándwich es enorme."
+     ],
+     "second": [
+      "Cut the sandwich in half.",
+      "Corta el sándwich a la mitad."
+     ]
+    },
+    {
+     "word": "napkin",
+     "mx": "servilleta",
+     "first": [
+      "May I have a napkin?",
+      "¿Me das una servilleta?"
+     ],
+     "second": [
+      "I folded my napkin.",
+      "Doblé mi servilleta."
+     ]
+    },
+    {
+     "word": "bottle",
+     "mx": "botella",
+     "first": [
+      "Fill your bottle.",
+      "Llena tu botella."
+     ],
+     "second": [
+      "I brought a bottle of water.",
+      "Traje una botella de agua."
+     ]
+    },
+    {
+     "word": "apple",
+     "mx": "manzana",
+     "first": [
+      "The apple is crunchy.",
+      "La manzana está crujiente."
+     ],
+     "second": [
+      "I packed an apple for lunch.",
+      "Llevé una manzana para el almuerzo."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "Vegetable patch",
+    "Huerto"
+   ],
+   "img": "plants",
+   "icon": "🥕",
+   "words": [
+    {
+     "word": "carrot",
+     "mx": "zanahoria",
+     "first": [
+      "I pulled up a carrot.",
+      "Saqué una zanahoria."
+     ],
+     "second": [
+      "The carrot has two legs!",
+      "¡La zanahoria tiene dos piernas!"
+     ]
+    },
+    {
+     "word": "potato",
+     "mx": "papa",
+     "first": [
+      "This potato looks like a heart.",
+      "Esta papa parece un corazón."
+     ],
+     "second": [
+      "I baked a potato.",
+      "Horneé una papa."
+     ]
+    },
+    {
+     "word": "corn",
+     "mx": "maíz",
+     "first": [
+      "We grow corn here.",
+      "Aquí cultivamos maíz."
+     ],
+     "second": [
+      "The corn is yellow.",
+      "El maíz es amarillo."
+     ]
+    },
+    {
+     "word": "peas",
+     "mx": "chícharos",
+     "first": [
+      "I counted six peas.",
+      "Conté seis chícharos."
+     ],
+     "second": [
+      "My peas rolled away.",
+      "Mis chícharos salieron rodando."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "At the café",
+    "En la cafetería"
+   ],
+   "img": "writing",
+   "icon": "☕",
+   "words": [
+    {
+     "word": "menu",
+     "mx": "menú",
+     "first": [
+      "Here is the menu.",
+      "Aquí está el menú."
+     ],
+     "second": [
+      "Can I see the menu?",
+      "¿Puedo ver el menú?"
+     ]
+    },
+    {
+     "word": "waiter",
+     "mx": "mesero",
+     "first": [
+      "The waiter brings tea.",
+      "El mesero trae té."
+     ],
+     "second": [
+      "We thanked the waiter.",
+      "Le dimos las gracias al mesero."
+     ]
+    },
+    {
+     "word": "soup",
+     "mx": "sopa",
+     "first": [
+      "The soup is hot.",
+      "La sopa está caliente."
+     ],
+     "second": [
+      "I ordered soup for lunch.",
+      "Pedí sopa para comer."
+     ]
+    },
+    {
+     "word": "bill",
+     "mx": "cuenta",
+     "first": [
+      "Dad paid the bill.",
+      "Papá pagó la cuenta."
+     ],
+     "second": [
+      "The bill is on the table.",
+      "La cuenta está en la mesa."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "Tiny explorers",
+    "Exploradores diminutos"
+   ],
+   "img": "plants",
+   "icon": "🐝",
+   "words": [
+    {
+     "word": "bee",
+     "mx": "abeja",
+     "first": [
+      "The bee visits flowers.",
+      "La abeja visita flores."
+     ],
+     "second": [
+      "I hear a bee buzzing.",
+      "Escucho el zumbido de una abeja."
+     ]
+    },
+    {
+     "word": "butterfly",
+     "mx": "mariposa",
+     "first": [
+      "A butterfly lands on me.",
+      "Una mariposa se posa en mí."
+     ],
+     "second": [
+      "The butterfly has blue wings.",
+      "La mariposa tiene alas azules."
+     ]
+    },
+    {
+     "word": "spider",
+     "mx": "araña",
+     "first": [
+      "A spider made a web.",
+      "Una araña hizo una telaraña."
+     ],
+     "second": [
+      "The spider has eight legs.",
+      "La araña tiene ocho patas."
+     ]
+    },
+    {
+     "word": "snail",
+     "mx": "caracol",
+     "first": [
+      "The snail moves slowly.",
+      "El caracol se mueve despacio."
+     ],
+     "second": [
+      "A snail carries its home.",
+      "Un caracol lleva su casa a cuestas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "Night animals",
+    "Animales nocturnos"
+   ],
+   "img": "moon",
+   "icon": "🦉",
+   "words": [
+    {
+     "word": "owl",
+     "mx": "búho",
+     "first": [
+      "An owl watches us.",
+      "Un búho nos observa."
+     ],
+     "second": [
+      "The owl turns its head.",
+      "El búho gira la cabeza."
+     ]
+    },
+    {
+     "word": "bat",
+     "mx": "murciélago",
+     "first": [
+      "A bat flies at night.",
+      "Un murciélago vuela de noche."
+     ],
+     "second": [
+      "The bat hangs upside down.",
+      "El murciélago cuelga de cabeza."
+     ]
+    },
+    {
+     "word": "fox",
+     "mx": "zorro",
+     "first": [
+      "The fox has red fur.",
+      "El zorro tiene pelaje rojizo."
+     ],
+     "second": [
+      "A fox crossed the field.",
+      "Un zorro cruzó el campo."
+     ]
+    },
+    {
+     "word": "raccoon",
+     "mx": "mapache",
+     "first": [
+      "The raccoon opened a box.",
+      "El mapache abrió una caja."
+     ],
+     "second": [
+      "A raccoon looks like a bandit.",
+      "Un mapache parece un bandido."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "Polar trip",
+    "Viaje polar"
+   ],
+   "img": "globe",
+   "icon": "🐧",
+   "words": [
+    {
+     "word": "penguin",
+     "mx": "pingüino",
+     "first": [
+      "A penguin slides on its belly.",
+      "Un pingüino se desliza sobre su panza."
+     ],
+     "second": [
+      "The penguin dives deep.",
+      "El pingüino se sumerge muy profundo."
+     ]
+    },
+    {
+     "word": "seal",
+     "mx": "foca",
+     "first": [
+      "The seal has whiskers.",
+      "La foca tiene bigotes."
+     ],
+     "second": [
+      "A seal swims past.",
+      "Una foca pasa nadando."
+     ]
+    },
+    {
+     "word": "ice",
+     "mx": "hielo",
+     "first": [
+      "The ice is slippery.",
+      "El hielo resbala."
+     ],
+     "second": [
+      "Warm air melts ice.",
+      "El aire caliente derrite el hielo."
+     ]
+    },
+    {
+     "word": "cold",
+     "mx": "frío",
+     "first": [
+      "My nose feels cold.",
+      "Siento fría la nariz."
+     ],
+     "second": [
+      "It is cold today.",
+      "Hoy hace frío."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "Desert journey",
+    "Viaje al desierto"
+   ],
+   "img": "planet",
+   "icon": "🌵",
+   "words": [
+    {
+     "word": "camel",
+     "mx": "camello",
+     "first": [
+      "The camel walks slowly.",
+      "El camello camina despacio."
+     ],
+     "second": [
+      "I drew a camel with two humps.",
+      "Dibujé un camello con dos jorobas."
+     ]
+    },
+    {
+     "word": "cactus",
+     "mx": "cactus",
+     "first": [
+      "Our cactus has a flower.",
+      "Nuestro cactus tiene una flor."
+     ],
+     "second": [
+      "The cactus stores water.",
+      "El cactus almacena agua."
+     ]
+    },
+    {
+     "word": "lizard",
+     "mx": "lagartija",
+     "first": [
+      "A lizard sits in the sun.",
+      "Una lagartija toma el sol."
+     ],
+     "second": [
+      "The lizard runs away.",
+      "La lagartija se escapa."
+     ]
+    },
+    {
+     "word": "dune",
+     "mx": "duna",
+     "first": [
+      "We climbed a dune.",
+      "Subimos una duna."
+     ],
+     "second": [
+      "The wind shapes the dune.",
+      "El viento le da forma a la duna."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "African grasslands",
+    "Sabana africana"
+   ],
+   "img": "creature",
+   "icon": "🦒",
+   "words": [
+    {
+     "word": "lion",
+     "mx": "león",
+     "first": [
+      "The lion is asleep.",
+      "El león está dormido."
+     ],
+     "second": [
+      "I can roar like a lion.",
+      "Puedo rugir como un león."
+     ]
+    },
+    {
+     "word": "zebra",
+     "mx": "cebra",
+     "first": [
+      "A zebra has stripes.",
+      "Una cebra tiene rayas."
+     ],
+     "second": [
+      "The zebra drinks water.",
+      "La cebra toma agua."
+     ]
+    },
+    {
+     "word": "elephant",
+     "mx": "elefante",
+     "first": [
+      "An elephant sprays water.",
+      "Un elefante rocía agua."
+     ],
+     "second": [
+      "The elephant lifts a log.",
+      "El elefante levanta un tronco."
+     ]
+    },
+    {
+     "word": "giraffe",
+     "mx": "jirafa",
+     "first": [
+      "The giraffe eats leaves.",
+      "La jirafa come hojas."
+     ],
+     "second": [
+      "A giraffe has a long neck.",
+      "Una jirafa tiene un cuello largo."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "Train station",
+    "Estación de tren"
+   ],
+   "img": "globe",
+   "icon": "🚆",
+   "words": [
+    {
+     "word": "train",
+     "mx": "tren",
+     "first": [
+      "The train is late.",
+      "El tren viene tarde."
+     ],
+     "second": [
+      "We travel by train.",
+      "Viajamos en tren."
+     ]
+    },
+    {
+     "word": "platform",
+     "mx": "andén",
+     "first": [
+      "We waited on the platform.",
+      "Esperamos en el andén."
+     ],
+     "second": [
+      "Which platform do we need?",
+      "¿A qué andén vamos?"
+     ]
+    },
+    {
+     "word": "clock",
+     "mx": "reloj",
+     "first": [
+      "The clock says nine.",
+      "El reloj marca las nueve."
+     ],
+     "second": [
+      "Look at the big clock.",
+      "Mira el reloj grande."
+     ]
+    },
+    {
+     "word": "bag",
+     "mx": "bolsa",
+     "first": [
+      "My bag feels heavy.",
+      "Mi bolsa pesa mucho."
+     ],
+     "second": [
+      "I packed a small bag.",
+      "Preparé una bolsa pequeña."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "People who help",
+    "Personas que ayudan"
+   ],
+   "img": "english",
+   "icon": "🧑‍🚒",
+   "words": [
+    {
+     "word": "doctor",
+     "mx": "doctora",
+     "first": [
+      "The doctor checks my ears.",
+      "La doctora me revisa los oídos."
+     ],
+     "second": [
+      "My aunt is a doctor.",
+      "Mi tía es doctora."
+     ]
+    },
+    {
+     "word": "nurse",
+     "mx": "enfermero",
+     "first": [
+      "The nurse gives me a sticker.",
+      "El enfermero me da una calcomanía."
+     ],
+     "second": [
+      "My uncle is a nurse.",
+      "Mi tío es enfermero."
+     ]
+    },
+    {
+     "word": "firefighter",
+     "mx": "bombera",
+     "first": [
+      "The firefighter climbs a ladder.",
+      "La bombera sube una escalera."
+     ],
+     "second": [
+      "My mum is a firefighter.",
+      "Mi mamá es bombera."
+     ]
+    },
+    {
+     "word": "dentist",
+     "mx": "dentista",
+     "first": [
+      "The dentist counts my teeth.",
+      "El dentista cuenta mis dientes."
+     ],
+     "second": [
+      "We visited the dentist.",
+      "Fuimos al dentista."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "Library",
+    "Biblioteca"
+   ],
+   "img": "writing",
+   "icon": "📚",
+   "words": [
+    {
+     "word": "shelf",
+     "mx": "estante",
+     "first": [
+      "The shelf is full.",
+      "El estante está lleno."
+     ],
+     "second": [
+      "Put it on the shelf.",
+      "Ponlo en el estante."
+     ]
+    },
+    {
+     "word": "story",
+     "mx": "cuento",
+     "first": [
+      "Tell me a story.",
+      "Cuéntame un cuento."
+     ],
+     "second": [
+      "This story makes me laugh.",
+      "Este cuento me hace reír."
+     ]
+    },
+    {
+     "word": "borrow",
+     "mx": "pedir prestado",
+     "first": [
+      "May I borrow this book?",
+      "¿Me prestas este libro?"
+     ],
+     "second": [
+      "We borrow comics on Fridays.",
+      "Los viernes pedimos cómics prestados."
+     ]
+    },
+    {
+     "word": "return",
+     "mx": "devolver",
+     "first": [
+      "Please return the book.",
+      "Devuelve el libro, por favor."
+     ],
+     "second": [
+      "I return my comics today.",
+      "Hoy devuelvo mis cómics."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "Cinema",
+    "Cine"
+   ],
+   "img": "light",
+   "icon": "🎬",
+   "words": [
+    {
+     "word": "screen",
+     "mx": "pantalla",
+     "first": [
+      "The screen lights up.",
+      "Se enciende la pantalla."
+     ],
+     "second": [
+      "The screen is enormous.",
+      "La pantalla es enorme."
+     ]
+    },
+    {
+     "word": "popcorn",
+     "mx": "palomitas",
+     "first": [
+      "I smell popcorn!",
+      "¡Huele a palomitas!"
+     ],
+     "second": [
+      "We shared the popcorn.",
+      "Compartimos las palomitas."
+     ]
+    },
+    {
+     "word": "film",
+     "mx": "película",
+     "first": [
+      "The film starts soon.",
+      "La película empieza pronto."
+     ],
+     "second": [
+      "My favourite film has robots.",
+      "Mi película favorita tiene robots."
+     ]
+    },
+    {
+     "word": "laugh",
+     "mx": "reír",
+     "first": [
+      "We laugh together.",
+      "Nos reímos juntos."
+     ],
+     "second": [
+      "Funny faces make me laugh.",
+      "Las caras chistosas me hacen reír."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "Toy shop",
+    "Juguetería"
+   ],
+   "img": "creature",
+   "icon": "🧸",
+   "words": [
+    {
+     "word": "doll",
+     "mx": "muñeca",
+     "first": [
+      "My doll has curls.",
+      "Mi muñeca tiene rizos."
+     ],
+     "second": [
+      "I made my doll a dress.",
+      "Le hice un vestido a mi muñeca."
+     ]
+    },
+    {
+     "word": "puzzle",
+     "mx": "rompecabezas",
+     "first": [
+      "This puzzle is hard.",
+      "Este rompecabezas es difícil."
+     ],
+     "second": [
+      "We finished the puzzle!",
+      "¡Terminamos el rompecabezas!"
+     ]
+    },
+    {
+     "word": "kite",
+     "mx": "papalote",
+     "first": [
+      "My kite flies high.",
+      "Mi papalote vuela alto."
+     ],
+     "second": [
+      "A bird follows my kite.",
+      "Un pájaro sigue mi papalote."
+     ]
+    },
+    {
+     "word": "blocks",
+     "mx": "bloques",
+     "first": [
+      "Stack the blocks carefully.",
+      "Apila los bloques con cuidado."
+     ],
+     "second": [
+      "My blocks fell down.",
+      "Se cayeron mis bloques."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "Where is it?",
+    "¿Dónde está?"
+   ],
+   "img": "writing",
+   "icon": "📦",
+   "words": [
+    {
+     "word": "under",
+     "mx": "debajo de",
+     "first": [
+      "It is under my chair.",
+      "Está debajo de mi silla."
+     ],
+     "second": [
+      "The cat sleeps under the bed.",
+      "El gato duerme debajo de la cama."
+     ]
+    },
+    {
+     "word": "behind",
+     "mx": "detrás de",
+     "first": [
+      "Hide behind the door.",
+      "Escóndete detrás de la puerta."
+     ],
+     "second": [
+      "Who is behind me?",
+      "¿Quién está detrás de mí?"
+     ]
+    },
+    {
+     "word": "between",
+     "mx": "entre",
+     "first": [
+      "Sit between us.",
+      "Siéntate entre nosotros."
+     ],
+     "second": [
+      "The ball is between two boxes.",
+      "La pelota está entre dos cajas."
+     ]
+    },
+    {
+     "word": "inside",
+     "mx": "dentro de",
+     "first": [
+      "Look inside the bag.",
+      "Mira dentro de la bolsa."
+     ],
+     "second": [
+      "A toy is inside the box.",
+      "Hay un juguete dentro de la caja."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "Opposites",
+    "Opuestos"
+   ],
+   "img": "light",
+   "icon": "↔️",
+   "words": [
+    {
+     "word": "big",
+     "mx": "grande",
+     "first": [
+      "That is a big dog.",
+      "Ese perro es grande."
+     ],
+     "second": [
+      "My shoes are too big.",
+      "Mis zapatos me quedan grandes."
+     ]
+    },
+    {
+     "word": "small",
+     "mx": "pequeño",
+     "first": [
+      "I found a small key.",
+      "Encontré una llave pequeña."
+     ],
+     "second": [
+      "The hole is too small.",
+      "El agujero es demasiado pequeño."
+     ]
+    },
+    {
+     "word": "heavy",
+     "mx": "pesado",
+     "first": [
+      "This bag is heavy.",
+      "Esta bolsa está pesada."
+     ],
+     "second": [
+      "A piano is very heavy.",
+      "Un piano es muy pesado."
+     ]
+    },
+    {
+     "word": "lightweight",
+     "mx": "ligero",
+     "first": [
+      "My jacket is lightweight.",
+      "Mi chamarra es ligera."
+     ],
+     "second": [
+      "We chose a lightweight tent.",
+      "Elegimos una tienda de campaña ligera."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "Sounds",
+    "Sonidos"
+   ],
+   "img": "sound",
+   "icon": "🔊",
+   "words": [
+    {
+     "word": "loud",
+     "mx": "fuerte",
+     "first": [
+      "The music is loud.",
+      "La música está fuerte."
+     ],
+     "second": [
+      "I heard a loud bang.",
+      "Escuché un golpe fuerte."
+     ]
+    },
+    {
+     "word": "soft",
+     "mx": "suave",
+     "first": [
+      "She has a soft voice.",
+      "Tiene una voz suave."
+     ],
+     "second": [
+      "Listen for a soft sound.",
+      "Escucha para detectar un sonido suave."
+     ]
+    },
+    {
+     "word": "whisper",
+     "mx": "susurrar",
+     "first": [
+      "We whisper in the library.",
+      "Susurramos en la biblioteca."
+     ],
+     "second": [
+      "Can you whisper my name?",
+      "¿Puedes susurrar mi nombre?"
+     ]
+    },
+    {
+     "word": "echo",
+     "mx": "eco",
+     "first": [
+      "I hear an echo.",
+      "Escucho un eco."
+     ],
+     "second": [
+      "The echo repeats my words.",
+      "El eco repite mis palabras."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "Time travel",
+    "Viaje en el tiempo"
+   ],
+   "img": "stars",
+   "icon": "⏳",
+   "words": [
+    {
+     "word": "yesterday",
+     "mx": "ayer",
+     "first": [
+      "We played outside yesterday.",
+      "Ayer jugamos afuera."
+     ],
+     "second": [
+      "It rained yesterday.",
+      "Ayer llovió."
+     ]
+    },
+    {
+     "word": "today",
+     "mx": "hoy",
+     "first": [
+      "What day is it today?",
+      "¿Qué día es hoy?"
+     ],
+     "second": [
+      "I feel great today.",
+      "Hoy me siento muy bien."
+     ]
+    },
+    {
+     "word": "tomorrow",
+     "mx": "mañana",
+     "first": [
+      "See you tomorrow!",
+      "¡Nos vemos mañana!"
+     ],
+     "second": [
+      "We will visit Grandma tomorrow.",
+      "Mañana visitaremos a la abuela."
+     ]
+    },
+    {
+     "word": "later",
+     "mx": "más tarde",
+     "first": [
+      "Call me later.",
+      "Llámame más tarde."
+     ],
+     "second": [
+      "We can play later.",
+      "Podemos jugar más tarde."
+     ]
+    }
+   ]
+  },
+  {
+   "title": [
+    "Friendship",
+    "Amistad"
+   ],
+   "img": "english",
+   "icon": "🤝",
+   "words": [
+    {
+     "word": "share",
+     "mx": "compartir",
+     "first": [
+      "Let's share my crayons.",
+      "Compartamos mis crayones."
+     ],
+     "second": [
+      "We share our toys.",
+      "Compartimos nuestros juguetes."
+     ]
+    },
+    {
+     "word": "help",
+     "mx": "ayudar",
+     "first": [
+      "Can I help you?",
+      "¿Te ayudo?"
+     ],
+     "second": [
+      "We help each other.",
+      "Nos ayudamos."
+     ]
+    },
+    {
+     "word": "invite",
+     "mx": "invitar",
+     "first": [
+      "Let's invite our friends.",
+      "Vamos a invitar a nuestros amigos."
+     ],
+     "second": [
+      "Who should we invite?",
+      "¿A quién invitamos?"
+     ]
+    },
+    {
+     "word": "listen",
+     "mx": "escuchar",
+     "first": [
+      "Please listen to me.",
+      "Por favor, escúchame."
+     ],
+     "second": [
+      "I listen when you speak.",
+      "Te escucho cuando hablas."
+     ]
+    }
+   ]
   }
  ]
 }
