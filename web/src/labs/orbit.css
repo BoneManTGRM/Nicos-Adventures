@@ -1,0 +1,32 @@
+.ep-path .ac .rs .orb-art,.ep-path .ac .rs-door .orb-art{background:transparent url("./orbit.webp") no-repeat;background-size:300% 300%;width:54px;aspect-ratio:1;display:inline-block;vertical-align:middle;filter:none;border:0;border-radius:0;position:static;transform:none;flex:none}
+.ep-path .ac .rs .rs-pets .orb-art{width:min(100%,76px)}
+.ep-path .ac .rs .rs-pets button{padding:3px;background:#231659;border:1px solid #ffffff40;box-shadow:none}
+.ep-path .ac .rs .rs-pets button:disabled{opacity:.72;filter:saturate(.45)}
+.ep-path .ac .rs .rs-pets button[aria-pressed=true]{background:#14788c;border:2px solid #ffe567}
+.ep-path .ac .rs .rs-route>span{transform:translate(-50%,-50%)}
+.ep-path .ac .rs .rs-route i{display:flex}
+.ep-path .ac .rs .rs-route{margin:40px 20px 24px}
+.ep-path .ac .rs .rs-flight[data-win=true] .rs-route>span{visibility:hidden}
+.ep-path .ac .rs .orb{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.orb-top{display:flex;align-items:center;justify-content:space-between;color:#251360}
+.orb-space{isolation:isolate;position:relative;overflow:hidden;border-radius:20px;height:clamp(216px,35svh,340px);background:radial-gradient(ellipse at 95% 118%,#002b7c 15%,#26c7ff 30%,white 31%,#ad5ff4 32%,transparent 40%),radial-gradient(ellipse at 35% 30%,#9135ba,transparent 57%),linear-gradient(-25deg,#281978,#08082b);color:white;user-select:none}
+.orb-space[data-moving=true]{touch-action:none}
+.orb-space:before,.orb-space:after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 12px 10px,#fffc 1px,transparent 2px) 0 0/71px 59px,radial-gradient(circle at 25px 19px,#65edff 1px,transparent 2px) 0 0/103px 79px}
+.orb-space:after{top:33.333%;height:33.333%;border-block:1px dashed #bdefff61;background:#83a0ff11}
+.orb-ship,.orb-space i{position:absolute;left:15%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
+.orb-space i{font:normal 29px system-ui;filter:drop-shadow(0 0 6px #ffbf10)}
+.orb-ship:before{content:"";position:absolute;z-index:-1;width:65%;height:24%;right:90%;top:38%;background:linear-gradient(90deg,transparent,#17edff,#fff);border-radius:100%}
+.orb-gates{display:grid;position:absolute;inset:5% 6% 5% 32%;gap:8px}
+.ep-path .ac .rs .orb-gates button{background:#171542e8;color:#fff;border:3px solid #63edff;box-shadow:0 0 10px #5aefff80;border-radius:32px;font-size:19px;overflow-wrap:anywhere;padding:4px}
+.ep-path .ac .rs .orb-gates button[data-correct=true]{opacity:1;background:#baff77;color:#103856}
+.orb-intro{display:flex;justify-content:center;align-items:center;gap:5px;flex-wrap:wrap;align-content:center}
+.ep-path .ac .rs .orb-intro .orb-art{width:min(43%,146px)}
+.orb-intro b{flex-basis:100%;background:#151549db;padding:7px}
+@media(prefers-reduced-motion:no-preference){
+.orb-space[data-moving=true]:before{animation:orb-stars 12s linear infinite}
+@keyframes orb-stars{to{background-position:-710px 0,-412px 0}}
+}
+.ep-path .ac .rs .rs-row button:first-child:not(:disabled){color:#142654}
+.ep-path .ac .rs .rs-row button:first-child[aria-pressed=true]:not(:disabled){color:white;background:#193c67}
+.ep-path .ac .rs .orb [role=status]{color:#142654;font-size:20px}
+.ep-path .ac .rs [role=status]{opacity:1;animation:none}
