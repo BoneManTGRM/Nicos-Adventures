@@ -1,0 +1,24 @@
+.ep-path .ac .isle{background:#102749;color:white;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:clamp(7px,2cqw,14px);border-radius:22px;scroll-margin-top:94px;box-shadow:0 4px #071833}
+.ep-path .ac .isle p,.ep-path .ac .isle small,.ep-path .ac .isle strong,.ep-path .ac .isle summary{color:white}
+.ep-path .ac .isle small{color:#baf4ff;font-size:14px}
+.il-head,.il-row{display:flex;gap:7px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.il-row>*{flex:1 1 112px}
+.il-head strong{font-size:clamp(16px,3.6cqw,23px);flex:1 1 125px}
+.ep-path .ac .isle button{font-size:clamp(14px,3.2cqw,17px);padding:7px 9px;overflow-wrap:anywhere}
+.ep-path .ac .isle .il-play,.ep-path .ac .isle .il-head button{background:#ffdb58;color:#102749;border-color:#ffeb89;box-shadow:0 3px #bf7222}
+.ep-path .ac .isle .il-route{background:#85f5df;border-color:#8dffe7;box-shadow:0 3px #218382}
+.il-map,.il-view{background:#017cb4 url("./adventureMap.webp") center/cover no-repeat;border-radius:16px;overflow:hidden}
+.il-map{aspect-ratio:1;width:min(100%,560px);justify-self:center;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:28% 30% 42%}
+.ep-path .ac .isle .il-map button{background:transparent;display:flex;justify-content:center;align-items:flex-end;border:0;box-shadow:none;padding:0 1px;min-height:0}
+.ep-path .ac .il-map button span{color:white;padding:5px 9px;background:#092246ee;border:2px solid white;border-radius:30px;font-size:clamp(12px,3.1cqw,18px);box-shadow:0 3px 4px #001b4166}
+.ep-path .ac .il-map button:nth-last-child(-n+2){padding-bottom:10%}
+.ep-path .ac .il-map button[aria-pressed=true] span{background:#ffdc54;color:#112845;border-color:#fff6bd;transform:translateY(-2px);box-shadow:0 3px #894816,0 0 15px #fff494}
+.il-panel{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.il-view{display:flex;align-items:end;aspect-ratio:2.7;background-size:190% auto}
+.il-view b{width:100%;padding:7px 9px;background:#0a153add;color:#fff}
+.il-town{border-radius:16px;overflow:hidden;text-align:center;background:linear-gradient(#448fec,#a1f7ff 29%,#52a669 30%,#b8ea65 80%,#f9cf75 81%,#fff1ad 90%,#26cdbd 91%);padding:12px}
+.il-town strong{background:#142c57;border-radius:18px;padding:4px 12px}
+.il-town div{display:grid;grid-template-columns:repeat(4,1fr);font-size:clamp(29px,8cqw,54px);margin:15px auto 0;filter:drop-shadow(0 3px 2px #19336366)}
+.il-town b{font-size:58px}
+.ep-path .ac .il-quick[open]{display:grid;gap:12px}
+.ep-path .ac .il-quick summary{cursor:pointer;font-weight:850;padding:12px}
