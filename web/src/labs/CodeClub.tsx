@@ -131,7 +131,7 @@ export default function CodeClub({t,storage,leave}:{t:Translate;storage:string;l
   }}>{levelOrder.map(i=><option key={i} value={i}>{levels[i]} · {[0,1,2,3].filter(j=>won(i*4+j)).length}/4</option>)}</select>
   <div className="nc-locks">{word.split("").map((letter,j)=>{
    const i=level*4+j;
-   return <button key={j} aria-label={t("Mission ","Misión ")+(j+1)+(won(i)?" ✓ "+letter:"")} aria-pressed={mission===i} onClick={()=>open(i)}>{won(i)?letter:"🔒 "+(j+1)}</button>
+   return <button key={j} aria-label={t("Mission ","Misión ")+(j+1)+(won(i)?" ✓ "+letter:"")} aria-pressed={mission===i} onClick={()=>open(i)}>{won(i)?letter:"☆ "+(j+1)}</button>
   })}</div>
   <article key={mission+"-"+part} className="ep-card nc-round">
   {part<4?<><small>{stories[mission].title} · {part+1}/4 · {phases[part]}</small>
