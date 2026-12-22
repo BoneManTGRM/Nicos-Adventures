@@ -1,0 +1,37 @@
+.ep-path .ac button.rr-open{
+ display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;text-align:left;
+ padding:18px clamp(12px,4%,32px);border:2px solid #47267f;border-radius:20px;
+ color:white;background:linear-gradient(116deg,#17123d 14%,#5020af 64%,#e33875cc 85%,#ff7836aa),repeating-conic-gradient(#170837 0 25%,white 0 50%) 0 0/32px 32px;
+ font:italic 950 clamp(21px,5cqw,34px)/1.1 system-ui;box-shadow:0 4px #281254}
+.ep-path .ac .rr-open small{font:700 14px/1.4 system-ui;color:#aafff3;margin-top:6px}
+.ep-path .ac .rr-open b{background:#ffed73;color:#221445;padding:10px 15px;border-radius:13px;font-size:18px;box-shadow:0 4px #f37920}
+.ep-path .ac .rr{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;scroll-margin-top:75px;justify-self:center;
+ width:min(100%,640px,90svh);box-sizing:border-box;padding:10px;border-radius:20px;
+ color:white;text-align:center;background:radial-gradient(ellipse at top,#542183,#14112f 68%);box-shadow:0 6px 0 #08091b}
+.ep-path .ac .rr button{touch-action:manipulation;min-width:0;padding:7px 5px;font:800 15px/1.2 system-ui;overflow-wrap:anywhere;
+ color:white;background:#312964;border:2px solid #7363c2;border-radius:13px;box-shadow:0 3px #0b081f}
+.ep-path .ac .rr button:active{transform:translateY(2px)}
+.ep-path .ac .rr button:is([aria-pressed=true],[data-help=true]),.ep-path .ac .rr .rr-controls button:last-child,.ep-path .ac .rr .ep-row button:first-child{color:#09244c;background:#61ffea;border-color:#bdfff7}
+.ep-path .ac .rr :is(small,p){color:#eef1ff}
+.ep-path .ac .rr :is(.rr-row,.rr-head,.rr-controls,.ep-row){display:flex;align-items:stretch;gap:6px;justify-content:center}
+.ep-path .ac .rr .rr-head{align-items:center;justify-content:space-between}
+.ep-path .ac .rr .rr-head strong{color:white;font:italic 900 clamp(16px,4cqw,24px)/1.05 system-ui}
+.ep-path .ac .rr .rr-head button{flex:none;padding-inline:8px}
+.ep-path .ac .rr .rr-row button,.ep-path .ac .rr .rr-controls button{flex:1}
+.ep-path .ac .rr .rr-row button:has(i){flex:0 1 48px}
+.ep-path .ac .rr i{display:block;width:24px;height:24px;margin:auto;border-radius:50%;box-shadow:inset 0 4px #fff5,inset 0 -5px #0003}
+.ep-path .ac .rr .rr-controls button{min-height:62px;font-size:21px;user-select:none}
+.ep-path .ac .rr .rr-controls button:last-child{flex:1.8;font-size:18px}
+.ep-path .ac .rr-stage{position:relative;border-radius:14px;overflow:hidden}
+.ep-path .ac .rr-stage canvas{display:block;width:100%;height:auto;aspect-ratio:4/3;touch-action:manipulation}
+.ep-path .ac .rr-hud{position:absolute;inset:8px;display:flex;justify-content:space-between;align-items:start;pointer-events:none}
+.ep-path .ac .rr-hud b{background:#100f36de;color:white;border-radius:24px;padding:5px 11px}
+.ep-path .ac .rr-overlay{position:absolute;inset:0;display:grid;place-items:center;background:#0905299e}
+.ep-path .ac .rr>progress{width:100%;accent-color:#47ffdc;height:10px}
+.ep-path .ac .rr button.rr-go{font:italic 950 20px/1.2 system-ui;padding:13px;color:#351344;background:linear-gradient(#fff18b,#ffbc24);border-color:#fff4b1;box-shadow:0 4px #c64f20}
+.ep-path .ac .rr :is(.rr-gate,.rr-finish){display:grid;gap:16px;align-content:center;min-height:290px;padding:10px 2px 20px;grid-template-columns:minmax(0,1fr)}
+.ep-path .ac .rr :is(.rr-gate,.rr-finish) strong{font-size:1.3rem;color:#78fff0}
+.ep-path .ac .rr .rr-gate>b{font-size:1.5rem;color:#fff294}
+.ep-path .ac .rr .rr-gate .rr-row{flex-wrap:wrap}
+.ep-path .ac .rr .rr-gate .rr-row button{flex:1 1 90px;min-height:58px;font-size:18px}
+.ep-path .ac .rr .rr-finish span{font-size:72px;filter:drop-shadow(0 0 22px #ffb02599)}
