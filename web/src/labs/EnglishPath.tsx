@@ -1,3 +1,4 @@
+import Academy from "./Academy";
 import CodeClub from "./CodeClub";
 import badge from "../assets/atlas/nl-nico-stars.webp";
 import StudyPlan from "./StudyPlan";
@@ -62,6 +63,9 @@ function Path({es,storage}:{es:boolean;storage:string}){
  <button key={i} aria-pressed={tab===i} onClick={()=>{
   change(i);if(i===3)box.current?.nextElementSibling?.scrollIntoView({block:"center"});
  }}>{label}</button>)}</div>
+ {(tab===5||tab===4||tab===6)&&<button type="button" className="nc-launch ac-launch" onClick={()=>change(10)}>
+ <img src={badge} alt=""/><span>{t("Nico’s English Academy","Academia de inglés de Nico")}<small>{t("10 worlds · Tutor · Timed papers · Family","10 mundos · Tutor · Simulacros · Familia")}</small></span><b>→</b></button>}
+ {tab===10&&<Academy t={t} storage={storage} leave={()=>change(5)}/>}
  {(tab===5||tab===4)&&<button type="button" className="nc-launch" onClick={()=>change(9)}>
   <img src={badge} alt=""/><span>{t("Nico’s Secret Codes","Códigos secretos de Nico")}
   <small>{t("44 missions · Find the hidden words","44 misiones · Descubre las palabras secretas")}</small></span><b aria-hidden="true">→</b>
@@ -141,4 +145,5 @@ function Create({item,writing,t,mark}:Activity&{writing:boolean}){
  <button onClick={()=>{mark("again");set(false);show(false)}}>{t("Try again","Volver a intentar")}</button></div></>}
  </>;
 }
+
 

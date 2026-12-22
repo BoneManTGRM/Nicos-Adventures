@@ -1,0 +1,170 @@
+import {useRef,useState} from "react";
+import {levels,levelOrder,stories} from "./englishTrail";
+import {prep} from "./studyBank";
+import {units} from "./academyUnits";
+import {band,clean,icons,mix,rules,school,skills,soundTip,worlds,type T} from "./academyBank";
+import {dialogue,type Task} from "./academyExams";
+import Papers,{Input,result,type Runs} from "./AcademyPapers";
+import {Hear,Mic} from "./AcademyAudio";
+import Voice from "./EnglishSound";
+import a0 from "../assets/atlas/nl-nico-stars.webp";
+import a1 from "../assets/atlas/nl-nico-creature.webp";
+import a2 from "../assets/atlas/nl-nico-light.webp";
+import a3 from "../assets/atlas/nl-nico-sound.webp";
+import a4 from "../assets/atlas/nl-nico-moon.webp";
+import a5 from "../assets/atlas/nl-nico-plants.webp";
+import a6 from "../assets/atlas/nl-nico-planet.webp";
+import a7 from "../assets/atlas/nl-nico-writing.webp";
+import a8 from "../assets/atlas/nl-nico-globe.webp";
+import a9 from "../assets/atlas/nl-nico-english.webp";
+import "./academy.css";
+const art=[a0,a1,a2,a3,a4,a5,a6,a7,a8,a9];
+type Mark={unit:number;world:number;label:string;attempts:number;wins:number;streak:number;due:number;misses:number[];first:boolean};
+type Log={marks:Record<string,Mark>;runs:Runs;gear:number;checks:boolean[];done:string[]};
+type DB={track:number;data:Record<number,Log>};
+const blank=():Log=>({marks:{},runs:{},gear:0,checks:[],done:[]});
+function read(key:string):DB{
+ try{const d=JSON.parse(localStorage.getItem(key)||"null");if(key&&d?.data&&levels[d.track])return d}catch{/* private window */}
+ return {track:0,data:{}}
+}
+type Card=Task&{world:number;label:string;tip?:string;word?:string;dialog?:string[];clip?:string};
+function deck(track:number,u:number,w:number,log:Log,boss:boolean,t:T):Card[]{
+ const b=band(track),page=units[b],unit=page[u],rule=rules[b][u%10],grammar="rule"+u%10,turn=log.marks[grammar]?.attempts||0;
+ const pick=(n:number)=>unit.words[n%4],word=pick(0),s=stories[track*4+u%4],focus=track>=8?school[u%10]:word.en;
+ const g={world:0,id:grammar,q:rule.examples[turn%2],label:rule.en,tip:t(rule.en,rule.mx),options:rule.options};
+ const readCard={world:2,id:"case"+u,label:unit.q,text:unit.text,q:unit.q,options:unit.options};
+ const vocab=unit.words.map((v,j)=>({world:1,id:"word"+v.en,label:v.en,q:v.mx,options:[v.en,...unit.words.filter((_,i)=>i!==j).map(x=>x.en)],tip:v.en+" • "+v.mx}));
+ const spell=unit.words.map(v=>({world:4,id:"spell"+v.en,label:v.en,q:t("Write the word you hear.","Escribe lo que escuchas."),lines:[v.en],key:v.en,tip:soundTip(v.en,t)}));
+ const d=dialogue(track,u%10,(u+(log.marks["ear"+u]?.attempts||0))%30);
+ const ear={...d,id:"ear"+u,label:d.q,world:5};
+ const voice=unit.words.map(v=>({world:3,id:"voice"+v.en,label:v.en,word:v.en,q:v.en,oral:true,tip:soundTip(v.en,t)}));
+ const writing={world:7,id:"draft"+u,label:focus,text:unit.text,q:[
+ "Write a sentence with "+word.en+".","What happens next? Write two sentences.","Give the story a different ending. Use "+word.en+".",
+ "Email a friend about "+focus+". Suggest when to meet, where and why.",
+ "Write an article about "+focus+". Explain a problem and give a solution.",
+ "Should a school teach a lesson about "+focus+"? Give two reasons and consider the opposite view.",
+ "Write a report on the issue in the text. Evaluate two options and recommend a course of action.",
+ "Evaluate the assumptions in both texts. Synthesise their arguments and defend your own position."
+ ][b],min:[3,6,20,25,90,140,220,240][b],max:[0,0,0,0,110,190,260,280][b]};
+ if(b===7)writing.text+="\n\n"+page[(u+1)%page.length].text;
+ const travel={world:8,id:"trip"+u,label:focus,q:b<2?"Use this word to tell Nico about the story • "+word.en:"You meet Nico at "+(track>=8?focus:"a travel fair")+". Talk about "+focus+".",oral:true,dialog:b<2?["What is it?","Do you like it?","Tell me why."]:["What would you recommend?","I only have an hour. How could we change the plan?",b<4?"Where shall we meet?":"My friend disagrees. How would you persuade them?"]};
+ const cup=mix(vocab,u+turn).map(v=>({...v,id:"cup"+v.label,world:6}));
+ const clip={world:5,id:"clip"+u%4,label:s.questions[0],clip:s.audio,q:s.questions[0],options:s.options[0]};
+ const combo=[g,vocab[u%4],readCard,ear,spell[(u+1)%4]];
+ return boss?mix([...combo,clip,...cup],u+turn):[[g],vocab,[readCard],voice,spell,[ear,clip],cup,[writing],[travel],mix(combo,u+turn)][w];
+}
+type RecordMark=(card:Card,pass:boolean)=>void;
+function Mission({cards,t,mark,finish,world}:{cards:Card[];t:T;mark:RecordMark;finish:()=>void;world:number}){
+ const [list]=useState(cards),[i,move]=useState(0),[score,add]=useState(0),[start]=useState(Date.now);
+ const [value,set]=useState(""),[help,assist]=useState(false),[answer,judge]=useState<boolean|null>(null),[stage,step]=useState(0);
+ const c=list[i],target=c.key||c.options?.[0],words=value.trim().split(/\s+/).filter(Boolean).length;
+ function check(ok:boolean){const pass=ok&&!help;mark(c,pass);judge(ok);if(pass)add(score+1)}
+ const notes=c.min?[
+ words<c.min&&t("Add detail. Who did what?","Agrega detalles. ¿Quién hizo qué?"),
+ !!c.max&&words>c.max&&t("Trim repeated points.","Elimina repeticiones."),
+ !/^[A-Z]/.test(value.trim())&&t("Start with a capital.","Empieza con mayúscula."),
+ !/[.!?]$/.test(value.trim())&&t("Add an end mark.","Usa puntuación al final."),
+ /\bi\b/.test(value)&&t("Write I with a capital.","Escribe I con mayúscula."),
+ /\b(he|she|it) (are|were)\b/i.test(value)&&t("Check is or was after he, she, it.","Revisa is o was con he, she, it."),
+ /\b(we|they) (is|was)\b/i.test(value)&&t("Use are or were with we and they.","Usa are o were con we y they."),
+ c.min>40&&!/\b(because|although|however|while|therefore|but|so|yet)\b/i.test(value)&&t("Link ideas with a reason or contrast.","Conecta ideas con una razón o contraste."),
+ c.min===3&&!clean(value).split(" ").includes(c.label)&&t("Include the mission word.","Incluye la palabra de la misión.")
+ ].filter(Boolean):[];
+ return <article key={i}>
+ <div className="ac-road" aria-hidden="true"><span style={{left:(i+(answer!==null?1:0))/list.length*85+"%"}}>{["🛡️","⛵","🔦","🎙️","🚀","🚁","⚽","🪄","✈️","🏃"][world]}</span><b>{["🏰","🏝️","🔑","🎶","🪐","🦕","🥅","📖","🌎","🏆"][world]}</b></div>
+ <small>{i+1} / {list.length} • ⭐ {score} {world===6?"⚽":""}</small><progress max={list.length} value={i+(answer!==null?1:0)}/>
+ {answer===null?<>{c.clip&&<Voice text={c.clip} t={t}/>}
+ {c.oral?<><h4>{c.q}</h4><p>{c.tip||c.dialog?.[stage]}</p><Hear t={t} lines={[c.word||c.dialog![stage]]}/><Mic key={stage} t={t}/>
+ {c.dialog&&stage<c.dialog.length-1?<button onClick={()=>step(stage+1)}>{t("I answered • Next","Ya respondí • Siguiente")}</button>:<><small>{t("Partner • Was it clear and complete?","Acompañante • ¿Se entendió la respuesta completa?")}</small><button onClick={()=>check(true)}>{t("Clear","Claro")}</button> <button onClick={()=>check(false)}>{t("Practise again","Repetir")}</button></>}</>:
+ <><Input task={c} t={t} value={value} save={set} help={()=>assist(true)} seed={i+start%999}/>
+ {c.min?<><p>{t("Plan → Write → Read aloud → Edit","Planea → Escribe → Lee en voz alta → Corrige")}</p>{notes.map((x,k)=><small key={k}>• {x}</small>)}
+ <small>{t("Adult • Check meaning, organisation and language. Ask for one revision.","Adulto • Revisa contenido, orden y lenguaje. Pide una corrección.")}</small>
+ <button disabled={!value.trim()||!!notes.length} onClick={()=>check(true)}>{t("Adult reviewed ✓","Adulto revisó ✓")}</button> <button onClick={()=>check(false)}>{t("Needs work","Repasar")}</button></>:<button className="ac-main" disabled={!value.trim()} onClick={()=>check(clean(value)===clean(target!))}>{t("Check","Comprobar")}</button>}</>}
+ </>:<div role="status"><h4>{help?t("With help • Try again later","Con ayuda • Repasa después"):answer?t("You did it!","¡Lo lograste!"):t("Let’s practise","Vamos a practicar")}</h4>
+ {target&&<p>{c.q.includes("___")?c.q.replace("___",target):c.q+" → "+target}</p>}
+ {c.lines&&<p>{c.lines.join(" ")}</p>}{c.tip&&<p>{c.tip}</p>}{c.min&&<p>{value}</p>}
+ {world===6&&<b>⚽ {score} / {i+1} • {Math.floor((Date.now()-start)/1000)} s</b>}
+ <button className="ac-main" onClick={()=>{if(i===list.length-1)return finish();move(i+1);judge(null);set("");assist(false);step(0)}}>{i===list.length-1?t("Finish","Terminar"):t("Next","Siguiente")} →</button></div>}
+ </article>
+}
+function Ladder({t,track,select}:{t:T;track:number;select:(n:number)=>void}){
+ const [b,level]=useState(band(track)),[i,next]=useState(0),[score,count]=useState(0),[v,set]=useState(""),[hint,help]=useState(false),[round,turn]=useState(0),[end,stop]=useState(false),[seed]=useState(()=>Math.floor(Math.random()*100));
+ const u=(seed+round*5)%units[b].length,unit=units[b][u],r=rules[b][seed%10],s=stories[b*4+seed%4];
+ const items:Task[]=[{id:"a",q:r.examples[1],options:r.options},{id:"b",q:unit.q,text:unit.text,options:unit.options},dialogue(b,seed%10,7),{id:"d",q:t("Dictation","Dictado"),lines:[unit.words[1].en],key:unit.words[1].en},{id:"e",q:s.speak,oral:true},{id:"f",q:s.write,min:[1,4,10,20,35,50,60,75][b]}];
+ const a=items[i];
+ function advance(ok:boolean){
+  const total=score+Number(ok&&!hint);set("");help(false);count(total);
+  if(i<5){next(i+1);return}
+  if(total>=5&&b<7&&round<2){level(b+1);turn(round+1);count(0);next(0)}
+  else if(total<3&&b>0&&round===0){level(b-1);turn(1);count(0);next(0)}
+  else{if(total<5&&round>0&&b>band(track))level(b-1);stop(true)}
+ }
+ return end?<><p>{t("Suggested practice level","Nivel sugerido")} • {levels[b]}</p><button onClick={()=>select(track>=8&&b>=3&&b<=5?b+5:b)}>{t("Play here","Jugar aquí")}</button></>:<article key={b+"-"+i}>
+ <small>{t("Short adaptive check • Start at the selected level. Ask an adult to review the last two tasks. This is an estimate.","Prueba adaptativa breve • Empieza en el nivel elegido. Un adulto revisa las dos últimas tareas. Es una estimación.")}</small>
+ <h4>{levels[b]} · {i+1}/6 · ⭐ {score}</h4>
+ <Input task={a} t={t} value={v} save={set} help={()=>help(true)} seed={seed+i}/>
+ {i<4?<button disabled={!v.trim()} onClick={()=>advance(clean(v)===clean(a.key||a.options![0]))}>{t("Next","Siguiente")}</button>:<><p>{t("Adult • Clear, relevant and accurate?","Adulto • ¿Es claro, pertinente y correcto?")}</p>
+ <button disabled={!v.trim()||!!a.min&&v.trim().split(/\s+/).length<a.min} onClick={()=>advance(true)}>{t("Yes","Sí")}</button> <button onClick={()=>advance(false)}>{t("Needs help","Necesita ayuda")}</button></>}
+ </article>
+}
+export default function Academy({storage,t,leave}:{storage:string;t:T;leave:()=>void}){
+ const top=useRef<HTMLDivElement>(null);
+ const key=storage?storage+".academy.1":"";
+ const [db,update]=useState(()=>read(key)),[lost,warn]=useState(!key),[tab,open]=useState(0),[u,unit]=useState(0),[world,play]=useState(-1),[boss,challenge]=useState(false),[focus,filter]=useState("");
+ const {track}=db,log=db.data[track]||blank(),b=band(track),page=units[b],marks=Object.values(log.marks),now=Date.now(),due=Object.entries(log.marks).filter(([,v])=>v.due<=now).sort((a,b)=>a[1].due-b[1].due);
+ const badges=["⭐","🎧","👑","🛸","🦖","🏆"],wins=marks.filter(m=>m.wins).length;
+ function persist(x:DB){update(x);try{if(key)localStorage.setItem(key,JSON.stringify(x))}catch{warn(true)}}
+ function save(x:Partial<Log>){persist({...db,data:{...db.data,[track]:{...log,...x}}})}
+ function nav(n:number){if(top.current&&top.current.getBoundingClientRect().top<70)top.current.scrollIntoView({block:"start"});open(n);play(-1);challenge(false);filter("")}
+ function select(n:number){unit(0);persist({...db,track:n});nav(0)}
+ function start(w:number,j=u,id="",hard=false){nav(0);unit(j);play(w);filter(id);challenge(hard)}
+ function mark(c:Card,pass:boolean){
+  const m=log.marks[c.id],streak=pass?(m?.streak||0)+1:0,time=Date.now();
+  const next={unit:u,world:c.world,label:c.label,attempts:(m?.attempts||0)+1,wins:(m?.wins||0)+Number(pass),first:m?.first??pass,streak,due:time+[0,1,3,7,14,30,60][Math.min(streak,6)]*86400000,misses:pass?m?.misses||[]:[...(m?.misses||[]),time]};
+  save({marks:{...log.marks,[c.id]:next}})
+ }
+ const finished=log.done,token=u+"-"+(boss?10:world),nextMission=Array.from({length:page.length*10},(_,n)=>n).find(n=>!finished.includes(Math.floor(n/10)+"-"+n%10));
+ const achieved=Object.entries(log.runs).filter(([f,r])=>result(track,+f,r).met).length;
+ const checks=[t("An adult verified a new official sample under exam conditions.","Un adulto verificó una muestra oficial nueva en condiciones de examen."),t("A reviewer assessed independent writing.","Se evaluó escritura independiente."),t("A reviewer assessed live speaking.","Se evaluó conversación en vivo.")];
+ const area=world<0?u%10:world;
+ return <div ref={top} className="ac">
+ <div className="ac-row"><button onClick={leave}>← {t("Course","Curso")}</button><select aria-label={t("Academy level","Nivel de academia")} value={track} onChange={e=>select(+e.target.value)}>{levelOrder.map(n=><option key={n} value={n}>{levels[n]}</option>)}</select></div>
+ {lost&&<small role="alert">{t("Session only. Progress may be lost.","Solo esta sesión. Es posible perder el avance.")}</small>}
+ <nav className="ac-row">{[t("Worlds","Mundos"),t("Tutor","Tutor"),t("Level check","Nivel"),t("Timed papers","Simulacros"),t("Family","Familia")].map((x,i)=><button key={i} aria-pressed={tab===i} onClick={()=>nav(i)}>{x}</button>)}</nav>
+ {tab===0&&<>
+ <div className="ac-hero"><img src={art[area]} alt="Nico"/><span>{badges[log.gear]}</span><b>{boss?t("Boss round","Reto final"):world<0?t("Nico’s English Academy","Academia de inglés de Nico"):t(worlds[world][0],worlds[world][1])}</b></div>
+ {world<0?<><small>{t("198 stories × 10 activities across eight levels. Schools tracks share the core.","198 historias × 10 actividades en ocho niveles. Las versiones escolares comparten la base.")}</small>
+ <progress value={finished.filter(x=>!x.endsWith("-10")).length} max={page.length*10}/>
+ <div className="ac-row"><select value={u} aria-label={t("Story","Historia")} onChange={e=>unit(+e.target.value)}>{page.map((v,j)=><option key={j} value={j}>{j+1}. {v.words[0].en} · {v.words[1].en}</option>)}</select>
+ <button onClick={()=>unit((u+1)%page.length)}>{u+1}/{page.length} →</button></div>
+ {due.length?<button className="ac-main" onClick={()=>start(due[0][1].world,due[0][1].unit,due[0][0])}>{t("Repair","Repasar")} • {due[0][1].label}</button>:nextMission!==undefined&&<button className="ac-main" onClick={()=>start(nextMission%10,Math.floor(nextMission/10))}>{t("Continue","Continuar")} {Math.floor(nextMission/10)+1} • {icons[nextMission%10]}</button>}
+ <div className="ac-grid">{worlds.map(([en,mx],j)=><button key={j} onClick={()=>start(j)}><img src={art[j]} alt=""/><span>{finished.includes(u+"-"+j)?"✓":icons[j]} {t(en,mx)}</span></button>)}</div>
+ <button className="ac-main" onClick={()=>start(9,u,"",true)}>🔥 {t("Optional boss • 10 tasks","Reto opcional • 10 tareas")}</button>
+ <small>{t("Choose Nico’s badge. Unlock one every five successful challenges.","Elige la insignia de Nico. Gana una cada cinco retos logrados.")} · {wins}</small>
+ <div className="ac-row">{badges.map((x,i)=><button key={i} disabled={wins<i*5} aria-pressed={i===log.gear} onClick={()=>save({gear:i})}>{x}</button>)}</div></>:<>
+ <button onClick={()=>nav(0)}>← {t("Map","Mapa")}</button>
+ <Mission key={token+focus} cards={deck(track,u,world,log,boss,t).filter(x=>!focus||x.id===focus)} mark={mark} t={t} world={world} finish={()=>{if(!focus&&!finished.includes(token))save({done:[...finished,token]});nav(0)}}/>
+ </>}</>}
+ {tab===1&&<><h4>{t("Due now","Para hoy")} · {due.length}</h4>
+ <small>{t("Try misses again now. Correct answers return after 1, 3, 7, 14, 30 and 60 days.","Repite errores ahora. Los aciertos vuelven en 1, 3, 7, 14, 30 y 60 días.")}</small>
+ {due.map(([id,m])=><button className="ac-choice" key={id} onClick={()=>start(m.world,m.unit,id)}>{icons[m.world]} {m.label} · {m.misses.length} ↻</button>)}
+ <h4>{t("Word & grammar notebook","Cuaderno de palabras y gramática")}</h4>
+ {page.map((item,j)=>{const r=rules[b][j%10];return <details key={j}><summary>{j+1}. {item.words.map(x=>x.en).join(" · ")}</summary>
+ <p>{t(r.en,r.mx)} {r.examples[0].replace("___",r.options[0])}</p>
+ <button onClick={()=>start(0,j)}>{t("Try it","Inténtalo")}</button>
+ {item.words.map(x=>{const m=log.marks["word"+x.en];return <article key={x.en}><b>{x.en} • {x.mx}</b> {m?m.wins+"/"+m.attempts:"—"}<Hear lines={[x.en]} t={t}/><button onClick={()=>start(4,j,"spell"+x.en)}>{t("Spell","Deletrea")}</button></article>})}</details>})}</>}
+ {tab===2&&<Ladder key={track} t={t} track={track} select={select}/>}
+ {tab===3&&<Papers key={track} t={t} track={track} runs={log.runs} save={runs=>save({runs})}/>}
+ {tab===4&&<><h4>{t("First attempts","Primeros intentos")}</h4>
+ <small>{t("Practice evidence on this device. Speaking and writing use partner ratings. No predicted grade.","Práctica en este dispositivo. Habla y escritura usan revisión en pareja. Sin predicción de nota.")}</small>
+ {[1,0,2,3,4,5,7].map(j=>{const set=marks.filter(x=>x.world===j||j===1&&x.world===6||j===3&&x.world===8),n=set.filter(x=>x.first).length;
+ return <article key={j}>{icons[j]} {t(skills[j][0],skills[j][1])} • {set.length?Math.round(n*100/set.length)+"% ("+n+"/"+set.length+")":"—"}<progress value={n} max={set.length||1}/></article>})}
+ <h4>{t("Most missed","Errores frecuentes")}</h4>
+ {Object.entries(log.marks).filter(([,m])=>m.misses.length).sort((a,b)=>b[1].misses.length-a[1].misses.length).slice(0,8).map(([id,m])=><button className="ac-choice" key={id} onClick={()=>start(m.world,m.unit,id)}>{icons[m.world]} {m.label} × {m.misses.length}</button>)}
+ <h4>{t("Readiness checklist","Preparación")}</h4>
+ <p>{achieved}/2 • {t("Different timed forms at 80% in each section, including adult reviews. Local goal only.","Series distintas a tiempo con 80% en cada sección y revisión adulta. Meta interna.")}</p>
+ <a href={"https://www.cambridgeenglish.org/exams-and-tests/qualifications/"+prep[track]+"/preparation/"} target="_blank" rel="noreferrer">{t("Official samples","Ejemplos oficiales")} ↗</a>
+ {checks.map((label,j)=><button key={j} className="ac-choice" aria-pressed={!!log.checks[j]} onClick={()=>save({checks:checks.map((_,i)=>j===i?!log.checks[i]:!!log.checks[i])})}>{log.checks[j]?"✓":"○"} {label}</button>)}
+ <p>{achieved>=2&&checks.every((_,j)=>log.checks[j])?t("Discuss next steps with your teacher.","Consulta el siguiente paso con tu docente."):t("Collect more independent evidence.","Faltan evidencias independientes.")}</p></>}
+ </div>
+}
