@@ -1,0 +1,19 @@
+.ep-path .ac .eq{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;border-radius:22px;padding:14px;background:radial-gradient(ellipse at top right,#325f98,transparent 65%),#121f49;color:white;text-align:center}
+.ep-path .ac .eq :is(small,p,strong){color:white;overflow-wrap:anywhere}
+.eq-head,.eq-row,.eq-map{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:8px}
+.eq-head,.eq-map{justify-content:space-between}
+.eq-map{font-size:1.6rem;background:#101837;border-radius:18px;padding:8px 12px}
+.ep-path .ac .eq .eq-answer{padding:12px;border-radius:14px;background:#c1fff0;color:#122854;font-size:1.4rem;letter-spacing:.04em}
+.ep-path .ac .eq-row button{min-width:46px;min-height:46px;width:auto;font-size:1.13rem}
+.ep-path .ac .eq-row button[aria-pressed=true]{background:#ffe176;color:#172a51}
+.ep-path .ac .eq input{box-sizing:border-box;width:100%;font-size:18px;margin-bottom:10px}
+@media(prefers-reduced-motion:no-preference){.eq-answer[role=status]{animation:eq-land .3s ease-out}@keyframes eq-land{from{transform:translateY(8px) scale(.96);opacity:.5}}}
+.eq-rescue{display:grid;gap:12px}
+.eq-sky{position:relative;border-radius:18px;background:radial-gradient(circle at 75% 140%,#8cf7ec 24%,#3288ab 25%,#19335a 31%,transparent 32%),radial-gradient(#ffffffb3 1px,transparent 1.5px) 0 0/31px 31px,linear-gradient(125deg,#12143c,#56368e);height:144px;overflow:hidden;font-size:2rem;box-shadow:inset 0 0 0 2px #b6e9ff55}
+.eq-path,.eq-intro{display:flex;justify-content:space-around;align-items:center}
+.eq-intro{height:90px}
+.eq-path{padding-top:8px}
+.eq-ship{position:absolute;bottom:10px;transform:translateX(-50%);white-space:nowrap}
+.eq-crew{display:grid;grid-template-columns:repeat(6,1fr);font-size:1.45rem;gap:4px;color:#91afd6}
+.ep-path .ac .eq-rescue button{padding:7px;font-size:1rem}
+@media(prefers-reduced-motion:no-preference){.eq-ship{transition:left .25s ease-out}.eq-intro span,.eq-path span{animation:eq-float 2s ease-in-out infinite alternate}.eq-intro span+span{animation-delay:-1s}@keyframes eq-float{to{transform:translateY(9px) rotate(5deg)}}}
