@@ -1,0 +1,41 @@
+.nw-start{grid-column:1/-1;min-width:0}
+.nw-paths{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,1.3vw,18px)}
+.nw-paths button{--ink:#ffda74;display:flex;align-items:center;min-width:0;gap:clamp(8px,1.2vw,20px);background:linear-gradient(105deg,#353059,#1a2043);border:1px solid #505583;overflow:hidden;border-radius:19px;color:#fff;padding:0;cursor:pointer;font:800 clamp(1rem,1.65vw,1.45rem)/1.1 var(--display);box-shadow:0 3px 0 #070b21}
+.nw-paths button:nth-child(2){--ink:#83f4de}
+.nw-paths button:nth-child(3){--ink:#e1bdff}
+.nw-paths button:nth-child(4){--ink:#ffb3b1}
+.nw-paths button img{width:42%;height:clamp(76px,7vw,96px);object-fit:cover;object-position:50% 32%;mask-image:linear-gradient(to right,black 76%,transparent)}
+.nw-paths strong{color:var(--ink);font-weight:850}
+.nw-paths button:is(:hover,:focus-visible){border-color:var(--ink);background:#323b69}
+.nw-links{display:flex;align-items:center;justify-content:center;gap:clamp(6px,3vw,42px);margin:7px auto -7px}
+.nw-links :is(a,button),.nw-details{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:none;min-height:44px;background:transparent;color:#e3e9ff;line-height:1.2;font-family:inherit;font-weight:800;font-size:1rem;cursor:pointer;text-decoration:none;padding:4px 8px;border-radius:14px}
+.nw-links svg{color:#afa9ff;width:21px;height:21px}
+.nw-links :is(a,button):is(:hover,:focus-visible),.nw-details:is(:hover,:focus-visible){background:#323766;color:#fff}
+.nw-start + .quest .quest-buttons{max-width:none}
+.nw-details{color:#94eee4;font-size:.94rem;margin-top:5px}
+#atlas-places .nw-group{display:flex;align-items:center;gap:14px;grid-column:1/-1;color:#faf6ff;font:800 clamp(1.15rem,2vw,1.55rem)/1.2 var(--display);margin:12px 0 2px}
+#atlas-places .nw-group:first-child{margin-top:0}
+#atlas-places .nw-group::after{content:"";height:1px;flex:1;background:#444975}
+#atlas-places[data-compact=true] :is(.atlas-place,.nico-world-destination)>small{display:none}
+#atlas-places[data-compact=true] .atlas-place{padding-bottom:0;border-radius:16px}
+#atlas-places[data-compact=true] .atlas-place>strong{font-size:clamp(1rem,1.34vw,1.22rem);margin:12px}
+#atlas-places[data-compact=true] .atlas-place .atlas-place__picture{aspect-ratio:2.15}
+#atlas-places[data-compact=true] .atlas-place__picture img{object-position:50% 32%}
+#atlas-places[data-compact=true] .dv-try{font-size:.9rem;padding:5px 7px;margin:0 9px 9px}
+@media(max-width:760px){
+ .nw-paths button{flex-direction:column;gap:0;border-radius:15px;background:#22284d;font-size:clamp(.8rem,3.75vw,1.12rem)}
+ .nw-paths button img{width:100%;height:clamp(58px,17vw,100px);mask-image:none}
+ .nw-paths strong{display:flex;align-items:center;justify-content:center;flex:1;padding:8px 1px}
+ .nw-links{gap:0;justify-content:space-around;margin:5px 0 -9px}
+ .nw-links :is(a,button){font-size:clamp(.79rem,3.7vw,1rem);padding:4px;gap:5px}
+ .nw-links svg{width:18px;height:18px}
+ #atlas-places[data-compact=true] .atlas-place>strong{margin:10px;font-size:1rem}
+ #atlas-places[data-compact=true] .atlas-place__stamp{font-size:.73rem;inset:4px 4px auto auto}
+}
+@media(max-width:345px){
+ #atlas-places[data-compact=true]{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .nw-paths button{font-size:.74rem}
+}
+.nw-paths button{position:relative}
+.nw-mark{position:absolute;left:4px;top:4px;display:grid;place-items:center;width:22px;height:22px;background:#95f4e6;color:#0b2342;border-radius:50%;font-size:14px}
+.nw-start :is(a,button):focus-visible,.nw-details:focus-visible{outline:3px solid #ffe582;outline-offset:2px}

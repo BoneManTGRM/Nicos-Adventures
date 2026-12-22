@@ -4,6 +4,7 @@ import { useArcadeFavorites } from "./ArcadeFavorites";
 import { destinationArt } from "./destinationAtlas";
 import keyArt from "../assets/atlas/starlight.webp";
 import "./discovery.css";
+import "./home-guide.css";
 import { DestinationDirectory } from "./DestinationDirectory";
 import "./star-bridge-map.css";
 import "./destination-atlas.css";
@@ -143,6 +144,32 @@ export function WorldMap({
   }
   return (
     <div className="fw-grid fw-grid--map">
+      <nav className="nw-start" aria-label={es?"Elige una actividad":"Choose an activity"}>
+        <div className="nw-paths">
+          <button type="button" onClick={()=>open("game-arcade")}>
+            <img alt="" src={destinationArt("game-arcade")}/><strong>{es?"Juegos":"Games"}</strong>
+          </button>
+          <button type="button" data-testid="world-labs" onClick={()=>open("nico-labs")}>
+            <img alt="" src={destinationArt("nico-labs")}/><strong>Nico Labs</strong>
+            {(mission==="complete"||mission==="resume")&&<b className="nw-mark" aria-hidden="true">{mission==="complete"?"✓":"▶"}</b>}
+            <span className="sr-only">{mission==="complete" ? (es?"¡Misión de hoy cumplida!":"Today’s mission complete!")
+              : mission==="resume" ? (es?"Continúa tu misión":"Continue your mission")
+              : mission==="practiced" ? (es?"Práctica registrada":"Practice logged")
+              : (es?"Tu misión de hoy está lista":"Today’s mission is ready")}</span>
+          </button>
+          <button type="button" onClick={()=>open("story-castle")}>
+            <img alt="" src={destinationArt("story-castle")}/><strong>{es?"Cuentos":"Stories"}</strong>
+          </button>
+          <button type="button" data-testid="world-create" onClick={event=>{event.currentTarget.focus({preventScroll:true});if(onCreate)onCreate();else open('art-studio');}}>
+            <img alt="" src={destinationArt("art-studio")}/><strong>{es?"Crear":"Create"}</strong>
+          </button>
+        </div>
+        <div className="nw-links">
+          <a href="#destinations"><WorldIcon name="explore"/>{es?"Lugares":"All places"}</a>
+          <button type="button" data-testid="world-explore" onClick={()=>{const target=document.getElementById('world-atlas-title');target?.scrollIntoView({block:'start',behavior:'auto'});target?.focus({preventScroll:true});}}><WorldIcon name="map"/>{es?'Mapa':'World map'}</button>
+          <a href="#nico-tv"><WorldIcon name="tv"/>Nico TV</a>
+        </div>
+      </nav>
       <section className="world-welcome quest" aria-labelledby="quest-title">
         <img className="quest-art" alt="" src={keyArt} width="2172" height="724" fetchPriority="high"/>
         <div className="quest-copy">
@@ -151,27 +178,11 @@ export function WorldMap({
           <p>{dinosaurValleyAvailable?(es?"¡Lo lograste! Ya puedes explorar el Valle de Dinosaurios.":"You lit the way! Dinosaur Valley is open."):(es?"Ayuda a BoltBot a iluminar el camino al Valle de Dinosaurios.":"Help BoltBot light the way to Dinosaur Valley.")}</p>
           <div className="quest-buttons">
             <button type="button" data-testid="continue-world" data-next-objective={profile.adventures.starBridge.step} onClick={travel}><WorldIcon name="play"/>{next.label}</button>
-            <button type="button" data-testid="world-explore" onClick={()=>{const target=document.getElementById('world-atlas-title');target?.scrollIntoView({block:'start',behavior:'auto'});target?.focus({preventScroll:true});}}><WorldIcon name="map"/>{es?'Mapa':'World map'}</button>
-            <button type="button" data-testid="world-create" onClick={event=>{event.currentTarget.focus({preventScroll:true});if(onCreate)onCreate();else open('art-studio');}}><WorldIcon name="create"/>{es?'Crear':'Create'}</button>
           </div>
         </div>
       </section>
-      <button type="button" className="world-labs" data-testid="world-labs" onClick={() => open("nico-labs")}>
-        <img src={destinationArt("nico-labs")} alt="" width="144" height="86" />
-        <span><strong>Nico <b>Labs</b></strong>
-          <span>{mission==="complete" ? (es?"¡Misión de hoy cumplida!":"Today’s mission complete!")
-            : mission==="resume" ? (es?"Continúa tu misión":"Continue your mission")
-            : mission==="practiced" ? (es?"Práctica registrada":"Practice logged")
-            : (es?"Tu misión de hoy está lista":"Today’s mission is ready")}</span>
-        </span>
-        <span className="world-labs-go">{es ? "Entrar" : "Open"}<WorldIcon name="next" /></span>
-      </button>
       <GameShelf profile={profile} allGames={()=>open('game-arcade')}/>
-      <nav className="world-jumps" aria-label={es?"Explorar el mundo":"Explore the world"}>
-        <a href="#destinations"><WorldIcon name="explore"/>{es?"Guía de destinos":"Destination guide"}</a>
-        <a href="#star-bridge"><WorldIcon name="star"/>{es?"Puente Estelar":"Star Bridge"}</a>
-        <a href="#nico-tv"><WorldIcon name="tv"/>Nico TV</a>
-      </nav>
+      <DestinationDirectory profile={profile} open={visit} valleyUnlocked={dinosaurValleyAvailable} />
       <Suspense fallback={<div className="fw-empty" role="status">{language === "es-MX" ? "Despertando el Mundo de Nico…" : "Waking up Nico's World…"}</div>}>
         <LivingWorldAtlas language={language} dinosaurValleyAvailable={dinosaurValleyAvailable} open={visit} />
       </Suspense>
@@ -183,7 +194,6 @@ export function WorldMap({
         openBridge={() => setBridgeOpen(true)}
         openDinosaurValley={() => open("dinosaur-valley")}
       />
-      <DestinationDirectory profile={profile} open={visit} valleyUnlocked={dinosaurValleyAvailable} />
       {preview&&<Suspense fallback={<div role="status">{es?"Abriendo…":"Opening…"}</div>}>
         <DinoPreview es={es} go={travel} action={next.label} close={()=>setPreview(false)}/>
       </Suspense>}

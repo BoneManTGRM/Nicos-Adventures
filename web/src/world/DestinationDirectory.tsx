@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import { tr } from "../i18n/core";
 import { learningLabEnabled } from "../learning/enabled";
 import type { LocalProfile, SectionId } from "../types";
@@ -16,7 +16,10 @@ const destinations = WORLD_SECTIONS.flatMap(section => {
   if (section.id === "world-map" || (section.id === "learning-lab" && !learningLabEnabled)) return [];
   return [{
     ...section, id: section.id, group: destinationGroup[section.id],
-    keywords: searchText([section.name.en, section.name["es-MX"], section.description.en, section.description["es-MX"]].join(" ")),
+    keywords: searchText([section.name.en, section.name["es-MX"], section.description.en, section.description["es-MX"],
+      section.id==="nico-labs" ? "Cambridge English inglés science ciencia math matemáticas música music engineering ingeniería" : "",
+      section.id==="game-arcade" ? "play games jugar juegos" : "",
+      section.id==="story-castle" ? "read stories books leer libros cuentos" : ""].join(" ")),
   }];
 });
 
@@ -65,6 +68,9 @@ export function DestinationDirectory({ profile, open, valleyUnlocked }: {
   const language = profile.language;
   const es = language === "es-MX";
   const { visible, showClubhouse, visited, count } = filterDestinations(profile, filter, visits, query);
+  const [details, setDetails] = useState(false);
+  const groups = { explore: es?"Juega y explora":"Play & explore", create: es?"Aprende y crea":"Learn & create", home: es?"Mi mundo":"My world" };
+  const ordered = Object.keys(groups).flatMap(group => visible.filter(place => place.group===group));
   const showBridge = !valleyUnlocked && query.trim().length > 0 && visible.some(place => place.id === "dinosaur-valley");
   const searchLabel = es ? "Buscar destinos" : "Search destinations";
   function clearSearch() {
@@ -106,25 +112,30 @@ export function DestinationDirectory({ profile, open, valleyUnlocked }: {
           <Icon name="down" />
         </div>
       </div>
+      <button type="button" className="nw-details" aria-controls="atlas-places" aria-pressed={details} onClick={()=>setDetails(!details)}>
+        {details?(es?"Vista compacta":"Compact view"):(es?"Ver descripciones":"Show descriptions")}
+      </button>
       {showBridge && <a className="atlas-unlock" href="#star-bridge">
         <Icon name="lock" />{es ? "Ir al Puente Estelar para desbloquear el valle" : "Go to the Star Bridge to unlock Dinosaur Valley"}
       </a>}
     </header>
-    <section id="atlas-places" className="fw-destination-grid atlas-directory" aria-labelledby="atlas-directory-title" data-clubhouse={showClubhouse} data-count={count}>
+    <section id="atlas-places" data-compact={!details} className="fw-destination-grid atlas-directory" aria-labelledby="atlas-directory-title" data-clubhouse={showClubhouse} data-count={count}>
       {count === 0 && <div className="atlas-empty">
         <strong>{es ? "No hay destinos con esos filtros." : "No destinations match those filters."}</strong>
         <button type="button" onClick={() => { setFilter("all"); setVisits("any"); clearSearch(); }}>
           {es ? "Ver todos los destinos" : "Show all destinations"}
         </button>
       </div>}
-      {visible.map(place => {
+      {ordered.map((place,index) => {
         const locked = place.id === "dinosaur-valley" && !valleyUnlocked;
         const title = tr(place.name, language);
         const description = locked
           ? es ? "Juega con sombras y repara el Puente Estelar para entrar." : "Play the shadow game, then fix the Star Bridge to enter."
           : tr(place.description, language);
         const stamped = !!profile.sectionVisits[place.id];
-        return <button type="button" className={`fw-destination atlas-place${locked ? " is-locked" : ""}`} data-group={place.group} key={place.id}
+        return <Fragment key={place.id}>
+          {ordered[index-1]?.group!==place.group && <h3 className="nw-group">{groups[place.group]}</h3>}
+          <button type="button" className={`fw-destination atlas-place${locked ? " is-locked" : ""}`} data-group={place.group} key={place.id}
           aria-haspopup={locked?"dialog":undefined} onClick={() => open(place.id)} aria-label={`${title}. ${description}${stamped ? es ? " Ya visitado." : " Visited." : ""}`}>
           <span className="atlas-place__picture" aria-hidden="true">
             <img src={destinationArt(place.id)} alt="" loading="lazy" decoding="async" width="380" height="252" />
@@ -134,7 +145,7 @@ export function DestinationDirectory({ profile, open, valleyUnlocked }: {
           <strong>{title}</strong>
           <small>{description}</small>
           {locked&&<span className="dv-try">{es?"Jugar ahora":"Play now"} →</span>}
-        </button>;
+        </button></Fragment>;
       })}
       {/* A stable end to the list keeps new results ahead of the portaled Clubhouse. */}
       <span role="status" className="sr-only">{count === 1 ? es ? "1 destino" : "1 destination" : es ? `${count} destinos` : `${count} destinations`}</span>
