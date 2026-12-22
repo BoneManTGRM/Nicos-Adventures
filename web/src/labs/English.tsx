@@ -1,18 +1,23 @@
 import EnglishPath from "./EnglishPath";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { acquireNarration } from "../nico/speechCoordinator";
-import { shelf } from "./readingShelf";
-import { cards, choices, topics, playRange } from "./english/lexicon";
+import {cards,topics,choices,firstNew,trips,matches} from "./wordTrips";
+import {useRecording} from "./tripAudio";
+import "./wordTrips.css";
+import { cards as base, playRange } from "./english/lexicon";
 import wordTrack from "./english/nl-voice-words.mp3";
 import storyCues from "./narration/timing.json";
 import "./english.css";
 
 const photos=import.meta.glob<string>("../assets/atlas/nl-story-*.webp",{eager:true,query:"?url",import:"default"});
+const art=import.meta.glob<string>("../assets/atlas/nl-nico-*.webp",{eager:true,query:"?url",import:"default"});
 const tracks=import.meta.glob<string>("./narration/nl-voice-en-*.mp3",{eager:true,query:"?url",import:"default"});
 const starts:Record<string,number[]>=storyCues;
 const modes=[["Words","Palabras"],["Listen","Escucha"],["Speak","Habla"]];
 type Mode="word"|"sentence";
 type Feedback="easy"|"again";
+
+function tripIcon(i:number){return i<firstNew/4?"":trips[i-firstNew/4].icon+" "}
 
 function Speaker(){
   return <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
@@ -21,7 +26,7 @@ function Speaker(){
   </svg>;
 }
 
-function useClips(index:number,slow:boolean){
+function useClips(index:number,slow:boolean,example:number){
   const phrase=useRef<HTMLAudioElement>(null);
   const word=useRef<HTMLAudioElement>(null);
   const [active,setActive]=useState<Mode|null>(null);
@@ -30,7 +35,11 @@ function useClips(index:number,slow:boolean){
   const release=useRef<null|(()=>void)>(null);
   const tick=useRef(0),session=useRef(0);
   const name="en-"+(Math.floor(index/4)+1)+".mp3";
-  const src=tracks["./narration/nl-voice-"+name];
+  const newWord=index>=firstNew,newLine=newWord||example===1;
+  const isolated=useRecording(newWord?cards[index].word:"");
+  const recording=useRecording(newLine?cards[index].examples[example][0]:"");
+  const wordSrc=newWord?isolated.src:wordTrack;
+  const src=newLine?recording.src:tracks["./narration/nl-voice-"+name];
 
   const stop=useCallback(()=>{
     session.current++;
@@ -59,7 +68,9 @@ function useClips(index:number,slow:boolean){
     const sound=kind==="word"?word.current:phrase.current;
     if(!sound)return;
     const line=index%4;
-    const [from,to]=kind==="word"?playRange(cards[index].word):[starts[name][line],starts[name][line+1]??Infinity];
+    const [from,to]=kind==="word"
+      ?(newWord?[0,Infinity]:playRange(base[index].word))
+      :(newLine?[0,Infinity]:[starts[name][line],starts[name][line+1]??Infinity]);
     const token=++session.current;
     release.current=acquireNarration(stop);
     playing.current=sound;
@@ -84,7 +95,7 @@ function useClips(index:number,slow:boolean){
     else sound.onloadedmetadata=seek;
     sound.play().then(follow).catch(fail);
   }
-  return {active,play,stop,failed,word,phrase,src,clearError:()=>setFailed(false)};
+  return {active,play,stop,failed:failed||isolated.error||recording.error,isolated,recording,word,phrase,src,wordSrc,clearError:()=>setFailed(false)};
 }
 
 export default function English({es}:{es:boolean}){
@@ -95,11 +106,14 @@ export default function English({es}:{es:boolean}){
   const [practice,setPractice]=useState<Record<number,Feedback>>({});
   const [showReview,setShowReview]=useState(false);
   const [heard,setHeard]=useState(false);
-  const voice=useClips(index,slow);
+  const [example,setExample]=useState(0),[query,search]=useState("");
+  const voice=useClips(index,slow,example);
+  const modesRef=useRef<HTMLElement>(null);
   const speaker=useRef<HTMLDivElement>(null);
   const story=Math.floor(index/4),line=index%4,card=cards[index];
-  const [sentence,translation]=shelf[story].lines[line];
-  const slot=sentence.toLowerCase().indexOf(card.word);
+  const trip=trips[story-firstNew/4];
+  const [sentence,translation]=card.examples[example];
+  const slot=sentence.search(new RegExp("\\b"+card.word+"\\b","i"));
   const answered=index in answers;
   const right=answers[index]===card.word;
   const total=Object.keys(answers).length;
@@ -111,7 +125,7 @@ export default function English({es}:{es:boolean}){
   const phrase=<span lang="en">{sentence.slice(0,slot)}<mark>{sentence.slice(slot,slot+card.word.length)}</mark>{sentence.slice(slot+card.word.length)}</span>;
   const next=()=>choose((index+1)%cards.length);
   function choose(n:number,target=mode){
-    voice.stop();voice.clearError();setIndex(n);setMode(target);setHeard(false);setText(false);setShowReview(false);
+    voice.stop();voice.clearError();setIndex(n);setMode(target);setExample(n!==index?0:example);search("");setHeard(false);setText(false);setShowReview(false);
     if(speaker.current && speaker.current.getBoundingClientRect().bottom<100){
       speaker.current.scrollIntoView({block:"start"});
     }
@@ -122,6 +136,9 @@ export default function English({es}:{es:boolean}){
   }
   function player(kind:Mode,label:string){
     const active=voice.active===kind;
+    const clip=kind==="word"?voice.isolated:voice.recording;
+    if(clip.error)return <button type="button" onClick={clip.retry}>↻ {label}</button>;
+    if(!(kind==="word"?voice.wordSrc:voice.src))return <button type="button" disabled>{label}…</button>;
     return <button type="button" data-el-play={kind} aria-pressed={active} onClick={()=>{
       if(kind==="sentence")setHeard(true);
       voice.play(kind);
@@ -129,18 +146,25 @@ export default function English({es}:{es:boolean}){
   }
 
   return <div className="nl-english">
-    <audio ref={voice.word} src={wordTrack} preload="metadata"/>
-    <audio ref={voice.phrase} key={voice.src} src={voice.src} preload="metadata"/>
+    <audio ref={voice.word} src={voice.wordSrc||undefined} preload="metadata"/>
+    <audio ref={voice.phrase} key={voice.src} src={voice.src||undefined} preload="metadata"/>
+    <button type="button" className="trip-jump" onClick={()=>{
+      choose(index,0);modesRef.current?.scrollIntoView({block:"start"});
+    }}>📚 {t("Words","Palabras")} · {topics.length} {t("topics","temas")} ↓</button>
     <EnglishPath es={es}/>
-    <nav className="eng-modes" aria-label={t("Activities","Actividades")}>
+    <nav ref={modesRef} className="eng-modes" aria-label={t("Activities","Actividades")}>
       {modes.map((pair,i)=><button type="button" key={i} data-el-mode={i} aria-pressed={i===mode} onClick={()=>choose(index,i)}>{pair[lang]}</button>)}
     </nav>
+    <div className="trip-stats">
+      <b>{topics.length} {t("topics","temas")} · {cards.length} {t("words","palabras")} · {cards.length*2} {t("sentences","frases")}</b>
+      <button type="button" onClick={()=>choose(((story+1)%topics.length)*4)}>{t("Next topic","Otro tema")} →</button>
+    </div>
     <div className="eng-board">
       <section>
         <div className="eng-scene">
-          <img src={photos["../assets/atlas/nl-story-"+(story+1)+".webp"]} alt="" width="640" height="360"/>
+          <img src={trip?art["../assets/atlas/nl-nico-"+trip.img+".webp"]:photos["../assets/atlas/nl-story-"+(story+1)+".webp"]} alt="" width="640" height="360"/>
           <label>{t("Topic","Tema")} <select data-el-topic value={story} onChange={e=>choose(Number(e.target.value)*4)}>
-            {topics.map(([en,mx],i)=><option key={en} value={i}>{i+1}. {t(en,mx)}</option>)}
+            {topics.map(([en,mx],i)=><option key={en} value={i}>{i+1}. {tripIcon(i)}{t(en,mx)}</option>)}
           </select></label>
         </div>
         <div className="eng-switch" ref={speaker}>
@@ -160,6 +184,9 @@ export default function English({es}:{es:boolean}){
         <div className="eng-phrase">
           {showLine&&<p>{listen&&!answered?<span lang="en">{sentence}</span>:phrase}</p>}
           {(!listen||answered)&&text&&<p lang="es-MX">{translation}</p>}
+          <button type="button" className="trip-change" onClick={()=>{voice.stop();voice.clearError();setHeard(false);setExample(1-example)}}>
+            {t("Example","Ejemplo")} {example+1}/2 · {t("Switch","Cambiar")} ⇄
+          </button>
           <button type="button" data-el-text aria-pressed={text} onClick={()=>setText(!text)}>
             {listen&&!answered?(text?t("Hide sentence","Ocultar frase"):t("Read instead","Leer la frase")):(text?t("Hide Spanish","Ocultar español"):t("+ Spanish","+ Español"))}
           </button>
@@ -167,7 +194,7 @@ export default function English({es}:{es:boolean}){
       </section>
       <aside>
         {listen?<div className="eng-check">
-          <h3>{card.prompt[lang]}</h3>
+          <h3>{example?t("Which word did you hear?","¿Qué palabra escuchaste?"):card.prompt[lang]}</h3>
           {!answered&&!heard&&!showLine&&<p>{t("Play the sentence before choosing.","Escucha la frase antes de elegir.")}</p>}
           {choices(index).map((word,i)=><button type="button" key={word} lang="en" data-el-answer={i}
             disabled={answered||(!heard&&!showLine)} data-grade={!answered?"":word===card.word?"yes":answers[index]===word?"no":""}
@@ -208,7 +235,7 @@ export default function English({es}:{es:boolean}){
           </div>
         </div>}
         <div className="eng-progress">
-          <div>{t("Listening","Escucha")} <small>{total?t("Correct","Aciertos")+" · "+correct+"/"+total:t("0 of 24","0 de 24")}</small></div>
+          <div>{t("Listening","Escucha")} <small>{total?t("Correct","Aciertos")+" · "+correct+"/"+total:t("0 of ","0 de ")+cards.length}</small></div>
           <progress aria-label={t("Questions answered","Preguntas contestadas")} value={total} max={cards.length}/>
           <div>{t("Speaking","Pronunciación")} <small>{practiced}/{cards.length} {t("practiced","practicadas")}</small></div>
           <progress aria-label={t("Words practiced","Palabras practicadas")} value={practiced} max={cards.length}/>
@@ -218,7 +245,9 @@ export default function English({es}:{es:boolean}){
           </div>
           {showReview&&<>
             <p>{review.length?t("Practice again","Practicar otra vez")+" · "+review.map(i=>cards[i].word).join(", "):t("Choose a word.","Elige una palabra.")}</p>
-            <div className="eng-grid">{cards.map((c,i)=><button type="button" key={c.word} lang="en" aria-pressed={index===i} onClick={()=>choose(i)}>{status(i)} {c.word}</button>)}</div>
+            <input className="trip-search" type="search" aria-label={t("Search cards","Buscar tarjetas")} placeholder={t("Word or topic · English or Spanish","Palabra o tema · español o inglés")} value={query} onChange={e=>search(e.target.value)}/>
+            {!cards.some((_,i)=>matches(i,query))&&<p role="status">{t("Try a different word.","Prueba otra palabra.")}</p>}
+            <div className="eng-grid">{cards.map((c,i)=>matches(i,query)&&<button type="button" key={c.word} lang="en" aria-pressed={index===i} onClick={()=>choose(i)}>{status(i)} {c.word}</button>)}</div>
           </>}
         </div>
       </aside>

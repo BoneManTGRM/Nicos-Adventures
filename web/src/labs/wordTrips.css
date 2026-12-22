@@ -1,0 +1,9 @@
+.nl-english .trip-stats{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#1a3260;padding:8px 0;font-size:.95rem}
+.nl-english .trip-stats button,.nl-english .eng-phrase .trip-change{background:#ffdf80;border-color:#172844;color:#172844}
+.nl-english .trip-stats button{flex:auto}
+.nl-english .trip-search{width:100%;min-width:0;font:inherit;font-size:16px;color:#172844;background:white;min-height:46px;padding:8px;border-radius:12px;border:2px solid #657d99}
+.nl-english .eng-scene select{min-width:0;width:0;text-overflow:ellipsis}
+.nl-english .eng-grid button{overflow-wrap:anywhere}
+.nl-english button.trip-jump{width:100%;background:#143358;color:#fff;border-color:#143358;font-size:1.05rem;margin-bottom:10px;box-shadow:inset 0 -4px #0c2241}
+.nl-english .eng-modes{scroll-margin-top:100px}
+.nl-english .eng-switch strong,.nl-english .eng-switch small{overflow-wrap:anywhere}
