@@ -1,3 +1,5 @@
+import Scene from "./AcademyScene";
+import NewCheck,{freshPass,type Evidence} from "./AcademyCheck";
 import {useRef,useState} from "react";
 import {levels,levelOrder,stories} from "./englishTrail";
 import {prep} from "./studyBank";
@@ -20,7 +22,7 @@ import a9 from "../assets/atlas/nl-nico-english.webp";
 import "./academy.css";
 const art=[a0,a1,a2,a3,a4,a5,a6,a7,a8,a9];
 type Mark={unit:number;world:number;label:string;attempts:number;wins:number;streak:number;due:number;misses:number[];first:boolean};
-type Log={marks:Record<string,Mark>;runs:Runs;gear:number;checks:boolean[];done:string[]};
+type Log={jungle?:Record<number,number>;evidence?:Evidence;marks:Record<string,Mark>;runs:Runs;gear:number;checks:boolean[];done:string[]};
 type DB={track:number;data:Record<number,Log>};
 const blank=():Log=>({marks:{},runs:{},gear:0,checks:[],done:[]});
 function read(key:string):DB{
@@ -126,24 +128,25 @@ export default function Academy({storage,t,leave}:{storage:string;t:T;leave:()=>
  const finished=log.done,token=u+"-"+(boss?10:world),nextMission=Array.from({length:page.length*10},(_,n)=>n).find(n=>!finished.includes(Math.floor(n/10)+"-"+n%10));
  const achieved=Object.entries(log.runs).filter(([f,r])=>result(track,+f,r).met).length;
  const checks=[t("An adult verified a new official sample under exam conditions.","Un adulto verificó una muestra oficial nueva en condiciones de examen."),t("A reviewer assessed independent writing.","Se evaluó escritura independiente."),t("A reviewer assessed live speaking.","Se evaluó conversación en vivo.")];
- const area=world<0?u%10:world;
+ const area=world===10?5:world<0?u%10:world;
  return <div ref={top} className="ac">
  <div className="ac-row"><button onClick={leave}>← {t("Course","Curso")}</button><select aria-label={t("Academy level","Nivel de academia")} value={track} onChange={e=>select(+e.target.value)}>{levelOrder.map(n=><option key={n} value={n}>{levels[n]}</option>)}</select></div>
  {lost&&<small role="alert">{t("Session only. Progress may be lost.","Solo esta sesión. Es posible perder el avance.")}</small>}
  <nav className="ac-row">{[t("Worlds","Mundos"),t("Tutor","Tutor"),t("Level check","Nivel"),t("Timed papers","Simulacros"),t("Family","Familia")].map((x,i)=><button key={i} aria-pressed={tab===i} onClick={()=>nav(i)}>{x}</button>)}</nav>
  {tab===0&&<>
- <div className="ac-hero"><img src={art[area]} alt="Nico"/><span>{badges[log.gear]}</span><b>{boss?t("Boss round","Reto final"):world<0?t("Nico’s English Academy","Academia de inglés de Nico"):t(worlds[world][0],worlds[world][1])}</b></div>
+ <div className="ac-hero"><img src={art[area]} alt="Nico"/><span>{badges[log.gear]}</span><b>{world===10?t("Jungle delivery","Entrega en la selva"):boss?t("Boss round","Reto final"):world<0?t("Nico’s English Academy","Academia de inglés de Nico"):t(worlds[world][0],worlds[world][1])}</b></div>
  {world<0?<><small>{t("198 stories × 10 activities across eight levels. Schools tracks share the core.","198 historias × 10 actividades en ocho niveles. Las versiones escolares comparten la base.")}</small>
  <progress value={finished.filter(x=>!x.endsWith("-10")).length} max={page.length*10}/>
  <div className="ac-row"><select value={u} aria-label={t("Story","Historia")} onChange={e=>unit(+e.target.value)}>{page.map((v,j)=><option key={j} value={j}>{j+1}. {v.words[0].en} · {v.words[1].en}</option>)}</select>
  <button onClick={()=>unit((u+1)%page.length)}>{u+1}/{page.length} →</button></div>
  {due.length?<button className="ac-main" onClick={()=>start(due[0][1].world,due[0][1].unit,due[0][0])}>{t("Repair","Repasar")} • {due[0][1].label}</button>:nextMission!==undefined&&<button className="ac-main" onClick={()=>start(nextMission%10,Math.floor(nextMission/10))}>{t("Continue","Continuar")} {Math.floor(nextMission/10)+1} • {icons[nextMission%10]}</button>}
+ {b<3&&<button onClick={()=>start(10)}>🐒 {t("Jungle delivery","Entrega en la selva")} • {log.jungle?.[u]!==undefined?"✓ "+t("Solo","Sin ayuda")+" "+log.jungle[u]+"/5":t("5 deliveries","5 entregas")}</button>}
  <div className="ac-grid">{worlds.map(([en,mx],j)=><button key={j} onClick={()=>start(j)}><img src={art[j]} alt=""/><span>{finished.includes(u+"-"+j)?"✓":icons[j]} {t(en,mx)}</span></button>)}</div>
  <button className="ac-main" onClick={()=>start(9,u,"",true)}>🔥 {t("Optional boss • 10 tasks","Reto opcional • 10 tareas")}</button>
  <small>{t("Choose Nico’s badge. Unlock one every five successful challenges.","Elige la insignia de Nico. Gana una cada cinco retos logrados.")} · {wins}</small>
  <div className="ac-row">{badges.map((x,i)=><button key={i} disabled={wins<i*5} aria-pressed={i===log.gear} onClick={()=>save({gear:i})}>{x}</button>)}</div></>:<>
  <button onClick={()=>nav(0)}>← {t("Map","Mapa")}</button>
- <Mission key={token+focus} cards={deck(track,u,world,log,boss,t).filter(x=>!focus||x.id===focus)} mark={mark} t={t} world={world} finish={()=>{if(!focus&&!finished.includes(token))save({done:[...finished,token]});nav(0)}}/>
+ {world===10?<Scene t={t} unit={u} band={b} finish={score=>{save({jungle:{...log.jungle,[u]:score}});nav(0)}}/>:<Mission key={token+focus} cards={deck(track,u,world,log,boss,t).filter(x=>!focus||x.id===focus)} mark={mark} t={t} world={world} finish={()=>{if(!focus&&!finished.includes(token))save({done:[...finished,token]});nav(0)}}/>}
  </>}</>}
  {tab===1&&<><h4>{t("Due now","Para hoy")} · {due.length}</h4>
  <small>{t("Try misses again now. Correct answers return after 1, 3, 7, 14, 30 and 60 days.","Repite errores ahora. Los aciertos vuelven en 1, 3, 7, 14, 30 y 60 días.")}</small>
@@ -155,7 +158,7 @@ export default function Academy({storage,t,leave}:{storage:string;t:T;leave:()=>
  {item.words.map(x=>{const m=log.marks["word"+x.en];return <article key={x.en}><b>{x.en} • {x.mx}</b> {m?m.wins+"/"+m.attempts:"—"}<Hear lines={[x.en]} t={t}/><button onClick={()=>start(4,j,"spell"+x.en)}>{t("Spell","Deletrea")}</button></article>})}</details>})}</>}
  {tab===2&&<Ladder key={track} t={t} track={track} select={select}/>}
  {tab===3&&<Papers key={track} t={t} track={track} runs={log.runs} save={runs=>save({runs})}/>}
- {tab===4&&<><h4>{t("First attempts","Primeros intentos")}</h4>
+ {tab===4&&<><NewCheck key={track} track={track} t={t} e={log.evidence} save={evidence=>save({evidence})}/><h4>{t("First attempts","Primeros intentos")}</h4>
  <small>{t("Practice evidence on this device. Speaking and writing use partner ratings. No predicted grade.","Práctica en este dispositivo. Habla y escritura usan revisión en pareja. Sin predicción de nota.")}</small>
  {[1,0,2,3,4,5,7].map(j=>{const set=marks.filter(x=>x.world===j||j===1&&x.world===6||j===3&&x.world===8),n=set.filter(x=>x.first).length;
  return <article key={j}>{icons[j]} {t(skills[j][0],skills[j][1])} • {set.length?Math.round(n*100/set.length)+"% ("+n+"/"+set.length+")":"—"}<progress value={n} max={set.length||1}/></article>})}
@@ -165,6 +168,7 @@ export default function Academy({storage,t,leave}:{storage:string;t:T;leave:()=>
  <p>{achieved}/2 • {t("Different timed forms at 80% in each section, including adult reviews. Local goal only.","Series distintas a tiempo con 80% en cada sección y revisión adulta. Meta interna.")}</p>
  <a href={"https://www.cambridgeenglish.org/exams-and-tests/qualifications/"+prep[track]+"/preparation/"} target="_blank" rel="noreferrer">{t("Official samples","Ejemplos oficiales")} ↗</a>
  {checks.map((label,j)=><button key={j} className="ac-choice" aria-pressed={!!log.checks[j]} onClick={()=>save({checks:checks.map((_,i)=>j===i?!log.checks[i]:!!log.checks[i])})}>{log.checks[j]?"✓":"○"} {label}</button>)}
- <p>{achieved>=2&&checks.every((_,j)=>log.checks[j])?t("Discuss next steps with your teacher.","Consulta el siguiente paso con tu docente."):t("Collect more independent evidence.","Faltan evidencias independientes.")}</p></>}
+ <p>{freshPass(log.evidence)?"✓":"○"} {t("First look • 4/5 without the script","Primera vez • 4/5 sin guion")}</p>
+ <p>{achieved>=2&&freshPass(log.evidence)&&checks.every((_,j)=>log.checks[j])?t("Discuss next steps with your teacher.","Consulta el siguiente paso con tu docente."):t("Collect more independent evidence.","Faltan evidencias independientes.")}</p></>}
  </div>
 }

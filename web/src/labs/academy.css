@@ -36,3 +36,8 @@
 .ep-path .ac-road{display:flex;position:relative;border-radius:22px;align-items:center;justify-content:flex-end;background:linear-gradient(#b6e2fa 0 64%,#75d9ba 65%);padding:3px 7px;font-size:1.6rem}
 .ep-path .ac-road span{position:absolute;transition:left .45s ease-out;animation:ac-bob 1.4s ease-in-out infinite alternate;top:0}
 @media(prefers-reduced-motion:reduce){.ep-path .ac-road span{transition:none}}
+.ep-path .ac-scene .ac-parcel{font-size:2.5rem;text-align:center;animation:ac-bob 2s ease-in-out infinite alternate}
+.ep-path .ac .ac-jungle{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;border-radius:18px;padding:10px;background:linear-gradient(145deg,#185e52,#44ad7c)}
+.ep-path .ac .ac-jungle button{font-size:clamp(29px,10cqw,52px);position:relative;padding:5px;background:#e6ffc1;border-color:#a2d469;box-shadow:0 3px #10493d}
+.ep-path .ac .ac-jungle button:disabled{opacity:1;background:#ffe7a8}
+.ep-path .ac .ac-jungle span{position:absolute;bottom:0;right:0;font-size:.6em;animation:ac-reveal .35s ease-out}
