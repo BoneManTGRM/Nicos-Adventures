@@ -28,4 +28,16 @@ describe("Echo Quest",()=>{
   expect(delayed.reviews).toBe(1);
   expect(delayed.memory[key].due).toBe(345600002);
  });
+ it("keeps word recognition separate from spelling and preserves saved progress",()=>{
+  const words=itinerary(lexicon(0),empty,10,0);
+  const spelling={words,at:2,stars:1,typing:false};
+  const listening={words,at:0,stars:0,typing:false,hunt:true};
+  const heard=record({...empty,parked:spelling},listening,10);
+  expect(heard.parked).toEqual(spelling);
+  expect(heard.listened).toBe(1);
+  expect(heard.heard).toBe(1);
+  expect(heard.total).toBe(0);
+  expect(heard.memory).toEqual({});
+  expect(heard.listenMemory?.[words[0]].stage).toBe(1);
+ });
 });

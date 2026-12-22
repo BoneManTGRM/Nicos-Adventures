@@ -1,3 +1,4 @@
+import {pickVoice} from "./voiceChoice";
 import {useEffect,useRef,useState} from "react";
 import {acquireNarration} from "../nico/speechCoordinator";
 import type {T} from "./academyBank";
@@ -19,7 +20,8 @@ export function Hear({lines,t,help,limit=0}:{lines:string[];t:T;help?:()=>void;l
    if(i===lines.length){count(n+1);dead=true;release();run(false);return}
    const u=new SpeechSynthesisUtterance(lines[i]);
    u.lang=i%2?(lang==="en-US"?"en-GB":"en-US"):lang;
-   u.voice=engine.getVoices().find(v=>v.lang.replace("_","-")===u.lang)??null;
+   u.voice=pickVoice(engine.getVoices(),u.lang);
+   if(u.voice)u.lang=u.voice.lang;
    u.rate=rate;
    timeout=window.setTimeout(()=>{if(!dead){fail(true);stop()}},6500);
    u.onstart=()=>window.clearTimeout(timeout);
@@ -27,11 +29,12 @@ export function Hear({lines,t,help,limit=0}:{lines:string[];t:T;help?:()=>void;l
    u.onend=()=>{window.clearTimeout(timeout);say(i+1)};
    try{engine.speak(u)}catch{fail(true);stop()}
   }
+  if(engine.paused)engine.resume();
   say(0);
  }
  return <div className="ac-row">
  <select aria-label={t("Device voice","Voz del dispositivo")} value={lang} onChange={e=>set(e.target.value)}>{["en-GB","en-US","en-AU"].map(l=><option key={l}>{l}</option>)}</select>
- {busy?<button onClick={()=>cancel.current()}>■ {t("Stop","Parar")}</button>:<><button disabled={!!limit&&n>=limit} onClick={()=>play(.92)}>▶ {t("Listen","Escuchar")} {limit?n+"/"+limit:""}</button>{!limit&&<button onClick={()=>play(.68)}>{t("Slow","Lento")}</button>}</>}
+ {busy?<button onClick={()=>cancel.current()}>■ {t("Stop","Parar")}</button>:<><button disabled={!!limit&&n>=limit} onClick={()=>play(.97)}>▶ {t("Listen","Escuchar")} {limit?n+"/"+limit:""}</button>{!limit&&<button onClick={()=>play(.8)}>{t("Slow","Lento")}</button>}</>}
  {error&&<small role="alert">{t("Voice unavailable. Ask a partner to read aloud.","Sin voz. Pide a alguien que lea en voz alta.")}</small>}
  {help&&!show&&<button onClick={()=>{help();reveal(true)}}>{t("Show script","Ver texto")}</button>}
  {show&&<p lang="en">{lines.join(" ")}</p>}</div>

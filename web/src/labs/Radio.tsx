@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {Hear} from "./AcademyAudio";
+import Voice from "./EnglishSound";
 import {mix,type T} from "./academyBank";
 import "./radio.css";
 
@@ -68,7 +68,7 @@ function Exchange({t,level,trip,art,initial,invitation,leave,update}:{t:T;level:
  <p lang="en">{level>2?invitation:t("Now change one detail and tell your own story.","Ahora cambia un detalle y cuenta tu propia historia.")}</p>
  <details className="nr-swap"><summary>{t("🎭 Swap roles with Nico","🎭 Cambia de papel con Nico")}</summary>
  <small>{t("Ask the questions. Let a friend answer, then swap!","Haz las preguntas. ¡Que alguien te responda y luego cambien de papel!")}</small>
- <Hear t={t} lines={trip.slice(3)}/>
+ <Voice t={t} text={trip.slice(3).join(" ")} flight/>
  {trip.slice(3).map((line,i)=><div key={i} lang="en">{line}</div>)}
  </details>
  <button onClick={leave}>{t("Choose another route","Elige otra ruta")}</button></div>
@@ -79,7 +79,7 @@ function Exchange({t,level,trip,art,initial,invitation,leave,update}:{t:T;level:
  return <div className="nr" key={at}>
  <div className="nr-head"><button onClick={leave}>‹ {trip[0]} {t(trip[1],trip[2])}</button><b>📡 {at+1}/3</b></div>
  <div className="nr-msg"><img src={art} alt="Nico"/><strong lang="en">{q}</strong></div>
- <Hear t={t} lines={[q]}/>
+ <Voice t={t} text={q} flight/>
  <small>{full?t("Say your reply out loud.","Di tu respuesta en voz alta."):t("Tap the words to build your reply.","Toca las palabras para formar tu respuesta.")}</small>
  <div className="nr-reply" lang="en" aria-live="polite">{hidden?words.map(w=>w.replace(/[A-Za-z]/g,"•")).join(" "):picked.map(i=>words[i]).join(" ")} {!full&&"▱"}</div>
  {!full?<><div className="nr-tiles">{tiles.map(i=><button key={i} lang="en" disabled={picked.includes(i)} data-help={wrong&&words[i]===words[picked.length]} onClick={()=>{
@@ -89,7 +89,7 @@ function Exchange({t,level,trip,art,initial,invitation,leave,update}:{t:T;level:
  {wrong&&<small role="status">{t("Try the gold word.","Prueba la palabra dorada.")}</small>}
  <button onClick={()=>show(!model)}>{model?t("Hide example","Ocultar ejemplo"):t("Show example","Ver ejemplo")}</button>
  {model&&<p lang="en">{line}</p>}</>:<>
- <Hear key="reply" t={t} lines={[line]}/>
+ <Voice key="reply" t={t} text={line} flight/>
  <button className="nr-memory" aria-pressed={hidden} onClick={()=>hide(!hidden)}>{hidden?t("👀 Check my reply","👀 Ver mi respuesta"):t("🧠 Hide it and say it","🧠 Oculta la frase y repítela")}</button>
  {level>=2&&<small>{t("Add a reason or a detail of your own.","Agrega una razón o un detalle propio.")}</small>}
  <button className="ac-main nr-send" onClick={()=>send(true)}>🎙 {t("I said it!","¡Ya lo dije!")} →</button>

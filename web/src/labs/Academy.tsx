@@ -169,6 +169,7 @@ export default function Academy({storage,t,leave,courses}:{courses?:ReactNode;st
  const checks=[t("An adult verified a new official sample under exam conditions.","Un adulto verificó una muestra oficial nueva en condiciones de examen."),t("A reviewer assessed independent writing.","Se evaluó escritura independiente."),t("A reviewer assessed live speaking.","Se evaluó conversación en vivo.")];
  const area=world===10?5:world<0||world>=11?u%10:world;
  const [sport,arena]=useState(0);
+ const [expanded,expand]=useState<Record<number,boolean>>({});
  const [query,search]=useState("");
  const names=[t("Worlds","Mundos"),t("Tutor","Tutor"),t("Level check","Nivel"),t("Timed papers","Simulacros"),t("Family","Familia"),t("Lessons","Lecciones")];
  const list=page.map((v,j)=>({v,j})).filter(({v})=>[v.text,...v.words.flatMap(x=>[x.en,x.mx])].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
@@ -182,7 +183,7 @@ export default function Academy({storage,t,leave,courses}:{courses?:ReactNode;st
  {lost&&<small role="alert">{t("Session only. Progress may be lost.","Solo esta sesión. Es posible perder el avance.")}</small>}
  {world<0&&!flight&&<nav className="ac-row">{[5,0,1,2,3,4].map(i=><button key={i} aria-pressed={tab===i} onClick={()=>nav(i)}>{names[i]}</button>)}</nav>}
  {tab===9&&<EchoQuest key={track} b={b} t={t} book={log.echo} save={echo=>save({echo})} exit={()=>nav(5)}/>}
- {(tab===5||tab===0||tab===1)&&world<0&&!flight&&<button className="ac-main" onClick={()=>nav(9)}>🎧 {t("Echo Quest · Listen & spell","Misión Eco · Escucha y escribe")} · {log.echo?.flight&&log.echo.flight.at<log.echo.flight.words.length?t("Resume","Continuar")+" "+(log.echo.flight.at+1)+"/"+log.echo.flight.words.length:"10 · 20 · 30"} →</button>}
+ {(tab===5||tab===0||tab===1)&&world<0&&!flight&&<button className="sky-gate" onClick={()=>nav(9)}><img src={a4} alt=""/><span>🚀 {t("Echo Quest","Misión Eco")}<small>{t("Planet Pop & Spell and Fly","Atrapa planetas y Escribe y vuela")}</small>{log.echo?.flight&&log.echo.flight.at<log.echo.flight.words.length?t("Resume","Continuar")+" "+(log.echo.flight.at+1)+"/"+log.echo.flight.words.length:"10 · 20 · 30"} →</span></button>}
  {((tab===5||tab===0)&&world<0&&!flight)&&<ParkDoors t={t} cups={log.cups||{}} launch={i=>{arena(i);nav(8)}}/>}
  {tab===6&&<AdventureIsland key={track} track={track} t={t} book={log.book||{}} save={book=>save({book})} exit={()=>nav(5)}/>}
  {(tab===5||tab===0)&&world<0&&!flight&&<button className="ai-open" onClick={()=>nav(6)}><img src={a8} alt=""/><span>{t("Adventure Island","Isla Aventura")} →<small>{t("15 games · Play 3 missions","15 juegos · Juega 3 misiones")}</small></span></button>}
@@ -232,10 +233,10 @@ export default function Academy({storage,t,leave,courses}:{courses?:ReactNode;st
  <small>{t("Try misses again now. Correct answers return after 1, 3, 7, 14, 30 and 60 days.","Repite errores ahora. Los aciertos vuelven en 1, 3, 7, 14, 30 y 60 días.")}</small>
  {due.map(([id,m])=><button className="ac-choice" key={id} onClick={()=>start(m.world,m.unit,id)}>{icons[m.world]} {m.label} · {m.misses.length} ↻</button>)}
  <h4>{t("Word & grammar notebook","Cuaderno de palabras y gramática")}</h4>
- {page.map((item,j)=>{const r=rules[b][ruleId(b,j)];return <details key={j}><summary>{j+1}. {item.words.map(x=>x.en).join(" · ")}</summary>
+ {page.map((item,j)=>{const r=rules[b][ruleId(b,j)];return <details key={track+"-"+j} onToggle={e=>{const visible=e.currentTarget.open;expand(prev=>({...prev,[j]:visible}))}}><summary>{j+1}. {item.words.map(x=>x.en).join(" · ")}</summary>
  <p>{t(r.en,r.mx)} {r.examples[0].replace("___",r.options[0])}</p>
  <button onClick={()=>start(0,j)}>{t("Try it","Inténtalo")}</button>
- {item.words.map(x=>{const m=log.marks["word"+x.en];return <article key={x.en}><b>{x.en} • {x.mx}</b> {m?m.wins+"/"+m.attempts:"—"}<Hear lines={[x.en]} t={t}/><button onClick={()=>start(4,j,"spell"+x.en)}>{t("Spell","Deletrea")}</button></article>})}</details>})}</>}
+ {expanded[j]&&item.words.map(x=>{const m=log.marks["word"+x.en];return <article key={x.en}><b>{x.en} • {x.mx}</b> {m?m.wins+"/"+m.attempts:"—"}<Voice text={x.en.toLowerCase()} t={t} flight/><button onClick={()=>start(4,j,"spell"+x.en)}>{t("Spell","Deletrea")}</button></article>})}</details>})}</>}
  {tab===2&&<Ladder key={track} t={t} track={track} select={select}/>}
  {tab===7&&<><button onClick={()=>nav(3)}>← {t("Timed papers","Simulacros")}</button><QuickEnglish key={track} track={track} t={t} records={log.races||{}} save={races=>save({races})}/></>}
  {tab===3&&<button className="ac-main" onClick={()=>nav(7)}>⏱ {t("Quick challenge · 5 questions","Reto rápido · 5 preguntas")} →</button>}
