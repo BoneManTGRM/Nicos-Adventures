@@ -1,0 +1,41 @@
+.ep-path .ac button.dc-door{display:flex;gap:12px;align-items:center;background:linear-gradient(115deg,#542476,#251842);border:2px solid #e6a5ff;text-align:left;font-size:1.16rem;color:white;padding:0 12px 0 0;overflow:hidden}
+.dc-door img{width:31%;height:108px;object-fit:cover;object-position:center 30%}
+.ep-path .ac .dc-door small{color:#ffe590;margin:5px 0}
+.ep-path .ac section.dc{border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 15%,#733d97,transparent 65%),linear-gradient(#261954,#121b40);padding:12px;gap:11px;text-align:center;color:#fff;font-size:1.06rem}
+.ep-path .ac .dc :is(p,small){color:white}
+.ep-path .ac .dc strong{font-size:1.22rem}
+.dc-top,.dc-items,.dc-words,.dc .ep-row,.dc-meter{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap}
+.dc-top{justify-content:space-between}
+.dc-meter{flex-wrap:nowrap}
+.ep-path .ac .dc progress{accent-color:#74ffd3;min-width:0}
+.dc-cases{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.ep-path .ac .dc-cases button{background:linear-gradient(155deg,#fff8d7,#ffcfa6);box-shadow:0 4px #c76a55;color:#38274c;border-color:#ffe39b;padding:9px 4px;overflow-wrap:anywhere}
+.dc-cases button span,.dc-reveal>span{font-size:2.2rem;display:block}
+.ep-path .ac .dc-cases button small{color:#65376a}
+.dc-cases button:nth-child(2n){background:linear-gradient(155deg,#c6fff0,#8fddff);border-color:#bdffff;box-shadow:0 4px #3479b2}
+.dc-clues{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.dc-clues div{border-radius:14px;background:#130c3d99;padding:7px;border:1px solid #b598f0}
+.dc-clues span{font-size:1.45rem;line-height:1.1}
+.dc-clues i{display:inline-block;width:1em;height:1em;border-radius:100%;border:1px solid white}
+.dc-reveal,.dc-win{display:grid;justify-items:center;gap:10px;border-radius:16px;padding:13px;background:linear-gradient(135deg,#4e3289,#133d60);border:2px solid #ffdf92}
+.dc-dragon{display:block;margin:auto;width:100%;max-width:138px;filter:drop-shadow(0 5px 2px #21155235)}
+.dc-reveal .dc-dragon{max-width:185px}
+.ep-path .ac .dc-win button,.ep-path .ac .dc-reveal button,.ep-path .ac .dc .ep-row button:first-child{background:#88fbe1;border-color:#d6fff8;color:#12233e;box-shadow:0 4px #30987c}
+.dc-message{font-weight:800;padding:12px;background:#ffefc6;color:#252053;border-radius:16px;overflow-wrap:anywhere;font-size:1.16rem}
+.ep-path .ac .dc-items button{font-size:clamp(1.8rem,9cqw,3rem);padding:2px;width:29%;aspect-ratio:1;max-width:98px;border-radius:26%;background:linear-gradient(#fff,#c7dcff);box-shadow:0 6px #725aba}
+.ep-path .ac .dc-pop button{font-size:2rem;border-radius:50%;background:radial-gradient(circle at 29% 18%,white 3%,#aefcff 18%,#68dbf5 65%,#a483ee);border:2px solid #c1fffd;color:#201654}
+.ep-path .ac .dc button[data-tip=true]{background:#ffd055;color:#202048;outline:3px solid #fff2ab}
+.ep-path .ac .dc-words button{font-size:1.08rem;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){
+.dc-items button{animation:dc-drift 1.8s ease-in-out alternate infinite}
+.dc-items button:nth-child(2){animation-delay:-.9s}
+.dc-items button:nth-child(3){animation-delay:-1.4s}
+.dc-eyes{transform-origin:75px 67px;animation:dc-blink 5s infinite}
+.dc-reveal .dc-dragon{animation:dc-drift 1.5s ease-in-out infinite alternate}
+.dc-reveal,.dc-win,.dc-pop{animation:dc-open .38s cubic-bezier(.18,.8,.24,1.25)}
+@keyframes dc-open{from{transform:scale(.8);opacity:.2}}
+@keyframes dc-drift{from{transform:translateY(-3px) rotate(-2deg)}to{transform:translateY(4px) rotate(2deg)}}
+@keyframes dc-blink{0%,92%,96%,100%{transform:scaleY(1)}94%{transform:scaleY(.09)}}
+}
+.dc-egg{font-size:3.3rem;display:grid;place-items:center;width:105px;height:127px;border-radius:55% 55% 49% 49%/66% 66% 39% 39%;background:radial-gradient(ellipse at 31% 23%,#fff 2%,#a3ffed 15%,#4ea6ef 53%,#5940bb 85%);border:3px solid #bdf5ff;box-shadow:0 0 26px #6bf8ffa1,inset 0 -8px 9px #160c5736}
+@media(prefers-reduced-motion:no-preference){.dc-egg{transform-origin:center bottom;animation:dc-rock 2.8s ease-in-out infinite}@keyframes dc-rock{0%,45%,70%,100%{transform:rotate(0deg)}50%,60%{transform:rotate(9deg)}55%,65%{transform:rotate(-9deg)}}}

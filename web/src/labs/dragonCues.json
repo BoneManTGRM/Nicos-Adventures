@@ -1,0 +1,382 @@
+{
+ "The moon fell down.": [
+  34,
+  0,
+  17708
+ ],
+ "A key opens the gate.": [
+  34,
+  17708,
+  18668
+ ],
+ "We can see a star.": [
+  34,
+  36376,
+  17132
+ ],
+ "The red balloon floats.": [
+  34,
+  53508,
+  18668
+ ],
+ "I like this apple.": [
+  34,
+  72176,
+  17708
+ ],
+ "The cake smells good.": [
+  34,
+  89884,
+  17900
+ ],
+ "She plays the guitar.": [
+  34,
+  107784,
+  17708
+ ],
+ "He has a drum.": [
+  34,
+  125492,
+  15980
+ ],
+ "The bell is ringing.": [
+  34,
+  141472,
+  17132
+ ],
+ "I lost my shoe.": [
+  34,
+  158604,
+  17324
+ ],
+ "The dinosaur is hungry.": [
+  34,
+  175928,
+  20012
+ ],
+ "A feather floats down.": [
+  34,
+  195940,
+  18476
+ ],
+ "Look at the rainbow!": [
+  34,
+  214416,
+  16748
+ ],
+ "The flower is pink.": [
+  34,
+  231164,
+  17516
+ ],
+ "The sun is shining.": [
+  34,
+  248680,
+  17132
+ ],
+ "Kick the ball!": [
+  34,
+  265812,
+  15212
+ ],
+ "We won the cup.": [
+  34,
+  281024,
+  15212
+ ],
+ "Where is my cap?": [
+  34,
+  296236,
+  16364
+ ],
+ "Who caught the moon?": [
+  34,
+  312600,
+  15596
+ ],
+ "The dragon was fixing a crack in the moon!": [
+  34,
+  328196,
+  24428
+ ],
+ "Who hid the cake?": [
+  34,
+  352624,
+  15596
+ ],
+ "The dragon was waiting for the candles!": [
+  34,
+  368220,
+  23852
+ ],
+ "Who sang in the tower?": [
+  34,
+  392072,
+  17708
+ ],
+ "The dragon was singing a baby to sleep.": [
+  34,
+  409780,
+  24044
+ ],
+ "Who made the giant tracks?": [
+  34,
+  433824,
+  18668
+ ],
+ "The dragon was wearing dinosaur slippers!": [
+  34,
+  452492,
+  26156
+ ],
+ "Who took the colours?": [
+  34,
+  478648,
+  16556
+ ],
+ "The dragon painted a rainbow for a friend.": [
+  34,
+  495204,
+  27308
+ ],
+ "Who found the cup?": [
+  34,
+  522512,
+  15404
+ ],
+ "The dragon brought it back for the whole team!": [
+  34,
+  537916,
+  25004
+ ],
+ "The dragon is green.": [
+  34,
+  562920,
+  18092
+ ],
+ "The dragon is purple.": [
+  34,
+  581012,
+  18476
+ ],
+ "The dragon is blue.": [
+  34,
+  599488,
+  17516
+ ],
+ "The dragon is orange.": [
+  34,
+  617004,
+  18476
+ ],
+ "It wears a crown.": [
+  34,
+  635480,
+  16940
+ ],
+ "It wears a hat.": [
+  34,
+  652420,
+  16172
+ ],
+ "It wears a bow.": [
+  34,
+  668592,
+  16556
+ ],
+ "Its badge shows a star.": [
+  34,
+  685148,
+  18668
+ ],
+ "Its badge shows a heart.": [
+  34,
+  703816,
+  18476
+ ],
+ "Its badge shows a moon.": [
+  34,
+  722292,
+  18092
+ ],
+ "Touch the moon, then the key.": [
+  34,
+  740384,
+  18860
+ ],
+ "Touch the moon, then the star.": [
+  34,
+  759244,
+  21740
+ ],
+ "Touch the key, then the star.": [
+  34,
+  780984,
+  20972
+ ],
+ "Touch the key, then the moon.": [
+  34,
+  801956,
+  20204
+ ],
+ "Touch the star, then the moon.": [
+  34,
+  822160,
+  20972
+ ],
+ "Touch the star, then the key.": [
+  34,
+  843132,
+  19436
+ ],
+ "Touch the balloon, then the apple.": [
+  34,
+  862568,
+  23084
+ ],
+ "Touch the balloon, then the cake.": [
+  34,
+  885652,
+  20972
+ ],
+ "Touch the apple, then the cake.": [
+  34,
+  906624,
+  19436
+ ],
+ "Touch the apple, then the balloon.": [
+  34,
+  926060,
+  21932
+ ],
+ "Touch the cake, then the balloon.": [
+  34,
+  947992,
+  21548
+ ],
+ "Touch the cake, then the apple.": [
+  34,
+  969540,
+  21740
+ ],
+ "Touch the guitar, then the drum.": [
+  34,
+  991280,
+  21932
+ ],
+ "Touch the guitar, then the bell.": [
+  34,
+  1013212,
+  21548
+ ],
+ "Touch the drum, then the bell.": [
+  34,
+  1034760,
+  20588
+ ],
+ "Touch the drum, then the guitar.": [
+  34,
+  1055348,
+  22508
+ ],
+ "Touch the bell, then the guitar.": [
+  34,
+  1077856,
+  22508
+ ],
+ "Touch the bell, then the drum.": [
+  34,
+  1100364,
+  20780
+ ],
+ "Touch the shoe, then the dinosaur.": [
+  34,
+  1121144,
+  24812
+ ],
+ "Touch the shoe, then the feather.": [
+  34,
+  1145956,
+  21740
+ ],
+ "Touch the dinosaur, then the feather.": [
+  34,
+  1167696,
+  23852
+ ],
+ "Touch the dinosaur, then the shoe.": [
+  34,
+  1191548,
+  22508
+ ],
+ "Touch the feather, then the shoe.": [
+  34,
+  1214056,
+  20588
+ ],
+ "Touch the feather, then the dinosaur.": [
+  34,
+  1234644,
+  24236
+ ],
+ "Touch the rainbow, then the flower.": [
+  34,
+  1258880,
+  23660
+ ],
+ "Touch the rainbow, then the sun.": [
+  34,
+  1282540,
+  21740
+ ],
+ "Touch the flower, then the sun.": [
+  34,
+  1304280,
+  20780
+ ],
+ "Touch the flower, then the rainbow.": [
+  34,
+  1325060,
+  23084
+ ],
+ "Touch the sun, then the rainbow.": [
+  34,
+  1348144,
+  23084
+ ],
+ "Touch the sun, then the flower.": [
+  34,
+  1371228,
+  22124
+ ],
+ "Touch the ball, then the cup.": [
+  34,
+  1393352,
+  18860
+ ],
+ "Touch the ball, then the cap.": [
+  34,
+  1412212,
+  19052
+ ],
+ "Touch the cup, then the cap.": [
+  34,
+  1431264,
+  19244
+ ],
+ "Touch the cup, then the ball.": [
+  34,
+  1450508,
+  19628
+ ],
+ "Touch the cap, then the ball.": [
+  34,
+  1470136,
+  20396
+ ],
+ "Touch the cap, then the cup.": [
+  34,
+  1490532,
+  19052
+ ]
+}

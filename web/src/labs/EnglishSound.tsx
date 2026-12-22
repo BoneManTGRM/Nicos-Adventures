@@ -1,3 +1,4 @@
+import dragonCues from "./dragonCues.json";
 import {pickVoice} from "./voiceChoice";
 import {useEffect,useRef,useState} from "react";
 import {acquireNarration} from "../nico/speechCoordinator";
@@ -7,7 +8,7 @@ import index from "./elSpeak.json";
 const packs=import.meta.glob<string>("./elSpeak*.bin",{eager:true,query:"?url",import:"default"});
 const cache=new Map<number,Promise<Blob>>();
 const cues:Record<string,number[]>=index;
-const echo:Record<string,number[]>=echoCues;
+const echo:Record<string,number[]>={...echoCues,...dragonCues};
 const sizes=new Map<number,number>();
 for(const [n,start,length] of [...Object.values(cues),...Object.values(echo)]){
  sizes.set(n,Math.max(sizes.get(n)||0,start+length));
