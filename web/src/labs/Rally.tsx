@@ -4,7 +4,7 @@ import {units,rules} from "./islandBank";
 import Voice from "./EnglishSound";
 import {useChimes} from "./sky";
 import {combine,objective,prizes,trails,emptyFeats,type Feats} from "./duel";
-import {drive,length,paint,startMotion,nitro,result} from "./rallyRoad";
+import {drive,length,paint,startMotion,nitro,result,jumpOrSpin} from "./rallyRoad";
 import {preload,drawRace} from "./rallyArt";
 import {cards,topics,choices} from "./wordTrips";
 import {useClips} from "./tripAudio";
@@ -30,16 +30,17 @@ export function question(b:number,seed:number,at:number){
 }
 export function RallyDoor({t,go,g}:{t:T;go:()=>void;g?:Garage}){
  const r=g?.race;
- return <button className="rr-open" onClick={go}><span>🏁 {t("Volcano Rally","Rally del Volcán")}<small>{t("Dragon rivals • Nitro • Sky rings","Dragones • Nitro • Aros de oro")}</small></span><b>{r&&r.at<12?t("Resume","Seguir")+" "+r.at+"/12":t("Race","Correr")} ▸</b></button>
+ return <button className="rr-open" onClick={go}><span>🏁 {t("Volcano Rally","Rally del Volcán")}<small>{t("Stunt ramps • Nitro • Star magnet","Rampas • Nitro • Imán de estrellas")}</small></span><b>{r&&r.at<12?t("Resume","Seguir")+" "+r.at+"/12":t("Race","Correr")} ▸</b></button>
 }
 export function RallyReport({t,g}:{t:T;g:Garage}){
  return <details><summary>🏁 {t("Volcano Rally","Rally del Volcán")} · 🏆 {g.wins||0}</summary>
  <p>{t("Best first tries per track","Mejor resultado al primer intento por pista")}</p>
  {tracks.map(([en,mx],i)=><p key={i}>{t(en,mx)} · {g.best?.[i]??"—"}/12 · ⭐ {g.records?.[i]??0}</p>)}</details>
 }
-const rivals=["Fuego","Mango","Nova"];
+
 function Road({t,r,car,easy,preview,ping,arrive,paused,pause,trail=0}:{t:T;trail?:number;r:Race;car:number;easy:boolean;preview:boolean;ping:(notes:number[])=>void;arrive:(stars:number,feats:Feats)=>void;paused:boolean;pause:(v:boolean)=>void}){
  const canvas=useRef<HTMLCanvasElement>(null),motion=useRef(startMotion(r.at%3,trail)),bar=useRef<HTMLProgressElement>(null),score=useRef<HTMLSpanElement>(null);
+ const jumpButton=useRef<HTMLButtonElement>(null);
  const fuel=useRef<HTMLButtonElement>(null),call=useRef<HTMLSpanElement>(null),rank=useRef<HTMLSpanElement>(null),enemy=useRef<HTMLDivElement>(null);
  const latest=useRef({ping,arrive,pause});latest.current={ping,arrive,pause};
  const seed=r.seed*19+r.at;
@@ -51,7 +52,7 @@ function Road({t,r,car,easy,preview,ping,arrive,paused,pause,trail=0}:{t:T;trail
   }
   const m=motion.current;
   if(n===3){if(nitro(m))latest.current.ping([262,392,523,784]);return}
-  if(n===2){if(!m.jump){m.jump=.85;latest.current.ping([440,660])}}
+  if(n===2){if(jumpOrSpin(m))latest.current.ping(m.spin?[523,784,1047,1319]:[440,660])}
   else m.lane=n;
  }
  useEffect(()=>{
@@ -80,7 +81,10 @@ function Road({t,r,car,easy,preview,ping,arrive,paused,pause,trail=0}:{t:T;trail
     if(enemy.current)enemy.current.style.left=Math.min(100,m.rival/length*100)+"%";
     write(rank.current,m.distance>m.rival?t("1st","1.º"):t("2nd","2.º"));
     const goal=result(m).crowns;
-    write(call.current,m.burst>0?"⚡ NITRO!":m.hit?t("Jump!","¡Salta!"):m.flash&&m.chain>=3?"🔥 ×2 · "+m.chain:
+    const ready=m.air>0&&!m.spin;
+    write(jumpButton.current,ready?t("↻ Spin","↻ Gira"):t("↑ Jump","↑ Salta"));
+    if(jumpButton.current)jumpButton.current.dataset.ready=String(ready);
+    write(call.current,ready?t("Tap Spin!","¡Toca Gira!"):m.spin?"↻ 360° +3 ⭐":m.magnet>0?"🧲 "+t("Star magnet","Imán de estrellas")+" · "+Math.ceil(m.magnet):m.burst>0?"⚡ NITRO!":m.hit?t("Jump!","¡Salta!"):m.flash&&m.chain>=3?"🔥 ×2 · "+m.chain:
      goal?"👑 "+(m.mode===0?t("In front!","¡Vas ganando!"):m.mode===1?"⭕ "+m.rings:"🔥 "+m.best):
      objective(m.mode,t)+(m.mode===2?" "+m.chain+"/3":""))
    }
@@ -102,16 +106,21 @@ function Road({t,r,car,easy,preview,ping,arrive,paused,pause,trail=0}:{t:T;trail
   return ()=>{disposed=true;cancelAnimationFrame(frame);window.removeEventListener("keydown",key);document.removeEventListener("visibilitychange",hide)}
  },[paused,preview,car,seed,r.zone,easy,r.boost,trail,t]);
  return <>
- <div className="rr-stage"><canvas width="960" height="720" ref={canvas} aria-label={t(tracks[r.zone][0],tracks[r.zone][1])} onPointerDown={e=>{
+ <div className="rr-stage"><canvas width="960" height="720" ref={canvas} aria-label={t(tracks[r.zone][0],tracks[r.zone][1])} onPointerMove={e=>{
+  if(!e.buttons||!e.currentTarget.hasPointerCapture(e.pointerId))return;
+  const box=e.currentTarget.getBoundingClientRect();
+  action(Math.max(-1,Math.min(1,Math.floor(3*(e.clientX-box.left)/box.width)-1)))
+ }} onPointerDown={e=>{
+  if(!preview)e.currentTarget.setPointerCapture(e.pointerId);
   const rect=e.currentTarget.getBoundingClientRect();action(Math.min(1,Math.max(-1,Math.floor(3*(e.clientX-rect.left)/rect.width)-1)))
  }}/>
- {preview?<div className="rr-versus">VS · {rivals[r.zone]}</div>:<div className="rr-hud"><b>⭐ <span ref={score}>{r.stars}</span></b><b ref={rank}>2/2</b><b>🏁 {r.at+1}/12</b></div>}
+ {preview?<div className="rr-versus">{t("Stunt Cup","Copa acrobática")}</div>:<div className="rr-hud"><b>⭐ <span ref={score}>{r.stars}</span></b><b ref={rank}>2/2</b><b>🏁 {r.at+1}/12</b></div>}
  {!preview&&<span className="rr-call" ref={call}>{objective(r.at%3,t)}</span>}
  {paused&&<div className="rr-overlay"><button onClick={()=>pause(false)}>▶ {t("Resume","Continuar")}</button></div>}</div>
- {!preview&&<><div className="rr-meter"><progress aria-label={t("Distance","Distancia")} ref={bar} max={length} value={0}/><div ref={enemy} className="rr-rival" aria-hidden="true">🐲</div></div>
+ {!preview&&<><div className="rr-meter"><progress aria-label={t("Distance","Distancia")} ref={bar} max={length} value={0}/><div ref={enemy} className="rr-rival" aria-hidden="true">🏎️</div></div>
  <div className="rr-controls">{[t("Left","Izquierda"),t("Centre","Centro"),t("Right","Derecha")].map((s,i)=><button disabled={paused} key={s} aria-label={s} onClick={()=>action(i-1)}>{["◀","●","▶"][i]}</button>)}
  <button ref={fuel} disabled={paused} onClick={()=>action(3)}>⚡ Nitro</button>
- <button disabled={paused} onClick={()=>action(2)}>↑ {t("Jump","Salta")}</button></div></>}
+ <button ref={jumpButton} disabled={paused} onClick={()=>action(2)}>↑ {t("Jump","Salta")}</button></div></>}
  </>
 }
 const fresh=(zone:number,seed:number):Race=>({zone,seed,at:0,stars:0,miss:[],gate:false,boost:false});
@@ -156,6 +165,7 @@ export default function Rally({g={},b,t,save,exit}:{g?:Garage;b:number;t:T;save:
  {live?<button onClick={()=>pause(!paused)}>{paused?"▶":"Ⅱ"} {paused?t("Resume","Seguir"):t("Pause","Pausa")}</button>:<button aria-label={t("Sound effects","Efectos")} aria-pressed={!g.quiet} onClick={()=>save({...g,quiet:!g.quiet})}>{g.quiet?"🔕":"🔔"}</button>}</div>
  {r.gate&&!menu&&!done&&!review.length&&r.last&&<div className="rr-result" role="status">
   <b>{r.last.wins?t("🏁 First place!","🏁 ¡Primer lugar!"):t("🏁 Finish","🏁 Meta")}</b>
+  {!!r.last.tricks&&<b>↻ {r.last.tricks} × 360° · +{3*r.last.tricks} ⭐</b>}
   {r.last.crowns>0&&<b>👑 {r.stats?.crowns}/12</b>}
   {r.prize?.map(i=><b key={i}>✨ {t("New trail","Nueva estela")} · {rewards[i].name}</b>)}
  </div>}
@@ -167,7 +177,7 @@ export default function Rally({g={},b,t,save,exit}:{g?:Garage;b:number;t:T;save:
  </select>:<strong>{r.topic!=null&&r.topic>=0?t(topics[r.topic][0],topics[r.topic][1]):t("Mixed practice","Práctica mixta")}</strong>}
  <button className="rr-go" onClick={start}>🏁 {locked?t("Resume","Seguir")+" "+r.at+"/12":browsing?t("Replace race and start","Reemplazar carrera y empezar"):t("Start your engines!","¡Arranca motores!")}</button>
  {browsing&&<small>{t("Starting a new race replaces your unfinished cup.","Al empezar otra carrera se reemplaza tu copa sin terminar.")}</small>}
- <small>{t("Tap a lane to steer. Tap Nitro to pass your rival. Collect 3 stars to recharge. Jump through gold rings and over rocks!","Toca un carril para manejar. Usa Nitro para rebasar. Junta 3 estrellas para recargar. ¡Salta por los aros y sobre las rocas!")}</small>
+ <small>{t("Tap or drag to steer. Blue ramps launch you. Tap Spin in the air to grab stars like a magnet! Jump through rings and use Nitro to pass.","Toca o desliza para manejar. Las rampas azules te lanzan. ¡Toca Gira en el aire para atraer estrellas! Salta por los aros y usa Nitro para rebasar.")}</small>
  <Voice key={intro} text={intro} t={t} flight/>
  {!locked&&<div className="rr-row rr-tracks">{tracks.map(([a,m],i)=><button key={a} aria-pressed={zone===i} onClick={()=>track(i)}>{t(a,m)}{g.best?.[i]!=null?" 🏆":""}</button>)}</div>}
  <div className="rr-row rr-cars">{paint.map((_,i)=><button key={i} aria-label={t(names[i][0],names[i][1])} aria-pressed={car===i} onClick={()=>save({...g,car:i})}><i style={{backgroundPosition:(i%2?"100%":"0%")+" "+(i<2?"0%":"100%")}}/>{t(names[i][0],names[i][1])}</button>)}
@@ -182,7 +192,7 @@ export default function Rally({g={},b,t,save,exit}:{g?:Garage;b:number;t:T;save:
  {locked&&<button onClick={()=>browse(true)}>{t("Explore other tracks and topics","Explorar otras pistas y temas")}</button>}
  {browsing&&<button onClick={()=>{track(r.zone);browse(false)}}>{t("Keep my saved race","Conservar mi carrera guardada")} · {r.at}/12</button>}</>
  :done?<div className="rr-finish"><span>🏆</span><strong>{t("Cup won!","¡Ganaste la copa!")}</strong>
- {r.stats&&<div className="rr-podium"><b>👑 {r.stats.crowns}/12 {t("missions","misiones")}</b><p>🏁 {r.stats.wins} {t("race wins","victorias")} · ⭕ {r.stats.rings} · 🔥 {r.stats.chain}</p></div>}
+ {r.stats&&<div className="rr-podium"><b>👑 {r.stats.crowns}/12 {t("missions","misiones")}</b><p>🏁 {r.stats.wins} {t("race wins","victorias")} · ⭕ {r.stats.rings} · 🔥 {r.stats.chain} · ↻ {r.stats.tricks??0}</p></div>}
  {solved>=12&&solved<24&&<button aria-pressed={trail===4} onClick={()=>save({...g,trail:4})}>🌈 {trail===4?t("Rainbow equipped","Arcoíris equipado"):t("Equip rainbow trail","Usar estela arcoíris")}</button>}
  <Voice text={win} t={t} flight/>
  <p>⭐ {r.stars} · {12-r.miss.length}/12 {t("without help","sin ayuda")}</p>

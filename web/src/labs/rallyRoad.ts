@@ -1,15 +1,26 @@
 import type {Feats} from "./duel";
 export const paint=["#ff375c","#0be6ff","#ffca23","#ae75ff"];
 export type Motion={distance:number;x:number;lane:number;jump:number;boost:number;hit:number;stars:number;last:number;flash:number;
- mode:number;charge:number;rival:number;chain:number;best:number;rings:number;burst:number;elapsed:number;trail:number};
+ rivalX:number;air:number;spin:number;magnet:number;tricks:number;mode:number;charge:number;rival:number;chain:number;best:number;rings:number;burst:number;elapsed:number;trail:number};
 export const startMotion=(mode=0,trail=0):Motion=>({distance:0,x:0,lane:0,jump:0,boost:0,hit:0,stars:0,last:-1,flash:0,
- mode,charge:3,rival:5,chain:0,best:0,rings:0,burst:0,elapsed:0,trail});
+ rivalX:1,air:0,spin:0,magnet:0,tricks:0,mode,charge:3,rival:5,chain:0,best:0,rings:0,burst:0,elapsed:0,trail});
 export const length=112;
 export function obstacle(seed:number,i:number,mode=0){
  const offset=mode===2?Math.floor(i/2):i;
- const lane=((seed*17+offset*7+Math.floor(offset/3)*5)%3)-1;
+ // Each replay changes the racing line, with paired stars on combo legs.
+ const pattern=[[0,1,2,2,1,0,1,2,1],[2,1,0,1,2,1,1,0,2],[1,0,1,2,2,1,0,0,1],[1,2,1,0,1,2,2,1,0]];
+ const lane=(pattern[Math.floor(seed/3)%4][offset]+seed)%3-1;
  const ring=mode===1&&(i===1||i===4||i===7);
- return {lane,pos:12+11*i,rock:!ring&&(i===3||i===7)&&mode!==2,boost:mode!==2&&i===5,ring};
+ return {lane,ramp:i===2||i===6,wide:i===2,pos:12+11*i,rock:!ring&&(i===3||i===7)&&mode!==2,boost:mode!==2&&i===5,ring};
+}
+export function jumpOrSpin(m:Motion){
+ if(m.distance>=length)return false;
+ if(m.air>0&&!m.spin){
+  m.spin=m.air;m.tricks++;m.magnet=3.6;m.stars+=3;m.flash=.5;
+  m.boost=Math.max(m.boost,1.35);return true
+ }
+ if(m.jump)return false;
+ m.jump=.85;return true
 }
 export function nitro(m:Motion){
  if(m.charge!==3||m.distance>=length)return false;
@@ -18,11 +29,16 @@ export function nitro(m:Motion){
 export function result(m:Motion):Feats{
  const first=m.distance>m.rival;
  const goal=m.mode===0?first:m.mode===1?m.rings>0:m.best>=3;
- return {wins:Number(first),rings:m.rings,chain:m.best,crowns:Number(goal)}
+ return {tricks:m.tricks,wins:Number(first),rings:m.rings,chain:m.best,crowns:Number(goal)}
 }
 export function drive(m:Motion,dt:number,seed:number,easy:boolean,ping:(a:number[])=>void){
  if(m.distance>=length)return true;
  m.x+=(m.lane-m.x)*(1-Math.exp(-13*dt));
+ const passSide=m.x>.32?-1:m.x<-.32?1:Math.sign(m.rivalX)||1;
+ m.rivalX+=(passSide-m.rivalX)*(1-Math.exp(-6*dt));
+ m.magnet=Math.max(0,m.magnet-dt);
+ m.air=Math.max(0,m.air-dt);
+ if(!m.air)m.spin=0;
  m.jump=Math.max(0,m.jump-dt);m.boost=Math.max(0,m.boost-dt);m.hit=Math.max(0,m.hit-dt);m.flash=Math.max(0,m.flash-dt);m.burst=Math.max(0,m.burst-dt);
  const pace=easy?8:11,speed=pace*(m.hit ? .45:m.boost?1.65:1);
  const moving=Math.min(dt,(length-m.distance)/speed);
@@ -33,7 +49,8 @@ export function drive(m:Motion,dt:number,seed:number,easy:boolean,ping:(a:number
   const item=obstacle(seed,i,m.mode);
   if(item.pos>m.distance)break;
   m.last=i;
-  if(Math.abs(m.x-item.lane)>.5){if(!item.rock&&!item.boost)m.chain=0;continue}
+  const pulled=m.magnet>0&&!item.rock&&!item.ring&&!item.boost&&!item.ramp;
+  if(!item.wide&&!pulled&&Math.abs(m.x-item.lane)>.5){if(!item.rock&&!item.boost)m.chain=0;continue}
   if(item.ring){
    if(m.jump>.03){m.rings++;m.stars+=3;m.flash=.55;m.charge=3;ping([588,784,988,1175])}
    continue
@@ -43,9 +60,11 @@ export function drive(m:Motion,dt:number,seed:number,easy:boolean,ping:(a:number
    else{m.hit=.5;m.chain=0;ping([146,110])}
   }else if(item.boost){m.boost=Math.max(2,m.boost);ping([440,660,880])}
   else{
+   if(item.ramp){m.jump=m.air=1.35;m.spin=0;ping([330,494,660,988])}
    m.chain++;m.best=Math.max(m.best,m.chain);
    m.charge=Math.min(3,m.charge+1);
    m.stars+=m.chain>=3?2:1;m.flash=.32;
+   if(item.ramp)continue;
    const tone=[523,659,784,988,1175][Math.min(4,m.chain-1)];ping([tone,tone*1.25])
   }
  }
@@ -126,12 +145,12 @@ export function render(ctx:CanvasRenderingContext2D,m:Motion,seed:number,zone:nu
   ctx.restore()
  }
  for(let i=8;i>=0;i--){
-  const {pos,lane,rock,boost,ring}=obstacle(seed,i,m.mode),z=pos-(preview?4:d);
+  const {pos,lane,rock,boost,ring,ramp,wide}=obstacle(seed,i,m.mode),z=pos-(preview?4:d);
   if(z<0||z>46)continue;
-  const p=depth(z),a=point(p),x=a.x+a.w*lane*.666;
+  const p=depth(z),a=point(p),x=a.x+(wide?0:a.w*lane*.666);
   ctx.save();ctx.translate(x,a.y);ctx.scale(p,p);
   dot("#17132c77",0,0,40,9);
-  if(ring){ctx.strokeStyle="#ffdf4f";ctx.lineWidth=14;ctx.beginPath();ctx.arc(0,-109,65,0,Math.PI*2);ctx.stroke()}else if(rock){
+  if(ramp){const w=wide?240:73;poly("#11bfff",-w,0,w,0,w*.82,-60,-w*.82,-60);poly("#fff",-37,-15,0,-50,37,-15)}else if(ring){ctx.strokeStyle="#ffdf4f";ctx.lineWidth=14;ctx.beginPath();ctx.arc(0,-109,65,0,Math.PI*2);ctx.stroke()}else if(rock){
    poly("#261835",-49,0,-40,-31,-9,-59,25,-50,47,-21,43,0);
    poly("#a57994",-40,-31,-9,-59,25,-50,0,-26);poly("#624667",0,-26,25,-50,47,-21,43,0);
    poly("#ff805a",-23,-12,-17,-20,23,-20,17,-12);
@@ -140,7 +159,7 @@ export function render(ctx:CanvasRenderingContext2D,m:Motion,seed:number,zone:nu
   }else star(0,-51+Math.sin(clock*4+i)*8,39);
   ctx.restore()
  }
- const cx=240+132*m.x,cy=305-(m.jump>0?Math.sin(m.jump/.85*Math.PI)*99:0);
+ const cx=240+132*m.x,cy=305-(m.jump>0?Math.sin(m.jump/(m.air?1.35:.85)*Math.PI)*99:0);
  dot("#151328aa",cx,320,68,12);
  ctx.save();ctx.translate(cx,cy);ctx.rotate((m.lane-m.x)*.13+(m.hit?Math.sin(clock*40)*.06:0));
  const c=paint[car];

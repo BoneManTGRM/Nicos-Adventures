@@ -87,3 +87,25 @@ it("shows the sprint crown only after the car overtakes the rival",()=>{
  m.rival=8;
  expect(result(m).crowns).toBe(0)
 });
+
+import {jumpOrSpin} from "./rallyRoad";
+it("launches every lane and grants just one spin per ramp",()=>{
+ for(const lane of [-1,0,1]){
+  const m=startMotion();m.distance=33.99;m.last=1;m.lane=m.x=lane;
+  drive(m,.02,0,true,()=>{});
+  expect(m.air>0).toBe(true);
+  expect(jumpOrSpin(m)).toBe(true);
+  expect(jumpOrSpin(m)).toBe(false);
+  expect(m.stars).toBe(4);
+  expect(m.tricks).toBe(1);
+  for(let i=0;i<200;i++)drive(m,.02,0,true,()=>{});
+  expect(m.spin).toBe(0);expect(m.magnet).toBe(0)
+ }
+});
+it("magnet catches distant stars but leaves ring jumps to the player",()=>{
+ const m=startMotion(1);m.magnet=3;m.x=m.lane=1;m.distance=11.99;
+ drive(m,.02,0,true,()=>{});expect(m.stars).toBe(1);
+ m.distance=22.99;drive(m,.02,0,true,()=>{});expect(m.rings).toBe(0);
+ m.distance=44.99;m.last=2;m.x=m.lane=-1;
+ drive(m,.02,0,true,()=>{});expect(m.hit).toBe(0)
+});

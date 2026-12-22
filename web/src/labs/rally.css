@@ -76,7 +76,7 @@
  @keyframes rr-pop{from{transform:scale(.5) rotate(-12deg);opacity:.2}70%{transform:scale(1.09)}to{transform:scale(1)}}
 }
 .ep-path .ac button.rr-open{position:relative;isolation:isolate;overflow:hidden}
-.ep-path .ac button.rr-open::before{content:"";position:absolute;z-index:-1;top:2%;right:14%;height:96%;aspect-ratio:1.3333;background:url("./rallyDragons.webp") left top/200% 200% no-repeat;pointer-events:none}
+.ep-path .ac button.rr-open::before{content:"";position:absolute;z-index:-1;top:2%;right:14%;height:96%;aspect-ratio:1.5;background:url("./rallyCars.webp") left top/200% 200% no-repeat;pointer-events:none}
 @container (max-width:460px){.ep-path .ac button.rr-open::before{right:-7%;height:76%;top:0}.ep-path .ac .rr-open small{max-width:60%;text-shadow:0 2px 3px #000}}
 .ep-path .ac .rr:has(.rr-controls){scroll-margin-top:96px;width:min(100%,640px,max(298px,calc(133svh - 467px)))}
 @media(max-height:570px) and (orientation:landscape){
@@ -88,3 +88,6 @@
  .ep-path .ac .rr:has(.rr-controls) .rr-controls button{grid-column:span 2;min-height:44px}
  .ep-path .ac .rr:has(.rr-controls) .rr-controls button:nth-child(n+4){grid-column:span 3}
 }
+
+.ep-path .ac .rr:has(.rr-controls) canvas{touch-action:none}
+.ep-path .ac .rr .rr-controls button:last-child[data-ready=true]{background:#fff058;color:#30165d;box-shadow:0 0 14px #ffbe36,inset 0 -4px #f49c1a}

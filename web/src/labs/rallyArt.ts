@@ -1,13 +1,13 @@
 import {obstacle,render,length,type Motion} from "./rallyRoad";
 import skies from "./rallyWorlds.webp";
 import cars from "./rallyCars.webp";
-import dragons from "./rallyDragons.webp";
+
 import {trails} from "./duel";
 import loot from "./rallyLoot.webp";
 
 let art:HTMLImageElement[]=[];
 export function preload(){
- if(!art.length)art=[skies,cars,loot,dragons].map(url=>{const im=new Image();im.src=url;return im});
+ if(!art.length)art=[skies,cars,loot].map(url=>{const im=new Image();im.src=url;return im});
  return Promise.allSettled(art.map(im=>im.decode()));
 }
 const tones=[
@@ -20,7 +20,7 @@ export function drawRace(ctx:CanvasRenderingContext2D,m:Motion,seed:number,zone:
  if(!art.length||art.some(im=>!im.complete||!im.naturalWidth)){
   render(ctx,m,seed,zone,car,time,preview);return
  }
- const [sky,garage,items,dragon]=art,[accent,edge,sun,far,mid,near]=tones[zone];
+ const [sky,garage,items]=art,[accent,edge,sun,far,mid,near]=tones[zone];
  const d=preview?time*6:m.distance,curve=Math.sin(seed*1.74+d*.047);
  const horizon=151;
  const depth=(z:number)=>8/(8+z);
@@ -85,28 +85,51 @@ export function drawRace(ctx:CanvasRenderingContext2D,m:Motion,seed:number,zone:
   for(let i=0;i<48;i++){ctx.fillStyle=(i+Math.floor(i/24))%2?"#18152f":"#fff";ctx.fillRect(-288+i%24*24,-227+Math.floor(i/24)*24,24,24)}
   ctx.restore()
  }
- // The dragon flies beside the road, leaving every lane available to the driver.
- const lead=preview?6+Math.sin(time*1.8)*2:m.rival-m.distance;
- if(lead> -5){
-  const side=zone===1?-1:1;
-  const scale=preview?1:Math.max(.52,Math.min(1.33,1-lead*.028));
-  const rx=240+side*(preview?143:128*scale+Math.max(0,-lead)*25);
-  const ry=(preview?125:125+Math.max(0,-lead)*18)+Math.sin(time*4)*6;
-  const w=(preview?158:115)*scale;
-  ctx.save();ctx.translate(rx,ry);ctx.scale(side,1);
-  glow(0,0,w*.49,accent+"55");
-  ctx.drawImage(dragon,zone%2*724,Math.floor(zone/2)*543,724,543,-w/2,-w*.375,w,w*.75);
+ // Keep the other car in the outside lane while passing.
+ const lead=preview?5:m.rival-m.distance;
+ if(lead> -3){
+  const p=depth(Math.max(-1,lead)),other=(car+zone+1)%4;
+  const side=m.rivalX;
+  const rx=x(p,side*.68),ry=y(p)+Math.max(0,-lead)*36;
+  ctx.save();ctx.translate(rx,ry);ctx.scale(p,p);
+  ctx.fillStyle="#08042399";ctx.beginPath();ctx.ellipse(0,0,74,14,0,0,tau);ctx.fill();
+  glow(0,-15,70,["#ff332599","#03cbff99","#ffaa2299","#be3aff99"][other]);
+  ctx.drawImage(garage,other%2*768,Math.floor(other/2)*512,768,512,-80,-91,160,96);
+  ctx.fillStyle="#ffec6a";ctx.beginPath();ctx.moveTo(-15,-117);ctx.lineTo(15,-117);ctx.lineTo(0,-100);ctx.fill();
   ctx.restore()
  }
  for(let j=8;j>=0;j--){
   const item=obstacle(seed,j,m.mode),z=preview?j*11+8:item.pos-d;
   if(z<0||z>46)continue;
-  const p=depth(z),cx=x(p,item.lane*2/3),cy=y(p),size=p*(item.rock?116:106);
+  const p=depth(z),cy=y(p),size=p*(item.rock?116:106);
+  const pull=m.magnet&&!item.rock&&!item.ring&&!item.ramp&&!item.boost?Math.max(0,1-z/10):0;
+  const cx=x(p,(item.wide?0:item.lane*(1-pull)+m.x*pull)*2/3);
+  if(item.ramp){
+   ctx.save();ctx.translate(cx,cy);ctx.scale(p,p);
+   const w=item.wide?242:76;
+   const face=ctx.createLinearGradient(0,-70,0,0);
+   face.addColorStop(0,"#4ffcff");face.addColorStop(.12,"#036cff");face.addColorStop(1,"#181453");
+   ctx.lineWidth=5;ctx.strokeStyle="#82faff";ctx.fillStyle=face;ctx.beginPath();
+   ctx.moveTo(-w,0);ctx.lineTo(-w*.82,-68);ctx.lineTo(w*.82,-68);ctx.lineTo(w,0);ctx.closePath();ctx.fill();ctx.stroke();
+   for(const lane of item.wide?[-1,0,1]:[0]){
+    for(let k=0;k<2;k++){
+     const a=lane*139,b=-9-k*23;
+     ctx.strokeStyle=k===0?"#16feff":"#fff";ctx.lineWidth=12;ctx.beginPath();
+     ctx.moveTo(a-43,b);ctx.lineTo(a,b-18);ctx.lineTo(a+43,b);ctx.stroke()
+    }
+   }
+   ctx.restore();continue
+  }
   ctx.fillStyle="#08062394";ctx.beginPath();ctx.ellipse(cx,cy,size*.4,size*.072,0,0,tau);ctx.fill();
   if(item.ring){
-   const w=216*p;
-   glow(cx,cy-10*p,60*p,"#ffe945af");
-   ctx.drawImage(dragon,724,543,724,543,cx-w/2,cy-199*p,w,w*.75);
+   glow(cx,cy-111*p,106*p,"#ffb90099");
+   for(const [radius,width,tint] of [[66,21,"#a4440a"],[67,15,"#ffad00"],[69,6,"#ffff9e"]] as const){
+    ctx.beginPath();ctx.arc(cx,cy-111*p,radius*p,0,tau);ctx.strokeStyle=tint;ctx.lineWidth=width*p;ctx.stroke()
+   }
+   for(let i=0;i<6;i++){
+    const a=i*tau/6+time*2;
+    glow(cx+67*p*Math.cos(a),cy+p*(67*Math.sin(a)-111),14*p,"#ffffffff")
+   }
    ctx.fillStyle="#ffda3c";ctx.beginPath();ctx.moveTo(cx,cy-41*p);ctx.lineTo(cx+22*p,cy-13*p);ctx.lineTo(cx-22*p,cy-13*p);ctx.fill();
    continue
   }
@@ -114,7 +137,7 @@ export function drawRace(ctx:CanvasRenderingContext2D,m:Motion,seed:number,zone:
   if(!item.rock)glow(cx,base-size*.46,size*.7,item.boost?"#15ecffad":"#ffca12bb");
   ctx.drawImage(items,(item.rock?1:item.boost?2:0)*512,0,512,492,cx-size/2,base-size*.95,size,size*.96)
  }
- const cx=240+m.x*132,jump=m.jump?Math.sin(m.jump/.85*Math.PI):0,cy=327-jump*102;
+ const cx=240+m.x*132,jump=m.jump?Math.sin(m.jump/(m.air?1.35:.85)*Math.PI):0,cy=327-jump*(m.air?140:102);
  ctx.fillStyle="#050421bb";ctx.beginPath();ctx.ellipse(cx,323,75-23*jump,14,0,0,tau);ctx.fill();
  glow(cx,322,68,["#ff332559","#03cbff66","#ffaa224d","#be3aff66"][car]);
  const colours=trails[m.trail]||trails[0];
@@ -129,6 +152,16 @@ export function drawRace(ctx:CanvasRenderingContext2D,m:Motion,seed:number,zone:
   }
  }
  ctx.save();ctx.translate(cx,cy+Math.sin(time*10)*.8);ctx.rotate((m.lane-m.x)*.11+(m.hit ? .06*Math.sin(time*38):0));
+ if(m.magnet>0){
+  for(let i=0;i<3;i++){
+   const a=time*5+i*tau/3;
+   ctx.strokeStyle=["#72ffff","#ff74ed","#fff58a"][i];ctx.lineWidth=4;
+   ctx.beginPath();ctx.ellipse(0,-43,96,54,-.23,a,a+1.5);ctx.stroke()
+  }
+ }
+ if(m.spin&&time&&m.spin>=.5){
+  ctx.translate(0,-45);ctx.rotate(tau*(1-m.air/m.spin));ctx.translate(0,45)
+ }
  if(m.boost){
   for(const side of [-1,1]){
    const a=side*34;
