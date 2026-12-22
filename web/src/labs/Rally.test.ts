@@ -79,3 +79,11 @@ it("races a moving opponent and freezes the outcome at the finish",()=>{
   drive(m,.02,0,easy,()=>{});expect(m.rival).toBe(distance)
  }
 });
+it("shows the sprint crown only after the car overtakes the rival",()=>{
+ const m=startMotion();
+ expect(result(m).crowns).toBe(0);
+ m.distance=6;
+ expect(result(m).crowns).toBe(1);
+ m.rival=8;
+ expect(result(m).crowns).toBe(0)
+});

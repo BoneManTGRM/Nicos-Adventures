@@ -45,6 +45,10 @@ function Road({t,r,car,easy,preview,ping,arrive,paused,pause,trail=0}:{t:T;trail
  const seed=r.seed*19+r.at;
  function action(n:number){
   if(paused||preview)return;
+  const scene=canvas.current;
+  if(scene&&scene.getBoundingClientRect().top<80){
+   scene.closest(".rr")?.scrollIntoView({block:"start",behavior:"instant"});
+  }
   const m=motion.current;
   if(n===3){if(nitro(m))latest.current.ping([262,392,523,784]);return}
   if(n===2){if(!m.jump){m.jump=.85;latest.current.ping([440,660])}}
@@ -74,7 +78,7 @@ function Road({t,r,car,easy,preview,ping,arrive,paused,pause,trail=0}:{t:T;trail
      write(fuel.current,m.charge===3?"⚡ Nitro":"⚡ "+m.charge+"/3")
     }
     if(enemy.current)enemy.current.style.left=Math.min(100,m.rival/length*100)+"%";
-    write(rank.current,m.distance>=m.rival?t("1st","1.º"):t("2nd","2.º"));
+    write(rank.current,m.distance>m.rival?t("1st","1.º"):t("2nd","2.º"));
     const goal=result(m).crowns;
     write(call.current,m.burst>0?"⚡ NITRO!":m.hit?t("Jump!","¡Salta!"):m.flash&&m.chain>=3?"🔥 ×2 · "+m.chain:
      goal?"👑 "+(m.mode===0?t("In front!","¡Vas ganando!"):m.mode===1?"⭕ "+m.rings:"🔥 "+m.best):

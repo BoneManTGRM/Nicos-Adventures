@@ -16,7 +16,7 @@ export function nitro(m:Motion){
  m.charge=0;m.boost=Math.min(m.boost+1.55,3.4);m.hit=0;m.burst=.7;return true
 }
 export function result(m:Motion):Feats{
- const first=m.rival<length;
+ const first=m.distance>m.rival;
  const goal=m.mode===0?first:m.mode===1?m.rings>0:m.best>=3;
  return {wins:Number(first),rings:m.rings,chain:m.best,crowns:Number(goal)}
 }

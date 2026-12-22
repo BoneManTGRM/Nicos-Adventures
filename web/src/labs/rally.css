@@ -78,3 +78,13 @@
 .ep-path .ac button.rr-open{position:relative;isolation:isolate;overflow:hidden}
 .ep-path .ac button.rr-open::before{content:"";position:absolute;z-index:-1;top:2%;right:14%;height:96%;aspect-ratio:1.3333;background:url("./rallyDragons.webp") left top/200% 200% no-repeat;pointer-events:none}
 @container (max-width:460px){.ep-path .ac button.rr-open::before{right:-7%;height:76%;top:0}.ep-path .ac .rr-open small{max-width:60%;text-shadow:0 2px 3px #000}}
+.ep-path .ac .rr:has(.rr-controls){scroll-margin-top:96px;width:min(100%,640px,max(298px,calc(133svh - 467px)))}
+@media(max-height:570px) and (orientation:landscape){
+ .ep-path .ac .rr:has(.rr-controls){width:min(100%,750px);grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-content:center;gap:5px}
+ .ep-path .ac .rr:has(.rr-controls) .rr-stage{grid-column:1;grid-row:1/4;align-self:center}
+ .ep-path .ac .rr:has(.rr-controls) .rr-head{grid-column:2;flex-wrap:wrap;justify-content:center;gap:3px}
+ .ep-path .ac .rr:has(.rr-controls) .rr-head strong{display:none}
+ .ep-path .ac .rr:has(.rr-controls) .rr-controls{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .ep-path .ac .rr:has(.rr-controls) .rr-controls button{grid-column:span 2;min-height:44px}
+ .ep-path .ac .rr:has(.rr-controls) .rr-controls button:nth-child(n+4){grid-column:span 3}
+}
