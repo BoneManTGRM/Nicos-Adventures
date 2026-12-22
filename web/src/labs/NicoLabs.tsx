@@ -16,6 +16,8 @@ import {lessonCount} from "../school/course";
 const Expeditions=lazy(()=>import("./expeditions/Studio"));
 const Classroom = lazy(() => import("./Classroom"));
 
+const englishLab = workshops.find(item => item.id === "english");
+
 const topics = {
   all: ["All", "Todos"], time: ["Time", "Tiempo"], math: ["Math", "Mate"],
   science: ["Science", "Ciencias"], world: ["World","Mundo"], words: ["Words", "Lengua"], create: ["Create", "Crear"],
@@ -112,14 +114,14 @@ export default function NicoLabs({ es }: { es: boolean }) {
     } else {
       history.replaceState(history.state, "", url);
     }
-    if (active) lastCard.current = "lab-" + active.id;
+    if (active && lastCard.current !== "nl-cambridge") lastCard.current = "lab-" + active.id;
     setTeaching(false);
     setActive(next);
   }
   useLayoutEffect(() => {
     function follow() {
       if (new URLSearchParams(location.search).get("play")!=="nico-labs") return;
-      if (active) lastCard.current="lab-"+active.id;
+      if (active && lastCard.current !== "nl-cambridge") lastCard.current="lab-"+active.id;
       const next=linkedWorkshop(), n=linkedLesson(next);
       setStudio(new URLSearchParams(location.search).has("studio"));
       setTopic(linkedTopic());
@@ -138,7 +140,8 @@ export default function NicoLabs({ es }: { es: boolean }) {
     } else if (lastCard.current) {
       const previous = document.getElementById(lastCard.current);
       previous?.focus({ preventScroll: true });
-      previous?.scrollIntoView({ block: "center" });
+      previous?.scrollIntoView({ block: lastCard.current === "nl-cambridge" ? "nearest" : "center" });
+      lastCard.current = null;
     }
   }, [active,coach]);
 
@@ -167,6 +170,22 @@ export default function NicoLabs({ es }: { es: boolean }) {
   </Suspense>;
   if (!active) return (
     <section className="nl-directory">
+    {englishLab && <button type="button" id="nl-cambridge"
+      onClick={() => { lastCard.current = "nl-cambridge"; show(englishLab); }}
+      style={{display:"flex",alignItems:"center",width:"100%",gap:"clamp(9px,2vw,20px)",
+        background:"linear-gradient(110deg,#123259,#214784)",color:"#fff",textAlign:"left",
+        border:"2px solid #ffdc71",borderRadius:20,padding:8,margin:"8px 0",cursor:"pointer"}}>
+      <img src={englishLab.art} alt="" width="82" height="72"
+        style={{width:"clamp(60px,18vw,110px)",objectFit:"cover",borderRadius:13}} />
+      <span style={{flex:1,font:"800 clamp(18px,3vw,26px)/1.12 var(--display)"}}>
+        {es ? "Inglés Cambridge" : "Cambridge English"}
+        <small style={{display:"block",marginTop:5,color:"#b5fff1",font:"700 14px/1.3 system-ui"}}>
+          {es ? "Prueba de nivel y juegos" : "Placement test & games"}
+        </small>
+      </span>
+      <b aria-hidden="true" style={{borderRadius:"50%",background:"#ffdf79",color:"#102748",
+        font:"900 21px/36px system-ui",width:36,textAlign:"center"}}>→</b>
+    </button>}
     <div className="nl-school-nav">
       <a href={"/school/?lang="+(es?"es-MX":"en")}><img src="/orbit.svg" width="37" height="37" alt=""/>{es?"Aula de Nico":"Nico’s Classroom"}</a>
       <a href={"/school/?lang="+(es?"es-MX":"en")+"#lessons"}>{es?"Ver lecciones":"Browse lessons"} →</a>
@@ -195,7 +214,7 @@ export default function NicoLabs({ es }: { es: boolean }) {
           <img src={item.art} alt="" width="372" height="242" decoding="async" />
           <span className="nl-door-label">
             <strong>{item.title[lang]}</strong>
-            <span>{item.hint[lang]}</span>
+            <span>{item.id === "english" ? (es ? "Inglés Cambridge" : "Cambridge English") : item.hint[lang]}</span>
             <span className="nl-count">{lessonCount(item.id)} {es?"lecciones":"lessons"}</span>
             <WorldIcon name="next" />
           </span>
