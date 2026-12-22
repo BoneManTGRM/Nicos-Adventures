@@ -1,3 +1,4 @@
+import type {Calls} from "./Radio";
 import {SafariGate,Orbit,CodeGate,puzzle} from "./Safari";
 import {Cafe,order} from "./Cafe";
 import {useState,useRef,useEffect,type CSSProperties} from "react";
@@ -8,7 +9,7 @@ import nico from "../assets/atlas/nl-nico-english.webp";
 import "./action-park.css";
 
 type Match={start:number;at:number;points:number;helped?:boolean;review:string[]};
-type RecordCard={found?:number[];pending?:number[];recovered?:number;runs:number;first:number;best:number;total?:number;legacy?:number;records?:Record<number,number>;active?:Record<number,Match>;cursor?:number;lastSize?:number};
+type RecordCard={calls?:Calls;found?:number[];pending?:number[];recovered?:number;runs:number;first:number;best:number;total?:number;legacy?:number;records?:Record<number,number>;active?:Record<number,Match>;cursor?:number;lastSize?:number};
 export type Cups=Record<number,RecordCard>;
 const sizes=[10,20,30];
 function caption(c:RecordCard|undefined,t:T){
@@ -47,6 +48,7 @@ export function ParkScores({t,cups}:{t:T;cups:Cups}){
  {games.map(([icon,en,mx],i)=>{const c=cups[i];return <p key={i}>{icon} {t(en,mx)} · {c?.runs?t("First try","Al primer intento")+" "+c.first+"/"+(c.total??3*c.runs):"—"}
  {c&&(c.legacy??c.best)>0&&<small>{t("Previous best","Récord anterior")} · {c.legacy??c.best}/3</small>}
  {i===4&&c&&<small>{t("Planets","Planetas")} · {c.found?.length||0}/6</small>}
+ {i===4&&c?.calls&&<small>{t("Radio replies built","Respuestas formadas")} · {Object.values(c.calls).reduce((n,x)=>n+x.at,0)}/42<br/>{t("Said aloud (self-reported)","En voz alta (según el estudiante)")} · {Object.values(c.calls).reduce((n,x)=>n+x.spoken.toString(2).split("1").length-1,0)}/42</small>}
  {c?.recovered?<small>{t("Solved in a rematch","Resueltos en la revancha")} · {c.recovered}</small>:null}
  {sizes.map(size=>{const match=c?.active?.[size],best=c?.records?.[size];return match||best!=null?<small key={size}>{size} · {best!=null?t("Best","Récord")+" "+best+"/"+size:""} {match?t("In progress","En curso")+" "+match.at+"/"+size:""}</small>:null})}</p>})}</details>
 }
@@ -90,6 +92,7 @@ export default function ActionPark({t,track,game:mode,cups,save,exit}:{t:T;track
  const n=safari?stage:index,found=c.found||[],task=puzzle(stage,b,practicing);
  const earned=safari&&game===4&&!found.includes(task.zone)?[...found,task.zone]:found;
  const destination=games[safari&&(!size||end)?mode:game];
+ const radio={calls:c.calls||{},level:b,save:(calls:Calls)=>save({...cups,[mode]:{...c,calls}})};
  const pending=c.pending||[],variation=practicing?1:0;
  const [icon,en,mx]=destination,last=round===size-1;
  const grammar=rules[b].flatMap((rule,i)=>rule.examples.map((sentence,j)=>({rule,sentence,order:i+j*rules[b].length}))).sort((x,y)=>x.order-y.order);
@@ -173,7 +176,7 @@ export default function ActionPark({t,track,game:mode,cups,save,exit}:{t:T;track
  <button aria-label={t("Game sounds","Sonidos del juego")} aria-pressed={sound} onClick={()=>{enable(!sound);if(!sound)ping(510,false,true)}}>{sound?"🔊":"🔇"}</button>
  <button aria-label={t("Pause motion","Pausar movimiento")} aria-pressed={still} onClick={()=>pause(!still)}>{still?"▶":"Ⅱ"}</button></div>
  {!size?<div className="np-length">
- {safari&&<><Orbit t={t} found={found}/><small>{t("Play four games, then crack a code to land on a planet. Tap a planet to see your postcard.","Juega cuatro juegos y descifra un código para aterrizar. Toca un planeta para ver tu postal.")}</small></>}
+ {safari&&<><Orbit t={t} found={found} {...radio}/><small>{t("Play four games, then crack a code to land on a planet. Tap a planet to see your postcard.","Juega cuatro juegos y descifra un código para aterrizar. Toca un planeta para ver tu postal.")}</small></>}
  <h4>{t("How many questions?","¿Cuántas preguntas?")}</h4>
  {sizes.map((v,i)=>{const match=c.active?.[v],best=c.records?.[v];return <button key={v} onClick={()=>begin(v)}>
  <b>{v}</b><span>{match?t("Resume","Continuar")+" · "+match.at+"/"+v:[t("Warm-up","Calentamiento"),t("Challenge","Desafío"),t("Championship","Campeonato")][i]}
@@ -182,7 +185,7 @@ export default function ActionPark({t,track,game:mode,cups,save,exit}:{t:T;track
  <small>{t("Pause any time. Each answer saves your place on this device.","Pausa cuando quieras. Cada respuesta guarda tu avance en este dispositivo.")}</small></div>
  :end?<div className="np-final"><div>{medals[mode]}</div><h4>{practicing?t("Rematch complete!","¡Revancha terminada!"):t(size+" questions complete!","¡"+size+" preguntas completadas!")}</h4><p>{t("First try","Al primer intento")} · {wins}/{size}</p>
  {rematchButton}
- {safari&&<Orbit t={t} found={found}/>}
+ {safari&&<Orbit t={t} found={found} {...radio}/>}
  {practicing&&<small>{t("Your original score stays the same.","Tu puntuación original se conserva.")}</small>}
  {review.length>0&&<details><summary>{t("Practise again","Repasa")} · {review.length}</summary>{review.map((x,i)=><p lang="en" key={i}>{x}</p>)}</details>}
  <button onClick={()=>{lengthOf(0);replay([])}}>{t("New round","Otra ronda")}</button> <button onClick={exit}>{t("Finish","Terminar")}</button></div>:<>

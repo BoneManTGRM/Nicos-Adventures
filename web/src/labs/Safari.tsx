@@ -1,3 +1,5 @@
+import {Radio,type Calls} from "./Radio";
+import studio from "../assets/atlas/nl-nico-english.webp";
 import {useState} from "react";
 import {mix,type T} from "./academyBank";
 import stars from "../assets/atlas/nl-nico-stars.webp";
@@ -35,16 +37,20 @@ const keys=[
 export function SafariGate({t,go,caption,count}:{t:T;go:()=>void;caption:string;count:number}){
  return <button className="ns-launch" onClick={go}>
  <img src={stars} alt=""/><span>{t("Star Safari","Safari estelar")} <b>→</b>
- <small>{t("4 games + secret codes","4 juegos + códigos secretos")}</small>
+ <small>{t("4 games + codes + radio","4 juegos + códigos + radio")}</small>
  <small>{caption} · 🪐 {count}/6</small></span></button>
 }
-export function Orbit({t,found}:{t:T;found:number[]}){
+export function Orbit({t,found,calls,save,level}:{t:T;found:number[];calls:Calls;save:(v:Calls)=>void;level:number}){
+ const [radio,tune]=useState(-1);
+ const station=(id:number)=><button className="nr-open" onClick={()=>tune(id)}>📡 {id===0?t("Nico Radio","Radio Nico"):t("Talk to Nico","Habla con Nico")} · {[0,1].filter(i=>calls[id*2+i]?.at===3).length}/2 →</button>;
  const [selected,pick]=useState(-1);
+ if(radio>=0)return <Radio place={radio} t={t} calls={calls} save={save} level={level} art={radio===0?studio:places[radio-1][3]} close={()=>tune(-1)}/>;
  return <div className="ns-orbit"><strong>{t("My planets","Mis planetas")} · {found.length}/6</strong>
  <div>{places.map(([icon,en,mx],i)=><button type="button" key={en} data-found={found.includes(i)} aria-pressed={selected===i} aria-label={t(en,mx)} onClick={()=>pick(selected===i?-1:i)}>{icon}</button>)}</div>
  {selected>=0&&(found.includes(selected)?<><div className="ns-post"><img alt="Nico" src={places[selected][3]}/><b>{t(places[selected][1],places[selected][2])}</b></div>
  <div className="ns-say"><strong>🎤 {t("Say it in English","Dilo en inglés")}</strong><div lang="en">{prompts[selected][0]}</div>
- {t("","es")&&<small>{prompts[selected][1]}</small>}</div></>:<div>{t(places[selected][1],places[selected][2])} · {t("Crack its code to unlock the postcard.","Resuelve su código para desbloquear la postal.")}</div>)}
+ {t("","es")&&<small>{prompts[selected][1]}</small>}</div>{station(selected+1)}</>:<div>{t(places[selected][1],places[selected][2])} · {t("Crack its code to unlock the postcard.","Resuelve su código para desbloquear la postal.")}</div>)}
+ {station(0)}
  </div>
 }
 

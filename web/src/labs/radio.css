@@ -1,0 +1,23 @@
+.ep-path .ac .ns-orbit .nr-open{background:#ffe29a;color:#133954;box-shadow:0 3px #ae7717;font-size:1rem;min-height:46px;padding:7px 9px}
+.ep-path .ac .nr{display:grid;gap:11px;grid-template-columns:minmax(0,1fr);background:#142d57;color:#fff;padding:12px;border-radius:18px;font-size:1.08rem;animation:none;text-align:center}
+.ep-path .ac .nr :is(small,p){color:white}
+.nr-photo{position:relative;border-radius:15px;overflow:hidden}
+.nr-photo img{width:100%;height:clamp(110px,38cqw,220px);object-fit:cover;object-position:center 29%;display:block}
+.nr-photo b{position:absolute;inset:auto 0 0;background:linear-gradient(transparent,#10173e);text-align:left;padding:25px 12px 10px;font-size:1.35rem}
+.nr-choose{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.ep-path .ac .nr-choose button{background:linear-gradient(#fff3b0,#ffc689);border-color:#ffdb79;box-shadow:0 3px #c87437;overflow-wrap:anywhere}
+.ep-path .ac .nr-choose button:nth-child(2){background:linear-gradient(#d1fff9,#73dadd);border-color:#99f6dd;box-shadow:0 3px #268991}
+.ep-path .ac .nr-choose small{color:#193967;padding:6px 0 1px}
+.nr-choose span{display:block;font-size:2.25rem}
+.nr-head,.nr-msg{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nr-msg{text-align:left;color:#112649;background:#c0fff1;border-radius:13px;padding:7px;justify-content:flex-start}
+.nr-msg img{border-radius:50%;width:54px;height:54px;object-fit:cover;object-position:50% 20%}
+.nr-reply{padding:10px 12px;color:#152d50;background:#ffefb3;font-size:1.15rem;min-height:45px;font-weight:800;border-radius:14px}
+.nr-tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.ep-path .ac .nr-tiles button[data-help=true]{background:#ffcd40}
+.ep-path .ac .nr .nr-send{background:#93f2cd;color:#143058;border-color:#5addc5}
+.ep-path .ac .nr details{color:#153154;background:#ecf2ff;padding:8px}
+.ep-path .ac .nr details small{color:#153154}
+.ep-path .ac .np-final>.ns-orbit{font-size:1rem;animation:none}
+.ep-path .ac .np-length:has(>.nr)>:not(.nr),.ep-path .ac .np-final:has(>.nr)>:not(.nr){display:none}
+@media(prefers-reduced-motion:no-preference){.np[data-still=false] .nr-msg{animation:np-win .32s ease-out}}
