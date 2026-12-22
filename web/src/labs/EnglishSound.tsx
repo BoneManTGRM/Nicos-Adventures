@@ -28,6 +28,9 @@ function getPack(n:number){
  cache.set(n,request);
  return request;
 }
+export function hasEnglishClip(text:string){
+ return Object.hasOwn(cues,text)||Object.hasOwn(echo,text);
+}
 type Props={label?:string;flight?:boolean;text:string;t:(en:string,mx:string)=>string};
 export default function EnglishSound(props:Props){
  return <Clip key={props.text} {...props}/>;
@@ -45,7 +48,8 @@ function Clip({text,t,flight,label}:Props){
   let alive=true,url="";
   function hide(){if(document.hidden)stop.current?.()}
   document.addEventListener("visibilitychange",hide);
-  const source=flight||Object.hasOwn(echo,text)?echo:cues;
+  // Keep the original lesson recordings wherever they already exist.
+  const source=Object.hasOwn(cues,text)?cues:echo;
   const cue=Object.hasOwn(source,text)?source[text]:null;
   if(!cue)set("error");
   else{
@@ -103,7 +107,8 @@ function Clip({text,t,flight,label}:Props){
     el.onended=finish;el.onerror=error;el.onplaying=()=>clearTimeout(timer);
     el.onpause=()=>{if(el.paused)finish()};
     el.preservesPitch=true;el.muted=false;el.defaultPlaybackRate=rate;el.playbackRate=rate;
-    if(el.readyState>0)el.currentTime=0;
+    // The new Luna packs include a lead-in. Leave the original lesson clips untouched.
+    if(el.readyState>0)el.currentTime=Object.hasOwn(cues,text)?0:.28;
     // Safari requires play() inside the tap, without an intervening fetch or await.
     el.play()?.catch(error);
    }
@@ -114,9 +119,9 @@ function Clip({text,t,flight,label}:Props){
  <div className="ep-row">
  {playing?<button type="button" onClick={()=>stop.current?.()}>{t("■ Stop","■ Detener")}</button>:state==="error"?
  <button type="button" onClick={()=>{set("loading");warn(false);reload(retry+1)}}>{t("Reload audio","Recargar audio")}</button>:
- <button type="button" disabled={state==="loading"} onClick={()=>begin(1)}>{state==="loading"?t("Loading audio…","Cargando audio…"):label??t("▶ Listen","▶ Escucha")}</button>}
+ <button type="button" disabled={state==="loading"} onClick={()=>begin(1)}>{state==="loading"?t("Loading audio…","Cargando audio…"):label??(flight?t("▶ Listen · Luna","▶ Escucha · Luna"):t("▶ Listen","▶ Escucha"))}</button>}
  {!label&&state==="ready"&&<button type="button" onClick={()=>begin(.83)}>{t("Slowly","Despacio")}</button>}
- {(!label||state==="error")&&<button type="button" onClick={()=>begin(.97,true)}>{t("Device voice","Voz del dispositivo")}</button>}
+ {state==="error"&&<button type="button" onClick={()=>begin(.97,true)}>{t("Device voice","Voz del dispositivo")}</button>}
  </div>
  {playing&&progress>0&&<progress max={1} value={progress} aria-label={t("Audio progress","Avance del audio")} style={{width:"100%",height:8}}/>}
  {state==="error"&&<small role="status">{t("Audio could not start. Try the device voice or reload the audio.","No se pudo iniciar el audio. Prueba la voz del dispositivo o recarga el audio.")}</small>}
