@@ -44,3 +44,38 @@ it("gives every topic three rounds using all four words and both examples",()=>{
   expect(seen.size).toBe(8);
  }
 });
+
+import {nitro,result} from "./rallyRoad";
+import {combine,prizes} from "./duel";
+it("lets a player take the lead and recharge nitro",()=>{
+ const m=startMotion(2);
+ expect(nitro(m)).toBe(true);
+ expect(nitro(m)).toBe(false);
+ for(let i=0;i<3;i++){
+  const obj=obstacle(3,i,2);
+  m.x=m.lane=obj.lane;m.distance=obj.pos-.01;
+  drive(m,.01,3,true,()=>{})
+ }
+ expect(m.charge).toBe(3);expect(m.stars).toBe(4);expect(result(m).crowns).toBe(1)
+});
+it("requires a jump in the correct lane for rings",()=>{
+ const ring=obstacle(1,1,1);
+ function attempt(jump:number){
+  const m=startMotion(1);m.last=0;m.jump=jump;m.x=m.lane=ring.lane;m.distance=ring.pos-.01;
+  drive(m,.02,1,true,()=>{});return result(m)
+ }
+ expect(attempt(0).rings).toBe(0);expect(attempt(.35).rings).toBe(1);
+ const earned=combine(attempt(.35),{wins:1,chain:3,rings:0,crowns:1});
+ expect(prizes(earned,12,en=>en).every(p=>p.open)).toBe(true);
+ expect(prizes(earned,11,en=>en)[4].open).toBe(false)
+});
+it("races a moving opponent and freezes the outcome at the finish",()=>{
+ for(const easy of [true,false]){
+  const m=startMotion();
+  nitro(m);
+  while(!drive(m,.02,0,easy,()=>{})){}
+  expect(result(m).wins).toBe(1);
+  const distance=m.rival;
+  drive(m,.02,0,easy,()=>{});expect(m.rival).toBe(distance)
+ }
+});

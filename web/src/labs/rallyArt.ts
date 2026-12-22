@@ -1,11 +1,13 @@
 import {obstacle,render,length,type Motion} from "./rallyRoad";
 import skies from "./rallyWorlds.webp";
 import cars from "./rallyCars.webp";
+import dragons from "./rallyDragons.webp";
+import {trails} from "./duel";
 import loot from "./rallyLoot.webp";
 
 let art:HTMLImageElement[]=[];
 export function preload(){
- if(!art.length)art=[skies,cars,loot].map(url=>{const im=new Image();im.src=url;return im});
+ if(!art.length)art=[skies,cars,loot,dragons].map(url=>{const im=new Image();im.src=url;return im});
  return Promise.allSettled(art.map(im=>im.decode()));
 }
 const tones=[
@@ -18,7 +20,7 @@ export function drawRace(ctx:CanvasRenderingContext2D,m:Motion,seed:number,zone:
  if(!art.length||art.some(im=>!im.complete||!im.naturalWidth)){
   render(ctx,m,seed,zone,car,time,preview);return
  }
- const [sky,garage,items]=art,[accent,edge,sun,far,mid,near]=tones[zone];
+ const [sky,garage,items,dragon]=art,[accent,edge,sun,far,mid,near]=tones[zone];
  const d=preview?time*6:m.distance,curve=Math.sin(seed*1.74+d*.047);
  const horizon=151;
  const depth=(z:number)=>8/(8+z);
@@ -83,11 +85,31 @@ export function drawRace(ctx:CanvasRenderingContext2D,m:Motion,seed:number,zone:
   for(let i=0;i<48;i++){ctx.fillStyle=(i+Math.floor(i/24))%2?"#18152f":"#fff";ctx.fillRect(-288+i%24*24,-227+Math.floor(i/24)*24,24,24)}
   ctx.restore()
  }
+ // The dragon flies beside the road, leaving every lane available to the driver.
+ const lead=preview?6+Math.sin(time*1.8)*2:m.rival-m.distance;
+ if(lead> -5){
+  const side=zone===1?-1:1;
+  const scale=preview?1:Math.max(.52,Math.min(1.33,1-lead*.028));
+  const rx=240+side*(preview?143:128*scale+Math.max(0,-lead)*25);
+  const ry=(preview?125:125+Math.max(0,-lead)*18)+Math.sin(time*4)*6;
+  const w=(preview?158:115)*scale;
+  ctx.save();ctx.translate(rx,ry);ctx.scale(side,1);
+  glow(0,0,w*.49,accent+"55");
+  ctx.drawImage(dragon,zone%2*724,Math.floor(zone/2)*543,724,543,-w/2,-w*.375,w,w*.75);
+  ctx.restore()
+ }
  for(let j=8;j>=0;j--){
-  const item=obstacle(seed,j),z=preview?j*11+8:item.pos-d;
+  const item=obstacle(seed,j,m.mode),z=preview?j*11+8:item.pos-d;
   if(z<0||z>46)continue;
   const p=depth(z),cx=x(p,item.lane*2/3),cy=y(p),size=p*(item.rock?116:106);
   ctx.fillStyle="#08062394";ctx.beginPath();ctx.ellipse(cx,cy,size*.4,size*.072,0,0,tau);ctx.fill();
+  if(item.ring){
+   const w=216*p;
+   glow(cx,cy-10*p,60*p,"#ffe945af");
+   ctx.drawImage(dragon,724,543,724,543,cx-w/2,cy-199*p,w,w*.75);
+   ctx.fillStyle="#ffda3c";ctx.beginPath();ctx.moveTo(cx,cy-41*p);ctx.lineTo(cx+22*p,cy-13*p);ctx.lineTo(cx-22*p,cy-13*p);ctx.fill();
+   continue
+  }
   const base=cy-(item.rock?0:p*(10+5*Math.sin(time*4+j)));
   if(!item.rock)glow(cx,base-size*.46,size*.7,item.boost?"#15ecffad":"#ffca12bb");
   ctx.drawImage(items,(item.rock?1:item.boost?2:0)*512,0,512,492,cx-size/2,base-size*.95,size,size*.96)
@@ -95,7 +117,18 @@ export function drawRace(ctx:CanvasRenderingContext2D,m:Motion,seed:number,zone:
  const cx=240+m.x*132,jump=m.jump?Math.sin(m.jump/.85*Math.PI):0,cy=327-jump*102;
  ctx.fillStyle="#050421bb";ctx.beginPath();ctx.ellipse(cx,323,75-23*jump,14,0,0,tau);ctx.fill();
  glow(cx,322,68,["#ff332559","#03cbff66","#ffaa224d","#be3aff66"][car]);
- ctx.save();ctx.translate(cx,cy+Math.sin(time*10)*.8);ctx.rotate((m.lane-m.x)*.11+(m.hit?.06*Math.sin(time*38):0));
+ const colours=trails[m.trail]||trails[0];
+ if(preview||m.boost||m.trail>0)for(const side of [-1,1]){
+  for(let n=0;n<colours.length;n++){
+   const dx=side*(37+(n-(colours.length-1)/2)*5);
+   const bottom=cy+(m.boost?102:55);
+   const beam=ctx.createLinearGradient(0,cy-16,0,bottom);
+   beam.addColorStop(0,colours[n]);beam.addColorStop(1,colours[n]+"00");
+   ctx.fillStyle=beam;ctx.beginPath();ctx.moveTo(cx+dx-3,cy-16);ctx.lineTo(cx+dx+3,cy-16);
+   ctx.lineTo(cx+dx*1.8+6,bottom);ctx.lineTo(cx+dx*1.8-6,bottom);ctx.fill()
+  }
+ }
+ ctx.save();ctx.translate(cx,cy+Math.sin(time*10)*.8);ctx.rotate((m.lane-m.x)*.11+(m.hit ? .06*Math.sin(time*38):0));
  if(m.boost){
   for(const side of [-1,1]){
    const a=side*34;
@@ -117,6 +150,10 @@ export function drawRace(ctx:CanvasRenderingContext2D,m:Motion,seed:number,zone:
   ctx.strokeStyle="#94fcff90";ctx.lineWidth=1.7*p;ctx.beginPath();
   ctx.moveTo(240+side*(108+145*p),153+(i*31%204)*p);
   ctx.lineTo(240+side*(117+149*p),153+(i*31%204)*(p+.075));ctx.stroke()
+ }
+ if(m.burst>0&&time>0){
+  ctx.strokeStyle=colours[0];ctx.lineWidth=2*m.burst;
+  ctx.beginPath();ctx.ellipse(cx,cy-45,85+(1-m.burst)*104,54+(1-m.burst)*66,0,0,tau);ctx.stroke()
  }
  if(m.hit){ctx.fillStyle="#ff402f30";ctx.fillRect(0,0,480,360)}
 }

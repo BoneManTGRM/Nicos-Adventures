@@ -50,3 +50,31 @@
 .ep-path .ac .rr .rr-tracks button:nth-child(2){background-position:center,center}
 .ep-path .ac .rr .rr-tracks button:nth-child(3){background-position:center,bottom}
 .ep-path .ac .rr .rr-tracks button[aria-pressed=true]{color:#ffef88;border-color:#ffdb47;box-shadow:0 0 8px #ffa21180}
+.ep-path .ac .rr .rr-hud{font-size:clamp(12px,3cqw,16px)}
+.ep-path .ac .rr .rr-hud b{padding:4px 9px}
+.ep-path .ac .rr .rr-call,.ep-path .ac .rr .rr-versus{position:absolute;top:16%;left:50%;transform:translateX(-50%);width:max-content;max-width:98%;padding:4px 9px;color:#fff693;background:#141034df;border:1px solid #ffffff54;border-radius:14px;font:italic 900 clamp(12px,3.5cqw,20px)/1.18 system-ui;pointer-events:none}
+.ep-path .ac .rr .rr-versus{top:4%;left:auto;right:3%;transform:rotate(3deg);background:#241458;border:2px solid #ffd456}
+.ep-path .ac .rr-meter{position:relative;height:18px;margin-inline:9px;display:flex;align-items:center}
+.ep-path .ac .rr-meter progress{width:100%;height:12px;accent-color:#14ffe0}
+.ep-path .ac .rr-rival{position:absolute;top:50%;left:0;transform:translate(-50%,-50%);font-size:18px;line-height:1}
+.ep-path .ac .rr .rr-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) repeat(2,minmax(0,1.6fr));gap:5px}
+.ep-path .ac .rr .rr-controls button{padding:2px;font-size:clamp(14px,3.3cqw,21px);min-height:54px}
+.ep-path .ac .rr .rr-controls button:nth-child(4){background:#ffdd4a;color:#201444;border-color:#fff4a6;font-size:clamp(13px,2.8cqw,18px)}
+.ep-path .ac .rr .rr-controls button:nth-child(4):disabled{background:#4f4486;color:#ffda67;border-color:#7561bf;opacity:1}
+.ep-path .ac .rr .rr-controls button:last-child{font-size:clamp(13px,2.8cqw,18px)}
+.ep-path .ac .rr-result{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
+.ep-path .ac .rr-result b,.ep-path .ac .rr-podium b{color:#ffeb8d;background:#211b47;border-radius:18px;padding:5px 10px}
+.ep-path .ac .rr .rr-prizes{padding:12px 5px;display:grid;gap:8px;background:#080824;border-radius:14px}
+.ep-path .ac .rr .rr-prizes strong{color:#ffeb8d}
+.ep-path .ac .rr-prizes>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.ep-path .ac .rr .rr-prizes button{font-size:clamp(11px,2.5cqw,15px);padding:4px 1px}
+.ep-path .ac .rr .rr-prizes button:disabled{opacity:.8}
+.ep-path .ac .rr-prizes button span{display:block;margin:4px 10%;height:8px;transform:skew(-20deg);border-radius:3px}
+.ep-path .ac .rr-podium{display:grid;justify-items:center;gap:8px}
+@media(prefers-reduced-motion:no-preference){
+ .ep-path .ac .rr-result b,.ep-path .ac .rr-finish>span{animation:rr-pop .45s ease-out both}
+ @keyframes rr-pop{from{transform:scale(.5) rotate(-12deg);opacity:.2}70%{transform:scale(1.09)}to{transform:scale(1)}}
+}
+.ep-path .ac button.rr-open{position:relative;isolation:isolate;overflow:hidden}
+.ep-path .ac button.rr-open::before{content:"";position:absolute;z-index:-1;top:2%;right:14%;height:96%;aspect-ratio:1.3333;background:url("./rallyDragons.webp") left top/200% 200% no-repeat;pointer-events:none}
+@container (max-width:460px){.ep-path .ac button.rr-open::before{right:-7%;height:76%;top:0}.ep-path .ac .rr-open small{max-width:60%;text-shadow:0 2px 3px #000}}

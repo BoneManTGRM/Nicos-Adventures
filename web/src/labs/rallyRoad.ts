@@ -1,25 +1,53 @@
+import type {Feats} from "./duel";
 export const paint=["#ff375c","#0be6ff","#ffca23","#ae75ff"];
-export type Motion={distance:number;x:number;lane:number;jump:number;boost:number;hit:number;stars:number;last:number;flash:number};
-export const startMotion=():Motion=>({distance:0,x:0,lane:0,jump:0,boost:0,hit:0,stars:0,last:-1,flash:0});
+export type Motion={distance:number;x:number;lane:number;jump:number;boost:number;hit:number;stars:number;last:number;flash:number;
+ mode:number;charge:number;rival:number;chain:number;best:number;rings:number;burst:number;elapsed:number;trail:number};
+export const startMotion=(mode=0,trail=0):Motion=>({distance:0,x:0,lane:0,jump:0,boost:0,hit:0,stars:0,last:-1,flash:0,
+ mode,charge:3,rival:5,chain:0,best:0,rings:0,burst:0,elapsed:0,trail});
 export const length=112;
-export function obstacle(seed:number,i:number){
- const lane=((seed*17+i*7+Math.floor(i/3)*5)%3)-1;
- return {lane,pos:12+11*i,rock:i===3||i===7,boost:i===5};
+export function obstacle(seed:number,i:number,mode=0){
+ const offset=mode===2?Math.floor(i/2):i;
+ const lane=((seed*17+offset*7+Math.floor(offset/3)*5)%3)-1;
+ const ring=mode===1&&(i===1||i===4||i===7);
+ return {lane,pos:12+11*i,rock:!ring&&(i===3||i===7)&&mode!==2,boost:mode!==2&&i===5,ring};
+}
+export function nitro(m:Motion){
+ if(m.charge!==3||m.distance>=length)return false;
+ m.charge=0;m.boost=Math.min(m.boost+1.55,3.4);m.hit=0;m.burst=.7;return true
+}
+export function result(m:Motion):Feats{
+ const first=m.rival<length;
+ const goal=m.mode===0?first:m.mode===1?m.rings>0:m.best>=3;
+ return {wins:Number(first),rings:m.rings,chain:m.best,crowns:Number(goal)}
 }
 export function drive(m:Motion,dt:number,seed:number,easy:boolean,ping:(a:number[])=>void){
+ if(m.distance>=length)return true;
  m.x+=(m.lane-m.x)*(1-Math.exp(-13*dt));
- m.jump=Math.max(0,m.jump-dt);m.boost=Math.max(0,m.boost-dt);m.hit=Math.max(0,m.hit-dt);m.flash=Math.max(0,m.flash-dt);
- m.distance=Math.min(length,m.distance+dt*(easy?8:11)*(m.hit?.45:m.boost?1.65:1));
+ m.jump=Math.max(0,m.jump-dt);m.boost=Math.max(0,m.boost-dt);m.hit=Math.max(0,m.hit-dt);m.flash=Math.max(0,m.flash-dt);m.burst=Math.max(0,m.burst-dt);
+ const pace=easy?8:11,speed=pace*(m.hit ? .45:m.boost?1.65:1);
+ const moving=Math.min(dt,(length-m.distance)/speed);
+ m.elapsed+=moving;
+ m.rival+=moving*pace*((easy ? .952:.995)+(m.rival>65&&m.rival<80 ? .23:0));
+ m.distance=Math.min(length,m.distance+dt*speed);
  for(let i=m.last+1;i<9;i++){
-  const item=obstacle(seed,i);
+  const item=obstacle(seed,i,m.mode);
   if(item.pos>m.distance)break;
   m.last=i;
-  if(Math.abs(m.x-item.lane)>.5)continue;
+  if(Math.abs(m.x-item.lane)>.5){if(!item.rock&&!item.boost)m.chain=0;continue}
+  if(item.ring){
+   if(m.jump>.03){m.rings++;m.stars+=3;m.flash=.55;m.charge=3;ping([588,784,988,1175])}
+   continue
+  }
   if(item.rock){
    if(m.jump>.03||m.boost){m.stars+=2;m.flash=.45;ping([740,988])}
-   else{m.hit=.5;ping([146,110])}
-  }else if(item.boost){m.boost=2;ping([440,660,880])}
-  else{m.stars++;m.flash=.32;ping([784,1047])}
+   else{m.hit=.5;m.chain=0;ping([146,110])}
+  }else if(item.boost){m.boost=Math.max(2,m.boost);ping([440,660,880])}
+  else{
+   m.chain++;m.best=Math.max(m.best,m.chain);
+   m.charge=Math.min(3,m.charge+1);
+   m.stars+=m.chain>=3?2:1;m.flash=.32;
+   const tone=[523,659,784,988,1175][Math.min(4,m.chain-1)];ping([tone,tone*1.25])
+  }
  }
  return m.distance>=length;
 }
@@ -98,12 +126,12 @@ export function render(ctx:CanvasRenderingContext2D,m:Motion,seed:number,zone:nu
   ctx.restore()
  }
  for(let i=8;i>=0;i--){
-  const {pos,lane,rock,boost}=obstacle(seed,i),z=pos-(preview?4:d);
+  const {pos,lane,rock,boost,ring}=obstacle(seed,i,m.mode),z=pos-(preview?4:d);
   if(z<0||z>46)continue;
   const p=depth(z),a=point(p),x=a.x+a.w*lane*.666;
   ctx.save();ctx.translate(x,a.y);ctx.scale(p,p);
   dot("#17132c77",0,0,40,9);
-  if(rock){
+  if(ring){ctx.strokeStyle="#ffdf4f";ctx.lineWidth=14;ctx.beginPath();ctx.arc(0,-109,65,0,Math.PI*2);ctx.stroke()}else if(rock){
    poly("#261835",-49,0,-40,-31,-9,-59,25,-50,47,-21,43,0);
    poly("#a57994",-40,-31,-9,-59,25,-50,0,-26);poly("#624667",0,-26,25,-50,47,-21,43,0);
    poly("#ff805a",-23,-12,-17,-20,23,-20,17,-12);
