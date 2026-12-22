@@ -62,16 +62,22 @@ export default function AdventureIsland({track,t,book,save,exit}:{track:number;t
   if(done)return;
   if(ok){finish(true);wrong("")}else{miss(true);wrong(clue)}
  }
+ const pieces=progress.filter(Boolean).length;
+ const puzzle=<div className="np-puzzle"><div style={{backgroundImage:"url("+nico+")"}}>{progress.map((stamp,i)=><span key={i} data-found={!!stamp} aria-hidden="true">{!stamp&&i+1}</span>)}</div>
+ <strong>{pieces===15?t("Dragon discovered!","¡Descubriste al dragón!"):t("Reveal the dragon","Descubre al dragón")} · {pieces}/15</strong>
+ <small>{pieces===15?t("Tell a story about your dragon.","Cuenta una historia de tu dragón."):t("Finish a different mission for each piece of this story’s picture.","Termina una misión distinta por cada pieza de esta imagen.")}</small></div>;
  if(mode<0)return <div className="ai">
- <div className="ai-hero"><img src={nico} alt="Nico"/><b>{t("Adventure Island","Isla Aventura")}</b></div>
+ <h4>🏝️ {t("Adventure Island","Isla Aventura")}</h4>
  <select value={u} aria-label={t("Island story","Historia de la isla")} onChange={e=>unit(+e.target.value)}>{page.map((v,i)=><option key={i} value={i}>{i+1}. {v.words[0].en} · {v.words[1].en}</option>)}</select>
  <button className="ac-main" onClick={()=>enter(goal,true)}>🧭 {t("Play 3 missions","Juega 3 misiones")} →</button>
  {due&&<button onClick={()=>{const [k,j]=due[0].split("-").map(Number);enter(j,false,k)}}>↻ {t("Try again","Intenta de nuevo")} · {t(trips[+due[0].split("-")[1]][1],trips[+due[0].split("-")[1]][2])}</button>}
  <small>{t("Choose any island stop. A star means you finished without hints.","Elige una parada. Una estrella indica que terminaste sin pistas.")} · {progress.filter(Boolean).length}/15</small>
+ {puzzle}
  <div className="ai-map">{trips.map(([icon,en,mx],j)=><button key={j} onClick={()=>enter(j)}><span>{icon}</span>{t(en,mx)}<b>{progress[j]?.solo?"★":progress[j]?"✓":j+1}</b></button>)}</div>
  <button onClick={exit}>← {t("Lessons","Lecciones")}</button></div>
  const [icon,en,mx]=trips[mode],last=step===2;
  if(summary)return <article className="ai"><div className="ai-flag">{mistake?"🌱":"⭐"}</div><h4>{t(en,mx)} · {mistake?t("Cleared with practice","Superado con práctica"):t("No hints used","Sin pistas")}</h4>
+ {puzzle}
  {route&&run<3?<button className="ac-main" onClick={()=>{const n=run;enter((mode+1)%15,true);count(n)}}>{t("Next mission","Siguiente misión")} · {run+1}/3 →</button>:<p>{t("Nice work! Take a break or tell someone one thing you learnt.","¡Muy bien! Descansa o cuéntale a alguien algo que aprendiste.")}</p>}
  <button onClick={()=>enter(-1)}>{t("Island map","Mapa de la isla")}</button><button onClick={exit}>{t("Finish","Terminar")}</button></article>
  const j=(seed+step)%9,other=(j+2)%9,film=films[seed%films.length],v=page[u],word=v.words[(step+seed)%4],r=rules[b][ruleId(b,(u+step)%page.length)];
@@ -90,7 +96,7 @@ export default function AdventureIsland({track,t,book,save,exit}:{track:number;t
  }
  return <article key={mode+"."+step} className="ai">
  <div className="ac-row"><button onClick={()=>enter(-1)}>← {t("Map","Mapa")}</button><b>{icon} {t(en,mx)}</b><b>{step+1}/3</b></div>
- <div className="ai-route"><span style={{left:((step+Number(done))*26)+"%"}}>{icon}</span>🏁</div>
+ <div className="ai-route" data-clear={done}>{[0,1,2].map(k=><i key={k} style={{left:(k*26+13)+"%"}}>{step+Number(done)>k?"★":"✧"}</i>)}<span style={{left:((step+Number(done))*26)+"%"}}>{icon}</span>🏁</div>
  {part===0&&<>
  {listen([instruction])}<small>{t("Choose a colour, then tap a picture.","Elige un color y toca un dibujo.")}</small>
  <div className="ai-palette">{ink.map((x,k)=><button disabled={done} key={x} aria-label={colours[k]} aria-pressed={paint===k} style={{background:x}} onClick={()=>colour(k)}>{paint===k?"✓":""}</button>)}</div>
@@ -125,7 +131,7 @@ export default function AdventureIsland({track,t,book,save,exit}:{track:number;t
  <button onClick={()=>answer(true,"")}>{t("Partner confirms","Mi compañero confirma")}</button><button onClick={()=>answer(false,part===13?film[step+3]:["I like … because …","Last weekend I …","Where do you like to go?"][step])}>{t("Help me","Ayúdame")}</button></>}
  </>}
  {bad&&!done&&<p role="status">💡 {bad}</p>}
- {done&&<><h4 role="status">✓ {t("You did it!","¡Lo lograste!")}</h4>
+ {done&&<><h4 role="status">{[t("★ Great start!","★ ¡Buen inicio!"),t("★★ One more!","★★ ¡Falta una!"),t("★★★ Mission complete!","★★★ ¡Misión cumplida!")][step]}</h4>
  <p>{part===3?t(r.en,r.mx):part===0?instruction:part===7?film[step+3]:part===9?target.options[0]:part===8?city[j][1]:part===6?goods[j]:[4,5,10].includes(part)?word.en+" · "+word.mx+" — "+soundTip(word.en,t):draft}</p>
  <button className="ac-main" onClick={advance}>{last?t("Finish mission","Terminar misión"):t("Next","Siguiente")} →</button></>}
  </article>

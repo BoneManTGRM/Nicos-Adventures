@@ -1,3 +1,4 @@
+import ActionPark,{ParkDoors,ParkScores,type Cups} from "./ActionPark";
 import QuickEnglish,{type Races} from "./QuickEnglish";
 import StarFlight from "./StarFlight";
 import Scene from "./AcademyScene";
@@ -26,7 +27,7 @@ import "./academy.css";
 const art=[a0,a1,a2,a3,a4,a5,a6,a7,a8,a9];
 type Mark={retained?:boolean;unit:number;world:number;label:string;attempts:number;wins:number;streak:number;due:number;misses:number[];first:boolean};
 type Round={cycle?:number;at:number;points:number;best?:number};
-type Log={races?:Races;book?:Passport;results?:Record<string,number>;flight?:Record<number,number>;rounds?:Record<string,Round>;jungle?:Record<number,number>;evidence?:Evidence;marks:Record<string,Mark>;runs:Runs;gear:number;checks:boolean[];done:string[]};
+type Log={cups?:Cups;races?:Races;book?:Passport;results?:Record<string,number>;flight?:Record<number,number>;rounds?:Record<string,Round>;jungle?:Record<number,number>;evidence?:Evidence;marks:Record<string,Mark>;runs:Runs;gear:number;checks:boolean[];done:string[]};
 type DB={track:number;data:Record<number,Log>};
 const blank=():Log=>({marks:{},runs:{},gear:0,checks:[],done:[]});
 function read(key:string):DB{
@@ -166,6 +167,7 @@ export default function Academy({storage,t,leave,courses}:{courses?:ReactNode;st
  const achieved=Object.entries(log.runs).filter(([f,r])=>result(track,+f,r).met).length;
  const checks=[t("An adult verified a new official sample under exam conditions.","Un adulto verificó una muestra oficial nueva en condiciones de examen."),t("A reviewer assessed independent writing.","Se evaluó escritura independiente."),t("A reviewer assessed live speaking.","Se evaluó conversación en vivo.")];
  const area=world===10?5:world<0||world>=11?u%10:world;
+ const [sport,arena]=useState(0);
  const [query,search]=useState("");
  const names=[t("Worlds","Mundos"),t("Tutor","Tutor"),t("Level check","Nivel"),t("Timed papers","Simulacros"),t("Family","Familia"),t("Lessons","Lecciones")];
  const list=page.map((v,j)=>({v,j})).filter(({v})=>[v.text,...v.words.flatMap(x=>[x.en,x.mx])].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
@@ -173,12 +175,14 @@ export default function Academy({storage,t,leave,courses}:{courses?:ReactNode;st
  const rotation=((mixed?.cycle||0)*3)%page.length;
  const back=()=>nav(world>=11?5:0);
  return <><div ref={top} className="ac">
+ {tab===8?<ActionPark key={track+"-"+sport} game={sport} t={t} track={track} cups={log.cups||{}} save={cups=>save({cups})} exit={()=>nav(5)}/>:<>
  <div className="ac-title"><img src={art[0]} alt=""/><div><h3>Cambridge English</h3><small>{t("270 stories · 8 levels + 3 Schools tracks","270 historias · 8 niveles + 3 versiones escolares")}</small></div></div>
  <select aria-label={t("Academy level","Nivel de academia")} value={track} onChange={e=>select(+e.target.value)}>{levelOrder.map(n=><option key={n} value={n}>{levels[n]} · {units[band(n)].length} {t("stories","historias")}</option>)}</select>
  {lost&&<small role="alert">{t("Session only. Progress may be lost.","Solo esta sesión. Es posible perder el avance.")}</small>}
  {world<0&&!flight&&<nav className="ac-row">{[5,0,1,2,3,4].map(i=><button key={i} aria-pressed={tab===i} onClick={()=>nav(i)}>{names[i]}</button>)}</nav>}
+ {((tab===5||tab===0)&&world<0&&!flight)&&<ParkDoors t={t} cups={log.cups||{}} launch={i=>{arena(i);nav(8)}}/>}
  {tab===6&&<AdventureIsland key={track} track={track} t={t} book={log.book||{}} save={book=>save({book})} exit={()=>nav(5)}/>}
- {(tab===5||tab===0)&&world<0&&!flight&&<button className="ai-open" onClick={()=>nav(6)}><img src={a1} alt=""/><span>{t("Adventure Island","Isla Aventura")} →<small>{t("15 games · Play 3 missions","15 juegos · Juega 3 misiones")}</small></span></button>}
+ {(tab===5||tab===0)&&world<0&&!flight&&<button className="ai-open" onClick={()=>nav(6)}><img src={a8} alt=""/><span>{t("Adventure Island","Isla Aventura")} →<small>{t("15 games · Play 3 missions","15 juegos · Juega 3 misiones")}</small></span></button>}
  {tab===5&&<>
  {courses&&<button onClick={()=>document.getElementById("english-audio-club")?.scrollIntoView({block:"start"})}>🎧 {t("Recorded lessons, games & placement","Lecciones grabadas, juegos y nivel")} ↓</button>}
  <button onClick={()=>{search("");start(11,page.length-9)}}>✨ {t("New story","Historia nueva")} · {page[page.length-9].words[0].en} →</button>
@@ -233,7 +237,7 @@ export default function Academy({storage,t,leave,courses}:{courses?:ReactNode;st
  {tab===7&&<><button onClick={()=>nav(3)}>← {t("Timed papers","Simulacros")}</button><QuickEnglish key={track} track={track} t={t} records={log.races||{}} save={races=>save({races})}/></>}
  {tab===3&&<button className="ac-main" onClick={()=>nav(7)}>⏱ {t("Quick challenge · 5 questions","Reto rápido · 5 preguntas")} →</button>}
  {tab===3&&<Papers key={track} t={t} track={track} runs={log.runs} save={runs=>save({runs})}/>}
- {tab===4&&<><IslandReport book={log.book||{}} t={t}/><NewCheck key={track} track={track} t={t} e={log.evidence} save={evidence=>save({evidence})}/><h4>{t("First attempts","Primeros intentos")}</h4>
+ {tab===4&&<><ParkScores t={t} cups={log.cups||{}}/><IslandReport book={log.book||{}} t={t}/><NewCheck key={track} track={track} t={t} e={log.evidence} save={evidence=>save({evidence})}/><h4>{t("First attempts","Primeros intentos")}</h4>
  <small>{t("Practice evidence on this device. Speaking and writing use partner ratings. No predicted grade.","Práctica en este dispositivo. Habla y escritura usan revisión en pareja. Sin predicción de nota.")}</small>
  {[1,0,2,3,4,5,7].map(j=>{const set=marks.filter(x=>x.world===j||j===1&&x.world===6||j===3&&x.world===8),n=set.filter(x=>x.first).length;
  return <article key={j}>{icons[j]} {t(skills[j][0],skills[j][1])} • {set.length?Math.round(n*100/set.length)+"% ("+n+"/"+set.length+")":"—"}<progress value={n} max={set.length||1}/><small>{t("Correct again when due","Otro acierto al repasar a tiempo")} · {set.filter(x=>x.retained).length} / {set.length}</small></article>})}
@@ -246,6 +250,7 @@ export default function Academy({storage,t,leave,courses}:{courses?:ReactNode;st
  <p>{freshPass(log.evidence)?"✓":"○"} {t("First look • 4/5 without the script","Primera vez • 4/5 sin guion")}</p>
  <p>{achieved>=2&&freshPass(log.evidence)&&checks.every((_,j)=>log.checks[j])?t("Discuss next steps with your teacher.","Consulta el siguiente paso con tu docente."):t("Collect more independent evidence.","Faltan evidencias independientes.")}</p></>}
  {world<0&&!flight&&tab!==6&&<button onClick={leave}>{t("More courses & word games","Más cursos y juegos de palabras")} →</button>}
+ </>}
  </div>
  {tab===5&&courses&&<div id="english-audio-club" className="ep-card" style={{scrollMarginTop:90}}>{courses}</div>}</>
 }
