@@ -38,10 +38,15 @@ export default function Film({t,shelf={},save,exit}:Base&{save:(s:Shelf)=>void;e
   select(j);branch(r===0?[]:r<3?[r-1]:[Math.floor((r-3)/2),(r-3)%2]);step(k%3);earn(0);reset()
  }
  function start(i:number){practice([]);select(i);branch([]);step(0);earn(0);random(Math.floor(Math.random()*10000));reset()}
+ const key=film*21+(scene===0?0:scene===1?1+path[0]:3+id%4)*3+part;
+ function flag(){
+  miss(true);
+  if(!again.includes(key))save({...shelf,again:[...again,key]})
+ }
  function answer(i:number){
   if(won||built.includes(i))return;
   if(part===1?words[i]!==words[built.length]:i!==0){
-   miss(true);reject(i);ping([349,294]);return
+   flag();reject(i);ping([349,294]);return
   }
   reject(-1);
   if(part===1){
@@ -51,7 +56,7 @@ export default function Film({t,shelf={},save,exit}:Base&{save:(s:Shelf)=>void;e
   const n=score+Number(!missed);
   earn(n);win(true);ping([523,659,784]);
   // Shared opening and middle scenes each have one review entry.
-  const key=film*21+(scene===0?0:scene===1?1+path[0]:3+id%4)*3+part;
+ 
   const pending=again.filter(x=>x!==key);
   if(missed)pending.push(key);
   save({...shelf,again:pending,best:!review.length&&scene===2&&part===2?{...shelf.best,[id]:Math.max(shelf.best?.[id]||0,n)}:shelf.best})
@@ -95,7 +100,7 @@ export default function Film({t,shelf={},save,exit}:Base&{save:(s:Shelf)=>void;e
  <button className="fm-main" onClick={go}>{review.length?t("Continue","Continuar"):part===2?t("Roll film","¡Acción!"):t("Next","Siguiente")} ▶</button></>:<>
  <div className="fm-pieces">{order.map(i=><button lang="en" key={i} data-wrong={wrong===i} disabled={built.includes(i)} onClick={()=>answer(i)}>{options[i]}</button>)}</div>
  {wrong>=0&&<span role="status">{t("Try another piece.","Prueba otra opción.")}</span>}
- {hint?<strong>{line}<br/>{mx}</strong>:<button onClick={()=>{miss(true);show(true)}}>💡 {t("Show the line","Ver la frase")}</button>}</>}
+ {hint?<strong>{line}<br/>{mx}</strong>:<button onClick={()=>{flag();show(true)}}>💡 {t("Show the line","Ver la frase")}</button>}</>}
  </>}</>}</>}
  </div>
 }

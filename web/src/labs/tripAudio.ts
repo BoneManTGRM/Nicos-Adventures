@@ -32,6 +32,7 @@ export function useRecording(text:string){
  useEffect(()=>{
   if(!text){set({text:"",src:"",error:false});return;}
   let active=true,url="";
+  if(!Object.hasOwn(cues,text)){set({text,src:"",error:true});return}
   const [n,start,size]=cues[text];
   pack(n).then(blob=>{
    if(!active)return;
@@ -76,6 +77,7 @@ export function useClips(index:number,slow:boolean,example:number){
     document.addEventListener("visibilitychange",hide);
     return ()=>{stop();document.removeEventListener("visibilitychange",hide);};
   },[stop]);
+  useEffect(()=>{stop();setFailed(false)},[index,example,stop]);
   useEffect(()=>{
     if(playing.current)playing.current.playbackRate=slow ? .8 : 1;
   },[slow]);
@@ -96,7 +98,7 @@ export function useClips(index:number,slow:boolean,example:number){
     const fail=()=>{if(token===session.current){stop();setFailed(true);}};
     const seek=()=>{
       if(session.current!==token)return;
-      sound.currentTime=from;
+      try{sound.currentTime=from}catch{fail();return}
       sound.preservesPitch=true;
       sound.playbackRate=slow ? .8 : 1;
       sound.onloadedmetadata=null;
@@ -111,7 +113,8 @@ export function useClips(index:number,slow:boolean,example:number){
     if(sound.error)sound.load();
     if(sound.readyState>=1)seek();
     else sound.onloadedmetadata=seek;
-    sound.play().then(follow).catch(fail);
+    if(token!==session.current)return;
+    try{sound.play().then(follow).catch(fail)}catch{fail()}
   }
   return {active,play,stop,failed:failed||isolated.error||recording.error,isolated,recording,word,phrase,src,wordSrc,clearError:()=>setFailed(false)};
 }

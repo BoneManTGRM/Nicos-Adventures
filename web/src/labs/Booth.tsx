@@ -10,6 +10,7 @@ export function Booth({id,t,back}:{id:number;t:T;back:()=>void}){
  const film=Math.floor(id/4),route=id%4,movie=movies[film];
  const script=[movie.scenes[0],movie.scenes[1+Math.floor(route/2)],movie.scenes[3+route],movie.ends[route]];
  const [at,seek]=useState(0),[busy,setBusy]=useState(""),[error,warn]=useState("");
+ const [failed,fail]=useState(false);
  const [luna,load]=useState<string[]>([]),[takes,refresh]=useState<Record<number,string>>({}),[slow,speed]=useState(false);
  const clips=useRef<Record<number,string>>({}),player=useRef<HTMLAudioElement>(null);
  const recorder=useRef<MediaRecorder|null>(null),timer=useRef(0),token=useRef(0),release=useRef(()=>{});
@@ -19,7 +20,7 @@ export function Booth({id,t,back}:{id:number;t:T;back:()=>void}){
   token.current++;window.clearTimeout(timer.current);
   const m=recorder.current;recorder.current=null;
   if(m){if(m.state==="recording")m.stop();m.stream.getTracks().forEach(a=>a.stop())}
-  sequence.current=[];player.current?.pause();release.current();setBusy("")
+  sequence.current=[];const audio=player.current;if(audio){audio.pause();audio.removeAttribute("src");audio.load()}release.current();setBusy("")
  }
  useEffect(()=>{
   let closed=false;const urls:string[]=[];
@@ -30,7 +31,7 @@ export function Booth({id,t,back}:{id:number;t:T;back:()=>void}){
     urls.push(URL.createObjectURL(pack.slice(start,start+len,"audio/mpeg")))
    }
    load(urls)
-  }).catch(()=>{if(!closed)warn("load")});
+  }).catch(()=>{if(!closed)fail(true)});
   function hide(){if(document.hidden)stop()}
   document.addEventListener("visibilitychange",hide);
   return ()=>{
@@ -48,10 +49,10 @@ export function Booth({id,t,back}:{id:number;t:T;back:()=>void}){
   stop();warn("");release.current=acquireNarration(stop);setBusy(all?"film":"line");
   const sources=luna.map((url,i)=>mine&&takes[i]||url);
   if(all){seek(0);sequence.current=sources;play(sources[0])}
-  else play(sources[at])
+  else play(mine&&takes[at]||sources[at])
  }
  async function record(){
-  stop();cancelNarration();warn("");setBusy("asking");
+  stop();cancelNarration();release.current=acquireNarration(stop);warn("");setBusy("asking");
   const v=token.current;
   let stream:MediaStream|undefined;
   try{
@@ -93,11 +94,11 @@ export function Booth({id,t,back}:{id:number;t:T;back:()=>void}){
  {busy?<button className="fm-main" onClick={()=>busy==="mic"?recorder.current?.state==="recording"&&recorder.current.stop():stop()}>{busy==="mic"?t("Finish recording","Terminar grabación"):t("Stop","Detener")}</button>:<>
  <div className="fm-pieces"><button disabled={!ready} onClick={()=>listen(false,false)}>▶ Luna</button>
  <button aria-pressed={slow} onClick={()=>speed(!slow)}>{t("Slow","Despacio")}</button>
- {takes[at]&&<button disabled={!ready} onClick={()=>listen(false,true)}>▶ {t("My voice","Mi voz")}</button>}</div>
+ {takes[at]&&<button onClick={()=>listen(false,true)}>▶ {t("My voice","Mi voz")}</button>}</div>
  <button className="fm-main" onClick={()=>void record()}>🎙 {takes[at]?t("Record again","Volver a grabar"):t("Record my line","Grabar mi frase")}</button>
  {takes[at]&&<button onClick={erase}>{t("Delete this take","Borrar esta grabación")}</button>}
  <button disabled={!ready} onClick={()=>listen(true,true)}>🎬 {t("Play my story","Ver mi historia")} · {Object.keys(takes).length}/4 🎙</button></>}
- {error==="load"&&<button onClick={()=>{warn("");reload(retry+1)}}>{t("Reload audio","Recargar audio")}</button>}
+ {failed&&!busy&&<button onClick={()=>{fail(false);warn("");reload(retry+1)}}>{t("Reload audio","Recargar audio")}</button>}
  {error==="mic"&&<span role="status">{t("No microphone? Read along with Luna.","¿Sin micrófono? Lee con Luna.")}</span>}
  {error==="audio"&&<span role="status">{t("Playback stopped. Tap a line to retry.","Se detuvo el audio. Toca una frase para volver a intentar.")}</span>}
  <span>{t("Optional · 15 seconds per line. Takes stay on this device and clear when you leave the booth. Luna reads any missing lines.","Opcional · 15 segundos por frase. El audio se queda en este dispositivo y se borra al salir del estudio. Luna lee las frases que faltan.")}</span>

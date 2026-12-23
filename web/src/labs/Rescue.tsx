@@ -113,7 +113,7 @@ function Mission({takeoff,topic,n,mode,seed,pet,label,t,ping,slow,speed,finish,n
  {voice.failed&&<p>{t("Try the recording again or use a hint.","Intenta de nuevo o usa una pista.")}</p>}
  <div className="rs-line" lang="en" aria-live="polite">{win?en:expert?"🎧":used.map(i=>pieces[i]).join(" ")+" ▰"}</div>
  {(spanish||win)&&<p lang="es-MX">{mx}</p>}
- {win?<><strong role="status">⭐ {cards[id].word} · {cards[id].mx}</strong><button disabled={!voice.wordSrc} onClick={()=>voice.play("word")}>{voice.active==="word"?"◼":"🔊"} {cards[id].word}</button><button onClick={takeoff}>🚀 {t("Star Run","Vuelo estelar")} · {t("Bonus flight","Vuelo extra")}</button><button className="rs-go" onClick={next}>{t("Continue","Continuar")} →</button></>:<>
+ {win?<><strong role="status">⭐ {cards[id].word} · {cards[id].mx}</strong>{voice.isolated.error?<button onClick={voice.isolated.retry}>↻ {t("Retry word","Reintentar palabra")}</button>:<button disabled={!voice.wordSrc} onClick={()=>voice.play("word")}>{voice.active==="word"?"◼":"🔊"} {cards[id].word}</button>}<button onClick={takeoff}>🚀 {t("Star Run","Vuelo estelar")} · {t("Bonus flight","Vuelo extra")}</button><button className="rs-go" onClick={next}>{t("Continue","Continuar")} →</button></>:<>
  {expert?<form onSubmit={e=>{e.preventDefault();if(normalize(text)===normalize(en))success();else{miss(true);assist(true)}}}>
  <input lang="en" autoComplete="off" spellCheck={false} aria-label={t("Your sentence","Tu oración")} placeholder={t("Type what you hear","Escribe lo que escuchas")} value={text} onChange={e=>type(e.target.value)}/>
  <button disabled={!text.trim()}>{t("Check","Revisar")}</button></form>:

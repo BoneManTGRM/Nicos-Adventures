@@ -1,3 +1,4 @@
+import {topics} from "./wordTrips";
 import Film,{FilmDoor,type Shelf} from "./Film";
 import Dive,{DiveDoor,DiveReport} from "./Dive";
 import type {DiveBook} from "./diveBank";
@@ -18,6 +19,7 @@ import {units,rules,ruleId,storyAudio} from "./islandBank";
 import AdventureIsland,{IslandReport,type Passport} from "./AdventureIsland";
 import {band,clean,icons,mix,school,skills,soundTip,worlds,type T} from "./academyBank";
 import {dialogue,type Task} from "./academyExams";
+import {paper} from "./academyExams";
 import Papers,{Input,result,type Runs} from "./AcademyPapers";
 import {Hear,Mic} from "./AcademyAudio";
 import Voice from "./EnglishSound";
@@ -38,8 +40,63 @@ type Round={cycle?:number;at:number;points:number;best?:number};
 type Log={films?:Shelf;dives?:DiveBook;mapBook?:MapBook;rescue?:RescueBook;garage?:Garage;files?:Files;echo?:EchoBook;cups?:Cups;races?:Races;book?:Passport;results?:Record<string,number>;flight?:Record<number,number>;rounds?:Record<string,Round>;jungle?:Record<number,number>;evidence?:Evidence;marks:Record<string,Mark>;runs:Runs;gear:number;checks:boolean[];done:string[]};
 type DB={track:number;data:Record<number,Log>};
 const blank=():Log=>({marks:{},runs:{},gear:0,checks:[],done:[]});
+const validIndex=(n:number,size:number)=>Number.isInteger(n)&&n>=0&&n<size;
+function restore(raw:Log,track:number):Log{
+ const log={...blank(),...raw},size=units[band(track)].length;
+ if(!Array.isArray(log.done))log.done=[];
+ if(!Array.isArray(log.checks))log.checks=[];
+ log.marks=Object.fromEntries(Object.entries(log.marks||{}).filter(([,m])=>
+  m&&validIndex(m.unit,size)&&validIndex(m.world,10)&&Number.isFinite(m.due)
+ ).map(([id,m])=>[id,{...m,misses:Array.isArray(m.misses)?m.misses:[]}]));
+ log.runs=Object.fromEntries(Object.entries(log.runs||{}).filter(([id,r])=>
+  r&&validIndex(+id,10)&&validIndex(r.part,paper(track,+id).length+1)
+ ).map(([id,r])=>[id,{...r,answers:r.answers||{},marks:r.marks||{}}]));
+ if(log.rounds)for(const [key,r] of Object.entries(log.rounds)){
+  if(!r||!validIndex(r.at,key.endsWith("-12")?20:12))log.rounds[key]={at:0,points:0,best:r?.best,cycle:r?.cycle}
+ }
+ if(log.films&&typeof log.films!=="object")delete log.films;
+ if(log.films){
+  log.films.again=Array.isArray(log.films.again)?log.films.again.filter(k=>validIndex(k,63)):[];
+  log.films.best=Object.fromEntries(Object.entries(log.films.best||{}).filter(([k])=>validIndex(+k,12)))
+ }
+ if(log.dives?.log)log.dives.log=Object.fromEntries(Object.entries(log.dives.log).filter(([k,v])=>validIndex(+k,size+9)&&v&&Array.isArray(v.again)).map(([k,v])=>[k,{...v,again:v.again.filter(i=>validIndex(i,9))}]));
+ if(log.rescue){
+  const x=log.rescue;
+  if(x.topic!=null&&!validIndex(x.topic,topics.length))delete x.topic;
+  if(x.pilot!=null&&!validIndex(x.pilot,8))delete x.pilot;
+  x.routes=Object.fromEntries(Object.entries(x.routes||{}).filter(([k,v])=>validIndex(+k,topics.length)&&v&&Array.isArray(v.done)).map(([k,v])=>{
+   const done=[...new Set(v.done.filter(j=>validIndex(j,8)))];
+   const retry=Array.isArray(v.retry)?[...new Set(v.retry.filter(j=>done.includes(j)))]:[];
+   return [k,{done,retry}]
+  }))
+ }
+ if(log.garage){
+  const g=log.garage,r=g.race;
+  if(g.car!=null&&!validIndex(g.car,4))delete g.car;
+  if(g.trail!=null&&!validIndex(g.trail,5))delete g.trail;
+  if(g.lesson!=null&&!validIndex(g.lesson+2,topics.length+2))delete g.lesson;
+  if(r){
+   if(!validIndex(r.zone,3)||!validIndex(r.at,13)||!Number.isSafeInteger(r.seed)||r.seed<0)delete g.race;
+   else{
+    if(r.topic!=null&&!validIndex(r.topic+1,topics.length+1))r.topic=-1;
+    r.miss=Array.isArray(r.miss)?r.miss.filter(i=>validIndex(i,12)):[];
+    if(r.review)r.review=Array.isArray(r.review)?r.review.filter(i=>r.miss.includes(i)):undefined
+   }
+  }
+ }
+ return log
+}
 function read(key:string):DB{
- try{const d=JSON.parse(localStorage.getItem(key)||"null");if(key&&d?.data&&levels[d.track])return d}catch{/* private window */}
+ try{
+  const d=key&&JSON.parse(localStorage.getItem(key)||"null");
+  if(d?.data&&typeof d.data==="object"&&!Array.isArray(d.data)){
+   const data:DB["data"]={};
+   for(const n of levelOrder)if(d.data[n]){
+    try{data[n]=restore(d.data[n],n)}catch{continue}
+   }
+   return {track:validIndex(d.track,levels.length)?d.track:0,data}
+  }
+ }catch{/* private window */}
  return {track:0,data:{}}
 }
 type Card=Task&{source?:number;world:number;label:string;tip?:string;word?:string;dialog?:string[];clip?:string};
@@ -87,7 +144,9 @@ type RecordMark=(card:Card,pass:boolean,at:number,points:number)=>void;
 function Mission({cards,t,mark,finish,world,resume}:{resume?:Round;cards:Card[];t:T;mark:RecordMark;finish:(score:number,total:number)=>void;world:number}){
  const [list]=useState(cards),[i,move]=useState(resume?.at||0),[score,add]=useState(resume?.at?resume.points:0),[start]=useState(Date.now);
  const [value,set]=useState(""),[help,assist]=useState(false),[answer,judge]=useState<boolean|null>(null),[stage,step]=useState(0);
- const c=list[i],target=c.key||c.options?.[0],words=value.trim().split(/\s+/).filter(Boolean).length;
+ const c=list[i];
+ if(!c)return <button onClick={()=>finish(0,0)}>{t("Return to lessons","Volver a las lecciones")}</button>;
+ const target=c.key||c.options?.[0],words=value.trim().split(/\s+/).filter(Boolean).length;
  function check(ok:boolean){const pass=ok&&!help;mark(c,pass,i+1,score+Number(pass));judge(ok);if(pass)add(score+1)}
  const notes=c.min?[
  words<c.min&&t("Add detail. Who did what?","Agrega detalles. ¿Quién hizo qué?"),
@@ -98,7 +157,7 @@ function Mission({cards,t,mark,finish,world,resume}:{resume?:Round;cards:Card[];
  /\b(he|she|it) (are|were)\b/i.test(value)&&t("Check is or was after he, she, it.","Revisa is o was con he, she, it."),
  /\b(we|they) (is|was)\b/i.test(value)&&t("Use are or were with we and they.","Usa are o were con we y they."),
  c.min>40&&!/\b(because|although|however|while|therefore|but|so|yet)\b/i.test(value)&&t("Link ideas with a reason or contrast.","Conecta ideas con una razón o contraste."),
- c.min===3&&!clean(value).split(" ").includes(c.label)&&t("Include the mission word.","Incluye la palabra de la misión.")
+ c.min===3&&!clean(value).split(/[^a-zA-Z']+/).includes(clean(c.label))&&t("Include the mission word.","Incluye la palabra de la misión.")
  ].filter(Boolean):[];
  return <article key={i}>
  <div className="ac-road" aria-hidden="true"><span style={{left:(i+(answer!==null?1:0))/list.length*85+"%"}}>{["🛡️","⛵","🔦","🎙️","🚀","🚁","⚽","🪄","✈️","🏃"][world]||"🚀"}</span><b>{["🏰","🏝️","🔑","🎶","🪐","🦕","🥅","📖","🌎","🏆"][world]||"🏁"}</b></div>
@@ -257,7 +316,7 @@ export default function Academy({storage,t,leave,courses}:{courses?:ReactNode;st
  <div className="ac-row">{badges.map((x,i)=><button key={i} disabled={wins<i*5} aria-pressed={i===log.gear} onClick={()=>save({gear:i})}>{x}</button>)}</div></>}
  {world>=0&&<>
  <button onClick={back}>← {world>=11?names[5]:t("Map","Mapa")}</button>
- {world===10?<Scene t={t} unit={u} band={b} finish={score=>{save({jungle:{...log.jungle,[u]:score}});nav(0)}}/>:<Mission key={token+focus} resume={world>=11?log.rounds?.[token]:undefined} cards={world>=11?practice(track,world===12?rotation:u,world===12,log,t):deck(track,u,world,log,boss,t).filter(x=>!focus||x.id===focus)} mark={mark} t={t} world={world} finish={(score,total)=>{if(world>=11)return back();if(!focus)save({done:finished.includes(token)?finished:[...finished,token],results:{...log.results,[token]:Math.round(score*100/total)}});nav(0)}}/>}
+ {world===10?<Scene t={t} unit={u} band={b} finish={score=>{save({jungle:{...log.jungle,[u]:score}});nav(0)}}/>:<Mission key={token+focus} resume={world>=11?log.rounds?.[token]:undefined} cards={world>=11?practice(track,world===12?rotation:u,world===12,log,t):deck(track,u,world,log,boss,t).filter(x=>!focus||x.id===focus)} mark={mark} t={t} world={world} finish={(score,total)=>{if(world>=11||!total)return back();if(!focus)save({done:finished.includes(token)?finished:[...finished,token],results:{...log.results,[token]:Math.round(score*100/total)}});nav(0)}}/>}
  </>}
  </>}
  {tab===1&&<><h4>{t("Due now","Para hoy")} · {due.length}</h4>
