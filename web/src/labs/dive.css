@@ -37,3 +37,34 @@
 .ep-path .ac .dv .dv-pads button{font-size:24px;min-height:44px;touch-action:manipulation}
 @keyframes dv-drift{from{bottom:calc(100% - 78px)}to{bottom:74px}}
 @media(prefers-reduced-motion:no-preference){.dv-swim{transition:left .13s ease-out}.dv-sea:before{animation:dv-current 5s linear infinite}.dv-sea small{animation:dv-rise .9s ease-out both}@keyframes dv-rise{to{transform:translateY(-85px);opacity:0}}@keyframes dv-current{to{background-position:0 -71px,0 -99px}}}
+.ep-path .ac .dv :is(.dv-tank,.dv-lagoon,.dv-sea,.dv-homes button){background-image:url("./seas.webp");background-size:200% 200%;background-color:#064375}
+.dv-tank,.dv-lagoon{border:2px solid #80fafa;position:relative;border-radius:18px;display:grid;place-items:center;overflow:hidden}
+.dv-tank{height:148px}
+.ep-path .ac .dv .dv-friend{position:absolute;border:2px solid white;border-radius:50%;width:min(16%,47px);min-height:0;aspect-ratio:1;background-image:url("./reef.webp");background-size:300% 300%}
+.dv-tank small,.dv-tank strong,.dv-lagoon strong,.dv-homes span,.dv-trail span{background:#001536db;padding:4px 7px;border-radius:12px;color:white}
+.dv-tank small{position:absolute;bottom:0;right:0;pointer-events:none}
+.dv-homes,.dv-trail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+.ep-path .ac .dv .dv-homes button{padding:0;height:53px;display:grid;align-content:end;box-shadow:none}
+.ep-path .ac .dv .dv-homes button[aria-pressed=true]{outline:2px solid gold}
+.dv-homes span,.dv-trail span{font-size:12px;padding:4px 1px}
+.ep-path .ac .dv .dv-quest{background:linear-gradient(110deg,#4827aa,#8a27ae);color:white;border:2px solid #e5adff}
+.dv-route{display:grid;gap:10px;grid-template-columns:minmax(0,1fr);scroll-margin-top:92px}
+.dv-lagoon{height:clamp(168px,30svh,310px)}
+.dv-trail{position:absolute;inset:6px 4px auto}
+.dv-trail span[data-now=true]{color:#14223a;background:#ffde60}
+.dv-lagoon .dv-swim{bottom:8px}
+.dv-drops,.dv-lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:4px}
+.dv-drops{position:absolute;top:26%;font-size:30px}
+.dv-drops span{justify-self:center;background:#053674c2;border-radius:50%;box-shadow:0 0 12px #7afffa;padding:4px}
+.dv-drops span:empty{visibility:hidden}
+.dv-lagoon strong{z-index:1;align-self:center}
+.ep-path .ac .dv-lanes button{min-height:60px;hyphens:auto}
+.dv-clue{font-size:22px;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){
+.dv-friend,.dv-drops span{animation:reefBob 3s ease-in-out infinite alternate}
+.dv-drops span[data-win=true]{animation:reefWin .65s both}
+@keyframes reefBob{from{transform:translate(-4px,-5px)}to{transform:translate(5px,5px)}}
+@keyframes reefWin{to{transform:translateY(42px) scale(1.6);opacity:0}}
+}
+.ep-path .ac .dv-top button{flex:none;white-space:nowrap;font-size:14px}
+.ep-path .ac .dv-top strong{min-width:0;overflow-wrap:anywhere}
