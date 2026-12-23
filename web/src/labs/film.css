@@ -17,3 +17,9 @@
 .ep-path .ac .fm button.fm-main small{display:block;color:#432453}
 .ep-path .ac .fm-head button{width:auto;font-size:14px;padding:5px}
 @media(prefers-reduced-motion:no-preference){.fm-art{animation:filmIn .45s ease-out}@keyframes filmIn{from{opacity:.35;transform:translateY(6px) scale(.95)}}}
+.fm-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.ep-path .ac .fm button[aria-pressed=true]{background:#91f7df;color:#142643}
+.ep-path .ac .fm-strip button{padding:4px;font-size:16px}
+.ep-path .ac .fm .fm-record{background:linear-gradient(120deg,#0b586b,#104890);color:white;border:2px solid #61e6df}
+.ep-path .ac .fm .fm-endings{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.ep-path .ac .fm details,.ep-path .ac .fm details summary{background:#38215a;color:#fff;border-radius:12px}

@@ -16,7 +16,7 @@ for(const [n,start,length] of [...Object.values(cues),...Object.values(echo)]){
  sizes.set(n,Math.max(sizes.get(n)||0,start+length));
 }
 
-function getPack(n:number){
+export function getPack(n:number){
  const existing=cache.get(n);
  if(existing)return existing;
  const url=packs["./elSpeak"+String(n).padStart(2,"0")+".bin"];
