@@ -1,3 +1,4 @@
+import Film,{FilmDoor,type Shelf} from "./Film";
 import Dive,{DiveDoor,DiveReport} from "./Dive";
 import type {DiveBook} from "./diveBank";
 import IslandMap,{IslandSummary,type MapBook} from "./IslandMap";
@@ -34,7 +35,7 @@ import "./academy.css";
 const art=[a0,a1,a2,a3,a4,a5,a6,a7,a8,a9];
 type Mark={retained?:boolean;unit:number;world:number;label:string;attempts:number;wins:number;streak:number;due:number;misses:number[];first:boolean};
 type Round={cycle?:number;at:number;points:number;best?:number};
-type Log={dives?:DiveBook;mapBook?:MapBook;rescue?:RescueBook;garage?:Garage;files?:Files;echo?:EchoBook;cups?:Cups;races?:Races;book?:Passport;results?:Record<string,number>;flight?:Record<number,number>;rounds?:Record<string,Round>;jungle?:Record<number,number>;evidence?:Evidence;marks:Record<string,Mark>;runs:Runs;gear:number;checks:boolean[];done:string[]};
+type Log={films?:Shelf;dives?:DiveBook;mapBook?:MapBook;rescue?:RescueBook;garage?:Garage;files?:Files;echo?:EchoBook;cups?:Cups;races?:Races;book?:Passport;results?:Record<string,number>;flight?:Record<number,number>;rounds?:Record<string,Round>;jungle?:Record<number,number>;evidence?:Evidence;marks:Record<string,Mark>;runs:Runs;gear:number;checks:boolean[];done:string[]};
 type DB={track:number;data:Record<number,Log>};
 const blank=():Log=>({marks:{},runs:{},gear:0,checks:[],done:[]});
 function read(key:string):DB{
@@ -183,11 +184,12 @@ export default function Academy({storage,t,leave,courses}:{courses?:ReactNode;st
  const rotation=((mixed?.cycle||0)*3)%page.length;
  const back=()=>nav(world>=11?5:0);
  return <><div ref={top} className="ac">
- {tab===13?<Dive key={track} t={t} b={b} book={log.dives} save={dives=>save({dives})} exit={()=>nav(5)}/>:tab===12?<Rescue key={track} t={t} beginner={b<2} book={log.rescue} save={rescue=>save({rescue})} exit={()=>nav(5)}/>:tab===11?<Rally key={track} b={b} t={t} g={log.garage} save={garage=>save({garage})} exit={()=>nav(5)}/>:tab===8?<ActionPark key={track+"-"+sport} game={sport} t={t} track={track} cups={log.cups||{}} save={cups=>save({cups})} exit={()=>nav(5)}/>:<>
+ {tab===14?<Film key={track} t={t} shelf={log.films} save={films=>save({films})} exit={()=>nav(5)}/>:tab===13?<Dive key={track} t={t} b={b} book={log.dives} save={dives=>save({dives})} exit={()=>nav(5)}/>:tab===12?<Rescue key={track} t={t} beginner={b<2} book={log.rescue} save={rescue=>save({rescue})} exit={()=>nav(5)}/>:tab===11?<Rally key={track} b={b} t={t} g={log.garage} save={garage=>save({garage})} exit={()=>nav(5)}/>:tab===8?<ActionPark key={track+"-"+sport} game={sport} t={t} track={track} cups={log.cups||{}} save={cups=>save({cups})} exit={()=>nav(5)}/>:<>
  <div className="ac-title"><img src={art[0]} alt=""/><div><h3>Cambridge English</h3><small>{t("270 stories · 8 levels + 3 Schools tracks","270 historias · 8 niveles + 3 versiones escolares")}</small></div></div>
  <select aria-label={t("Academy level","Nivel de academia")} value={track} onChange={e=>select(+e.target.value)}>{levelOrder.map(n=><option key={n} value={n}>{levels[n]} · {units[band(n)].length} {t("stories","historias")}</option>)}</select>
  {lost&&<small role="alert">{t("Session only. Progress may be lost.","Solo esta sesión. Es posible perder el avance.")}</small>}
  {world<0&&!flight&&<nav className="ac-row">{[5,0,1,2,3,4].map(i=><button key={i} aria-pressed={tab===i} onClick={()=>nav(i)}>{names[i]}</button>)}</nav>}
+ {(tab===5||tab===0||tab===1)&&world<0&&!flight&&<FilmDoor t={t} shelf={log.films} launch={()=>nav(14)}/>}
  {(tab===5||tab===0||tab===1)&&world<0&&!flight&&<button className="dv-door" onClick={()=>nav(13)}><DiveDoor t={t} b={b} book={log.dives}/></button>}
  {tab===5&&<IslandMap key={track} t={t} book={log.mapBook} save={mapBook=>save({mapBook})} due={due.length} review={()=>nav(1)}
  activity={[

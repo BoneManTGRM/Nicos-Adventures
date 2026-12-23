@@ -1,0 +1,19 @@
+.ep-path .ac .fm{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;scroll-margin-top:88px;border:3px solid #271345;background:radial-gradient(ellipse at top,#63318d,#28134d 58%,#131633);color:#fff;text-align:center;padding:10px;border-radius:20px}
+.ep-path .ac .fm :is(p,strong,summary,span){color:#fff}
+.ep-path .ac .fm p{font-size:18px;margin:0;line-height:1.28;font-weight:700}
+.ep-path .ac .fm-head,.ep-path .ac :is(.fm-door,.fm-poster){display:flex;align-items:center;justify-content:space-between;gap:9px}
+.ep-path .ac button:is(.fm-door,.fm-poster){overflow:hidden;text-align:left;background:linear-gradient(120deg,#2e195b,#843372);padding:0 9px 0 0;border:2px solid #edb757;color:#fff;font-size:19px;justify-content:start}
+.ep-path .ac :is(.fm-door,.fm-poster) small{color:#ffdd83;display:block;font-size:14px}
+.ep-path .ac .fm-poster small{font-size:21px}
+.fm-art,.fm-door i,.fm-poster i{aspect-ratio:1;background-image:url("./cinema.webp");background-size:300% 300%;width:82px;flex:none}
+.fm-poster i{width:min(35%,136px)}
+.fm-poster span{flex:1}
+.fm-art{position:relative;justify-self:center;width:min(100%,36svh,338px);border-radius:16px;overflow:hidden;box-shadow:0 0 15px #ffcc5833}
+.fm-art strong{position:absolute;bottom:0;left:0;width:100%;background:#15112bcc;padding:5px 0;font-size:14px}
+.fm-pieces{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+.ep-path .ac .fm-pieces button{padding:6px 10px;min-height:44px;flex:1 0 auto;width:auto;max-width:100%}
+.ep-path .ac .fm button[data-wrong=true]{background:#ffbba2}
+.ep-path .ac .fm button.fm-main{background:#ffda6a;border-color:#ffc242;color:#211445}
+.ep-path .ac .fm button.fm-main small{display:block;color:#432453}
+.ep-path .ac .fm-head button{width:auto;font-size:14px;padding:5px}
+@media(prefers-reduced-motion:no-preference){.fm-art{animation:filmIn .45s ease-out}@keyframes filmIn{from{opacity:.35;transform:translateY(6px) scale(.95)}}}
