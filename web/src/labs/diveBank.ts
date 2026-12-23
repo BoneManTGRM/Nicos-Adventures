@@ -45,7 +45,7 @@ const bonus=reefs.map(([, ,pairs,text,translation,q,...options])=>({
 export const sites=(b:number)=>[...units[b].map(v=>({...v,translation:""})),...bonus];
 type Stamp={best:number;again:number[];due:number;stage:number};
 export type DiveBook={pearls?:Record<number,number>;log?:Record<number,Stamp>;quiet?:boolean;last?:number;turns?:number};
-export function award(book:DiveBook,id:number,misses:number[],now:number):DiveBook{
+export function award(book:DiveBook,id:number,misses:number[],now:number){
  const old=book.log?.[id],again=Array.from(new Set(misses));
  const early=old&&old.due>now&&!again.length;
  const stage=again.length?0:early?old.stage:Math.min(5,(old?.stage||0)+1);
