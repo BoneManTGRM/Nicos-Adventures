@@ -55,13 +55,14 @@ export default function Dive({book={},b,t,save,exit}:Base&{save:(v:DiveBook)=>vo
  const progress=phase<0?0:phase+Number(right);
  const follow=due.find(k=>k!==id)??list.findIndex((_,k)=>!book.log?.[k]);
  return <div className="dv" ref={ref}>
- <div className="dv-top"><button onClick={()=>phase<0?exit():(play(false),step(-1))}>‹ {phase<0?t("Back","Volver"):t("Dives","Buceos")}</button>
+ <div className="dv-top"><button onClick={()=>rush?play(false):phase<0?exit():step(-1)}>‹ {rush?t("Back","Volver"):phase<0?t("Back","Volver"):t("Dives","Buceos")}</button>
  <strong>{title(t)}</strong><button aria-label={t("Sound effects","Efectos")} aria-pressed={!book.quiet} onClick={()=>save({...book,quiet:!book.quiet})}>{book.quiet?"🔕":"🔔"}</button></div>
- {rush?<Rush t={t} animal={animal} best={book.pearls?.[animal]||0} ping={ping} record={score=>save({...book,pearls:{...book.pearls,[animal]:score}})} done={()=>play(false)}/>:phase<0?<><div className="dv-album">{animals.map((_,i)=><button key={i} aria-label={name(i)} aria-pressed={album===i} onClick={()=>{open(i);pick(size-9+i)}} style={position(i)}><span>{found.has(i)?"★ ":""}{name(i)}</span></button>)}</div>
+ {rush?<Rush t={t} animal={animal} best={book.pearls?.[animal]||0} ping={ping} record={score=>save({...book,pearls:{...book.pearls,[animal]:score}})} album={phase<0} done={()=>play(false)}/>:phase<0?<><div className="dv-album">{animals.map((_,i)=><button key={i} aria-label={name(i)} aria-pressed={album===i} onClick={()=>{open(i);pick(size-9+i)}} style={position(i)}><span>{found.has(i)?"★ ":""}{name(i)}</span></button>)}</div>
  <strong>⭐ {found.size}/9 · {Object.keys(book.log||{}).length}/{size} {t("dives","buceos")}</strong>
  <p>{t("Tap an animal for its story or choose a lesson. Solve nine clues to unlock Pearl Rush!","Toca un animal para ver su historia o elige una lección. ¡Resuelve nueve retos y juega Carrera de perlas!")}</p>
  <select aria-label={t("Dive lesson","Lección de buceo")} value={id} onChange={e=>{pick(+e.target.value);open(-1)}}>{list.map((_,i)=><option key={i} value={i}>{book.log?.[i]?"✓ ":""}{i+1}. {label(i)}</option>)}</select>
  <button className="dv-gold" onClick={()=>begin(id)}>{t("Dive in","¡Al agua!")} · {name(animal)} →</button>
+ {found.has(animal)&&<button onClick={()=>{play(true);ref.current?.scrollIntoView({block:"start"})}}>🫧 {t("Replay Pearl Rush","Jugar Carrera de perlas")} · 🏆 {book.pearls?.[animal]||0}</button>}
  {!!due.length&&<button onClick={()=>begin(due[0])}>↻ {t("Review","Repasar")} · {due.length} · {list[due[0]].words[0].en}</button>}</>:<>
  <div className="dv-top"><strong>{name(animal)} · {progress}/9</strong><progress max={9} value={progress}/></div>
  <div className="dv-picture" data-end={end} style={position(animal)}>{mix([0,1,2,3,4,5,6,7,8],seed).map(j=><i key={j} data-lit={j<progress}>{j===progress?"✦":""}</i>)}</div>
@@ -84,7 +85,7 @@ export default function Dive({book={},b,t,save,exit}:Base&{save:(v:DiveBook)=>vo
  </div>
 }
 
-function Rush({t,animal,best,ping,record,done}:{t:T;animal:number;best:number;ping:(notes:number[])=>void;record:(s:number)=>void;done:()=>void}){
+function Rush({t,animal,best,ping,record,done,album}:{album:boolean;t:T;animal:number;best:number;ping:(notes:number[])=>void;record:(s:number)=>void;done:()=>void}){
  const [mode,set]=useState<"ready"|"fast"|"calm"|"pause"|"finish">("ready");
  const [gate,advance]=useState(0),[points,score]=useState(0),[streak,chain]=useState(0);
  const [trail,roll]=useState(()=>course()),[lane,move]=useState(1),[flash,say]=useState("");
@@ -134,5 +135,5 @@ function Rush({t,animal,best,ping,record,done}:{t:T;animal:number;best:number;pi
  <p>{t("Tap a lane to steer past the jellyfish. Gold pearls are worth 3. Catch three in a row for extra points!","Toca un carril para esquivar las medusas. Las perlas doradas valen 3. ¡Atrapa tres seguidas para ganar puntos extra!")}</p>
  <button className="dv-gold" onClick={()=>start(true)}>⚡ {t("Race","Correr")}</button>
  <button onClick={()=>start(false)}>{t("One move at a time","Sin prisa")}</button></>}
- <button onClick={done}>‹ {t("Dive results","Resultados")}</button></>
+ <button onClick={done}>‹ {album?t("My aquarium","Mi acuario"):t("Dive results","Resultados")}</button></>
 }
